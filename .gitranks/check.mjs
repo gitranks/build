@@ -64,6 +64,8 @@ async function runAll() {
 
 session("what-you-will-build", []);
 session("read-commands", ["help", "", pick(["fly", "hello", "batch"]) + " now", "exit", "help"]);
+const [ana, bob, cy, dan] = pick([["ana", "bob", "cy", "dan"], ["eve", "fay", "gus", "hal"], ["ivy", "jon", "kim", "lee"]]);
+session("a-queue-of-requests", [`send ${ana} ${pick([3, 4, 7])}`, `send ${bob} 1`, "send", `send ${cy} ${pick(["0", "51", "two"])}`, `send ${cy} 2 more`, `send ${dan} 50`]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
