@@ -224,6 +224,7 @@ write("eval.txt", "\n".join([
 session("a-set-of-questions", ["eval", "eval missing.txt", "eval eval.txt"])
 session("recall-at-k", ["eval eval.txt"])
 session("rank-of-the-first-hit", ["eval eval.txt"])
+session("questions-with-no-answer", ["eval eval.txt"])
 session("read-commands", ["exit", "help"])
 
 # No model server: notes says what went wrong, and goes on.

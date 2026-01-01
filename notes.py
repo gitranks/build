@@ -233,10 +233,16 @@ def evaluate(file):
         return print(f"notes: there is no file {file}")
     tests = [line for line in Path(file).read_text(encoding="utf-8-sig").split("\n") if "|" in line]
     ranks = []  # for each question with an answer: its note's rank, or 0
+    tops = []  # their closest scores
+    nones = []  # the closest scores of questions with no answer
     for question, want, *_ in ([part.strip() for part in test.split("|")] for test in tests):
         found = closest(question, 5)
+        if want == "-":
+            nones.append(found[0]["score"])
+            continue
         rank = next((i + 1 for i, f in enumerate(found) if source(f["c"]).startswith(want)), 0)
         ranks.append(rank)
+        tops.append(found[0]["score"])
         first = "" if rank == 1 else f"  (first: {source(found[0]['c'])})"
         print(f"{f'rank {rank}' if rank else 'missed'}  {question}{first}")
 
@@ -246,6 +252,9 @@ def evaluate(file):
         print(", ".join(f"recall@{k} {of(sum(1 for r in ranks if r and r <= k), len(ranks))}" for k in (1, 3, 5)))
     if ranks:
         print(f"mean reciprocal rank {fmt(sum(1 / r if r else 0 for r in ranks) / len(ranks))}")
+    if tops and nones:
+        kept = f"answers {of(sum(1 for s in tops if s >= MIN), len(tops))}"
+        print(f"at MIN {fmt(MIN)}: {kept}, says I don't know to {of(sum(1 for s in nones if s < MIN), len(nones))}")
 
 # Do one command you typed.
 def run(command, arg):
