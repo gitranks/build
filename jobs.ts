@@ -45,6 +45,7 @@ type Schedule = {
   name: string; // the job it adds, such as backup
   every: number; // the seconds between two runs
   next: number; // the time of its next run
+  last?: string; // the id of the job it added last
 };
 const schedules = new Map<string, Schedule>(); // every schedule by its id
 let now = 0; // the clock, in seconds. It moves only when you tick, never by itself.
@@ -206,7 +207,12 @@ function due(): string[] {
     const missed = Math.floor((now - each.next) / each.every);
     each.next += missed * each.every;
     const skipped = missed ? `, and skipped ${missed} older ${missed > 1 ? "runs" : "run"}` : "";
-    said.push(`${each.id}: ${add(`${each.name} at ${each.next}s`, 0, false)}${skipped}`);
+    // A run whose job from the last run is still to do is skipped, so two runs never overlap.
+    const last = each.last ? jobs.get(each.last) : undefined;
+    const id = `j${jobs.size + 1}`;
+    if (last && open(last)) said.push(`${each.id}: skipped the run at ${each.next}s, since ${last.id} is still to do`);
+    else said.push(`${each.id}: ${add(`${each.name} at ${each.next}s`, 0, false)}${skipped}`);
+    if (jobs.has(id)) each.last = id;
     each.next += each.every;
   }
   return said;
