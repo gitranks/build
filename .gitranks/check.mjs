@@ -41,6 +41,7 @@ function run(folder, groups, head = "read-commands") {
 }
 const groups = []; // each step's commands, all sent to one sheet, in order
 const add = (about, ...lines) => groups.push([about, lines]);
+add("set-and-get", "set a1 hello", `set ${pick(["B2", "C7", "D4"])} ${pick(["one  two", "Ada", "42 cats"])}`, "get A1", "get Q9", "set B9", "get");
 add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
 run("main", groups);
 try {
