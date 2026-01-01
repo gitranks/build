@@ -134,6 +134,8 @@ groups.append(("one-atomic-step", ["reset", f"on a hits {s3} {ahead}", f"race {s
 s4 = pick(["vic", "vera", "vin"])
 most = pick([5000, 9999])
 groups.append(("counts-that-expire", ["reset", f"on a hits {s4} 2", f"on b hit {s4}2", "store", f"wait {secs(most)}", "store", f"wait {secs(10000 - most)}", "store", f"on a hit {s4}"]))
+s5 = pick(["wren", "will", "wynn"])
+groups.append(("the-store-is-down", ["reset", f"on a hit {s5}", "store down", "store", f"on a hit {s5}", "fail closed", f"on b hits {s5} 2", f"race {s5}", "fail " + pick(["shut", "maybe", "OPEN"]), "store up", f"on a hit {s5}", "store " + pick(["sideways", "off"]), "fail open"]))
 
 # One run for every group, then each command beside its answer.
 sent = [line for _, items in groups for item in items for line in ([item] if isinstance(item, str) else item["loop"] * item["times"])]

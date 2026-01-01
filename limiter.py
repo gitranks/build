@@ -16,7 +16,8 @@ HELP = [
     "keys                  count the keys the limiter keeps",
     "compare [bursts]      the same bursts through every algorithm",
     "on <server> hit ...   send hit or hits through server a or b",
-    "store                 count what the shared store holds",
+    "store [down|up]       count what the shared store holds, or take it down or up",
+    "fail open|closed      what a server does when the store is down",
     "race <key>            two servers take a hit from the key at the same moment",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
@@ -211,6 +212,7 @@ def compare(bursts):
 class Store:
     def __init__(self):
         self.counts = {}
+        self.down = False
 
     # Each count with the time it expires, as Redis keeps a time to live: an expired count reads as nothing.
     def get(self, name):
@@ -241,11 +243,14 @@ class Store:
 shared = Store()
 SERVERS = {"a": shared, "b": shared}  # one store for both
 server = ""  # the server a hit goes through, or "" for the limiter's own algorithms
+fail_open = True  # what a server does with a hit when it can not reach the store
 
 
 # A hit on a server: one call to the store, which checks and adds at once.
 def hit_on(on, key, rule, cost):
     start = now - now % rule["window"]
+    if SERVERS[on].down:
+        return fail_open, f"the store is down, so {on} fails {'open' if fail_open else 'closed'}"
     count = SERVERS[on].add(f"{key} {start}", cost, rule["limit"], start + rule["window"])  # gone with its window
     if count is None:
         return False, f"try again in {secs(start + rule['window'] - now)}"
@@ -265,6 +270,7 @@ def run(words):
     global now
     global using
     global server
+    global fail_open
     name, word, more = (words + [None, None])[:3]
     if name == "wait":
         ms = parse_seconds(word)
@@ -321,10 +327,21 @@ def run(words):
         server = ""
         return f"{word}: {answer}"
     if name == "store":
+        if word in ("down", "up"):
+            shared.down = word == "down"
+        elif word:
+            return "usage: store, store down or store up"
+        if shared.down:
+            return "the store is down"
         held = shared.held()
         return f"the store holds {held} {'count' if held == 1 else 'counts'}" if held else "the store holds no counts"
     if name == "race":
         return race(word) if word else "usage: race <key>"
+    if name == "fail":
+        if word not in ("open", "closed"):
+            return "usage: fail open or fail closed"
+        fail_open = word == "open"
+        return f"when the store is down, the servers fail {word}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
