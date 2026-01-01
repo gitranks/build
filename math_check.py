@@ -42,3 +42,8 @@ def _():
 async def _():
     answer = await asyncio.sleep(0, 42)
     expect(answer).to_be(42)
+
+
+@test("never ends, so it fails after 100 ms", ms=100)
+async def _():
+    await asyncio.sleep(3600)

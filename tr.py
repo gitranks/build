@@ -19,10 +19,10 @@ class Failure(Exception):
 
 
 # @test(name) adds the function below it to the list. A test file has test, and the rest, with no import.
-def test(name, mode=""):
+def test(name, ms=1000, mode=""):
     def add(fn):
         names = [group["name"] for group in groups if group["name"]]
-        tests.append({"name": " > ".join(names + [name]), "fn": fn, "groups": list(groups), "mode": mode})
+        tests.append({"name": " > ".join(names + [name]), "fn": fn, "groups": list(groups), "mode": mode, "ms": ms})
         return fn
     return add
 
@@ -142,10 +142,20 @@ def why(error, path):
 
 
 # Run a test or a hook. An async one gives back a coroutine, which runs to its end on an event loop of its own.
-def call(fn):
+# A coroutine that has not ended within its time is cancelled, and fails with a Failure.
+def call(fn, ms):
     result = fn()
     if inspect.iscoroutine(result):
-        asyncio.run(result)
+        asyncio.run(within(result, ms))
+
+
+async def within(coroutine, ms):
+    task = asyncio.ensure_future(coroutine)
+    done, _ = await asyncio.wait({task}, timeout=ms / 1000)
+    if not done:
+        task.cancel()
+        raise Failure(f"timed out after {ms} ms")
+    return task.result()  # raises the test's own error, if it had one
 
 
 passed = 0
@@ -180,15 +190,15 @@ for path in files:
         try:
             for group in t["groups"]:
                 for hook in group["before"]:
-                    call(hook)
-            call(t["fn"])
+                    call(hook, t["ms"])
+            call(t["fn"], t["ms"])
         except Exception as error:
             failure = why(error, path)
         # The after hooks run even when the test failed, the innermost group's first.
         for group in reversed(t["groups"]):
             for hook in group["after"]:
                 try:
-                    call(hook)
+                    call(hook, t["ms"])
                 except Exception as error:
                     failure = failure or why(error, path)
         if failure:

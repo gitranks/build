@@ -171,6 +171,16 @@ put("main", "async-tests", "15_async_check.py", [
     f'async def rejects(): raise TypeError("{why}")',
     'test("rejects")(rejects)',
 ])
+ms = pick([20, 50, 80])
+put("main", "a-time-limit", "16_time_check.py", [
+    "import asyncio",
+    "async def hour(): await asyncio.sleep(3600)",
+    f'test("waits an hour", ms={ms})(hour)',
+    "async def never(): await asyncio.get_running_loop().create_future()",
+    'test("never settles", ms=50)(never)',
+    "async def quick(): await asyncio.sleep(0)",
+    'test("ends in time", ms=50)(quick)',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")
