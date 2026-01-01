@@ -81,7 +81,11 @@ add("match-a-phrase", ["rank bm25", `search black ${pet}`, `search "black ${pet}
 add("show-a-snippet", [`search ${animal}`, `search ${pick(["mouse", "snow", "door"])}`]);
 add("skip-stop-words", [`words ${pick(["The cat sat on the mat", "A fox is at the door", "It was the end of it"])}`, "index docs", "search the", `search the ${pet}`]);
 add("stem-the-words", [`words ${pick(["Foxes were running", "The puppies hopped", "Classes ended"])}`, `search ${pet}`, "search running"]);
+// A restart: the next run reads index.json.
+add("save-the-index", [`index ${pick(["docs", "./docs"])}`]);
 run();
+said.push(["save-the-index", `index.json is there: ${fs.existsSync(join(folder, "index.json")) ? "yes" : "no"}`]);
+add("save-the-index", [`search ${animal}`]);
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
 run();
