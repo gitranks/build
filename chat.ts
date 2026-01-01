@@ -1,4 +1,5 @@
 // chat: a chat client for a model, written from nothing. Start it: node chat.ts
+import * as fs from "node:fs";
 import { createInterface } from "node:readline";
 
 // The model server and the model: Ollama here, unless --url and --model say another.
@@ -21,6 +22,7 @@ const HELP = [
   "/usage           the tokens used so far",
   "/set name value  send a setting, such as /set temperature 0.2",
   "/budget [n]      show or change the most tokens of history sent",
+  "/save file       save the conversation",
   "/exit            stop the chat",
 ].join("\n");
 
@@ -164,6 +166,16 @@ function set(given: string): string {
   return `${name} is now ${JSON.stringify(settings[name])}, sent with each request.`;
 }
 
+function save(file: string): string {
+  if (!file) return "give a file name, such as /save chat.json";
+  try {
+    fs.writeFileSync(file, `${JSON.stringify({ model, messages }, null, 2)}\n`);
+  } catch {
+    return `could not write ${file}.`;
+  }
+  return `saved to ${file}, messages: ${messages.length}.`;
+}
+
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
 async function line(): Promise<string | undefined> {
   process.stdout.write("you> ");
@@ -200,6 +212,7 @@ for (let said = await line(); said !== undefined; said = await line()) {
     else if (rest) console.log("chat: give the budget as a whole number of tokens, such as /budget 2000");
     console.log(`chat: the history sent is kept under ${budget} tokens.`);
   }
+  else if (command === "/save") console.log(`chat: ${save(rest)}`);
   else if (command.startsWith("/")) console.log(`chat: there is no command ${command}. Type /help for the list.`);
   else if (text) await turn(text);
 }

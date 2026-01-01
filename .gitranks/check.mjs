@@ -199,8 +199,18 @@ group("settings-for-each-request", [`/set temperature ${pick(["0.2", "0.7", "1"]
 const talk = ["first", "second", "third"].map((nth) => `the ${nth} thing I want to say`);
 for (const line of talk) answer(line, (ask) => `I got messages: ${ask.messages.length}. The first is from ${ask.messages[0].role}.`);
 group("trim-the-history", ["/budget", `/budget ${pick([40, 45])}`, ...talk, "/budget 3000"]);
+const colour = pick(["red", "green", "blue"]);
+const file = pick(["chat.json", "talk.json", "saved.json"]);
+answer(`my favourite colour is ${colour}`, "I will remember that.");
+group("save-the-conversation", [`my favourite colour is ${colour}`, `/save ${file}`, "/save no/such/folder/chat.json"]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
+try {
+  const saved = JSON.parse(fs.readFileSync(join(folder, file), "utf8"));
+  said.push(["save-the-conversation", `${file} on disk: model ${saved.model}; messages from ${saved.messages.map((m) => m.role).join(", ")}`]);
+} catch {
+  said.push(["save-the-conversation", `${file} is not on disk as JSON`]);
+}
 // One message: on Windows each refused try can take a second or two.
 const alone = [["when-it-fails", pick(["are you there?", "hello?"])]];
 alone[0][0] = "try-again-when-busy";
