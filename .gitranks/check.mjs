@@ -90,6 +90,7 @@ const down = `fn down(n) { if n == 0 { return 0 } return down(n - 1) }`;
 groups.push(["count-both-ways", [`compare ${a} + ${b} * 2`, `compare ${loop}`, `compare ${a} / 0`, `compare ${down} down(${pick([5, 8])})`]]);
 groups.push(["fold-constants", [`dis ${a} + ${b} * 2`, `compare ${v} = 60 * 60 * ${pick([24, 12])}; ${v}`, `dis ${a} / 0`, `dis ${v} = 1; ${v} * (2 + ${b})`, `bytes 1 + 2`]]);
 groups.push(["jumps-to-jumps", [`dis x = ${w}; while x { if x { x = 0 } }`, `compare ${loop}`, `compare i = 0; while i < ${top * 2} { i = i + 1; if i == 2 { i = i + 1 } } i`]]);
+groups.push(["a-superinstruction", [`dis ${v} = 1; ${v} + ${a}`, `dis ${v} = 1; ${a} + ${v}`, `compare i = 0; while i < ${top} { i = i + 1 } i`, `trace ${v} = ${b}; ${v} + 1`, `run ${v} = 9007199254740; ${v} * 999 + 999999999999999`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
