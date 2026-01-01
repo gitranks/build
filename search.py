@@ -24,6 +24,7 @@ HELP = [
     "rank <tf|tfidf|bm25>  how results are ordered",
     "stats                 how big the index is",
     "vocab <start>         the words that start so",
+    "complete <start>      the same, the most used first",
     "help                  this list",
     "exit                  stop search",
 ]
@@ -305,6 +306,13 @@ def run(name, rest):
         if not found:
             return f"no word of the index starts with {rest}"
         return f"{count(len(found), 'word')}: {', '.join(found[:20])}{', ...' if len(found) > 20 else ''}"
+    if name == "complete":
+        # The words that start so, those in more files first.
+        found = [(word, len(index["words"][word])) for word in starting_with(unicodedata.normalize("NFC", rest).lower())]
+        if not found:
+            return f"no word of the index starts with {rest}"
+        found.sort(key=lambda pair: (-pair[1], pair[0]))
+        return ", ".join(f"{word} ({count(files, 'file')})" for word, files in found[:5])
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
