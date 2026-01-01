@@ -46,20 +46,29 @@ def read_output(child, inbox):
 
 
 def send(message):
-    server.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
-    server.stdin.flush()
+    try:
+        server.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
+        server.stdin.flush()
+    except (AttributeError, OSError):  # no server, or one that stopped: its end says why
+        pass
 
 
 # Send a request, then read the server's lines until the answer with the same id.
 def request(method, params=None):
     global next_id
-    if not server:
+    if not server and lines.empty():
         raise RuntimeError(stopped or "connect to a server first")
     id, next_id = next_id, next_id + 1
     send({"id": id, "method": method, "params": params or {}})
     while True:
         line = lines.get()
-        msg = json.loads(line)
+        if line is None:
+            raise RuntimeError(stopped or "connect to a server first")
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            say(f"the server wrote a line that is not JSON: {line}")
+            continue
         if isinstance(msg, dict) and msg.get("id") == id and "method" not in msg:
             if "error" in msg:
                 raise RuntimeError(f"error {msg['error'].get('code')}: {msg['error'].get('message')}")
