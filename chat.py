@@ -212,6 +212,16 @@ def shown(text):
 # not part of the conversation.
 SHAPE = '{"title": a short string, "date": "YYYY-MM-DD" or null, "people": a list of names}'
 EXTRACT = f"Read the user's text and answer with JSON only, in this shape: {SHAPE}"
+NOT_JSON = object()  # what parse gives back for an answer with no JSON in it
+
+
+# The JSON in an answer, or NOT_JSON. A model often puts it in a ``` fence: that comes off first.
+def parse(answer):
+    inside = re.sub(r"\s*```$", "", re.sub(r"^```(json)?\s*", "", answer.strip()))
+    try:
+        return json.loads(inside)
+    except ValueError:
+        return NOT_JSON
 
 
 def extract(text):
@@ -220,7 +230,11 @@ def extract(text):
         return
     sent = [{"role": "system", "content": EXTRACT}, {"role": "user", "content": text}]
     answer = ask(sent, False)
-    print("chat: the answer, not checked yet: " + shown(answer))
+    found = parse(answer)
+    if found is NOT_JSON:
+        print("chat: the answer is not JSON, so it is not used.")
+        return
+    print("chat: read as JSON: " + shown(json.dumps(found, separators=(",", ":"), ensure_ascii=False)))
 
 
 def line():

@@ -187,6 +187,11 @@ def lunch_answer(ask, headers):
 
 answer(lunch, lunch_answer)
 group("ask-for-json", [f"/extract {lunch}", "/extract"])
+standup = pick(["Standup with Lin tomorrow.", "A quick standup with Lin."])
+answer(standup, 'Sure! Here is what I found: {"title": "Standup"')
+call = pick(["Call Sam about the trip.", "A call with Sam."])
+answer(call, '```\n{"title": "Call", "date": null, "people": ["Sam"]}\n```')
+group("read-the-json", [f"/extract {standup}", f"/extract {call}"])
 session("", main)
 done.set()
 server.shutdown()
