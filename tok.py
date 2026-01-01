@@ -13,6 +13,7 @@ HELP = [
     "pairs <text>           the most frequent pairs side by side",
     "merge <text>           merge the top pair into a new token",
     "train <file> <merges>  learn up to this many merges from a file",
+    "vocab                  the tokens tok knows",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -156,6 +157,10 @@ def run(line):
         except (OSError, ValueError):
             return f"can not read the file {words[0]}"
         return train(text, count)
+    if name == "vocab":
+        first = ", ".join(f"{256 + m} {show(vocab[256 + m])}" for m in range(min(10, len(merges))))
+        learned = f"{many(len(merges), 'merge')}. The first: {first}" if merges else "no merges yet: train to learn some"
+        return f"{many(len(vocab), 'token')}: 256 bytes and {learned}"
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
