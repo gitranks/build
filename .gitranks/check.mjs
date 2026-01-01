@@ -74,6 +74,7 @@ main.push(["bytes-back-to-text", [`decode ${[...Buffer.from(u)].join(" ")}`, `de
 main.push(["count-the-pairs", [`pairs ${w} ${w}`, `pairs ${pick(["abab", "xyxyx", "lala"])}`, "pairs a"]]);
 main.push(["break-ties-by-a-rule", [`pairs ${pick(["dcba", "zyxw", "onml"])}`, `pairs ${pick(["the cat", "a rat", "big ox"])}`, "pairs baba"]]);
 main.push(["merge-the-top-pair", [`merge ${w} ${w}`, `merge ${pick(["aaaa", "abab", "lalala"])}`, "merge abc"]]);
+main.push(["train-on-a-file", ["train", `train ${pick(["notes", "story", "book"])}.txt`, "train text.txt"]]);
 session(main);
 
 // What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the

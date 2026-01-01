@@ -1,5 +1,6 @@
 // tok: a tokenizer that learns its pieces of text by byte pair encoding, written from nothing, with no library.
 // You train it on a text, then encode turns any text into token ids. Start it with: node tok.ts
+import { readFileSync } from "node:fs";
 
 // The commands tok knows, as help shows them.
 const HELP = [
@@ -7,12 +8,14 @@ const HELP = [
   "decode <ids>           token ids back to text",
   "pairs <text>           the most frequent pairs side by side",
   "merge <text>           merge the top pair into a new token",
+  "train <file>           learn one merge from a file",
   "help                   this list",
   "exit                   stop tok",
 ];
 
 // The tokens tok knows, by id: the bytes of each. Ids 0 to 255 are the 256 bytes.
 let vocab: number[][] = Array.from({ length: 256 }, (_, id) => [id]);
+let merges: number[][] = []; // the merges learned, in order: merge 0 made token 256, merge 1 made 257, and so on
 
 // "1 token", "2 tokens": a count and its word.
 const many = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -68,6 +71,22 @@ function merge(ids: number[], [a, b]: number[], id: number): number[] {
   }
   return out;
 }
+// How many tokens the words make in all.
+const tokens = (words: [number[], number][]) => words.reduce((sum, [ids, n]) => sum + ids.length * n, 0);
+
+// Learn one merge: count the pairs, and make the top one a new token.
+function train(text: string): string {
+  merges = [];
+  vocab = vocab.slice(0, 256);
+  const words = wordsOf(text);
+  const before = tokens(words);
+  const [a, b, n] = ranked(countPairs(words))[0] ?? [0, 0, 0];
+  if (n < 2) return "nothing learned: no pair comes twice";
+  merges.push([a, b]);
+  vocab.push([...vocab[a], ...vocab[b]]);
+  for (const word of words) word[0] = merge(word[0], [a, b], 256);
+  return `learned 1 merge, ${before} tokens became ${tokens(words)}: 256 ${show(vocab[256])} = ${show(vocab[a])} + ${show(vocab[b])}, seen ${n} times`;
+}
 
 // Text to token ids.
 const encode = (text: string) => toBytes(text);
@@ -99,6 +118,15 @@ function run(line: string): string {
     if (n < 2) return "usage: merge <text>, a text where a pair comes twice";
     const ids = merge(toBytes(rest), [a, b], 256);
     return `${show([a])} + ${show([b])} = 256, seen ${n} times: ${ids.join(" ")} | ${ids.map((id) => show(id === 256 ? [a, b] : [id])).join("")}`;
+  }
+  const words = rest.split(" ").filter((word) => word);
+  if (name === "train") {
+    if (words.length !== 1) return "usage: train <file>";
+    try {
+      return train(readFileSync(words[0], "utf8"));
+    } catch {
+      return `can not read the file ${words[0]}`;
+    }
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
