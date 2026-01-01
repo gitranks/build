@@ -78,6 +78,7 @@ groups.push(["group-with-parentheses", [`tree (${g})+`, `find (${g})+ x${g}${g}$
 const [p, q] = pick([["cat", "dog"], ["red", "blue"], ["tea", "milk"]]);
 groups.push(["one-or-the-other", [`tree ${p}|${q}`, `find ${p}|${q} hot${q}`, `find gr(a|e)y ${pick(["grey", "gray"])}`, `tree ${a}|${b}*c`, `find (${a}|${a}${b})c ${a}${b}c`]]);
 groups.push(["a-class-of-characters", [`find [aeiou]+ ${pick(["queue", "rhythm and blues", "beautiful"])}`, `find [^aeiou]+ ${pick(["strengths", "ouch", "aerial"])}`, `tree [${p}]`, `tree [^${a}${b}]x`, `tree [${a}${b}`]]);
+groups.push(["ranges-in-a-class", [`find [0-9]+ ${w}${pick(["123", "2026", "7"])}`, `find [a-c]+ xx${pick(["abc", "cab", "bad"])}`, `tree [a-cx-z]`, `tree [${pick(["z-a", "9-0", "b-a"])}]`, "find [-a]+ x-a-"]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);

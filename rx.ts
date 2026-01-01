@@ -79,7 +79,7 @@ function parseAtom(): Node {
   return { t: "char", c };
 }
 
-// [abc] and [^abc]: one character that is, or with ^ is not, in the class.
+// [abc], [a-z0-9], [^ab]: one character that is, or with ^ is not, in the class.
 type Piece = Extract<Node, { t: "char" }>;
 const item = (): Piece => ({ t: "char", c: pat[at++] });
 function parseClass(): Node {
@@ -90,7 +90,9 @@ function parseClass(): Node {
   while (pat[at] !== "]") {
     if (at >= pat.length) throw new PatternError(`missing ] at ${from}`);
     const lo = item();
-    ranges.push([lo.c, lo.c]);
+    const hi = pat[at] === "-" && at + 1 < pat.length && pat[at + 1] !== "]" ? (at++, item()) : lo;
+    if (hi.t !== "char" || cp(hi.c) < cp(lo.c)) throw new PatternError(`bad range at ${at - 1}`);
+    ranges.push([lo.c, hi.c]);
   }
   at++;
   return { t: "class", ranges, not };
