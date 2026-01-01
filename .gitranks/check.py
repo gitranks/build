@@ -108,6 +108,8 @@ groups.append(("while-loops", [f"run i = 0; while i < {top} {{ i = i + 1; i }}",
 groups.append(("call-and-return", [f"asm jump 7; push {a}; ret; call 3; print", f"asm jump 7; push {a}; ret; call 3; call 3; add; print", f"asm ret; push {a}; print", "asm call 0"]))
 f = pick(["seven", "answer", "get_it"])
 groups.append(("compile-functions", [f"run fn {f}() {{ return {a} }} {f}()", f"run fn {f}() {{ k = {b}; return k * 2 }} {f}() + 1", f"dis fn {f}() {{ return {x} }} {f}()", f"run fn {f}() {{ {a} }} {f}()", f"run return {a}"]))
+fib = "fn fib(n) { if n < 2 { return n } return fib(n - 1) + fib(n - 2) }"
+groups.append(("arguments-and-recursion", [f"run fn sq(n) {{ return n * n }} sq({a})", f"run {fib} fib({pick([10, 12, 15])})", f"run fn minus(a, b) {{ return a - b }} minus({a}, {b})", f"run fn one(a) {{ return a }} one({a}, {b})", "dis fn sub(a, b) { return a - b } sub(1, 2)", f"run fn deep(n) {{ return 1 + deep(n + 1) }} deep({a})"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

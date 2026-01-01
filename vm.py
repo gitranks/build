@@ -172,8 +172,17 @@ def compile(source):
             outer = names, inside  # a function inside a function works too
             names, inside = {}, True
             expect("(")
-            expect(")")
-            fns[name] = (len(p.code), 0)
+            while not accept(")"):
+                if names:
+                    expect(",")
+                param = take()
+                if not is_name(param) or param in names:
+                    raise VmError(f"expected a new name but found {param}")
+                names[param] = len(names)
+            fns[name] = (len(p.code), len(names))
+            # the arguments, last on top, off the stack into their slots
+            for slot in range(len(names) - 1, -1, -1):
+                emit(p, "store", slot)
             block()
             emit(p, "push", constant(p, 0))  # a function that ends with no return gives 0
             emit(p, "ret")
@@ -215,7 +224,14 @@ def compile(source):
             expect(")")
         elif token in fns and accept("("):
             at, params = fns[token]
-            expect(")")
+            count = 0
+            while not accept(")"):
+                if count:
+                    expect(",")
+                nested(expression)
+                count += 1
+            if count != params:
+                raise VmError(f"wrong number of arguments for {token}")
             emit(p, "call", at)
         elif token in names:
             emit(p, "load", names[token])
