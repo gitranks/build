@@ -1,5 +1,6 @@
 # my-client: an MCP client, written from nothing, with no library. It starts an MCP server as a child program
 # and talks to it in JSON-RPC, one message a line. Start it with python client.py, then type help.
+import base64
 import json
 import queue
 import re
@@ -141,12 +142,17 @@ def list_all(what):
             return items
 
 
-# A piece of content: text is printed line by line.
+# A piece of content: text is printed line by line, and anything else is named.
 def show(block):
     block = block if isinstance(block, dict) else {}
     if isinstance(block.get("text"), str):
         for line in re.split(r"\r?\n", block["text"]):
             say(line)
+    elif block.get("data"):
+        size = len(base64.b64decode(str(block["data"])))
+        say(f"[{block.get('type')} {block.get('mimeType', '?')}, {size} bytes]")
+    else:
+        say(f"[{block.get('type')} {block.get('uri', '')}]")
 
 
 def run(word, rest):
