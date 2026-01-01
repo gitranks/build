@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 const HELP = [
   "hit <key>             one request from the key: allowed or denied",
   "hits <key> <count>    many requests from the key, all at the same moment",
+  "use <algorithm>       count with another algorithm, such as use log",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "reset                 set the clock back to 0s and forget every key",
@@ -41,8 +42,26 @@ function fixed(key: string, rule: Rule): Answer {
   return [true, `${w.count} of ${rule.limit} ${where}`];
 }
 
+// Sliding window log: note when each hit came, and count the ones of the last 10s, wherever that window starts.
+const logs = new Map<string, number[]>();
+function log(key: string, rule: Rule): Answer {
+  const times = (logs.get(key) ?? []).filter((time) => time > now - rule.window);
+  logs.set(key, times);
+  const where = `in the last ${secs(rule.window)}`;
+  times.push(now);
+  if (times.length > rule.limit) return [false, `${times.length} of ${rule.limit} ${where}`];
+  return [true, `${times.length} of ${rule.limit} ${where}`];
+}
+
+// The algorithms by name, each with what it is called, and the one in use.
+const ALGORITHMS: Record<string, [string, (key: string, rule: Rule) => Answer]> = {
+  fixed: ["the fixed window", fixed],
+  log: ["the sliding window log", log],
+};
+let using = "fixed";
+
 // One hit from a key: what the limiter answers.
-const take = (key: string): Answer => fixed(key, RULE);
+const take = (key: string): Answer => ALGORITHMS[using][1](key, RULE);
 
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
@@ -62,6 +81,7 @@ function run(words: string[]): string {
   if (name === "reset") {
     now = 0;
     windows.clear();
+    logs.clear();
     return "the clock is at 0s, and every key is forgotten";
   }
   if (name === "hit") {
@@ -77,6 +97,11 @@ function run(words: string[]): string {
       if (take(word)[0]) allowed += 1;
     }
     return `${word}: ${allowed || "none"} allowed, ${count - allowed || "none"} denied`;
+  }
+  if (name === "use") {
+    if (!word || !Object.hasOwn(ALGORITHMS, word)) return `usage: use <algorithm>, one of ${Object.keys(ALGORITHMS).join(", ")}`;
+    using = word;
+    return `using ${ALGORITHMS[word][0]}`;
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
