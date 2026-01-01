@@ -39,7 +39,6 @@ const files = readdirSync(".", { recursive: true, encoding: "utf8" })
   .filter((path) => path.endsWith(".check.ts"))
   .filter((path) => !path.split("/").some((part) => part.startsWith(".") || part === "node_modules"))
   .sort();
-if (!files.length) console.log("no test files found");
 
 // Print a line under its file's path, which comes once, before the file's first line.
 let shown = "";
@@ -54,6 +53,9 @@ function why(error: unknown) {
   return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 }
 
+let passed = 0;
+let failed = 0;
+
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
   tests.length = 0;
@@ -65,6 +67,13 @@ for (const path of files) {
     } catch (error) {
       failure = why(error);
     }
+    if (failure) failed++;
+    else passed++;
     say(path, failure ? `fail ${t.name}: ${failure}` : `pass ${t.name}`);
   }
 }
+
+// The counts that are not zero, then an exit code a script or CI can read: 1 when a test failed or none ran.
+const counts = [`${passed} passed`, `${failed} failed`].filter((count) => !count.startsWith("0 "));
+console.log(counts.join(", ") || "no tests found");
+process.exit(failed || !passed ? 1 : 0);

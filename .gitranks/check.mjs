@@ -50,9 +50,9 @@ function run(about, box, words, label) {
   if (ran.status === null || ran.error?.code === "ETIMEDOUT") {
     stopped = true;
     said.push(["always", "tr did not stop, so the check stopped there"]);
-  } else if (ran.status !== 0) said.push(["always", `tr stopped with code ${ran.status}`]);
+  } else said.push([about, `exit code ${ran.status}`]);
 }
-let tail = "what-you-will-build";
+let tail = "a-summary-and-an-exit-code";
 
 const deeper = pick(["deeper", "inner", "more"]);
 put("main", "find-the-test-files", "02-find.check.ts", ['test("is found at the top", () => {});']);
@@ -76,8 +76,11 @@ put("main", "expect-a-value", "05-expect.check.ts", [
   `test("is off by one", () => expect(${a} + ${b}).toBe(${a + b + 1}));`,
   `test("shouts", () => expect("${word}".toUpperCase()).toBe("${word}"));`,
 ]);
+put("green", "a-summary-and-an-exit-code", "06-green.check.ts", ['test("passes", () => {});', 'test("passes too", () => {});']);
 
 run(tail, "main", []);
+run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");
+run("a-summary-and-an-exit-code", "green", [], "tr in a folder where every test passes:");
 fs.rmSync(folder, { recursive: true, force: true });
 
 // This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
