@@ -133,6 +133,7 @@ third = pick(["call home", "print bill", "sync notes"])
 thing = pick(["upload", "invoice", "export"])
 session("a-job-that-fails", [f"add broken {thing}", f"add {third}", "work", "work", "work", "status"])
 session("a-job-that-fails", [f"add flaky {thing}", "work", "work", "work"])
+session("a-dead-letter-list", ["dead", f"add broken {thing}", f"add {third}", "work", "work", "work", "work", "dead"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

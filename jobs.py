@@ -11,15 +11,19 @@ HELP = [
     "add <job>             add a job at the end of the queue",
     "status                list every job and where it is",
     "work [worker]         a worker takes the next job and does it",
+    "dead                  list the jobs that failed too often",
     "help                  this list",
     "exit                  stop jobs",
 ]
+
+TRIES = 3  # a job that fails this many times goes to the dead letters
 
 # A job, as the queue keeps it: a dict with
 #   id: j1, j2 and on, in the order the jobs came
 #   name: what to do, such as send email
 #   state: where it is now, such as ready or done
 #   tries: how many times a worker took it
+#   error: why it failed last
 jobs = {}  # every job by its id, the oldest first
 
 
@@ -56,13 +60,18 @@ def perform(job):
 # The worker does the job, then says how it went.
 def finish(job):
     error = perform(job)
+    job["error"] = error
     if not error:
         job["state"] = "done"
+    elif job["tries"] >= TRIES:
+        job["state"] = "dead"
     else:
         job["state"] = "ready"
     if not error:
         return "did the work, done"
-    return f"failed ({error}), try {job['tries']}: back in the queue"
+    if job["state"] == "dead":
+        return f"failed ({error}), try {job['tries']} of {TRIES}: moved to the dead letters"
+    return f"failed ({error}), try {job['tries']} of {TRIES}: back in the queue"
 
 
 # Every job, the oldest first, and where it is.
@@ -88,6 +97,9 @@ def run(words):
         worker = rest[0] if rest else "w1"
         claim(job)
         return f"{worker} took {job['id']} ({job['name']}): {finish(job)}"
+    if name == "dead":
+        dead = [f"{job['id']} {job['name']}: {job['error']}, {job['tries']} tries" for job in jobs.values() if job["state"] == "dead"]
+        return "\n".join(dead) or "no dead letters"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
