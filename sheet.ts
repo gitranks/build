@@ -72,7 +72,7 @@ function tokenize(formula: string): string[] {
 }
 
 // The parser makes a tree, with a level for each kind of operator, the loosest first.
-const LEVELS = [["+", "-"], ["*", "/"]];
+const LEVELS = [["=", "<>", "<=", ">=", "<", ">"], ["+", "-"], ["*", "/"]]; // a comparison gives 1 or 0
 // It takes the tokens from the front of the list.
 function parse(tokens: string[]): Tree {
   const expect = (symbol: string) => {
@@ -127,6 +127,8 @@ function evaluate(tree: Tree): number {
   if (kind === "name") throw new Err("#NAME");
   if (kind === "range") throw new Err("#VALUE"); // a range is for a function, such as SUM(A1:A3)
   const [x, y] = [evaluate(a), evaluate(b)];
+  const compared = { "=": x === y, "<>": x !== y, "<": x < y, ">": x > y, "<=": x <= y, ">=": x >= y }[kind as string];
+  if (compared !== undefined) return Number(compared);
   if (kind === "/" && y === 0) throw new Err("#DIV/0");
   return kind === "+" ? x + y : kind === "-" ? x - y : kind === "*" ? x * y : x / y;
 }
@@ -158,10 +160,14 @@ function area(from: string, to: string): string[] {
   return keys;
 }
 
+const FUNCTIONS = ["SUM", "MIN", "MAX", "AVERAGE", "COUNT", "IF"];
+
 // A function's number, from its arguments.
 // In a range, empty cells and texts are left out.
 function call(name: string, args: Tree[]): number {
-  if (name !== "SUM") throw new Err("#NAME");
+  if (!FUNCTIONS.includes(name)) throw new Err("#NAME");
+  if (name === "IF" && args.length !== 3) throw new Err("#VALUE");
+  if (name === "IF") return evaluate(args[0]) !== 0 ? evaluate(args[1]) : evaluate(args[2]); // only the one it picks
   const numbers: number[] = [];
   for (const arg of args) {
     if (arg[0] !== "range") numbers.push(evaluate(arg));
@@ -174,7 +180,12 @@ function call(name: string, args: Tree[]): number {
   }
   let total = 0;
   for (const n of numbers) total += n; // one at a time, from the first, in both languages
-  return total;
+  if (name === "SUM") return total;
+  if (name === "COUNT") return numbers.length;
+  if (name === "AVERAGE" && !numbers.length) throw new Err("#DIV/0");
+  if (name === "AVERAGE") return total / numbers.length;
+  if (!numbers.length) return 0;
+  return numbers.reduce((a, b) => (name === "MIN" ? Math.min(a, b) : Math.max(a, b)));
 }
 
 // The cells a tree reads, each once.
