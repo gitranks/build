@@ -88,6 +88,17 @@ async function run(to, ...words) {
 const go = (...words) => run(about, ...words);
 const quiet = (...words) => run("setup", ...words);
 const commit = async (message) => (await quiet("add", "."), quiet("commit", "-m", message));
+// A file, a branch that changes it, then main's own change.
+async function fork(file, start, name, theirs, ours) {
+  put(file, start);
+  await commit(`start ${file}`);
+  for (const words of [["branch", name], ["checkout", name]]) await quiet(...words);
+  put(file, theirs);
+  await commit(`${file} on ${name}`);
+  await quiet("checkout", "main");
+  put(file, ours);
+  await commit(`${file} on main`);
+}
 
 try {
 
@@ -123,6 +134,16 @@ try {
   await go("merge", feature);
   await go("cat-file", "-p", "HEAD");
   tell(files());
+
+  about = "mark-the-conflicts";
+  const [color, left] = [pick(["red", "green", "blue"]), pick(["left", "theirs", "other"])];
+  await fork("color.txt", ["white"], left, [color], ["black"]);
+  await go("merge", left);
+  show("color.txt");
+  await go("commit", "-m", `merge ${left}`);
+  put("color.txt", [`${color} and black`]);
+  await quiet("add", "color.txt");
+  await go("commit", "-m", `merge ${left}`);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

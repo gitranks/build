@@ -263,10 +263,15 @@ if (command === "init") {
   if (args[0] !== "-m" || !args[1]) die("usage: mygit commit -m <message>");
   const index = readIndex();
   const parent = tip(branch());
+  // A merge stopped by a conflict left MERGE_HEAD: the commit that ends it has it as second parent.
+  const merging = fs.existsSync(`${DIR}/MERGE_HEAD`) ? [fs.readFileSync(`${DIR}/MERGE_HEAD`, "utf8").trim()] : [];
+  const marked = [...index].find(([, id]) => merging.length && /^<<<<<<< /m.test(readObject(id).content.toString("utf8")));
+  if (marked) die(`${marked[0]} still has conflict markers: fix it, add it, then commit`);
   const tree = writeTree(index);
-  if (parent && readCommit(parent).tree === tree) die("nothing to commit, working tree clean");
-  const id = commitTree(tree, parent ? [parent] : [], args[1]);
+  if (parent && !merging.length && readCommit(parent).tree === tree) die("nothing to commit, working tree clean");
+  const id = commitTree(tree, parent ? [parent, ...merging] : [], args[1]);
   save(`${DIR}/refs/heads/${branch()}`, `${id}\n`);
+  fs.rmSync(`${DIR}/MERGE_HEAD`, { force: true });
   console.log(`[${branch()} ${id.slice(0, 7)}] ${args[1]}`);
 } else if (command === "log") {
   // From the newest commit back, through each one's first parent.
@@ -322,14 +327,25 @@ if (command === "init") {
     // For each file: if one side left it as the base had it, take the other side's.
     const [b, o, t] = [base, ours, theirs].map((id) => snapshot(id));
     const next = new Map<string, string>();
+    const conflicts: string[] = [];
     for (const path of [...new Set([...b.keys(), ...o.keys(), ...t.keys()])].sort()) {
       const [was, mine, other] = [b.get(path), o.get(path), t.get(path)];
       let id = was === mine ? other : mine;
-      if (mine !== other && was !== other && was !== mine) die(`both sides changed ${path}: mygit can not merge that yet`);
+      if (mine !== other && was !== other && was !== mine) {
+        const text = (blob?: string) => (blob ? readObject(blob).content.toString("utf8").replace(/([^\n])$/, "$1\n") : "");
+        id = hashObject("blob", Buffer.from(`<<<<<<< HEAD\n${text(mine)}=======\n${text(other)}>>>>>>> ${args[0]}\n`), true);
+        conflicts.push(path);
+      }
       if (id) next.set(path, id);
     }
     guard(next);
     moveTo(next);
+    if (conflicts.length) {
+      // Stop with markers in the files, and MERGE_HEAD to say what is being merged.
+      save(`${DIR}/MERGE_HEAD`, `${theirs}\n`);
+      console.log(`conflict in ${conflicts.join(", ")}: fix, add, then commit`);
+      process.exit(1);
+    }
     const id = commitTree(writeTree(next), [ours, theirs], `Merge branch '${args[0]}'`);
     save(`${DIR}/refs/heads/${branch()}`, `${id}\n`);
     console.log(`merged '${args[0]}' as ${id.slice(0, 7)}`);
