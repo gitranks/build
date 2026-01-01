@@ -31,7 +31,7 @@ type Chunk = { file: string; heading: string; text: string; hash: string; vector
 let chunks: Chunk[] = [];
 const NONE = "notes: no notes yet. Add a folder first, such as: add notes";
 const source = (c: Chunk) => (c.heading ? `${c.file} > ${c.heading}` : c.file);
-const input = (c: Chunk) => c.text; // what is embedded: the chunk's text
+const input = (c: Chunk) => `${source(c)}: ${c.text}`; // what is embedded: the chunk's text, and where it is
 const STORE = "store.json";
 // A score with 3 digits, by one rule that TypeScript and Python share.
 const fmt = (x: number) => (Math.floor(x * 1000 + 0.5) / 1000).toFixed(3);
