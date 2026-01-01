@@ -109,13 +109,16 @@ class Server:
         self.now = to
         return said
 
-    # The model starts a step. When it is free, it takes a batch of the oldest requests, and runs it to its end.
+    # The model starts a step. Before each step, the requests that wait join it while there is a free place.
     def begin(self, said):
-        if not self.batch:
-            self.batch, self.queue = self.queue[: self.size], self.queue[self.size :]
-            for r in self.batch:
-                r.state = "running"
-            said.append(f"{self.now}ms: a batch of {len(self.batch)} starts: " + ", ".join(r.id for r in self.batch))
+        joined = []
+        while len(self.batch) < self.size and self.queue:
+            r = self.queue.pop(0)
+            r.state = "running"
+            self.batch.append(r)
+            joined.append(r.id)
+        if joined:
+            said.append(f"{self.now}ms: {', '.join(joined)} {'joins' if len(joined) == 1 else 'join'}, {len(self.batch)} on the model")
         self.ends = self.now + STEP + EACH * len(self.batch)
 
     # A step ends: each request on the model gets one more token, sent to its caller at once. A request with all its
@@ -126,8 +129,6 @@ class Server:
         self.paid += len(self.batch)
         out = []
         for r in self.batch:
-            if r.state != "running":
-                continue
             r.sent += 1
             if r.first is None:
                 r.first = self.now
@@ -136,12 +137,8 @@ class Server:
                 r.done = self.now
             out.append(f"{r.id} {r.sent}/{r.tokens}" + (" done" if r.state == "done" else ""))
         self.used += len(out)
-        empty = len(self.batch) - len(out)
-        if empty:
-            out.append(f"{empty} of {len(self.batch)} places empty")
         said.append(f"{self.now}ms: " + ", ".join(out))
-        if all(r.state == "done" for r in self.batch):
-            self.batch = []
+        self.batch = [r for r in self.batch if r.state == "running"]
 
     # The numbers of a model server: how much it serves, and later how long callers wait.
     def report(self):

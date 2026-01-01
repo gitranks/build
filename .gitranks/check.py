@@ -119,6 +119,7 @@ session("a-batch-by-size", [f"send {ana} 2", f"send {bob} 1", f"send {cy} {long}
 four = [f"send {caller} 1" for caller in [cy, dan, ana, bob]]
 session("a-deadline-to-start", [f"send {ana} 1", f"tick {gap}", f"send {bob} 1", "tick " + str(pick([200, 300]))] + four + ["tick 100"])
 session("replies-of-different-lengths", [f"send {ana} 3", f"send {bob} " + str(pick([1, 2])), "tick 400", "report"])
+session("join-and-leave-at-each-step", [f"send {ana} {long}", f"send {bob} 1", f"send {cy} 1", f"send {dan} 1", f"send {cy} 2", "tick 400"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
