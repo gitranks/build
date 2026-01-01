@@ -276,15 +276,16 @@ def parse_with_stack(parser):
     stack = []  # the arrays and objects open, the innermost last
     while True:
         parser.space()
-        if parser.at() == "{":
-            raise JsonError("the stack parser reads no objects yet", parser.pos)
-        if parser.at() == "[":
-            top = Open(value=[], close="]")
+        ch = parser.at()
+        if ch in ("[", "{"):
+            top = Open(value=[], close="]") if ch == "[" else Open(value={}, close="}", key="")
             parser.pos += 1
             parser.space()
             if parser.at() != top.close:
                 stack.append(top)
                 parser.depth = len(stack)
+                if top.close == "}":
+                    top.key = parser.key(top.value)
                 continue
             parser.pos += 1
             value = top.value
@@ -298,10 +299,15 @@ def parse_with_stack(parser):
                     parser.fail("the end")
                 return value
             top = stack[-1]
-            top.value.append(value)
+            if top.close == "}":
+                top.value[top.key] = value
+            else:
+                top.value.append(value)
             parser.space()
             if parser.at() == ",":
                 parser.pos += 1
+                if top.close == "}":
+                    top.key = parser.key(top.value)
                 break
             if parser.at() != top.close:
                 parser.fail(", or " + top.close)
