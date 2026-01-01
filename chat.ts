@@ -16,12 +16,14 @@ const HELP = [
   "/reset           forget the conversation",
   "/system [text]   show or change the system prompt",
   "/model [name]    show or change the model",
+  "/usage           the tokens used so far",
   "/exit            stop the chat",
 ].join("\n");
 
 type Message = { role: string; content: string }; // who said it, and what
 // The conversation, sent whole with each new message. First the system prompt: what the model reads first.
 let messages: Message[] = [{ role: "system", content: "You are a helpful assistant. Answer in a few short sentences." }];
+const used = { prompt: 0, completion: 0 }; // the tokens the server counted, read and written
 
 // Send a request to the model server, and give back its response.
 async function post(body: object): Promise<Response> {
@@ -50,7 +52,7 @@ function failed(error: Error): string {
 // Send messages to the model, and give back its answer.
 // The answer comes in pieces as the model writes them, each printed at once.
 async function ask(sent: Message[]): Promise<string> {
-  const response = await post({ model, messages: sent, stream: true });
+  const response = await post({ model, messages: sent, stream: true, stream_options: { include_usage: true } });
   let rest = ""; // the start of a line whose end has not come yet
   let text = "";
   let done = false;
@@ -67,6 +69,11 @@ async function ask(sent: Message[]): Promise<string> {
         const words = chunk.choices?.[0]?.delta?.content ?? "";
         process.stdout.write(words);
         text += words;
+        // The last chunk has no words, only the counts.
+        if (chunk.usage) {
+          used.prompt += chunk.usage.prompt_tokens ?? 0;
+          used.completion += chunk.usage.completion_tokens ?? 0;
+        }
       }
     }
   } catch (error) {
@@ -113,6 +120,10 @@ for (let said = await line(); said !== undefined; said = await line()) {
   else if (command === "/model") {
     if (rest) model = rest;
     console.log(`chat: the model is${rest ? " now" : ""} ${model}.`);
+  }
+  else if (command === "/usage") {
+    const all = used.prompt + used.completion;
+    console.log(all ? `chat: so far ${used.prompt} tokens in and ${used.completion} out, ${all} in all.` : "chat: no tokens counted yet.");
   }
   else if (command.startsWith("/")) console.log(`chat: there is no command ${command}. Type /help for the list.`);
   else if (text) await turn(text);

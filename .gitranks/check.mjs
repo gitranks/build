@@ -176,10 +176,12 @@ answer(story, { text: `${opening} glow in the dark, one by one, until the whole 
 const cut = pick(["explain the stars", "explain the tides"]);
 answer(cut, { text: "This answer stops in the mid", cut: true });
 group("stream-the-answer", [story, cut, "are you still there?"]);
+group("count-the-tokens", ["/usage", pick(["count this", "one more"]), "/usage"]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 // One message: on Windows each refused try can take a second or two.
 const alone = [["when-it-fails", pick(["are you there?", "hello?"])]];
+alone.push(["count-the-tokens", "/usage"]);
 await session("(another chat: its server is not there, and it has no key)", alone, { args: ["--url", nowhere], key: false });
 server.closeAllConnections();
 try {
