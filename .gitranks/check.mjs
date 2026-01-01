@@ -93,6 +93,10 @@ const thing = pick(["moon", "rain", "wind"]);
 fs.appendFileSync(join(folder, `docs/${animal}.txt`), `It rests by day in a ${home}.\n`);
 write(`docs/${thing}.txt`, `The ${thing} came back at night.\n`);
 add("index-only-changes", ["index docs", `search ${home}`, `search ${thing}`, `search ${animal}`, "index docs"]);
+// shelf: docs with one file deleted.
+fs.cpSync(join(folder, "docs"), join(folder, "shelf"), { recursive: true });
+fs.rmSync(join(folder, `shelf/${pet}s.txt`));
+add("notice-deleted-files", ["index shelf", "search window", "stats"]);
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
 run();

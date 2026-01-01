@@ -89,10 +89,22 @@ function add(file: string, text: string, hash: string): void {
   index.files.set(file, { hash, length: words.length });
 }
 
+// Take a file out of every word's postings. A word no file holds goes too.
+function forget(file: string): void {
+  for (const [word, files] of index.words) if (files.delete(file) && !files.size) index.words.delete(word);
+  index.files.delete(file);
+}
+
 // Bring the index up to date: only a new or changed file is read in again.
 function update(folder: string, names: string[]): string {
   index.folder = folder;
-  const counts = { new: 0, changed: 0, unchanged: 0 };
+  const counts = { new: 0, changed: 0, unchanged: 0, removed: 0 };
+  // A file of the index not in the folder was deleted, or is of another folder.
+  for (const file of [...index.files.keys()]) {
+    if (names.includes(file)) continue;
+    forget(file);
+    counts.removed++;
+  }
   for (const file of names) {
     const text = fs.readFileSync(join(folder, file), "utf8");
     const hash = createHash("sha256").update(text).digest("hex").slice(0, 16);
@@ -100,10 +112,7 @@ function update(folder: string, names: string[]): string {
     const what = !was ? "new" : was.hash === hash ? "unchanged" : "changed";
     counts[what]++;
     if (what === "unchanged") continue;
-    if (was) {
-      // A changed file's old places go first, and a word no file holds goes too.
-      for (const [word, files] of index.words) if (files.delete(file) && !files.size) index.words.delete(word);
-    }
+    if (was) forget(file);
     add(file, text, hash);
   }
   save();
