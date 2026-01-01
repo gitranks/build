@@ -23,6 +23,7 @@ model = option("--model", "qwen2.5:3b")
 # A key for a server that wants one, from the environment. Never printed.
 KEY = os.environ.get("CHAT_API_KEY", "")
 QUICK = "--quick" in sys.argv  # waits in milliseconds, not seconds: for the check
+TIMEOUT = float(option("--timeout", "60"))  # the most seconds of silence
 
 HELP = "\n".join([
     "/help            this list",
@@ -46,7 +47,7 @@ def post(body):
         why = f"no answer from the server at {SERVER}. Is it running? README.md says how to start it."
         wait = 2 ** (tries - 1)
         try:
-            return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request)
+            return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=TIMEOUT)
         except urllib.error.HTTPError as error:
             why = problem(error.code, error.read().decode("utf-8", "replace"))
             if error.code not in (429, 500, 502, 503, 504):
@@ -54,8 +55,9 @@ def post(body):
             after = (error.headers.get("Retry-After") or "").strip()
             if after.isascii() and after.isdigit() and int(after) > 0:
                 wait = int(after)
-        except urllib.error.URLError:
-            pass
+        except urllib.error.URLError as error:
+            if isinstance(error.reason, TimeoutError):
+                raise error.reason from None
         if wait > 30:
             raise RuntimeError(f"{why}, and it asks to wait {wait} s: send your message again later.")
         if tries == 3:
@@ -76,6 +78,8 @@ def problem(status, body):
 
 
 def failed(error):
+    if isinstance(error, TimeoutError):
+        return f"no answer within {TIMEOUT:g} s, so I stopped waiting. It was not sent again: the server may still be working on it."
     return str(error)
 
 

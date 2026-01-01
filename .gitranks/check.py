@@ -77,6 +77,8 @@ class StandIn(http.server.BaseHTTPRequestHandler):
         reply = {"text": reply} if isinstance(reply, str) else reply
         if "status" in reply:
             return self.send(reply["status"], reply["text"], reply.get("headers", {}))
+        if reply.get("hang"):
+            return done.wait()  # it says nothing: the chat must stop waiting by itself
         text, finish = reply.get("text", ""), "stop"
         usage = {"prompt_tokens": sum((len(str(m.get("content"))) + 3) // 4 for m in ask["messages"]), "completion_tokens": (len(text) + 3) // 4}
         if not ask.get("stream"):
@@ -102,6 +104,8 @@ class StandIn(http.server.BaseHTTPRequestHandler):
                     time.sleep(0.01)
                 notes.append((message, f"the stand-in sent {len(pieces)} pieces. The first was on the screen before the rest was sent: {'yes' if seen else 'no'}"))
             self.wfile.write(line)
+            if reply.get("stall") and i == 1:
+                return done.wait()  # it stops half way and says nothing more
         if reply.get("cut"):
             return  # the connection closes: no reason and no [DONE]
         event({"choices": [{"delta": {}, "finish_reason": finish}]})
@@ -245,6 +249,12 @@ alone = [["when-it-fails", pick(["are you there?", "hello?"])]]
 alone[0][0] = "try-again-when-busy"
 alone.append(["count-the-tokens", "/usage"])
 session("(another chat: its server is not there, and it has no key)", alone, ["--url", nowhere], key=False)
+awake = pick(["are you awake?", "can you hear me?"])
+answer(awake, {"hang": True})
+halfway = pick(["tell me a long story", "count to a hundred"])
+answer(halfway, {"text": "Once upon a time, far away, there lived a fox.", "stall": True})
+session("(another chat, started with --timeout 0.5)", [("a-time-limit", awake), ("a-time-limit", halfway)], ["--timeout", "0.5"])
+said.append(("a-time-limit", "the stand-in got the first message " + ("once" if asked.get(awake) == 1 else f"{asked.get(awake)} times")))
 done.set()
 server.shutdown()
 shutil.rmtree(folder, ignore_errors=True)
