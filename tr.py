@@ -1,5 +1,7 @@
 # tr: a test runner, written from nothing, with no library.
 # It runs the tests of every file whose name ends in _check.py. Start it in a folder with: python tr.py
+import asyncio
+import inspect
 import json
 import os
 import sys
@@ -139,6 +141,13 @@ def why(error, path):
     return (str(error) if isinstance(error, Failure) else f"{type(error).__name__}: {error}") + where(error, path)
 
 
+# Run a test or a hook. An async one gives back a coroutine, which runs to its end on an event loop of its own.
+def call(fn):
+    result = fn()
+    if inspect.iscoroutine(result):
+        asyncio.run(result)
+
+
 passed = 0
 failed = 0
 skipped = 0
@@ -171,15 +180,15 @@ for path in files:
         try:
             for group in t["groups"]:
                 for hook in group["before"]:
-                    hook()
-            t["fn"]()
+                    call(hook)
+            call(t["fn"])
         except Exception as error:
             failure = why(error, path)
         # The after hooks run even when the test failed, the innermost group's first.
         for group in reversed(t["groups"]):
             for hook in group["after"]:
                 try:
-                    hook()
+                    call(hook)
                 except Exception as error:
                     failure = failure or why(error, path)
         if failure:

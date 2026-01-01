@@ -161,6 +161,16 @@ stone = pick(["ruby", "opal", "jade"])
 for box in ["main", "bail"]:
     put(box, "stop-at-the-first-failure", "14_bail_check.py", ['test("passes")(lambda: None)', 'test("fails")(lambda: expect(2).to_be(3))', 'test("comes after the failure")(lambda: None)'])
     put(box, "stop-at-the-first-failure", f"14_{stone}_check.py", ['test("is in a later file")(lambda: None)'])
+value, why = pick([[7, "the network is down"], [42, "timed out upstream"], [3, "no answer"]])
+put("main", "async-tests", "15_async_check.py", [
+    "import asyncio",
+    f"async def waits(): expect(await asyncio.sleep(0, {value})).to_be({value})",
+    'test("waits for a value")(waits)',
+    f"async def late(): await asyncio.sleep(0); expect({value}).to_be({value + 1})",
+    'test("fails after a wait")(late)',
+    f'async def rejects(): raise TypeError("{why}")',
+    'test("rejects")(rejects)',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

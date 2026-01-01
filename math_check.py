@@ -1,4 +1,5 @@
 # Example tests: tr finds this file because its name ends in _check.py.
+import asyncio
 
 @test("adds two numbers")
 def _():
@@ -35,3 +36,9 @@ with describe("a basket"):
 @test.skip("not written yet")
 def _():
     pass
+
+
+@test("waits for a coroutine")
+async def _():
+    answer = await asyncio.sleep(0, 42)
+    expect(answer).to_be(42)
