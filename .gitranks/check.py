@@ -1,0 +1,92 @@
+# The quiet check of a step: it sends vm commands made from the seed and prints its answers. It decides
+# nothing: GitRanks compares the print with what it expects.
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+step = sys.argv[1] if len(sys.argv) > 1 else ""
+n = 1
+for ch in sys.argv[2] if len(sys.argv) > 2 else "1":
+    n = (n * 31 + ord(ch)) % 2147483647
+
+def pick(options):
+    global n
+    n = (n * 48271) % 2147483647 or 1
+    return options[n % len(options)]
+
+said = []  # each line to print, with the step it is about, or "always"
+
+# A line with each path in it cut to its file's name: '/home/ada/vm/vm.py' gives 'vm.py'.
+def cut(line):
+    words = []
+    for word in line.split(" "):
+        last = max(word.rfind("/"), word.rfind("\\"))
+        words.append(word if last < 0 else (word[0] if word[:1] in ("'", '"', "(") else "") + word[last + 1 :])
+    return " ".join(words)
+
+# A crash's line starts with the error's name, such as RecursionError: or NameError:.
+def is_crash(line):
+    first = line.split(" ")[0].split(":")[0]
+    return first.isalpha() and first.endswith("Error")
+
+# Start vm, send it these lines, and give back what it printed. All runs together get 20 seconds at most.
+deadline = time.monotonic() + 20
+stopped = False
+
+def start(lines):
+    global stopped
+    if stopped:
+        return None
+    timeout = min(15, deadline - time.monotonic())
+    if timeout < 0.5:
+        stopped = True
+        said.append(("always", "the check ran out of time: vm took too long to answer"))
+        return None
+    sent = "".join(line + "\n" for line in lines).encode()
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    # Files, not pipes: a program vm started and left running can not keep the check waiting.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        try:
+            code = subprocess.run([sys.executable, "vm.py"], input=sent, stdout=out, stderr=err, timeout=timeout, env=env).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+        out.seek(0)
+        err.seek(0)
+        stdout, stderr = out.read().decode("utf-8", "replace"), err.read().decode("utf-8", "replace")
+    crash = [line for line in stderr.splitlines() if is_crash(line)]
+    if code is None:
+        stopped = True
+        said.append(("always", "vm did not stop when its input ended, so the check stopped there"))
+    elif crash:
+        said.append(("always", "vm crashed: " + cut(crash[-1].strip())))
+    elif code != 0:
+        said.append(("always", f"vm stopped with code {code}"))
+    return [line.rstrip() for line in stdout.splitlines() if line.strip()]
+
+# A run whose every printed line is shown as it is, after the lines it was sent.
+def alone(about, lines):
+    printed = start(lines)
+    if printed is None:
+        return
+    said.append((about, "sent: " + (" | ".join(lines) or "nothing")))
+    for line in printed[:10]:
+        said.append((about, line))
+
+alone("what-you-will-build", [])
+
+# This step's lines are printed whole, and the others folded into one line with a fingerprint. --all prints all.
+every = sys.argv[3:4] == ["--all"]
+shown = [text for about, text in said if every or about in ("always", step)]
+other = [text for about, text in said if not (every or about in ("always", step))]
+if every:
+    print("all lines, printed with --all: never send this print, send the one without --all")
+for text in shown:
+    print(text)
+if other:
+    digest = hashlib.sha256("\n".join(other).encode()).hexdigest()[:8]
+    print(f"{len(other)} more lines (earlier steps' answers and the logs), fingerprint {digest}: to see them, add --all at the end of the check command")
