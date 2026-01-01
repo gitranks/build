@@ -99,6 +99,9 @@ t = pick(["books", "songs", "cities"])
 early.append(("read-a-statement", [f"CREATE TABLE {t} (id INT, name TEXT)", pick(["CREATE TABLE t id INT", "CREATE t (id INT)"]), "CREATE TABLE t (id INT,"]))
 P = "CREATE TABLE people (id INT, name TEXT, city TEXT, age INT)"
 early.append(("create-a-table", [P, f"CREATE TABLE {t} (id INT)", "CREATE TABLE people (id INT)", "CREATE TABLE x (a INT) " + pick(["extra", ";;"])]))
+names = [pick(["Ada", "Grace", "Zoë"]), pick(["Alan", "Ken"]), pick(["Edsger", "Margaret"])]
+rows = ", ".join(f"({i + 1}, '{name}', 'Oslo', {30 + i})" for i, name in enumerate(names))
+early.append(("insert-rows", [f"INSERT INTO people VALUES {rows}", "INSERT INTO pets VALUES (1)", "INSERT INTO people VALUES (4, 'Eve')", "INSERT INTO people VALUES (5, 'Bo', 'Oslo' 30)"]))
 early.append(("read-commands", commands))  # last: its .exit stops sql
 run(early)
 shutil.rmtree(root, ignore_errors=True)

@@ -10,6 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 # What sql knows, as .help shows it.
 HELP = [
     "CREATE TABLE t (a INT, b TEXT)",
+    "INSERT INTO t VALUES (1, 'x')",
     ".tokens <statement>  .help  .exit",
 ]
 
@@ -58,6 +59,8 @@ def token(kinds, what):
     return tokens[at - 1][1]
 def name():
     return token(["word"], "a name")
+def literal():
+    return token(["number", "text"], "a value, such as 7 or 'Ada',")
 def expect(word):
     if not take(word):
         fail(f"expected {word.upper()} but found {shown(peek())}")
@@ -65,14 +68,19 @@ def done():
     take(";")
     if peek():
         fail(f"unexpected {shown(peek())} after the statement")
+def table(name):
+    return tables[name] if name in tables else fail(f"no such table: {name}")
 
 # Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
 def apply(change):
     op, name, a, b = (change + [None, None])[:4]
     if op == "create":
         if name not in tables:
-            tables[name] = {"columns": a, "types": b}
+            tables[name] = {"columns": a, "types": b, "rows": {}, "next": 1}
         return
+    t = table(name)
+    t["rows"][a] = b
+    t["next"] = max(t["next"], a + 1)
 def write(change):
     apply(change)
 def create_table():
@@ -88,6 +96,25 @@ def create_table():
         fail(f"table {n} already exists")
     write(["create", n, columns, types])
     return f"created table {n} with {count(len(columns), 'column')}"
+def insert():
+    expect("into")
+    n = name()
+    t = table(n)
+    rows = []
+    expect("values")
+    while not rows or take(","):
+        values = []
+        expect("(")
+        while not values or take(","):
+            values.append(literal())
+        expect(")")
+        if len(values) != len(t["columns"]):
+            fail(f"{n} has {count(len(t['columns']), 'column')}, but a row has {count(len(values), 'value')}")
+        rows.append(values)
+    done()
+    for values in rows:
+        write(["insert", n, t["next"], values])
+    return f"inserted {count(len(rows), 'row')}"
 
 # Run one statement, and give back the answer.
 def run(sql):
@@ -98,6 +125,8 @@ def statement():
     if take("create"):
         expect("table")
         return create_table()
+    if take("insert"):
+        return insert()
     fail(f"unknown statement {shown(peek())}")
 
 # A line that starts with a dot is a command for sql itself.
