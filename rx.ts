@@ -16,6 +16,7 @@ let text: string[] = [];
 // A pattern read into a tree: each node is one piece of the pattern.
 type Node =
   | { t: "seq"; items: Node[] }
+  | { t: "any" }
   | { t: "char"; c: string };
 
 // The parser reads the pattern one character at a time, from pat[at].
@@ -32,13 +33,33 @@ function parseSeq(): Node {
 }
 function parseAtom(): Node {
   const c = pat[at++];
+  if (c === ".") return { t: "any" };
   return { t: "char", c };
 }
 
 // The tree as one line, such as seq('a', rep(0, many, 'b')).
 function show(node: Node): string {
   if (node.t === "seq") return `seq(${node.items.map(show).join(", ")})`;
-  return `'${node.c}'`;
+  if (node.t === "char") return `'${node.c}'`;
+  return node.t;
+}
+
+// The matcher tries a node at text[i], then calls k, the rest of the match, with where the node ended. When the
+// rest fails, it comes back and tries another way, if the node has one: that is backtracking.
+function m(node: Node, i: number, k: (j: number) => boolean): boolean {
+  if (node.t === "char") return text[i] === node.c && k(i + 1);
+  if (node.t === "any") return i < text.length && k(i + 1);
+  return seq(node.items, 0, i, k);
+}
+// A sequence: the first item, then the rest of the sequence, then k.
+function seq(items: Node[], n: number, i: number, k: (j: number) => boolean): boolean {
+  return n === items.length ? k(i) : m(items[n], i, (j) => seq(items, n + 1, j, k));
+}
+
+// Match the tree at the start of the text: where it matched, or null.
+function search(tree: Node): number[] | null {
+  let end = -1;
+  return m(tree, 0, (j) => ((end = j), true)) ? [0, end] : null; // k notes where the match ended, and says yes
 }
 
 const span = ([a, b]: number[]) => `"${text.slice(a, b).join("")}" at ${a} to ${b}`;
@@ -58,9 +79,11 @@ function run(line: string): string {
   const help = HELP.find((each) => cut(each)[0] === name);
   if (!help) return `unknown command: ${name}. Type help for the list.`;
   if (!pattern) return `usage: ${help.split("  ")[0]}`;
-  if (name === "tree") return show(parse(pattern));
+  const tree = parse(pattern);
+  if (name === "tree") return show(tree);
   text = Array.from(said);
-  return said.startsWith(pattern) ? `matched ${span([0, Array.from(pattern).length])}` : "no match";
+  const found = search(tree);
+  return found ? `matched ${span(found)}` : "no match";
 }
 
 console.log("rx: ready. Type help for the commands.");

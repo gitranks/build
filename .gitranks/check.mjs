@@ -65,6 +65,8 @@ alone("read-commands", ["help", "", pick(["fly", "grep", "parse"]) + " away", "e
 const w = pick(["cat", "sun", "map"]);
 groups.push(["match-a-literal", [`match ${w} ${w}s and more`, `match ${w} the ${w}`, `match ${w}s ${w}`, "match"]]);
 groups.push(["read-the-pattern", [`tree ${w}`, `tree ${pick(["x", "7", "Q"])}`, "tree", `tree ${pick(["a b", "ab cd"])}`]]);
+const [x, y] = pick([["a", "b"], ["n", "o"], ["s", "t"]]);
+groups.push(["match-any-character", [`match ${x}.${y} ${x}${y}${y}`, `match ${x}.${y} ${x}😀${y}`, `match ... ${x}${y}`, `tree ${x}.${y}`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
