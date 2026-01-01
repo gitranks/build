@@ -254,6 +254,15 @@ try:
     for words in [[], [feature], [feature], []]:
         go("branch", *words)
     go("cat-file", "-t", feature)
+
+    about = "switch-branches"
+    go("checkout", feature)
+    put(f"{feature}.txt", [pick(["a new idea", "a rough draft", "a trip plan"])])
+    quiet("add", ".")
+    go("commit", "-m", f"start {feature}")
+    for name in ["main", feature]:
+        go("checkout", name)
+        tell(files())
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

@@ -155,6 +155,26 @@ def changes():
     return found
 
 
+# Make the folder and the index hold these files.
+def move_to(next_files):
+    index = read_index()
+    for path in index:
+        if path not in next_files and os.path.exists(path):
+            os.remove(path)
+            # A folder left empty goes too, as in git.
+            folder = os.path.dirname(path)
+            while folder and os.path.isdir(folder) and not os.listdir(folder):
+                os.rmdir(folder)
+                folder = os.path.dirname(folder)
+    for path, oid in next_files.items():
+        if index.get(path) != oid or not os.path.exists(path):
+            if "/" in path:
+                os.makedirs(path[: path.rindex("/")], exist_ok=True)
+            with open(path, "wb") as file:
+                file.write(read_object(oid)[1])
+    write_index(next_files)
+
+
 # The longest common subsequence of two lists of lines: the pairs of places that match.
 def lcs(a, b):
     size = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
@@ -268,6 +288,12 @@ elif command == "branch":
         die(f"a branch named '{name}' already exists")
     else:
         save(f"{DIR}/refs/heads/{name}", f"{resolve('HEAD')}\n")
+elif command == "checkout":
+    name = args[0] if args else ""
+    next_files = snapshot(tip(name) or die(f"no branch named '{name}'"))
+    move_to(next_files)
+    save(f"{DIR}/HEAD", f"ref: refs/heads/{name}\n")
+    print(f"switched to branch '{name}'")
 elif command:
     die(f"'{command}' is not a mygit command")
 else:
