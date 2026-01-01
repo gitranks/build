@@ -7,6 +7,7 @@ type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Data = { [key: string]: Json };
 type Value = Json | undefined; // undefined: a name the data does not have
 type Token = { kind: "text" | "var" | "tag"; text: string };
+type Expr = { path: string[] };
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
@@ -34,6 +35,12 @@ function tokenize(src: string): Token[] {
   return tokens;
 }
 
+// A name, such as user.name or items.0: words joined by dots.
+function expr(text: string): Expr {
+  if (!/^[A-Za-z_]\w*(\.\w+)*$/.test(text)) fail(`expected a name such as user.name, found "${text}"`);
+  return { path: text.split(".") };
+}
+
 function read(file: string): string {
   try {
     return readFileSync(file, "utf8");
@@ -55,9 +62,14 @@ function readData(file: string | undefined): Data {
   return data;
 }
 
-// The value of a name. Only a key the data really has, never one every object has, such as constructor.
-function get(data: Data, name: string): Value {
-  return Object.hasOwn(data, name) ? data[name] : undefined;
+// Follow a name through the data: user.name, or items.0 for a list's first item. Only keys the data really has.
+function get(data: Value, path: string[]): Value {
+  for (const key of path) {
+    if (Array.isArray(data) && /^[0-9]+$/.test(key)) data = data[Number(key)];
+    else if (data && typeof data === "object" && !Array.isArray(data) && Object.hasOwn(data, key)) data = data[key];
+    else return undefined;
+  }
+  return data;
 }
 
 // One rule for numbers in both languages: two decimals at most, no zeros at the end.
@@ -83,7 +95,10 @@ function render(nodes: Token[], data: Data): string {
   for (const n of nodes) {
     if (n.kind === "text") out += n.text;
     else if (n.kind === "tag") fail(`unknown tag: ${n.text}`);
-    else out += show(get(data, n.text));
+    else {
+      const e = expr(n.text);
+      out += show(get(data, e.path));
+    }
   }
   return out;
 }

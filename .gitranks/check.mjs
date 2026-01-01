@@ -88,6 +88,10 @@ add("fill-in-a-name", lenient(["render hello.html d.json", "render hello.html", 
 page("values.html", "{{ price }} | {{ half }} | {{ whole }} | {{ n }} | {{ yes }} | {{ no }} | [{{ none }}] | {{ mixed }} | {{ obj }}\n");
 page("huge.html", "{{ huge }}\n");
 add("print-every-value", ["render values.html d.json", "render huge.html d.json"]);
+page("dots.html", "{{ user.name }} of {{ user.address.city }} likes {{ tags.0 }} and {{ tags.2 }}.\n");
+page("nodots.html", "[{{ user.nope.x }}] [{{ tags.9 }}] [{{ tags.length }}] [{{ user.constructor }}] [{{ name.0 }}]\n");
+page("badname.html", `{{ ${pick(["user..name", "1st", "user.", ""])} }}\n`);
+add("follow-dotted-names", lenient(["render dots.html d.json", "render nodots.html d.json", "render badname.html d.json"]));
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
