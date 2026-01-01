@@ -16,6 +16,7 @@ const HELP = [
   "count <text>           characters, bytes and tokens",
   "compare <text>         the tokens with fewer merges",
   "race <file> <merges>   train and encode both ways, and count the work",
+  "heap <numbers>         push numbers on a heap, then pop them",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -159,6 +160,26 @@ function train(text: string, count: number, fast = true): string {
   return `learned ${many(merges.length, "merge")}${early}, ${before} tokens became ${tokens(words)}. The last: ${last}. Work: ${work}`;
 }
 
+// A heap: a list kept so that its best entry is always first. Push and pop each move one entry along a single
+// path, about log2 of the size long. Best is the largest count; on a tie, the smaller first id, then second.
+const better = (x: number[], y: number[]) => x[0] > y[0] || (x[0] === y[0] && (x[1] < y[1] || (x[1] === y[1] && x[2] < y[2])));
+function push(heap: number[][], entry: number[]) {
+  for (let i = heap.push(entry) - 1; i > 0 && better(heap[i], heap[(i - 1) >> 1]); i = (i - 1) >> 1)
+    [heap[i], heap[(i - 1) >> 1]] = [heap[(i - 1) >> 1], heap[i]];
+}
+function pop(heap: number[][]): number[] {
+  const best = heap[0];
+  const last = heap.pop()!;
+  if (heap.length) heap[0] = last;
+  for (let i = 0; ; ) {
+    let next = i;
+    for (const child of [2 * i + 1, 2 * i + 2]) if (child < heap.length && better(heap[child], heap[next])) next = child;
+    if (next === i) return best;
+    [heap[i], heap[next]] = [heap[next], heap[i]];
+    i = next;
+  }
+}
+
 // One word to ids: each merge in the order learned. upTo uses only the first merges.
 function encodeWord(word: number[], upTo = merges.length): number[] {
   let ids = word;
@@ -282,6 +303,13 @@ function run(line: string): string {
     // Every first part of the list of merges is a smaller tokenizer of its own.
     const sizes = [...new Set([0, 10, 50, 100, 200, 500, merges.length].filter((m) => m <= merges.length))];
     return sizes.map((m) => `${256 + m} ids: ${many(encode(rest, m).length, "token")}`).join(", ");
+  }
+  if (name === "heap") {
+    const numbers = readIds(rest);
+    if (!numbers || numbers.some((n) => n > 999999)) return "usage: heap <numbers>, each from 0 to 999999";
+    const heap: number[][] = [];
+    for (const n of numbers) push(heap, [n, 0, 0]);
+    return numbers.map(() => pop(heap)[0]).join(" ");
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
