@@ -102,6 +102,9 @@ soon = pick(["0.2", "0.5", "1"])
 groups.append(("hit-many-at-once", ["reset", f"wait {late}", f"hits {k5} 5", f"wait {soon}", f"hits {k5} 5", f"hits {k5} 3", f"hits {k5} " + pick(["0", "lots", "1001"]), f"hits {k5}"]))
 k6 = pick(["fay", "finn", "gus"])
 groups.append(("a-sliding-log", ["reset", "use log", "use " + pick(["tree", "slow", "LOG"]), f"wait {late}", f"hits {k6} 5", f"wait {soon}", f"hits {k6} 5", f"hit {k6}"]))
+k7 = pick(["hal", "hope", "ida"])
+loop = {"loop": [f"hit {k7}", "wait " + pick(["1", "1.5"])], "times": 12}
+groups.append(("denied-spends-nothing", ["reset", "use log", loop, f"hit {k7}", "use fixed", f"hits {k7}2 7", f"hit {k7}2"]))
 
 # One run for every group, then each command beside its answer.
 sent = [line for _, items in groups for item in items for line in ([item] if isinstance(item, str) else item["loop"] * item["times"])]
