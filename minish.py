@@ -16,9 +16,9 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
-# Read a command's words from the line. A space ends a word, and \ keeps the next sign as it is.
+# Read a command's words from the line. A space ends a word; quotes and \ keep what they hold as it is.
 def read(line, i=0):
-    words, word, has = [], "", False
+    words, word, has, quote = [], "", False, ""
     def add(text):
         nonlocal word, has
         word += text
@@ -31,14 +31,22 @@ def read(line, i=0):
         word, has = "", False
     while i < len(line):
         c = line[i]
-        if c == "\\":
+        if c == quote:
+            quote = ""
+        elif quote == "'":
+            add(c)
+        elif c == "\\":
             i += 1
             add(line[i : i + 1] or "\\")
+        elif c == "'":
+            quote, has = c, True
         elif c in " \t":
             end()
         else:
             add(c)
         i += 1
+    if quote:
+        raise ValueError("a quote is not closed")
     end()
     return words
 
@@ -59,7 +67,11 @@ BUILTINS = {"echo": echo, "exit": exit_}
 # Read the line's words, then run the command the first word names.
 def run_line(line):
     global status
-    words = read(line)
+    try:
+        words = read(line)
+    except ValueError as error:
+        status = fail(str(error), 2)
+        return
     if not words:
         return
     if words[0] in BUILTINS:

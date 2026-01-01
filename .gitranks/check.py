@@ -67,6 +67,10 @@ line("escape-a-character", f"echo {w}\\ \\ \\ {w2}")
 sum_ = pick(["2\\*3", "a\\?b"])
 line("escape-a-character", f"echo back\\\\slash it\\'s {sum_}")
 line("escape-a-character", "echo end\\")
+line("single-quotes", f"echo '{w}    {w2}'")
+line("single-quotes", "echo 'a\\b' '' c")
+line("single-quotes", f"echo '{pick(['don', 'can', 'won'])}'\\''t'")
+line("single-quotes", f"echo '{pick(['not closed', 'half'])}")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
