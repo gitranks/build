@@ -140,6 +140,23 @@ function changes(): [string, string][] {
   return found;
 }
 
+const lines = (data: Buffer) => (data.length ? data.toString("utf8").replace(/\n$/, "").split("\n") : []);
+
+// The longest common subsequence of two lists of lines: the pairs of places that match.
+function lcs(a: string[], b: string[]): [number, number][] {
+  const len = [...a, ""].map(() => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) len[i][j] = a[i] === b[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
+  }
+  const pairs: [number, number][] = [];
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    if (a[i] === b[j]) pairs.push([i++, j++]);
+    else if (len[i + 1][j] >= len[i][j + 1]) i++;
+    else j++;
+  }
+  return pairs;
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -197,5 +214,18 @@ if (command === "init") {
 } else if (command === "status") {
   const found = changes();
   console.log(found.length ? found.map(([code, path]) => `${code} ${path}`).join("\n") : "nothing to commit, working tree clean");
+} else if (command === "diff") {
+  for (const [path, id] of readIndex()) {
+    const now = fs.existsSync(path) ? fs.readFileSync(path) : Buffer.alloc(0);
+    if (hashObject("blob", now, false) === id) continue;
+    const [a, b] = [lines(readObject(id).content), lines(now)];
+    console.log(`--- a/${path}\n+++ b/${path}`);
+    let [i, j] = [0, 0];
+    for (const [x, y] of [...lcs(a, b), [a.length, b.length]]) {
+      while (i < x) console.log(`-${a[i++]}`);
+      while (j < y) console.log(`+${b[j++]}`);
+      if (i < a.length) console.log(` ${a[i++]}`), j++;
+    }
+  }
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");

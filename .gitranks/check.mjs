@@ -171,6 +171,11 @@ try {
 
   about = "staged-or-not";
   for (const words of [["add", `${word}.txt`], ["status"], ["add", "."], ["commit", "-m", "tidy up"], ["status"]]) await go(...words);
+
+  about = "diff-the-lines";
+  put(`${word}.txt`, [first, pick(["NOW: call the bank", "LATER: wash the car"]), third, pick(["walk the dog", "plan a trip"])]);
+  await go("diff");
+  await commit("more to do");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
