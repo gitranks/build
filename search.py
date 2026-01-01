@@ -60,6 +60,21 @@ def add(file, text):
     index["files"][file] = {"length": len(words)}
 
 
+# How well a file matches a query.
+rank = "tf"
+
+
+def score(file, words):
+    total = 0
+    for word in words:
+        files = index["words"].get(word, {})
+        tf = len(files.get(file, []))
+        if not tf:
+            continue
+        total += tf
+    return total
+
+
 # The terms of a group of the query: a file must hold every one.
 def terms_of(group):
     return [word for word, _ in tokens(group)]
@@ -90,13 +105,18 @@ def run(name, rest):
         groups = [terms for terms in map(terms_of, re.split(r"\s+OR\s+", rest)) if terms]
         if not groups:
             return "usage: search <words>"
+        words = list(dict.fromkeys(word for terms in groups for word in terms))
         found = set()
         for terms in groups:
             each = [holders(term) for term in terms]
             found |= set.intersection(*each)
         if not found:
             return f"no file holds {rest}"
-        return f"{count(len(found), 'file')}: {', '.join(sorted(found))}"
+        ranked = sorted(((score(file, words), file) for file in found), key=lambda pair: (-pair[0], pair[1]))
+        lines = [f"{i + 1}. {file} {value:.3f}" for i, (value, file) in enumerate(ranked[:5])]
+        if len(ranked) > 5:
+            lines.append(f"and {count(len(ranked) - 5, 'more file')}")
+        return "\n".join([f"{count(len(found), 'file')}, ranked by {rank}:", *lines])
     if name == "words":
         words = [word for word, _ in tokens(rest)]
         return f"{count(len(words), 'word')}: {' '.join(words)}" if words else "no words in that text"
