@@ -7,6 +7,7 @@ const HELP = [
   "match <pattern> <text>   match the pattern at the start of the text",
   "find <pattern> <text>    find the first match anywhere in the text",
   "steps <pattern> <text>   find, and count the steps it took",
+  "groups <pattern> <text>  find, and show what each group matched",
   "tree <pattern>           show the tree the pattern is read into",
   "help                     this list",
   "exit                     stop rx",
@@ -138,6 +139,7 @@ function show(node: Node): string {
 // The matcher tries a node at text[i], then calls k, the rest of the match, with where the node ended. When the
 // rest fails, it comes back and tries another way, if the node has one: that is backtracking.
 let steps = 0;
+let spans: number[][] = []; // where each group matched, [-1, -1] when it did not
 function m(node: Node, i: number, k: (j: number) => boolean): boolean {
   steps++;
   if (node.t === "char") return text[i] === node.c && k(i + 1);
@@ -145,7 +147,15 @@ function m(node: Node, i: number, k: (j: number) => boolean): boolean {
   if (node.t === "start") return i === 0 && k(i);
   if (node.t === "end") return i === text.length && k(i);
   if (node.t === "rep") return rep(node, 0, i, k);
-  if (node.t === "group") return m(node.x, i, k);
+  if (node.t === "group") {
+    return m(node.x, i, (j) => {
+      const old = spans[node.n];
+      spans[node.n] = [i, j]; // the group matched from i to j, unless the rest fails
+      if (k(j)) return true;
+      spans[node.n] = old;
+      return false;
+    });
+  }
   if (node.t === "alt") return node.options.some((x) => m(x, i, k));
   if (node.t === "class") {
     const c = cp(text[i] ?? "");
@@ -166,16 +176,20 @@ function rep(node: Node & { t: "rep" }, count: number, i: number, k: (j: number)
 }
 
 // Try the tree at each start in turn: the first start where it matches wins. match tries only the start of the text.
-function search(tree: Node, anywhere: boolean): number[] | null {
+function search(tree: Node, anywhere: boolean): number[][] | null {
   steps = 0;
   for (let start = 0; start <= (anywhere ? text.length : 0); start++) {
+    spans = Array.from({ length: groupCount + 1 }, () => [-1, -1]);
     let end = -1;
-    if (m(tree, start, (j) => ((end = j), true))) return [start, end];
+    if (m(tree, start, (j) => ((end = j), true))) {
+      spans[0] = [start, end];
+      return spans;
+    }
   }
   return null;
 }
 
-const span = ([a, b]: number[]) => `"${text.slice(a, b).join("")}" at ${a} to ${b}`;
+const span = ([a, b]: number[]) => (a < 0 ? "none" : `"${text.slice(a, b).join("")}" at ${a} to ${b}`);
 
 // Split off the first word: "find a+ x y" gives "find" and "a+ x y".
 function cut(line: string): [string, string] {
@@ -197,8 +211,10 @@ function run(line: string): string {
     if (name === "tree") return show(tree);
     text = Array.from(said);
     const found = search(tree, name !== "match");
-    if (name === "steps") return `${found ? `matched ${span(found)}` : "no match"} after ${steps} steps`;
-    return found ? `matched ${span(found)}` : "no match";
+    if (name === "steps") return `${found ? `matched ${span(found[0])}` : "no match"} after ${steps} steps`;
+    if (!found) return "no match";
+    if (name === "groups") return found.map((s, n) => `${n} ${span(s)}`).join(", ");
+    return `matched ${span(found[0])}`;
   } catch (error) {
     if (error instanceof PatternError) return `error: ${error.message}`;
     throw error;
