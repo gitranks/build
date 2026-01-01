@@ -33,6 +33,7 @@ HELP = "\n".join([
     "/usage           the tokens used so far",
     "/set name value  send a setting, such as /set temperature 0.2",
     "/budget [n]      show or change the most tokens of history sent",
+    "/save file       save the conversation",
     "/exit            stop the chat",
 ])
 # The conversation, sent whole with each new message. First the system prompt: what the model reads first.
@@ -167,6 +168,17 @@ def setting(given):
     return f"{name} is now {json.dumps(settings[name], separators=(',', ':'), ensure_ascii=False)}, sent with each request."
 
 
+def save(file):
+    if not file:
+        return "give a file name, such as /save chat.json"
+    try:
+        with open(file, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"model": model, "messages": messages}, indent=2, ensure_ascii=False) + "\n")
+    except OSError:
+        return f"could not write {file}."
+    return f"saved to {file}, messages: {len(messages)}."
+
+
 def line():
     print("you> ", end="", flush=True)
     return sys.stdin.readline() or None
@@ -207,6 +219,8 @@ while (said := line()) is not None:
         elif rest:
             print("chat: give the budget as a whole number of tokens, such as /budget 2000")
         print(f"chat: the history sent is kept under {budget} tokens.")
+    elif command == "/save":
+        print("chat: " + save(rest))
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:

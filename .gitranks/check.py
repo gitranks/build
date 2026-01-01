@@ -260,8 +260,18 @@ talk = [f"the {nth} thing I want to say" for nth in ("first", "second", "third")
 for line in talk:
     answer(line, lambda ask, headers: f"I got messages: {len(ask['messages'])}. The first is from {ask['messages'][0]['role']}.")
 group("trim-the-history", ["/budget", f"/budget {pick([40, 45])}", *talk, "/budget 3000"])
+colour = pick(["red", "green", "blue"])
+file = pick(["chat.json", "talk.json", "saved.json"])
+answer(f"my favourite colour is {colour}", "I will remember that.")
+group("save-the-conversation", [f"my favourite colour is {colour}", f"/save {file}", "/save no/such/folder/chat.json"])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
+try:
+    with open(os.path.join(folder, file), encoding="utf-8") as f:
+        saved = json.load(f)
+    said.append(("save-the-conversation", f"{file} on disk: model {saved['model']}; messages from " + ", ".join(m["role"] for m in saved["messages"])))
+except (OSError, ValueError, KeyError, TypeError):
+    said.append(("save-the-conversation", f"{file} is not on disk as JSON"))
 # One message: on Windows each refused try can take a second or two.
 alone = [["when-it-fails", pick(["are you there?", "hello?"])]]
 alone[0][0] = "try-again-when-busy"
