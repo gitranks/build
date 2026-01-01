@@ -93,6 +93,8 @@ const works = [...before, "", ""].map(() => "work");
 session("back-off-with-jitter", [...before.map((job) => `add ${job}`), `add flaky ${thing}`, `add broken ${third}`, ...works, "tick 40", "work", "work"]);
 const worker = pick(["w2", "w4", "w8"]);
 session("a-worker-dies", [`add ${first}`, `add ${second}`, `crash ${worker}`, "work", "status", "tick 60", "work"]);
+const early = pick([20, 25]);
+session("a-visibility-timeout", [`add ${first}`, `crash ${worker}`, `tick ${early}`, "status", `tick ${30 - early}`, "crash", "tick 30", "crash", "tick 30"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.

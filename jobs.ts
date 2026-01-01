@@ -16,6 +16,7 @@ const HELP = [
 ];
 
 const TRIES = 3; // a job that fails this many times goes to the dead letters
+const LEASE = 30; // the seconds a worker has to say how it went before its job comes back
 
 // A job, as the queue keeps it.
 type Job = {
@@ -25,6 +26,7 @@ type Job = {
   tries: number; // how many times a worker took it
   at: number; // the time from which it may run
   worker?: string; // the worker that took it last
+  until?: number; // the time by which that worker must say how it went
   error?: string; // why it failed last
 };
 const jobs = new Map<string, Job>(); // every job by its id, the oldest first
@@ -47,7 +49,7 @@ function look(): Job | undefined {
 
 // A worker claims a job: it is running from now on.
 function claim(job: Job, worker: string): void {
-  Object.assign(job, { state: "running", worker, tries: job.tries + 1 });
+  Object.assign(job, { state: "running", worker, until: now + LEASE, tries: job.tries + 1 });
 }
 
 // What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
@@ -89,9 +91,18 @@ function finish(job: Job, dies: boolean): string {
 }
 
 // The clock moves on.
+// A job whose worker said nothing for the whole lease comes back, for another worker, unless that was its
+// last try: a job that kills every worker that takes it goes to the dead letters.
 function tick(seconds: number): string {
   now += seconds;
-  return `time ${now}s`;
+  const said = [`time ${now}s`];
+  for (const job of jobs.values()) {
+    if (job.state !== "running" || (job.until ?? 0) > now) continue;
+    const last = job.tries >= TRIES;
+    Object.assign(job, { state: last ? "dead" : "ready", error: `${job.worker} said nothing for ${LEASE}s` });
+    said.push(`${job.id} ${last ? "moved to the dead letters" : "came back"}: ${job.error}`);
+  }
+  return said.join("\n");
 }
 
 // Every job, the oldest first, and where it is.
@@ -100,7 +111,7 @@ function status(): string {
   for (const job of jobs.values()) {
     let state = job.state;
     if (state === "ready" && job.at > now) state = `waits until ${job.at}s`;
-    else if (state === "running") state = `running on ${job.worker}`;
+    else if (state === "running") state = `running on ${job.worker} until ${job.until}s`;
     said.push(`${job.id} ${state}: ${job.name}`);
   }
   return said.length > 1 ? said.join("\n") : `time ${now}s, no jobs yet`;
