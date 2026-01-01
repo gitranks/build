@@ -16,6 +16,7 @@ const HELP = [
   "race                  two workers take a job at the same time",
   "every <seconds> <job> add the job again and again, every so many seconds",
   "schedules             list the schedules and when each one runs next",
+  "stop <schedule>       stop a schedule, such as s1",
   "help                  this list",
   "exit                  stop jobs",
 ];
@@ -46,6 +47,7 @@ type Schedule = {
   every: number; // the seconds between two runs
   next: number; // the time of its next run
   last?: string; // the id of the job it added last
+  stopped?: boolean; // a stopped schedule adds nothing more
 };
 const schedules = new Map<string, Schedule>(); // every schedule by its id
 let now = 0; // the clock, in seconds. It moves only when you tick, never by itself.
@@ -202,7 +204,7 @@ function tick(seconds: number): string {
 function due(): string[] {
   const said: string[] = [];
   for (const each of schedules.values()) {
-    if (each.next > now) continue;
+    if (each.stopped || each.next > now) continue;
     // The runs missed while the clock jumped are skipped: only the latest one that was due is added.
     const missed = Math.floor((now - each.next) / each.every);
     each.next += missed * each.every;
@@ -263,8 +265,15 @@ function run(words: string[]): string {
     return `${each.id}: ${each.name}, every ${seconds}s, first at ${each.next}s`;
   }
   if (name === "schedules") {
-    const said = [...schedules.values()].map((each) => `${each.id} every ${each.every}s, next at ${each.next}s: ${each.name}`);
+    const said = [...schedules.values()].map((each) => `${each.id} ${each.stopped ? "stopped" : `every ${each.every}s, next at ${each.next}s`}: ${each.name}`);
     return said.join("\n") || "no schedules";
+  }
+  if (name === "stop") {
+    const each = schedules.get(rest[0] ?? "");
+    if (!each) return "usage: stop <schedule>, such as stop s1";
+    if (each.stopped) return `${each.id} is stopped already`;
+    each.stopped = true;
+    return `stopped ${each.id}: ${each.name}`;
   }
   if (name === "urgent") return text ? add(text, 0, true) : "usage: urgent <job>";
   if (name === "race") return race();
