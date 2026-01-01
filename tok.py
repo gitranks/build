@@ -11,6 +11,7 @@ HELP = [
     "encode <text>          text to token ids, and each token's bytes",
     "decode <ids>           token ids back to text",
     "pairs <text>           the most frequent pairs side by side",
+    "merge <text>           merge the top pair into a new token",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -68,6 +69,18 @@ def ranked(counts):
     # On a tie, the pair with the smaller first id comes first, then the smaller second id: never the order counted.
     return sorted(((a, b, n) for (a, b), n in counts.items()), key=lambda p: (-p[2], p[0], p[1]))
 
+# The ids with each pair a, b side by side, from the left, made into the one id new.
+def merge(ids, pair, new):
+    out, i = [], 0
+    while i < len(ids):
+        if ids[i] == pair[0] and i + 1 < len(ids) and ids[i + 1] == pair[1]:
+            out.append(new)
+            i += 2
+        else:
+            out.append(ids[i])
+            i += 1
+    return out
+
 # Text to token ids.
 def encode(text):
     return to_bytes(text)
@@ -96,6 +109,13 @@ def run(line):
         if not top:
             return "usage: pairs <text>, a text of 2 bytes at least"
         return ", ".join(f"{show([a])}{show([b])} {n}" for a, b, n in top[:5])
+    if name == "merge":
+        a, b, n = (ranked(count_pairs(words_of(rest))) or [(0, 0, 0)])[0]
+        if n < 2:
+            return "usage: merge <text>, a text where a pair comes twice"
+        ids = merge(to_bytes(rest), (a, b), 256)
+        pieces = "".join(show([a, b] if token == 256 else [token]) for token in ids)
+        return f"{show([a])} + {show([b])} = 256, seen {n} times: {' '.join(map(str, ids))} | {pieces}"
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
