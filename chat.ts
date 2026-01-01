@@ -23,7 +23,25 @@ let messages: Message[] = [{ role: "system", content: "You are a helpful assista
 // Send a request to the model server, and give back its response.
 async function post(body: object): Promise<Response> {
   const headers = { "Content-Type": "application/json" };
-  return await fetch(`${SERVER}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
+  const response = await fetch(`${SERVER}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
+  if (!response.ok) throw new Error(await problem(response));
+  return response;
+}
+
+// What the server said: its JSON error's message, or its text's first line.
+async function problem(response: Response): Promise<string> {
+  const body = await response.text();
+  let why = body.trim().split("\n")[0].slice(0, 100);
+  try {
+    const error = JSON.parse(body).error;
+    why = typeof error === "string" ? error : error.message;
+  } catch {}
+  return `the server answered ${response.status}: ${why || "no reason given"}`;
+}
+
+function failed(error: Error): string {
+  if (error.message === "fetch failed") return `no answer from the server at ${SERVER}. Is it running? README.md says how to start it.`;
+  return error.message;
 }
 
 // Send messages to the model, and give back its answer.
@@ -35,9 +53,13 @@ async function ask(sent: Message[]): Promise<string> {
 
 async function turn(text: string): Promise<void> {
   messages.push({ role: "user", content: text });
-  const answer = await ask(messages);
-  messages.push({ role: "assistant", content: answer });
-  console.log(answer);
+  try {
+    messages.push({ role: "assistant", content: await ask(messages) });
+    console.log(messages.at(-1)?.content);
+  } catch (error) {
+    messages.pop(); // no answer, so your message leaves the conversation
+    console.log(`chat: ${failed(error as Error)}`);
+  }
 }
 
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
