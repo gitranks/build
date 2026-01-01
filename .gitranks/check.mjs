@@ -1,0 +1,69 @@
+// The quiet check: it writes test files made from the seed into folders of its own, runs tr on them and prints what
+// tr said. It decides nothing: GitRanks compares.
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+
+const step = process.argv[2] ?? "";
+let n = 1;
+for (const ch of process.argv[3] ?? "1") n = (n * 31 + ch.charCodeAt(0)) % 2147483647;
+const pick = (list) => list[(n = (n * 48271) % 2147483647 || 1) % list.length];
+const said = []; // each line to print, with the step it is about, or "always"
+const TR = resolve("tr.ts");
+const folder = fs.mkdtempSync(join(tmpdir(), "tr-check-"));
+const cut = (line) => line.replace(/(['"])[^'"]*[\\/]([^\\/'"]*)\1/g, "$1$2$1").replace(/(?:[A-Za-z]:)?[\\/]\S*[\\/]([^\\/\s]+)/g, "$1");
+
+// A test file in one of the check's folders, written from its lines. Its path, as tr prints it, names its step.
+const owner = new Map();
+function put(box, about, path, lines) {
+  const file = join(folder, box, path);
+  fs.mkdirSync(dirname(file), { recursive: true });
+  fs.writeFileSync(file, lines.map((line) => line + "\n").join(""));
+  owner.set(path, about);
+}
+
+// Run tr once in a folder. A line under a file's path goes to that file's step, any other line to about. All runs
+// share 20 seconds, and a tr that hangs ends the check.
+const deadline = Date.now() + 20000;
+let stopped = false;
+function run(about, box, words, label) {
+  if (stopped) return;
+  const timeout = Math.min(10000, deadline - Date.now());
+  if (timeout < 500) {
+    stopped = true;
+    said.push(["always", "the check ran out of time: tr took too long"]);
+    return;
+  }
+  if (label) said.push([about, label]);
+  fs.mkdirSync(join(folder, box), { recursive: true });
+  const ran = spawnSync(process.execPath, [TR, ...words], { cwd: join(folder, box), encoding: "utf8", timeout, maxBuffer: 16 * 1024 * 1024 });
+  let current = about;
+  for (const line of (ran.stdout ?? "").split("\n").filter((line) => line.trim()).slice(0, 300)) {
+    if (!line.startsWith(" ")) current = owner.get(line) ?? about;
+    said.push([current, cut(line.trimEnd())]);
+  }
+  // A crash's line, with each path in it cut to its file's name.
+  const crash = (ran.stderr ?? "").split("\n").find((line) => /^[A-Za-z]*Error\b/.test(line));
+  if (crash) said.push(["always", `tr crashed: ${cut(crash.trim())}`]);
+  if (ran.status === null || ran.error?.code === "ETIMEDOUT") {
+    stopped = true;
+    said.push(["always", "tr did not stop, so the check stopped there"]);
+  } else if (ran.status !== 0) said.push(["always", `tr stopped with code ${ran.status}`]);
+}
+let tail = "what-you-will-build";
+
+run(tail, "main", []);
+fs.rmSync(folder, { recursive: true, force: true });
+
+// This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
+const every = process.argv[4] === "--all";
+const shown = ([about]) => every || about === "always" || about === step;
+if (every) console.log("all lines, printed with --all: never send this print, send the one without --all");
+for (const line of said) if (shown(line)) console.log(line[1]);
+const folded = said.filter((line) => !shown(line)).map(([, text]) => text);
+if (folded.length) {
+  const digest = createHash("sha256").update(folded.join("\n"), "utf8").digest("hex").slice(0, 8);
+  console.log(`${folded.length} more lines (earlier steps' answers and the logs), fingerprint ${digest}: to see them, add --all at the end of the check command`);
+}
