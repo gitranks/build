@@ -324,9 +324,13 @@ function usable(e: Expr, t: Table): [string, Value] | undefined {
   if (e[0] !== "=" || e[1][0] !== "column" || e[2][0] !== "value" || !t.indexes.has(e[1][1])) return;
   if ((typeof e[2][1] === "number") === (t.types[t.columns.indexOf(e[1][1])] === "INT")) return [e[1][1], e[2][1]]; // else WHERE says why
 }
+// A row with each column's name twice: name, and table.name.
+function named(n: string, values: Value[]): Row {
+  return new Map(table(n).columns.flatMap((c, i) => [[c, values[i]], [`${n}.${c}`, values[i]]]));
+}
 function select(q: Query): string {
   const t = table(q.from);
-  let rows = plan(q).ids.map((id) => rowOf(t, t.rows.get(id)!));
+  let rows = plan(q).ids.map((id) => named(q.from, t.rows.get(id)!));
   if (q.where) rows = rows.filter((row) => truth(q.where, row));
   const key = q.order;
   if (key) rows.sort((a, b) => order(lookup(a, key), lookup(b, key)) * (q.desc ? -1 : 1));

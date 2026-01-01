@@ -102,6 +102,9 @@ fs.appendFileSync(WAL, '["delete","notes",1]\n["delete","notes",2]'.slice(0, pic
 said.push(["survive-a-crash", "the check added to data.wal what a crash in a COMMIT leaves: a change, part of another, no commit"]);
 one("survive-a-crash", ["SELECT * FROM notes", `INSERT INTO notes VALUES (4, '${note}')`], { dir, quiet: true });
 linesOf("survive-a-crash", WAL, whole);
+const J = "FROM people JOIN pets ON people.id = pets.owner";
+const joins = [["name-the-table", [`SELECT people.name, age FROM people WHERE people.id ${pick(["< 3", "> 3", "= 2"])}`, "SELECT people.name, pets.name FROM people"]]];
+run(joins, { setup: [".read people.sql", ".read pets.sql"], files: ["people.sql", "pets.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
