@@ -4,7 +4,7 @@ import { createInterface } from "node:readline";
 
 // The commands the limiter knows, as help shows them.
 const HELP = [
-  "hit <key>             one request from the key: allowed or denied",
+  "hit <key> [cost]      one request from the key, worth cost hits: allowed or denied",
   "hits <key> <count>    many requests from the key, all at the same moment",
   "use <algorithm>       count with another algorithm, such as use log",
   "plan <key> <plan>     put the key on a plan: free or pro",
@@ -38,33 +38,33 @@ const ruleOf = (key: string): Rule => PLANS[plans.get(key) ?? "free"];
 
 // Fixed window: count the hits in windows of the rule's length: 0s to 10s, then 10s to 20s, and on.
 const windows = new Map<string, { start: number; count: number }>();
-function fixed(key: string, rule: Rule): Answer {
+function fixed(key: string, rule: Rule, cost: number): Answer {
   const start = now - (now % rule.window);
   let w = windows.get(key);
   if (!w || w.start !== start) windows.set(key, (w = { start, count: 0 }));
   const where = `in the window ${secs(start)} to ${secs(start + rule.window)}`;
-  if (w.count + 1 > rule.limit) return [false, `try again in ${secs(start + rule.window - now)}`];
-  w.count += 1;
+  if (w.count + cost > rule.limit) return [false, `try again in ${secs(start + rule.window - now)}`];
+  w.count += cost;
   return [true, `${w.count} of ${rule.limit} ${where}`];
 }
 
 // Sliding window log: note when each hit came, and count the ones of the last 10s, wherever that window starts.
 const logs = new Map<string, number[]>();
-function log(key: string, rule: Rule): Answer {
+function log(key: string, rule: Rule, cost: number): Answer {
   const times = (logs.get(key) ?? []).filter((time) => time > now - rule.window);
   logs.set(key, times);
   const where = `in the last ${secs(rule.window)}`;
-  // The oldest hit leaves the last 10s at its time plus 10s, and that frees one place.
-  if (times.length + 1 > rule.limit) return [false, `try again in ${secs(times[times.length - rule.limit] + rule.window - now)}`];
-  times.push(now);
+  // A hit worth 3 needs 3 places: it waits for the third of the hits that must leave.
+  const leave = times.length + cost - rule.limit;
+  if (leave > 0) return [false, `try again in ${secs(times[leave - 1] + rule.window - now)}`];
+  for (let i = 0; i < cost; i++) times.push(now);
   return [true, `${times.length} of ${rule.limit} ${where}`];
 }
 
 // Sliding window counter: two counts for each key, this window's and the one before. The one before counts only for
 // the part of it still inside the last 10s. Two numbers in place of a log: close to it, but not exact.
 const pairs = new Map<string, { start: number; before: number; count: number }>();
-function sliding(key: string, rule: Rule): Answer {
-  const cost = 1; // what one hit costs
+function sliding(key: string, rule: Rule, cost: number): Answer {
   const size = rule.window;
   const start = now - (now % size);
   let p = pairs.get(key) ?? { start, before: 0, count: 0 };
@@ -84,8 +84,7 @@ function sliding(key: string, rule: Rule): Answer {
 // Token bucket: each key has a bucket of 5 tokens that refills at 5 tokens each 10s, one every 2s. A hit takes a
 // token, and an empty bucket says no. A token is counted as 10000 units, so the sums stay whole numbers.
 const buckets = new Map<string, { units: number; at: number }>();
-function bucket(key: string, rule: Rule): Answer {
-  const cost = 1; // what one hit costs
+function bucket(key: string, rule: Rule, cost: number): Answer {
   const full = rule.limit * rule.window;
   const b = buckets.get(key) ?? { units: full, at: now };
   b.units = Math.min(full, b.units + (now - b.at) * rule.limit);
@@ -101,8 +100,7 @@ function bucket(key: string, rule: Rule): Answer {
 // Leaky bucket: hits wait in a queue that lets one out every 2s, a steady flow. A full queue says no. For each key
 // it keeps one number: when its queue is empty again.
 const queues = new Map<string, number>();
-function leaky(key: string, rule: Rule): Answer {
-  const cost = 1; // what one hit costs
+function leaky(key: string, rule: Rule, cost: number): Answer {
   const gap = Math.floor(rule.window / rule.limit);
   const out = Math.max(now, queues.get(key) ?? now); // when this hit goes out
   const over = out - now + cost * gap - rule.limit * gap;
@@ -112,7 +110,7 @@ function leaky(key: string, rule: Rule): Answer {
 }
 
 // The algorithms by name, each with what it is called, and the one in use.
-const ALGORITHMS: Record<string, [string, (key: string, rule: Rule) => Answer]> = {
+const ALGORITHMS: Record<string, [string, (key: string, rule: Rule, cost: number) => Answer]> = {
   fixed: ["the fixed window", fixed],
   log: ["the sliding window log", log],
   sliding: ["the sliding window counter", sliding],
@@ -122,7 +120,11 @@ const ALGORITHMS: Record<string, [string, (key: string, rule: Rule) => Answer]> 
 let using = "fixed";
 
 // One hit from a key: what the limiter answers.
-const take = (key: string): Answer => ALGORITHMS[using][1](key, ruleOf(key));
+function take(key: string, cost: number): Answer {
+  const rule = ruleOf(key);
+  if (cost > rule.limit) return [false, `it costs ${cost}, more than the limit of ${rule.limit}`];
+  return ALGORITHMS[using][1](key, rule, cost);
+}
 
 // Forget each key that is back to where a new key starts: keeping it would only use memory.
 function forget(): void {
@@ -163,8 +165,9 @@ function run(words: string[]): string {
     return "the clock is at 0s, and every key is forgotten";
   }
   if (name === "hit") {
-    if (!word) return "usage: hit <key>";
-    const [ok, said] = take(word);
+    const cost = more === undefined ? 1 : /^[0-9]{1,4}$/.test(more) ? Number(more) : 0;
+    if (!word || cost < 1) return "usage: hit <key> [cost], a cost being a whole number from 1";
+    const [ok, said] = take(word, cost);
     return `${ok ? "allowed" : "denied"}, ${said}`;
   }
   if (name === "hits") {
@@ -172,7 +175,7 @@ function run(words: string[]): string {
     if (!word || count < 1 || count > 1000) return "usage: hits <key> <count>, a count from 1 to 1000";
     let allowed = 0;
     for (let i = 0; i < count; i++) {
-      if (take(word)[0]) allowed += 1;
+      if (take(word, 1)[0]) allowed += 1;
     }
     return `${word}: ${allowed || "none"} allowed, ${count - allowed || "none"} denied`;
   }
