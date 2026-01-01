@@ -111,6 +111,8 @@ put("main", "before-and-after-each", "11-hooks.check.ts", [
   `  beforeEach(() => boom("${setup}"));`,
   '  test("never gets past its setup", () => {}); });',
 ]);
+put("main", "skip-and-only", "12-only.check.ts", ['test("is left out", () => expect(1).toBe(2));', 'test.only("runs alone", () => {});']);
+put("main", "skip-and-only", "12-skip.check.ts", ['test.skip("is not ready", () => expect(1).toBe(2));', 'test("runs", () => {});']);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 
 type Fn = () => unknown;
 type Group = { name: string; before: Fn[]; after: Fn[] };
-type Test = { name: string; fn: Fn; groups: Group[] };
+type Test = { name: string; fn: Fn; groups: Group[]; mode: string };
 const tests: Test[] = [];
 let groups: Group[] = [];
 
@@ -14,10 +14,12 @@ let groups: Group[] = [];
 class Failure extends Error {}
 
 // test(name, fn) adds a test to the list. It is a global, so a test file needs no import.
-function test(name: string, fn: Fn) {
+function test(name: string, fn: Fn, mode = "") {
   const names = groups.map((group) => group.name).filter(Boolean);
-  tests.push({ name: [...names, name].join(" > "), fn, groups: [...groups] });
+  tests.push({ name: [...names, name].join(" > "), fn, groups: [...groups], mode });
 }
+test.skip = (name: string, fn: Fn) => test(name, fn, "skip");
+test.only = (name: string, fn: Fn) => test(name, fn, "only");
 
 // describe(name, body) names a group: the tests that body adds carry the group's name before their own.
 function describe(name: string, body: Fn) {
@@ -101,6 +103,7 @@ function why(error: unknown, path: string) {
 
 let passed = 0;
 let failed = 0;
+let skipped = 0;
 
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
@@ -113,7 +116,13 @@ for (const path of files) {
     say(path, `fail could not load: ${why(error, path)}`);
     continue;
   }
+  const only = tests.some((t) => t.mode === "only");
   for (const t of tests) {
+    if (t.mode === "skip" || (only && t.mode !== "only")) {
+      skipped++;
+      say(path, `skip ${t.name}`);
+      continue;
+    }
     let failure = "";
     try {
       for (const group of t.groups) for (const hook of group.before) hook();
@@ -138,6 +147,6 @@ for (const path of files) {
 }
 
 // The counts that are not zero, then an exit code a script or CI can read: 1 when a test failed or none ran.
-const counts = [`${passed} passed`, `${failed} failed`].filter((count) => !count.startsWith("0 "));
+const counts = [`${passed} passed`, `${failed} failed`, `${skipped} skipped`].filter((count) => !count.startsWith("0 "));
 console.log(counts.join(", ") || "no tests found");
-process.exit(failed || !passed ? 1 : 0);
+process.exit(failed || !(passed || skipped) ? 1 : 0);
