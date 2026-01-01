@@ -10,6 +10,7 @@ const SERVER = option("--url", "http://127.0.0.1:11434/v1");
 let model = option("--model", "qwen2.5:3b");
 // A key for a server that wants one, from the environment. Never printed.
 const KEY = process.env.CHAT_API_KEY ?? "";
+const QUICK = process.argv.includes("--quick"); // waits in milliseconds, not seconds: for the check
 
 const HELP = [
   "/help            this list",
@@ -26,11 +27,27 @@ let messages: Message[] = [{ role: "system", content: "You are a helpful assista
 const used = { prompt: 0, completion: 0 }; // the tokens the server counted, read and written
 
 // Send a request to the model server, and give back its response.
+// A busy server, or one that does not answer, is asked again after a wait: three tries.
 async function post(body: object): Promise<Response> {
   const headers = { "Content-Type": "application/json", ...(KEY ? { Authorization: `Bearer ${KEY}` } : {}) };
-  const response = await fetch(`${SERVER}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
-  if (!response.ok) throw new Error(await problem(response));
-  return response;
+  for (let tries = 1; ; tries++) {
+    let why = `no answer from the server at ${SERVER}. Is it running? README.md says how to start it.`;
+    let wait = 2 ** (tries - 1);
+    try {
+      const response = await fetch(`${SERVER}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
+      if (response.ok) return response;
+      why = await problem(response);
+      if (![429, 500, 502, 503, 504].includes(response.status)) throw new Error(why);
+      const after = (response.headers.get("retry-after") ?? "").trim();
+      if (/^[0-9]+$/.test(after) && Number(after) > 0) wait = Number(after);
+    } catch (error) {
+      if ((error as Error).message !== "fetch failed") throw error;
+    }
+    if (wait > 30) throw new Error(`${why}, and it asks to wait ${wait} s: send your message again later.`);
+    if (tries === 3) throw new Error(why);
+    console.log(`chat: trying again in ${wait} s: ${why}`);
+    await new Promise((done) => setTimeout(done, QUICK ? wait : wait * 1000));
+  }
 }
 
 // What the server said: its JSON error's message, or its text's first line.
@@ -45,7 +62,6 @@ async function problem(response: Response): Promise<string> {
 }
 
 function failed(error: Error): string {
-  if (error.message === "fetch failed") return `no answer from the server at ${SERVER}. Is it running? README.md says how to start it.`;
   return error.message;
 }
 

@@ -177,10 +177,17 @@ const cut = pick(["explain the stars", "explain the tides"]);
 answer(cut, { text: "This answer stops in the mid", cut: true });
 group("stream-the-answer", [story, cut, "are you still there?"]);
 group("count-the-tokens", ["/usage", pick(["count this", "one more"]), "/usage"]);
+const busy = pick(["are you busy?", "is it my turn?"]);
+const tooMany = { status: 429, text: '{"error": {"message": "too many requests"}}' };
+answer(busy, { ...tooMany, headers: { "Retry-After": pick(["3", "5", "7"]) } }, { status: 503, text: '{"error": {"message": "the model is loading"}}' }, "Thanks for waiting.");
+const later = pick(["try much later", "is the line long?"]);
+answer(later, { ...tooMany, headers: { "Retry-After": "120" } });
+group("try-again-when-busy", [busy, later]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 // One message: on Windows each refused try can take a second or two.
 const alone = [["when-it-fails", pick(["are you there?", "hello?"])]];
+alone[0][0] = "try-again-when-busy";
 alone.push(["count-the-tokens", "/usage"]);
 await session("(another chat: its server is not there, and it has no key)", alone, { args: ["--url", nowhere], key: false });
 server.closeAllConnections();
