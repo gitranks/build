@@ -180,6 +180,17 @@ try:
     about = "find-the-merge-base"
     for pair in [["main", feature], [feature, "main"], ["main", lone]]:
         go("merge-base", *pair)
+
+    about = "fast-forward"
+    for words in [["branch", "fix"], ["checkout", "fix"]]:
+        quiet(*words)
+    put("notes.txt", [first, "fixed"])
+    commit("fix the notes")
+    quiet("checkout", "main")
+    for _ in range(2):
+        go("merge", "fix")
+    tell(f"main and fix name one commit: {'yes' if read('.mygit/refs/heads/main') == read('.mygit/refs/heads/fix') else 'no'}")
+    show("notes.txt")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

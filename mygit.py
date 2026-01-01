@@ -341,6 +341,21 @@ elif command == "merge-base":
     if len(args) != 2:
         die("usage: mygit merge-base <commit> <commit>")
     print(merge_base(resolve(args[0]), resolve(args[1])) or "no common commit")
+elif command == "merge":
+    name = args[0] if args else ""
+    theirs = tip(name) or die(f"no branch named '{name}'")
+    ours = resolve("HEAD")
+    base = merge_base(ours, theirs)
+    if base == theirs:
+        print("already up to date")
+    elif base == ours:
+        next_files = snapshot(theirs)
+        guard(next_files)
+        move_to(next_files)
+        save(f"{DIR}/refs/heads/{branch()}", f"{theirs}\n")
+        print(f"fast-forward to {theirs[:7]}")
+    else:
+        die("both branches have new commits: mygit can not merge them yet")
 elif command:
     die(f"'{command}' is not a mygit command")
 else:
