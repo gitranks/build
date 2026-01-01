@@ -144,6 +144,8 @@ function link(key: string, on: boolean): void {
   }
 }
 
+const CYCLE = new Err("#CYCLE"); // the value of every cell on a cycle, or reading one
+
 // Recalculate the cells a change reaches, each after the cells it reads: Kahn's topological order.
 function recalculate(start: string[]): string[] {
   const reach = new Set(start);
@@ -154,7 +156,8 @@ function recalculate(start: string[]): string[] {
   const done: string[] = [];
   for (const key of ready) {
     const cell = cells.get(key);
-    if (cell?.tree) cell.value = compute(cell.tree);
+    // A cell that reads a #CYCLE is #CYCLE too, so its value never hangs on the order cells were set in.
+    if (cell?.tree) cell.value = cell.reads.some((read) => cells.get(read)?.value === CYCLE) ? CYCLE : compute(cell.tree);
     if (cell?.tree) done.push(key);
     for (const by of inOrder([...(readBy.get(key) ?? [])])) {
       waiting.set(by, waiting.get(by)! - 1);
@@ -162,7 +165,18 @@ function recalculate(start: string[]): string[] {
     }
   }
   const lines = done.length ? [`recalculated ${count(done.length, "cell")}: ${done.join(" ")}`] : [];
-  return lines;
+  // A cell still waiting is on a cycle, or reads one: #CYCLE.
+  const left = inOrder([...reach].filter((key) => waiting.get(key)! > 0));
+  if (!left.length) return lines;
+  for (const key of left) cells.get(key)!.value = CYCLE;
+  // Walk along cells that wait until one comes again: that is a cycle.
+  const path = [left[0]];
+  for (;;) {
+    const next = cells.get(path.at(-1)!)!.reads.find((read) => waiting.get(read)! > 0)!;
+    const at = path.indexOf(next);
+    path.push(next);
+    if (at >= 0) return [...lines, `cycle: ${path.slice(at).join(" -> ")}`];
+  }
 }
 
 // A cell's value, or undefined when it is empty.

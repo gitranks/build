@@ -57,6 +57,7 @@ add("read-other-cells", `set F1 ${pick([2, 3, 5])}`, ...F, "get F4", "set F5 =A1
 add("keep-the-values", "get F4", "get F4", `set ${pick(["H1", "H2"])} 1`, "get F4");
 add("who-reads-whom", "deps F2", `deps ${pick(["F1", "A1", "E4"])}`, `deps ${pick(["Q1", "Z9"])}`, "set F3 =F1*10", "deps F2", "set F3 =F2+F2", "set G1 =F1+1", "deps F1");
 add("recalculate-what-changed", `set F1 ${pick([4, 6, 10])}`, `set ${pick(["H1", "H2"])} 2`, "set G1 =F2+F3", "set F1 1");
+add("find-a-cycle", "set I1 =I2+1", "set I2 =I1*2", "set I3 =I1+1", "set I5 =1/0+I2", `set I1 ${pick([5, 7])}`, `set I4 =${pick(["I4+1", "I4*2"])}`);
 add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
 run("main", groups);
 try {
