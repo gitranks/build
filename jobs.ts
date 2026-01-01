@@ -48,6 +48,12 @@ function claim(job: Job): void {
   Object.assign(job, { state: "running", tries: job.tries + 1 });
 }
 
+// What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
+function idle(): string {
+  const times = [...jobs.values()].filter((job) => job.state === "ready").map((job) => job.at);
+  return times.length ? `nothing ready: the next job is ready at ${Math.min(...times)}s` : "nothing to do";
+}
+
 // What a job does. This queue has no real work, so a job's name says how it goes: a name with flaky fails its
 // first two tries, a name with broken fails every time, and any other job works.
 function perform(job: Job): string {
@@ -62,10 +68,10 @@ function finish(job: Job): string {
   job.error = error;
   if (!error) job.state = "done";
   else if (job.tries >= TRIES) job.state = "dead";
-  else job.state = "ready";
+  else Object.assign(job, { state: "ready", at: now + 10 });
   if (!error) return "did the work, done";
   if (job.state === "dead") return `failed (${error}), try ${job.tries} of ${TRIES}: moved to the dead letters`;
-  return `failed (${error}), try ${job.tries} of ${TRIES}: back in the queue`;
+  return `failed (${error}), try ${job.tries} of ${TRIES}: again at ${job.at}s`;
 }
 
 // The clock moves on.
@@ -98,7 +104,7 @@ function run(words: string[]): string {
   if (name === "status") return status();
   if (name === "work") {
     const job = look();
-    if (!job) return "nothing to do";
+    if (!job) return idle();
     const worker = rest[0] ?? "w1";
     claim(job);
     return `${worker} took ${job.id} (${job.name}): ${finish(job)}`;
