@@ -122,6 +122,7 @@ add("rank-by-count", [f"search the {animal}", "search " + pick(["black", "mouse"
 add("rank-by-rarity", [f"search the {animal}", "rank tf", f"search the {animal}", "rank " + pick(["best", "bm25", "idf"])])
 add("match-a-phrase", ["rank bm25", f"search black {pet}", f'search "black {pet}"', f'search "{pet} black"', f'search "{color} {animal}" OR "black mat"'])
 add("show-a-snippet", [f"search {animal}", "search " + pick(["mouse", "snow", "door"])])
+add("skip-stop-words", ["words " + pick(["The cat sat on the mat", "A fox is at the door", "It was the end of it"]), "index docs", "search the", f"search the {pet}"])
 run()
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
