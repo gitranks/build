@@ -22,6 +22,8 @@ const BROKEN = `node -e "console.log('${pick(["hello", "ready", "started"])}'); 
 add("when-the-server-breaks", `connect ${BROKEN}`, "request ping");
 add("say-hello", `connect ${S} --old`, `connect ${S}`, "request logging/setLevel");
 add("every-page", "tools");
+const [a, b] = pick([[2, 3], [40, 2], [-7, 12]]);
+add("call-a-tool", `call add {"a": ${a}, "b": ${b}}`, 'call add {"a": 1,', "call", `request ping ${pick(["[1, 2]", "7", "null"])}`);
 add("read-commands", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
