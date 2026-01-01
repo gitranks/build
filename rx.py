@@ -10,6 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "match <pattern> <text>   match the pattern at the start of the text",
     "find <pattern> <text>    find the first match anywhere in the text",
+    "steps <pattern> <text>   find, and count the steps it took",
     "tree <pattern>           show the tree the pattern is read into",
     "help                     this list",
     "exit                     stop rx",
@@ -78,8 +79,11 @@ def show(node):
 
 # The matcher tries a node at text[i], then calls k, the rest of the match, with where the node ended. When the
 # rest fails, it comes back and tries another way, if the node has one: that is backtracking.
+steps = 0
 
 def m(node, i, k):
+    global steps
+    steps += 1
     t = node["t"]
     if t == "char":
         return i < len(text) and text[i] == node["c"] and k(i + 1)
@@ -106,6 +110,8 @@ def rep(node, count, i, k):
 
 # Try the tree at each start in turn: the first start where it matches wins. match tries only the start of the text.
 def search(tree, anywhere):
+    global steps
+    steps = 0
     for start in range(len(text) + 1 if anywhere else 1):
         ends = []
         if m(tree, start, lambda j: ends.append(j) or True):
@@ -134,6 +140,8 @@ def run(line):
             return show(tree)
         text = said
         found = search(tree, name != "match")
+        if name == "steps":
+            return (f"matched {span(found)}" if found else "no match") + f" after {steps} steps"
         return f"matched {span(found)}" if found else "no match"
     except PatternError as error:
         return f"error: {error}"
