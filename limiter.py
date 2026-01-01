@@ -114,12 +114,29 @@ def bucket(key, rule):
     return True, f"{num(left)} of {rule['limit']} tokens left" if left else "the bucket is empty now"
 
 
+# Leaky bucket: hits wait in a queue that lets one out every 2s, a steady flow. A full queue says no. For each key
+# it keeps one number: when its queue is empty again.
+queues = {}
+
+
+def leaky(key, rule):
+    cost = 1  # what one hit costs
+    gap = rule["window"] // rule["limit"]
+    out = max(now, queues.get(key, now))  # when this hit goes out
+    over = out - now + cost * gap - rule["limit"] * gap
+    if over > 0:
+        return False, f"the queue is full, try again in {secs(over)}"
+    queues[key] = out + cost * gap
+    return True, "goes out now" if out == now else f"waits in the queue, goes out at {secs(out)}"
+
+
 # The algorithms by name, each with what it is called, and the one in use.
 ALGORITHMS = {
     "fixed": ("the fixed window", fixed),
     "log": ("the sliding window log", log),
     "sliding": ("the sliding window counter", sliding),
     "bucket": ("the token bucket", bucket),
+    "leaky": ("the leaky bucket", leaky),
 }
 using = "fixed"
 
@@ -148,6 +165,7 @@ def run(words):
         logs.clear()
         pairs.clear()
         buckets.clear()
+        queues.clear()
         return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
         if not word:
