@@ -106,6 +106,9 @@ def parse(tokens):
             return ["num", float(token)]
         if token == "-":
             return ["neg", atom()]
+        if re.search(r"[0-9]$", token) and tokens[:1] == [":"]:
+            tokens.pop(0)
+            return ["range", cell_of(token), cell_of(tokens.pop(0) if tokens else None)]
         if re.search(r"[0-9]$", token):
             return ["cell", cell_of(token)]
         if re.fullmatch(r"[A-Z]+", token) and tokens[:1] != ["("]:
@@ -147,6 +150,8 @@ def evaluate(tree):
         return call(a, tree[2:])
     if kind == "name":
         raise Err("#NAME")
+    if kind == "range":
+        raise Err("#VALUE")  # a range is for a function, such as SUM(A1:A3)
     x, y = evaluate(a), evaluate(b)
     if kind == "/" and y == 0:
         raise Err("#DIV/0")
@@ -169,11 +174,30 @@ def number_in(key):
         raise Err("#VALUE")
     return 0.0 if v is None else v
 
+# The cells of a range such as A1:B3, row by row: 10000 at most.
+def area(start, end):
+    (c1, r1), (c2, r2) = place(start), place(end)
+    if (abs(c1 - c2) + 1) * (abs(r1 - r2) + 1) > 10000:
+        raise Refused("a range holds 10000 cells at most")
+    rows, columns = range(min(r1, r2), max(r1, r2) + 1), range(min(c1, c2), max(c1, c2) + 1)
+    return [letters(c) + str(r) for r in rows for c in columns]
+
 # A function's number, from its arguments.
+# In a range, empty cells and texts are left out.
 def call(name, args):
     if name != "SUM":
         raise Err("#NAME")
-    numbers = [evaluate(arg) for arg in args]
+    numbers = []
+    for arg in args:
+        if arg[0] != "range":
+            numbers.append(evaluate(arg))
+            continue
+        for key in area(arg[1], arg[2]):
+            v = value(key)
+            if isinstance(v, Err):
+                raise v
+            if isinstance(v, float):
+                numbers.append(v)
     total = 0.0
     for n in numbers:  # one at a time, from the first, in both languages: sum() adds in another way
         total += n
@@ -183,6 +207,8 @@ def call(name, args):
 def reads_of(tree):
     if tree[0] == "cell":
         return [tree[1]]
+    if tree[0] == "range":
+        return area(tree[1], tree[2])
     return list(dict.fromkeys(key for part in tree if isinstance(part, list) for key in reads_of(part)))
 
 # Add a cell's reads to the graph (on), or take them away (off).
