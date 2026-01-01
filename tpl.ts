@@ -13,6 +13,7 @@ type Node =
   | { kind: "text"; text: string }
   | { kind: "var"; e: Expr }
   | { kind: "if"; e: Expr; yes: Node[]; no: Node[] }
+  | { kind: "for"; name: string; e: Expr; body: Node[] }
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
@@ -66,7 +67,10 @@ function parse(tokens: Token[]): Node[] {
         const e = expr(rest.join(" "));
         const [yes, end] = block(["else", "endif"], t);
         nodes.push({ kind: "if", e, yes, no: end === "else" ? block(["endif"], t)[0] : [] });
-      } else if (["else", "endif"].includes(word)) {
+      } else if (word === "for" && /^[A-Za-z_]\w*$/.test(rest[0] ?? "") && rest[1] === "in") {
+        const e = expr(rest.slice(2).join(" "));
+        nodes.push({ kind: "for", name: rest[0], e, body: block(["endfor"], t)[0] });
+      } else if (["else", "endif", "endfor"].includes(word)) {
         fail(`${word} without ${word === "endfor" ? "for" : "if"}`);
       } else fail(`unknown tag: ${t.text}`);
     }
@@ -154,6 +158,13 @@ function need(v: Value, name: string): Value {
 const print = (v: Value, safe: boolean) => (safe ? show(v) : escape(show(v)));
 const isSafe = (e: Expr) => e.filters.some((f) => f.name === "safe");
 
+// The data inside a for: the data, the item under its name, and loop.index, loop.first and loop.last.
+function scopes(list: Value, name: string, data: Data, where: string): Data[] {
+  if (list == null) return [];
+  if (!Array.isArray(list)) fail("for needs a list");
+  return list.map((item, k) => ({ ...data, [name]: item, loop: { index: k + 1, first: k === 0, last: k === list.length - 1 } }));
+}
+
 // The tree walker: do what each node says.
 function render(nodes: Node[], data: Data): string {
   let out = "";
@@ -161,6 +172,10 @@ function render(nodes: Node[], data: Data): string {
     if (n.kind === "text") out += n.text;
     else if (n.kind === "var") out += print(need(evaluate(n.e, data), n.e.path.join(".")), isSafe(n.e));
     else if (n.kind === "if") out += render(truthy(evaluate(n.e, data)) ? n.yes : n.no, data);
+    else if (n.kind === "for") {
+      const list = need(evaluate(n.e, data), n.e.path.join("."));
+      for (const scope of scopes(list, n.name, data, "")) out += render(n.body, scope);
+    }
   }
   return out;
 }
@@ -180,6 +195,7 @@ function tree(nodes: Node[], indent = ""): string[] {
   return nodes.flatMap((n): string[] => {
     if (n.kind === "text") return [`${indent}text ${JSON.stringify(n.text)}`];
     if (n.kind === "var") return [`${indent}var ${exprText(n.e)}`];
+    if (n.kind === "for") return [`${indent}for ${n.name} in ${exprText(n.e)}`, ...tree(n.body, `${indent}  `)];
     const no = n.no.length ? [`${indent}else`, ...tree(n.no, `${indent}  `)] : [];
     return [`${indent}if ${exprText(n.e)}`, ...tree(n.yes, `${indent}  `), ...no];
   });
