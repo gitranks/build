@@ -14,6 +14,7 @@ const HELP = [
   'prompt <name> [json]     get a prompt: prompt review {"code": "x = 1"}',
   "request <method> [json]  send any request: request ping",
   "timeout <seconds>        how long to wait for an answer: 10 at first",
+  "disconnect               stop the server",
   "help                     this list",
   "exit                     stop the client",
 ];
@@ -112,8 +113,7 @@ function heard(msg: any): void {
 async function connect(command: string): Promise<void> {
   const words = [...command.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
   if (!words.length) return say("connect needs a command: connect node .gitranks/server.mjs");
-  server?.kill();
-  server = undefined;
+  await disconnect();
   // node is the Node that runs this client, so the same command works on every system.
   const program = words[0] === "node" ? process.execPath : words[0];
   const child = spawn(program, words.slice(1), { stdio: ["pipe", "pipe", "ignore"] });
@@ -141,14 +141,31 @@ async function connect(command: string): Promise<void> {
   const hello = await request("initialize", asked).catch((error: Error) => ({ failed: error.message }));
   if (hello.failed || !VERSIONS.includes(hello.protocolVersion)) {
     say(hello.failed ?? `the server speaks MCP ${hello.protocolVersion}, which this client does not`);
-    server?.kill();
-    server = undefined;
-    return;
+    return disconnect();
   }
   send({ method: "notifications/initialized" });
   offers = hello.capabilities ?? {};
   say(`connected to ${hello.serverInfo?.name ?? "?"} ${hello.serverInfo?.version ?? "?"}, MCP ${hello.protocolVersion}`);
   say(`it offers: ${Object.keys(offers).join(", ") || "nothing"}`);
+}
+
+// Close the server's input and wait for it to stop. One that does not stop in time is stopped.
+async function disconnect(): Promise<void> {
+  const child = server;
+  if (!child) return;
+  server = undefined;
+  const closed = new Promise((done) => child.once("close", done));
+  child.stdin?.end();
+  let late = false;
+  const timer = setTimeout(() => {
+    late = true;
+    child.kill("SIGKILL");
+    // If a program it started still holds its output open, stop waiting for that a second later.
+    setTimeout(() => [child.stdout, child.stderr].forEach((stream) => stream?.destroy()), 1000);
+  }, limit);
+  await closed;
+  clearTimeout(timer);
+  say(late ? `disconnected: the server did not stop in ${limit / 1000}s, so the client stopped it` : "disconnected");
 }
 
 // Every page of a list: nextCursor says where the next page starts.
@@ -177,6 +194,7 @@ async function run(word: string, rest: string): Promise<void> {
   const [name, json] = firstWord(rest);
   if (word === "help") HELP.forEach((line) => say(line));
   else if (word === "connect") await connect(rest);
+  else if (word === "disconnect") await (server ? disconnect() : say("not connected"));
   else if (word === "request") say(`result: ${JSON.stringify(await request(name, args(json)))}`);
   else if (word === "timeout") {
     const ok = /^[0-9]{1,4}(\.[0-9]{1,3})?$/.test(rest) && Number(rest) > 0 && Number(rest) <= 3600;
@@ -224,4 +242,5 @@ while (true) {
   if (word === "exit") break;
   if (word) await run(word, rest).catch((error: Error) => say(error.message));
 }
+await disconnect();
 process.exit(0);
