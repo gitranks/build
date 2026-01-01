@@ -20,8 +20,8 @@ HELP = [
     "copy <from> <to>    copy a cell: its references move",
     "save <file>         write the cells to a file",
     "load <file>         read them back",
-    "insert row <n>      a new row n: the rows below move",
-    "delete row <n>      the rows below move up",
+    "insert row <n>      or insert column <letters>",
+    "delete row <n>      or delete column <letters>",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -417,7 +417,7 @@ def move(axis, n, by):
             high[axis] += by
         return "#REF" if low[axis] > high[axis] else both(moved(a, pa[0], pa[1]), moved(b, pb[0], pb[1]))
 
-    lines = [f"{'inserted' if by > 0 else 'deleted'} row {n}"]
+    lines = [f"{'inserted' if by > 0 else 'deleted'} {f'row {n}' if axis else f'column {letters(n)}'}"]
     inputs = {}
     for key in in_order(cells):
         p = place(key)
@@ -464,11 +464,12 @@ def run(words):
         return "usage: load <file>, such as load book.sheet"
     if name == "load":
         return load(first)
-    if name in ("insert", "delete") and first == "row":
-        at = place("A" + rest[0]) if len(rest) == 1 and re.fullmatch(r"[0-9]+", rest[0]) else None
+    if name in ("insert", "delete") and first in ("row", "column"):
+        word = rest[0].upper() if len(rest) == 1 else ""
+        at = place("A" + word if first == "row" else word + "1") if re.fullmatch(r"[0-9]+|[A-Z]+", word) else None
         if not at:
-            return f"usage: {name} row <n>, such as {name} row 2"
-        return move(1, at[1], 1 if name == "insert" else -1)
+            return f"usage: {name} row <n> or {name} column <letters>, such as {name} column B"
+        return move(1, at[1], 1 if name == "insert" else -1) if first == "row" else move(0, at[0], 1 if name == "insert" else -1)
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
