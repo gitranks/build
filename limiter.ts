@@ -10,6 +10,7 @@ const HELP = [
   "plan <key> <plan>     put the key on a plan: free or pro",
   "keys                  count the keys the limiter keeps",
   "compare [bursts]      the same bursts through every algorithm",
+  "on <server> hit ...   send hit or hits through server a or b",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "reset                 set the clock back to 0s and forget every key",
@@ -124,6 +125,7 @@ let using = "fixed";
 function take(key: string, cost: number): Answer {
   const rule = ruleOf(key);
   if (cost > rule.limit) return [false, `it costs ${cost}, more than the limit of ${rule.limit}`];
+  if (server) return hitOn(server, key, rule, cost);
   return ALGORITHMS[using][1](key, rule, cost);
 }
 
@@ -165,6 +167,20 @@ function compare(bursts: string[]): string {
   return `allowed in each burst: ${said.join("; ")}`;
 }
 
+// Two servers behind a load balancer, counting with a fixed window. One program plays both, so we choose the order.
+const SERVERS: Record<string, Map<string, number>> = { a: new Map(), b: new Map() }; // each counts in its own memory
+let server = ""; // the server a hit goes through, or "" for the limiter's own algorithms
+
+// A hit on a server: read the count of the key's window, check it, and write it back.
+function hitOn(on: string, key: string, rule: Rule, cost: number): Answer {
+  const start = now - (now % rule.window);
+  const name = `${key} ${start}`; // a space, so no key typed at the prompt can make the same name
+  const count = (SERVERS[on].get(name) ?? 0) + cost;
+  if (count > rule.limit) return [false, `try again in ${secs(start + rule.window - now)}`];
+  SERVERS[on].set(name, count);
+  return [true, `${count} of ${rule.limit} in the window ${secs(start)} to ${secs(start + rule.window)}`];
+}
+
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("limiter> ");
@@ -189,6 +205,7 @@ function run(words: string[]): string {
     buckets.clear();
     queues.clear();
     plans.clear();
+    for (const memory of Object.values(SERVERS)) memory.clear();
     return "the clock is at 0s, and every key is forgotten";
   }
   if (name === "hit") {
@@ -222,6 +239,13 @@ function run(words: string[]): string {
     return held.length ? `keys kept: ${held.join(", ")}` : "no keys kept";
   }
   if (name === "compare") return compare(words.slice(1));
+  if (name === "on") {
+    if (!Object.hasOwn(SERVERS, word) || !["hit", "hits"].includes(more)) return "usage: on <server> hit <key>, or hits, a server being a or b";
+    server = word;
+    const answer = run(words.slice(2));
+    server = "";
+    return `${word}: ${answer}`;
+  }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
