@@ -219,6 +219,12 @@ try:
     put("color.txt", [f"{color} and black"])
     quiet("add", "color.txt")
     go("commit", "-m", f"merge {left}")
+
+    about = "merge-line-by-line"
+    top = pick(["top", "upper", "first"])
+    fork("list.txt", ["one", "two", "three"], top, ["ONE", "two", f"three on {top}"], ["one", "two", "three on main"])
+    go("merge", top)
+    show("list.txt")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

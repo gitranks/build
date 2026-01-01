@@ -234,6 +234,33 @@ def merge_base(a, b):
     return next((oid for oid in common if oid not in older), None)
 
 
+def lines(data):
+    return data.decode(errors="replace").removesuffix("\n").split("\n") if data else []
+
+
+# Merge a file: take what one side changed, and mark where both changed the same lines.
+def merge_file(ids, name):
+    b, o, t = [lines(read_object(oid)[1]) if oid else [] for oid in ids]
+    mo, mt = dict(lcs(b, o)), dict(lcs(b, t))
+    out, i, j, k, conflict = [], 0, 0, 0, False
+    for x in range(len(b) + 1):
+        if x < len(b) and not (x in mo and x in mt):
+            continue
+        y, z = (mo[x], mt[x]) if x < len(b) else (len(o), len(t))
+        base, ours, theirs = b[i:x], o[j:y], t[k:z]
+        if ours in (base, theirs):
+            out += theirs
+        elif theirs == base:
+            out += ours
+        else:
+            out += ["<<<<<<< HEAD", *ours, "=======", *theirs, f">>>>>>> {name}"]
+            conflict = True
+        if x < len(b):
+            out.append(b[x])
+        i, j, k = x + 1, y + 1, z + 1
+    return hash_object("blob", "".join(line + "\n" for line in out).encode(), True), conflict
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -370,9 +397,9 @@ elif command == "merge":
             was, mine, other = b.get(path), o.get(path), t.get(path)
             oid = other if was == mine else mine
             if mine != other and was != other and was != mine:
-                text = [re.sub(rb"([^\n])\Z", rb"\1\n", read_object(each)[1]) if each else b"" for each in (mine, other)]
-                oid = hash_object("blob", b"<<<<<<< HEAD\n%b=======\n%b>>>>>>> %b\n" % (*text, name.encode()), True)
-                conflicts.append(path)
+                oid, conflict = merge_file([was, mine, other], name)
+                if conflict:
+                    conflicts.append(path)
             if oid:
                 next_files[path] = oid
         guard(next_files)
