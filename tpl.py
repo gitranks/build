@@ -2,6 +2,7 @@
 # It fills a page with data from a JSON file. Start it with: python tpl.py
 import codecs
 import json
+import math
 import re
 import sys
 
@@ -71,9 +72,26 @@ def get(data, name):
     return data[name] if name in data else MISSING
 
 
-# A value as text: a string as it is. Numbers, lists and the rest get rules of their own in the next step.
+# One rule for numbers in both languages: two decimals at most, no zeros at the end.
+def num(x):
+    if not abs(x) < 1e13:
+        fail("a number too big to print")
+    cents = math.floor(x * 100 + 0.5)
+    digits = str(abs(cents)).rjust(3, "0")
+    return ("-" if cents < 0 else "") + re.sub(r"\.?0+$", "", f"{digits[:-2]}.{digits[-2:]}")
+
+
+# A value as text: true, false, nothing for null and missing, a list as its items.
 def show(v):
-    return v if isinstance(v, str) else "" if v is MISSING else json.dumps(v)
+    if isinstance(v, str):
+        return v
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return num(v)
+    if isinstance(v, list):
+        return ", ".join(show(x) for x in v)
+    return "" if v is None or v is MISSING else "[object]"
 
 
 # Fill the page: each piece of text as it is, each {{ }} with its value.
