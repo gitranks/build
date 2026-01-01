@@ -87,8 +87,31 @@ def alone(about, lines):
         said.append((about, line))
 
 
+# The other steps share one run: each command answers one line, shown beside it. A long command is shown cut short.
+groups = []
+
+
+def short(line):
+    return f"{line[:30]}... ({len(line)} characters)" if len(line) > 60 else line
+
+
 alone("what-you-will-build", [])
 alone("read-commands", ["help", "", pick(["fly", "grep", "parse"]) + " away", "exit", "help"])
+w = pick(["cat", "sun", "map"])
+groups.append(("match-a-literal", [f"match {w} {w}s and more", f"match {w} the {w}", f"match {w}s {w}", "match"]))
+
+# Send every group's commands in one run, then match each command with the line it was answered with.
+sent = [line for _, lines in groups for line in lines]
+printed = start(sent)
+if printed is not None:
+    answers = [line for line in printed if line != "rx: ready. Type help for the commands."]
+    i = 0
+    for about, lines in groups:
+        for line in lines:
+            said.append((about, f"{short(line)} -> " + (answers[i] if i < len(answers) else "(no answer)")))
+            i += 1
+    if len(answers) > len(sent):
+        said.append(("always", f"rx printed {len(answers) - len(sent)} lines more than the commands it was sent: each answer is one line"))
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 # print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
