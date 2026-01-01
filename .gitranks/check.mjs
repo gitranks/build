@@ -43,6 +43,7 @@ const groups = []; // each step's commands, all sent to one sheet, in order
 const add = (about, ...lines) => groups.push([about, lines]);
 add("set-and-get", "set a1 hello", `set ${pick(["B2", "C7", "D4"])} ${pick(["one  two", "Ada", "42 cats"])}`, "get A1", "get Q9", "set B9", "get");
 add("cell-addresses", `get ${pick(["AA10", "AB3", "ZZ1"])}`, `set ${pick(["A0", "1A", "ABCD1"])} x`, `get ${pick(["A01", "b"])}`, "get");
+add("numbers-and-text", `set C1 ${pick(["007", "2.50", "-0"])}`, `set C2 ${pick(["0.123456", "1.99996", "-3.14159"])}`, `set C3 ${pick(["12abc", "1,000", "1e5"])}`, `set C4 ${pick(["0001234567890123456", "9007199254740993"])}`);
 add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
 run("main", groups);
 try {

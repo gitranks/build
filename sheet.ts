@@ -12,7 +12,8 @@ const HELP = [
 
 // An input sheet does not take: it says why and goes on.
 class Refused extends Error {}
-type Cell = { input: string };
+type Value = number | string;
+type Cell = { input: string; value?: Value };
 
 // Every cell that holds something, under its address.
 const cells = new Map<string, Cell>();
@@ -31,17 +32,37 @@ function cellOf(word = ""): string {
   return word.toUpperCase().replace(/\$/g, "");
 }
 
+// 7 or -2.5 is a number (15 digits at most before the point); any other input is text.
+function valueOf(input: string): Value {
+  return /^-?[0-9]{1,15}(\.[0-9]+)?$/.test(input) ? Number(input) : input;
+}
+// A value as shown: a whole number as it is, any other at 4 decimals, a half rounded away from zero.
+function show(value: Value): string {
+  if (typeof value === "string") return value;
+  let whole = Math.floor(Math.abs(value));
+  let part = Math.floor((Math.abs(value) - whole) * 10000 + 0.5); // the 4 decimals, as a whole number
+  if (part === 10000) [whole, part] = [whole + 1, 0];
+  const sign = value < 0 && whole + part > 0 ? "-" : "";
+  return sign + whole + (part ? "." + String(part).padStart(4, "0").replace(/0+$/, "") : "");
+}
+
+// A cell's value, or undefined when it is empty.
+function value(key: string): Value | undefined {
+  const cell = cells.get(key);
+  return cell?.value;
+}
+
 // A cell as get says it.
 function line(key: string): string {
   const cell = cells.get(key);
   const [column, row] = place(key)!;
   if (!cell) return `${key} is empty: column ${column}, row ${row}`;
-  return `${key} = ${cell.input}`;
+  return `${key} = ${show(value(key)!)}`;
 }
 
 // Put an input in a cell, and say what it holds now. A bad formula is refused first.
 function put(key: string, input: string): string {
-  cells.set(key, { input });
+  cells.set(key, { input, value: valueOf(input) });
   return line(key);
 }
 
