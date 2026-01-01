@@ -12,12 +12,14 @@ HELP = [
     "decode <ids>           token ids back to text",
     "pairs <text>           the most frequent pairs side by side",
     "merge <text>           merge the top pair into a new token",
+    "train <file>           learn one merge from a file",
     "help                   this list",
     "exit                   stop tok",
 ]
 
 # The tokens tok knows, by id: the bytes of each. Ids 0 to 255 are the 256 bytes.
 vocab = [[b] for b in range(256)]
+merges = []  # the merges learned, in order: merge 0 made token 256, merge 1 made 257, and so on
 
 
 # "1 token", "2 tokens": a count and its word.
@@ -81,6 +83,25 @@ def merge(ids, pair, new):
             i += 1
     return out
 
+# How many tokens the words make in all.
+def tokens(words):
+    return sum(len(ids) * n for ids, n in words)
+
+# Learn one merge: count the pairs, and make the top one a new token.
+def train(text):
+    global merges, vocab
+    merges, vocab = [], vocab[:256]
+    words = words_of(text)
+    before = tokens(words)
+    a, b, n = (ranked(count_pairs(words)) or [(0, 0, 0)])[0]
+    if n < 2:
+        return "nothing learned: no pair comes twice"
+    merges.append([a, b])
+    vocab.append(vocab[a] + vocab[b])
+    for word in words:
+        word[0] = merge(word[0], (a, b), 256)
+    return f"learned 1 merge, {before} tokens became {tokens(words)}: 256 {show(vocab[256])} = {show(vocab[a])} + {show(vocab[b])}, seen {n} times"
+
 # Text to token ids.
 def encode(text):
     return to_bytes(text)
@@ -116,6 +137,15 @@ def run(line):
         ids = merge(to_bytes(rest), (a, b), 256)
         pieces = "".join(show([a, b] if token == 256 else [token]) for token in ids)
         return f"{show([a])} + {show([b])} = 256, seen {n} times: {' '.join(map(str, ids))} | {pieces}"
+    words = [word for word in rest.split(" ") if word]
+    if name == "train":
+        if len(words) != 1:
+            return "usage: train <file>"
+        try:
+            with open(words[0], encoding="utf-8", errors="replace", newline="") as file:
+                return train(file.read())
+        except (OSError, ValueError):
+            return f"can not read the file {words[0]}"
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
