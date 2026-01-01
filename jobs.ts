@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 const HELP = [
   "add <job>             add a job at the end of the queue",
   "status                list every job and where it is",
+  "work [worker]         a worker takes the next job and does it",
   "help                  this list",
   "exit                  stop jobs",
 ];
@@ -23,6 +24,24 @@ function add(name: string): string {
   const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready" };
   jobs.set(job.id, job);
   return `added ${job.id}: ${name}`;
+}
+
+// The next job a worker should take: the oldest that is ready.
+function look(): Job | undefined {
+  for (const job of jobs.values()) {
+    if (job.state === "ready") return job;
+  }
+}
+
+// A worker claims a job: it is running from now on.
+function claim(job: Job): void {
+  job.state = "running";
+}
+
+// The worker does the job, then says how it went.
+function finish(job: Job): string {
+  job.state = "done";
+  return "did the work, done";
 }
 
 // Every job, the oldest first, and where it is.
@@ -45,6 +64,13 @@ function run(words: string[]): string {
   const text = rest.join(" ");
   if (name === "add") return text ? add(text) : "usage: add <job>";
   if (name === "status") return status();
+  if (name === "work") {
+    const job = look();
+    if (!job) return "nothing to do";
+    const worker = rest[0] ?? "w1";
+    claim(job);
+    return `${worker} took ${job.id} (${job.name}): ${finish(job)}`;
+  }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
