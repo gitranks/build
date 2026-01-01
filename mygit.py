@@ -77,12 +77,24 @@ def write_index(index):
     save(f"{DIR}/index", "".join(f"{index[path]} {path}\n" for path in sorted(index)))
 
 
+# .mygitignore: a name a line, * for any characters, such as *.log. A tracked file is never ignored.
+IGNORE = open(".mygitignore", encoding="utf-8").read().split("\n") if os.path.exists(".mygitignore") else []
+PATTERNS = [p for p in (line.strip().rstrip("/") for line in IGNORE) if p and not p.startswith("#")]
+TRACKED = list(read_index())
+
+
+def ignored(name, path):
+    if any(file == path or file.startswith(f"{path}/") for file in TRACKED):
+        return False
+    return any(re.fullmatch(re.escape(pattern).replace(r"\*", ".*"), name) for pattern in PATTERNS)
+
+
 # Every file under a folder, as sorted paths with /. Never .mygit or .git.
 def files(folder):
     found = []
     for entry in os.scandir(folder or "."):
         path = f"{folder}/{entry.name}" if folder else entry.name
-        if entry.name not in (DIR, ".git"):
+        if entry.name not in (DIR, ".git") and not ignored(entry.name, path):
             found += files(path) if entry.is_dir() else [path]
     return sorted(found)
 

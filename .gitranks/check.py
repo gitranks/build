@@ -273,6 +273,18 @@ try:
     put(f"{feature}.txt", ["not tracked here"])
     go("checkout", feature)
     os.remove(os.path.join(at, f"{feature}.txt"))
+
+    about = "ignore-files"
+    ext, out = pick(["log", "tmp", "bak"]), pick(["build", "dist", "out"])
+    put(".mygitignore", ["# made by the check", f"*.{ext}", f"{out}/", "hello.*"])
+    put(f"debug.{ext}", ["noise"])
+    os.mkdir(os.path.join(at, out))
+    put(f"{out}/app.js", ["built"])
+    put("hello.txt", ["hello, world"])
+    put(f"{pick(['memo', 'idea', 'draft'])}.md", ["# not ignored"])
+    for words in [["status"], ["add", "."], ["status"]]:
+        go(*words)
+    quiet("commit", "-m", "ignore what is built")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
