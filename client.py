@@ -25,6 +25,7 @@ HELP = [
     'prompt <name> [json]     get a prompt: prompt review {"code": "x = 1"}',
     "request <method> [json]  send any request: request ping",
     "timeout <seconds>        how long to wait for an answer: 10 at first",
+    "disconnect               stop the server",
     "help                     this list",
     "exit                     stop the client",
 ]
@@ -134,9 +135,7 @@ def connect(command):
     words = [quoted or plain for quoted, plain in re.findall(r'"([^"]*)"|(\S+)', command)]
     if not words:
         return say("connect needs a command: connect python .gitranks/server.py")
-    if server:
-        server.kill()
-    server = None
+    disconnect()
     # python is the Python that runs this client, so the same command works on every system.
     program = sys.executable if words[0] in ("python", "python3", "py") else words[0]
     try:
@@ -154,15 +153,32 @@ def connect(command):
         hello = {"failed": str(error)}
     if "failed" in hello or hello.get("protocolVersion") not in VERSIONS:
         say(hello.get("failed") or f"the server speaks MCP {hello.get('protocolVersion')}, which this client does not")
-        if server:
-            server.kill()
-        server = None
-        return
+        return disconnect()
     send({"method": "notifications/initialized"})
     offers = hello.get("capabilities") or {}
     info = hello.get("serverInfo") or {}
     say(f"connected to {info.get('name', '?')} {info.get('version', '?')}, MCP {hello['protocolVersion']}")
     say(f"it offers: {', '.join(offers) or 'nothing'}")
+
+
+# Close the server's input and wait for it to stop. One that does not stop in time is stopped.
+def disconnect():
+    global server
+    child, server = server, None
+    if not child:
+        return
+    try:
+        child.stdin.close()
+    except OSError:
+        pass
+    try:
+        child.wait(timeout=limit / 1000)
+        late = False
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+        late = True
+    say(f"disconnected: the server did not stop in {seconds()}s, so the client stopped it" if late else "disconnected")
 
 
 # Every page of a list: nextCursor says where the next page starts.
@@ -199,6 +215,8 @@ def run(word, rest):
             say(line)
     elif word == "connect":
         connect(rest)
+    elif word == "disconnect":
+        disconnect() if server else say("not connected")
     elif word == "request":
         say(f"result: {json.dumps(request(name, args(text)), ensure_ascii=False, separators=(',', ':'))}")
     elif word == "timeout":
@@ -252,3 +270,4 @@ while True:
         run(*first_word(line))
     except Exception as error:  # the command failed: say why, and read the next one
         say(str(error))
+disconnect()
