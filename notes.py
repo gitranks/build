@@ -21,6 +21,7 @@ def option(name, fallback):
 
 SERVER = option("--url", "http://127.0.0.1:11434/v1")
 EMBED = option("--embed-model", "nomic-embed-text")
+MODEL = option("--model", "qwen2.5:3b")
 KEY = os.environ.get("NOTES_API_KEY", "")  # a paid server's key: sent, never printed
 
 # The commands you can type, as help shows them.
@@ -29,6 +30,7 @@ HELP = "\n".join([
     "add <folder>     read the notes of a folder",
     "chunks           list the chunks of the notes",
     "search <words>   the chunks closest to the words",
+    "ask <question>   an answer from your notes",
     "exit             stop notes",
 ])
 
@@ -170,6 +172,17 @@ def search(question):
     for f in closest(question):
         print(f"{fmt(f['score'])}  {source(f['c'])}")
 
+# Ask the chat model, and give back its words.
+def chat(messages):
+    answer = post("/chat/completions", {"model": MODEL, "messages": messages})
+    return answer["choices"][0]["message"].get("content") or ""
+
+# Send the question to the model, and print its answer.
+def ask(question):
+    if not ready("ask", question):
+        return
+    print(chat([{"role": "user", "content": question}]))
+
 # Do one command you typed.
 def run(command, arg):
     if command == "help":
@@ -180,6 +193,8 @@ def run(command, arg):
         print("\n".join(f"{source(c)}: {count(len(c['text'].split(' ')), 'word')}, {count(len(c['vector']), 'number')}" for c in chunks) or NONE)
     elif command == "search":
         search(arg)
+    elif command == "ask":
+        ask(arg)
     else:
         print(f"notes: unknown command {command}. Type help for the commands.")
 

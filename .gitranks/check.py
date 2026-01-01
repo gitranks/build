@@ -201,6 +201,7 @@ session("measure-closeness", ["search", "search " + pick(["how often should I wa
 session("the-closest-chunks", ["search " + pick(["how do I look after my bike?", "what goes in the soup?", "when is the birthday?"])])
 session("split-long-sections", ["add notes", "search how long should the sauce cook?"])
 session("embed-only-what-changed", ["add notes"])
+session("ask-the-model", ["ask " + pick(["how do I make soup?", "when is the birthday?"])])
 session("read-commands", ["exit", "help"])
 
 # No model server: notes says what went wrong, and goes on.
