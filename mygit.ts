@@ -80,6 +80,15 @@ function readTree(id: string): { mode: string; name: string; id: string }[] {
   return entries;
 }
 
+// A commit: its tree, its parents, who made it and when, then the message.
+function commitTree(tree: string, parents: string[], message: string): string {
+  const env = process.env;
+  const date = env.GIT_AUTHOR_DATE ?? `${Math.floor(Date.now() / 1000)} +0000`;
+  const who = `${env.GIT_AUTHOR_NAME ?? "You"} <${env.GIT_AUTHOR_EMAIL ?? "you@example.com"}> ${date}`;
+  const text = [`tree ${tree}`, ...parents.map((id) => `parent ${id}`), `author ${who}`, `committer ${who}`, "", message, ""];
+  return hashObject("commit", Buffer.from(text.join("\n")), true);
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -112,5 +121,10 @@ if (command === "init") {
   writeIndex(index);
 } else if (command === "write-tree") {
   console.log(writeTree(readIndex()));
+} else if (command === "commit-tree") {
+  const at = args.indexOf("-m");
+  const parents = args.flatMap((word, i) => (args[i - 1] === "-p" ? [resolve(word)] : []));
+  if (!args[0] || at < 0 || !args[at + 1]) die("usage: mygit commit-tree <tree> [-p <parent>] -m <message>");
+  console.log(commitTree(resolve(args[0]), parents, args[at + 1]));
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");

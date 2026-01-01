@@ -143,6 +143,12 @@ try {
   await go("cat-file", "-t", root);
   const entries = await go("cat-file", "-p", root);
   await go("cat-file", "-p", entries.find((line) => line.endsWith(" docs"))?.split(" ")[2] ?? "none");
+
+  about = "make-a-commit";
+  const message = pick(["first commit", "start the list", "my notes"]);
+  const [lone = "none"] = await go("commit-tree", root, "-m", message);
+  const [next = "none"] = await go("commit-tree", root, "-p", lone.slice(0, 7), "-m", "a second one");
+  await go("cat-file", "-p", next);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
