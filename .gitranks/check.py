@@ -167,6 +167,8 @@ page("forobj.html", f"{{% for x in {pick(['obj', 'name', 'n'])} %}}x{{% endfor %
 page("endfor.html", "a {% endfor %}\n")
 add("loop-over-a-list", ["render loop.html d.json", "render loops.html d.json", "render leak.html d.json", "render forobj.html d.json",
     "render endfor.html d.json"])
+page("place.html", "<h1>{{ name }}</h1>\n<p>\U0001F600" + " " * pick([1, 2, 3]) + "{{ city }}{% if yes %}</p>\n")
+add("remember-the-place", ["tokens place.html"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
