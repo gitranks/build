@@ -17,6 +17,7 @@ HELP = [
     "roundtrip <text>       encode, decode, and compare",
     "save <file>            write the merges to a file",
     "load <file>            read the merges from a file",
+    "count <text>           characters, bytes and tokens",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -237,6 +238,11 @@ def run(line):
         for a, b in merges:
             vocab.append(vocab[a] + vocab[b])
         return f"loaded {many(len(merges), 'merge')} from {words[0]}"
+    if name == "count":
+        if not rest:
+            return "usage: count <text>"
+        counts = f"{many(len(rest), 'character')}, {many(len(to_bytes(rest)), 'byte')}, {many(len(encode(rest)), 'token')}"
+        return counts
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
