@@ -63,6 +63,11 @@ function two(n: number): number[] {
   return [n >> 8, n & 255];
 }
 
+// Back-patching: the jump at offset at goes to here, now that here is known.
+function patch(p: Program, at: number): void {
+  p.code.splice(at + 1, 2, ...two(p.code.length));
+}
+
 // The assembler: text such as push 2; push 3; add, one instruction a line. At the prompt ; ends a line.
 function assemble(text: string): Program {
   const p = new Program();
@@ -98,13 +103,34 @@ function compile(source: string): Program {
   }
   const isName = (token: string): boolean => /^[A-Za-z_][A-Za-z_0-9]*$/.test(token);
   let names = new Map<string, number>(); // the variables being compiled, each with its slot
+  // A jump to a place not known yet: patch fills it in later.
+  function jumpAhead(op: string): number {
+    const at = p.code.length;
+    emit(p, op, 0);
+    return at;
+  }
+  function block(): void {
+    expect("{");
+    nested(() => statements("}"));
+  }
   // Statements, up to the end or a block's }. A ; between two is allowed, not needed.
   function statements(end: string): void {
     while (!accept(end)) {
+      if (peek() === "the end") throw new VmError(`expected ${end} but found the end`);
       if (!accept(";")) statement();
     }
   }
   function statement(): void {
+    if (accept("if")) {
+      expression();
+      const skip = jumpAhead("jump_if_false");
+      block();
+      if (!accept("else")) return patch(p, skip);
+      const end = jumpAhead("jump");
+      patch(p, skip);
+      block();
+      return patch(p, end);
+    }
     if (isName(peek()) && tokens[i + 1] === "=") {
       const name = take();
       take();
