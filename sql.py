@@ -5,7 +5,29 @@ import sys
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-print("sql: ready. It knows no statement yet, and .exit stops it.")
+
+# What sql knows, as .help shows it.
+HELP = [
+    ".help  .exit",
+]
+
+# An error in what was typed: sql says it and goes on. Any other error is a bug, and it stops sql.
+class SqlError(Exception):
+    pass
+def fail(message):
+    raise SqlError(message)
+
+# Run one statement, and give back the answer.
+def run(sql):
+    fail(f"unknown statement {sql.split()[0].lower()}")
+
+# A line that starts with a dot is a command for sql itself.
+def command(line):
+    if line == ".help":
+        return "\n".join(HELP)
+    fail(f"unknown command {line.split(' ')[0]}")
+
+print("sql: ready. Type .help for the commands.")
 while True:
     try:
         # The prompt shows only at a terminal, not when another program sends the statements.
@@ -14,5 +36,8 @@ while True:
         break
     if line == ".exit":
         break
-    if line:
-        print(f"sql does not know {line.split(' ')[0]} yet.")
+    try:
+        if line:
+            print(command(line) if line.startswith(".") else run(line))
+    except SqlError as e:
+        print(f"error: {e}")
