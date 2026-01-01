@@ -2,6 +2,7 @@
 # It fills a page with data from a JSON file. Start it with: python tpl.py
 import codecs
 import json
+import re
 import sys
 
 # UTF-8 and plain line ends on every system, Windows too.
@@ -17,6 +18,27 @@ class TplError(Exception):
 
 def fail(message):
     raise TplError(message)
+
+
+# Split a page into text, {{ }} and {% %}.
+def tokenize(src):
+    tokens = []
+    at = 0
+    while at < len(src):
+        found = re.compile(r"\{\{|\{%").search(src, at)
+        start = found.start() if found else len(src)
+        text = src[at:start]
+        if text:
+            tokens.append({"kind": "text", "text": text})
+        if start == len(src):
+            break
+        close = "}}" if src[start + 1] == "{" else "%}"
+        end = src.find(close, start + 2)
+        if end < 0:
+            fail(f"{src[start : start + 2]} is never closed with {close}")
+        tokens.append({"kind": "var" if close == "}}" else "tag", "text": src[start + 2 : end].strip()})
+        at = end + 2
+    return tokens
 
 
 def read(file):
@@ -43,6 +65,7 @@ def read_data(file):
 
 HELP = [
     "render <page> [data]   fill the page with a JSON file of data",
+    "tokens <page>          the pieces of the page",
     "help                   this list",
     "exit                   stop tpl",
 ]
@@ -58,6 +81,9 @@ def command(word, args):
     elif word == "render" and len(args) > 0:
         data = read_data(args[1] if len(args) > 1 else None)
         write(read(args[0]))  # the data is read and checked, and used from the step after next
+    elif word == "tokens" and len(args) == 1:
+        for t in tokenize(read(args[0])):
+            print(t["kind"], json.dumps(t["text"], ensure_ascii=False))
     else:
         usage = [line for line in HELP if line.startswith(word + " ")]
         print(f"usage: {usage[0]}" if usage else f"unknown command: {word}. Type help for the list.")
