@@ -135,12 +135,29 @@ function train(text: string, count: number, fast = true): string {
       else counts.delete(key);
       where.set(key, (where.get(key) ?? new Set()).add(w));
       counted++;
+      changed.add(key);
     }
   };
+  // Each count that changed goes on the heap. A stale entry is skipped when popped.
+  const heap: number[][] = [];
+  const changed = new Set<string>();
+  const offer = () => {
+    for (const key of changed) if (counts.has(key)) push(heap, [counts.get(key)!, ...key.split(" ").map(Number)]);
+    changed.clear();
+  };
+  const top = () => {
+    while (heap.length) {
+      const [n, a, b] = pop(heap);
+      looked++;
+      if (counts.get(`${a} ${b}`) === n) return [a, b, n];
+    }
+    return [0, 0, 0];
+  };
   if (fast) words.forEach((_, w) => tally(w, 1));
+  offer();
   let seen = 0;
   while (merges.length < count) {
-    const [a, b, n] = (fast ? ranked(counts) : ranked(countPairs(words)))[0] ?? [0, 0, 0];
+    const [a, b, n] = fast ? top() : (ranked(countPairs(words))[0] ?? [0, 0, 0]);
     if (n < 2) break;
     merges.push([a, b]);
     vocab.push([...vocab[a], ...vocab[b]]);
@@ -150,6 +167,7 @@ function train(text: string, count: number, fast = true): string {
       words[w][0] = merge(words[w][0], [a, b], vocab.length - 1);
       if (fast) tally(w, 1);
     }
+    offer();
     seen = n;
   }
   if (!merges.length) return "nothing learned: no pair comes twice";

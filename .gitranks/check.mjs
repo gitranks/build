@@ -91,6 +91,7 @@ main.push(["count-the-work", [`train text.txt ${m}`, "train text.txt 1000"]]);
 main.push(["update-only-what-changed", [`train text.txt ${m}`, "train text.txt 1000"]]);
 main.push(["race-the-two", [`race text.txt ${m}`, "race text.txt 0"]]);
 main.push(["keep-a-heap", [`heap ${pick(["5 1 4", "3 9 2 7", "8 1 8"])}`, "heap 2 x"]]);
+main.push(["pick-from-the-heap", [`race text.txt ${m}`, "race text.txt 1000"]]);
 session(main);
 // A new tok reads back the merges the first one saved, and encodes the same text.
 session([["save-and-load", [`load ${file}`, `encode ${said3}`]]]);
