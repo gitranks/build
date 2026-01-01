@@ -53,7 +53,11 @@ def line(about, text, files=()):
     cases.append({"about": about, "text": text, "files": files})
 
 
-MARK = "check-mark-4417"
+MARK = "check-mark-4417"  # minish answers a line it does not know, and the answer names it
+exits += [{"about": "read-a-line", "text": "exit"}, {"about": "read-a-line", "text": "echo after"}]
+line("read-a-line", f"{pick(['fly', 'jump', 'sing'])}-now {pick(['away', 'high', 'fast'])}")
+line("read-a-line", "   ")
+line("read-a-line", f"   {pick(['hello', 'stop', 'list'])}-there   ")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
