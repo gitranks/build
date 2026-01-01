@@ -240,6 +240,7 @@ type Ins =
   | { op: "match" };
 let prog: Ins[] = [];
 function emit<T extends Ins>(ins: T): T {
+  if (prog.length >= 5000) throw new PatternError("the program is too long for the machine");
   prog.push(ins);
   return ins;
 }
@@ -247,6 +248,18 @@ function compile(node: Node): void {
   if (node.t === "seq") node.items.forEach(compile);
   else if (node.t === "group") compile(node.x); // the machine finds where a match is, not its groups
   else if (node.t === "alt") either(node.options);
+  else if (node.t === "rep") {
+    for (let n = 0; n < node.min; n++) compile(node.x);
+    // x* loops back to one split; x{2,4} has a split before each of its optional copies.
+    const loop = prog.length;
+    const splits = [];
+    for (let n = node.min; n < (node.max === MANY ? node.min + 1 : node.max); n++) {
+      splits.push(emit({ op: "split", x: prog.length + 1, y: 0 }));
+      compile(node.x);
+    }
+    if (node.max === MANY) emit({ op: "jmp", x: loop });
+    for (const split of splits) [split.x, split.y] = node.lazy ? [prog.length, split.x] : [split.x, prog.length];
+  }
   else emit({ op: "leaf", node });
 }
 // a|b|c: split to a or to the rest, and a jumps over the rest.
