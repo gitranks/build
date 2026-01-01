@@ -127,7 +127,7 @@ let using = "fixed";
 function take(key: string, cost: number): Answer {
   const rule = ruleOf(key);
   if (cost > rule.limit) return [false, `it costs ${cost}, more than the limit of ${rule.limit}`];
-  if (server) return write(server, read(server, key, rule), rule, cost);
+  if (server) return hitOn(server, key, rule, cost);
   return ALGORITHMS[using][1](key, rule, cost);
 }
 
@@ -175,11 +175,12 @@ class Store {
   get(name: string): number { return this.counts.get(name) ?? 0; }
   set(name: string, value: number): void { this.counts.set(name, value); }
   held(): number { return this.counts.size; }
-  // Write the value only if the count is still the one the server read, and say whether it was written.
-  setIf(name: string, seen: number, value: number): boolean {
-    if (this.get(name) !== seen) return false;
-    this.set(name, value);
-    return true;
+  // Check and add in one step: nothing else runs in the store between the two, as with a script in Redis.
+  add(name: string, cost: number, limit: number): number | null {
+    const count = this.get(name) + cost;
+    if (count > limit) return null;
+    this.set(name, count);
+    return count;
   }
 }
 
@@ -188,34 +189,20 @@ const shared = new Store();
 const SERVERS: Record<string, Store> = { a: shared, b: shared }; // one store for both
 let server = ""; // the server a hit goes through, or "" for the limiter's own algorithms
 
-// What a server reads from the store for a key: the name of the count of this window, and the count.
-type Seen = { start: number; name: string; count: number };
-function read(on: string, key: string, rule: Rule): Seen {
+// A hit on a server: one call to the store, which checks and adds at once.
+function hitOn(on: string, key: string, rule: Rule, cost: number): Answer {
   const start = now - (now % rule.window);
-  const name = `${key} ${start}`; // a space, so no key typed at the prompt can make the same name
-  return { start, name, count: SERVERS[on].get(name) };
+  const count = SERVERS[on].add(`${key} ${start}`, cost, rule.limit);
+  if (count === null) return [false, `try again in ${secs(start + rule.window - now)}`];
+  return [true, `${count} of ${rule.limit} in the window ${secs(start)} to ${secs(start + rule.window)}`];
 }
 
-// Decide on what was read, and write the new count if the hit is allowed.
-function write(on: string, seen: Seen, rule: Rule, cost: number): Answer {
-  const where = `in the window ${secs(seen.start)} to ${secs(seen.start + rule.window)}`;
-  // If the count changed since it was read, read it again and decide again.
-  for (let again = ""; ; again = "after a second read, ") {
-    if (seen.count + cost > rule.limit) return [false, `${again}try again in ${secs(seen.start + rule.window - now)}`];
-    if (SERVERS[on].setIf(seen.name, seen.count, seen.count + cost)) return [true, `${again}${seen.count + cost} of ${rule.limit} ${where}`];
-    seen = { ...seen, count: SERVERS[on].get(seen.name) };
-  }
-}
-
-// Two servers take a hit from the same key at the same moment, in the worst order: a reads, b reads, then a writes
-// and b writes. Each writes what it decided from its own read.
+// Two servers take a hit from the same key at the same moment. The store runs one whole call, then the other.
 function race(key: string): string {
   const rule = ruleOf(key);
-  const seen = [read("a", key, rule), read("b", key, rule)];
-  const [a, b] = [write("a", seen[0], rule, 1), write("b", seen[1], rule, 1)];
+  const [a, b] = [hitOn("a", key, rule, 1), hitOn("b", key, rule, 1)];
   const said = (ok: boolean) => (ok ? "allowed" : "denied");
-  const got = (count: number) => (count ? `read ${count}` : "read nothing");
-  return `a ${got(seen[0].count)}, b ${got(seen[1].count)}, a: ${said(a[0])}, ${a[1]}; b: ${said(b[0])}, ${b[1]}`;
+  return `a: ${said(a[0])}, ${a[1]}; b: ${said(b[0])}, ${b[1]}`;
 }
 
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
