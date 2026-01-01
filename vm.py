@@ -145,6 +145,13 @@ def compile(source):
             patch(p, skip)
             block()
             return patch(p, end)
+        if accept("while"):
+            top = len(p.code)
+            expression()
+            done = jump_ahead("jump_if_false")
+            block()
+            emit(p, "jump", top)
+            return patch(p, done)
         if is_name(peek()) and tokens[i + 1] == "=":
             name = take()
             take()
