@@ -5,6 +5,7 @@ import { createInterface } from "node:readline";
 // The commands rx knows, as help shows them.
 const HELP = [
   "match <pattern> <text>   match the pattern at the start of the text",
+  "find <pattern> <text>    find the first match anywhere in the text",
   "tree <pattern>           show the tree the pattern is read into",
   "help                     this list",
   "exit                     stop rx",
@@ -80,10 +81,13 @@ function rep(node: Node & { t: "rep" }, count: number, i: number, k: (j: number)
   return (count < node.max && m(node.x, i, again)) || (count >= node.min && k(i));
 }
 
-// Match the tree at the start of the text: where it matched, or null.
-function search(tree: Node): number[] | null {
-  let end = -1;
-  return m(tree, 0, (j) => ((end = j), true)) ? [0, end] : null; // k notes where the match ended, and says yes
+// Try the tree at each start in turn: the first start where it matches wins. match tries only the start of the text.
+function search(tree: Node, anywhere: boolean): number[] | null {
+  for (let start = 0; start <= (anywhere ? text.length : 0); start++) {
+    let end = -1;
+    if (m(tree, start, (j) => ((end = j), true))) return [start, end];
+  }
+  return null;
 }
 
 const span = ([a, b]: number[]) => `"${text.slice(a, b).join("")}" at ${a} to ${b}`;
@@ -107,7 +111,7 @@ function run(line: string): string {
     const tree = parse(pattern);
     if (name === "tree") return show(tree);
     text = Array.from(said);
-    const found = search(tree);
+    const found = search(tree, name !== "match");
     return found ? `matched ${span(found)}` : "no match";
   } catch (error) {
     if (error instanceof PatternError) return `error: ${error.message}`;
