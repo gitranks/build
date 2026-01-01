@@ -108,6 +108,7 @@ session("objects-on-a-stack", ["mode stack", f'{{"{key}": [1, {{"b": {a}}}], "c"
 session("watch-the-stack", ["events " + pick(['"x"', "null", "[]"]), "mode recursive", f'events {{"{key}": [{a}, true]}}'])
 levels = pick([20000, 30000, 50000])
 session("write-without-recursion", ["mode stack", f'pretty {{"{key}": [1, {{"b": []}}]}}', "[" * levels + f"{a}" + "]" * levels])
+session("a-limit-of-our-own", ["mode stack", "deep 100000", f"deep {pick([100001, 250000, 1000000])}", "mode recursive", "deep 100000"])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
