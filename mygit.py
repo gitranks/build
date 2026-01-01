@@ -3,6 +3,7 @@
 import hashlib
 import os
 import sys
+import zlib
 
 command, args = (sys.argv[1:2] or [""])[0], sys.argv[2:]
 DIR = ".mygit"
@@ -20,8 +21,14 @@ def save(file, data):
 
 
 # An object is its type, its size, a zero byte and its content. Its id is the SHA-1 of those bytes.
-def hash_object(kind, content):
-    return hashlib.sha1(f"{kind} {len(content)}\0".encode() + content).hexdigest()
+def hash_object(kind, content, write):
+    data = f"{kind} {len(content)}\0".encode() + content
+    oid = hashlib.sha1(data).hexdigest()
+    folder = f"{DIR}/objects/{oid[:2]}"
+    if write and not os.path.exists(f"{folder}/{oid[2:]}"):
+        os.makedirs(folder, exist_ok=True)
+        save(f"{folder}/{oid[2:]}", zlib.compress(data))
+    return oid
 
 
 if command and command != "init" and not os.path.exists(DIR):
@@ -39,7 +46,7 @@ elif command == "hash-object":
     if not file or not os.path.isfile(file):
         die(f"could not read {file or 'a file'}")
     with open(file, "rb") as f:
-        print(hash_object("blob", f.read()))
+        print(hash_object("blob", f.read(), args[0] == "-w"))
 elif command:
     die(f"'{command}' is not a mygit command")
 else:

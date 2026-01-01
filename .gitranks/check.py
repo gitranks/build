@@ -179,6 +179,17 @@ try:
     put("hello.txt", ["hello"])
     for file in [f"{word}.txt", "hello.txt", "copy.txt", "missing.txt"]:
         go("hash-object", file)
+
+    about = "store-an-object"
+    blob = (go("hash-object", "-w", f"{word}.txt") or ["none"])[0]
+    go("hash-object", "-w", "copy.txt")
+    stored = [path for path in listing(".mygit/objects/") if len(path.split("/")) == 4]
+    tell(f".mygit/objects holds: {', '.join(stored) or 'nothing'}")
+    data = b"not zlib\0"
+    with contextlib.suppress(Exception):
+        data = zlib.decompress(read(stored[0]))
+    head, body = data[: data.index(b"\0")], data[data.index(b"\0") + 1 :]
+    tell(f'unzipped: "{head.decode()}", a zero byte, then {f"the bytes of {word}.txt" if body == read(f"{word}.txt") else "other bytes"}')
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
