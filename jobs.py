@@ -12,6 +12,8 @@ HELP = [
     "status                list every job and where it is",
     "work [worker]         a worker takes the next job and does it",
     "dead                  list the jobs that failed too often",
+    "tick <seconds>        move the clock on",
+    "later <seconds> <job> add a job that waits before it is ready",
     "help                  this list",
     "exit                  stop jobs",
 ]
@@ -23,21 +25,24 @@ TRIES = 3  # a job that fails this many times goes to the dead letters
 #   name: what to do, such as send email
 #   state: where it is now, such as ready or done
 #   tries: how many times a worker took it
+#   at: the time from which it may run
 #   error: why it failed last
 jobs = {}  # every job by its id, the oldest first
+now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
 
 
 # Add a job at the end of the queue, with the next id.
-def add(name):
-    job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready", "tries": 0}
+def add(name, wait):
+    job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready", "tries": 0, "at": now + wait}
     jobs[job["id"]] = job
-    return f"added {job['id']}: {name}"
+    return f"added {job['id']}: {name}" + (f", ready at {job['at']}s" if wait else "")
 
 
 # The next job a worker should take: the oldest that is ready.
+# Its time must have come.
 def look():
     for job in jobs.values():
-        if job["state"] == "ready":
+        if job["state"] == "ready" and job["at"] <= now:
             return job
     return None
 
@@ -74,12 +79,22 @@ def finish(job):
     return f"failed ({error}), try {job['tries']} of {TRIES}: back in the queue"
 
 
+# The clock moves on.
+def tick(seconds):
+    global now
+    now += seconds
+    return f"time {now}s"
+
+
 # Every job, the oldest first, and where it is.
 def status():
-    said = []
+    said = [f"time {now}s"]
     for job in jobs.values():
-        said.append(f"{job['id']} {job['state']}: {job['name']}")
-    return "\n".join(said) or "no jobs yet"
+        state = job["state"]
+        if state == "ready" and job["at"] > now:
+            state = f"waits until {job['at']}s"
+        said.append(f"{job['id']} {state}: {job['name']}")
+    return "\n".join(said) if len(said) > 1 else f"time {now}s, no jobs yet"
 
 
 # Run one command, its name and then its words, and give back the answer.
@@ -87,7 +102,7 @@ def run(words):
     name, rest = words[0], words[1:]
     text = " ".join(rest)
     if name == "add":
-        return add(text) if text else "usage: add <job>"
+        return add(text, 0) if text else "usage: add <job>"
     if name == "status":
         return status()
     if name == "work":
@@ -100,6 +115,11 @@ def run(words):
     if name == "dead":
         dead = [f"{job['id']} {job['name']}: {job['error']}, {job['tries']} tries" for job in jobs.values() if job["state"] == "dead"]
         return "\n".join(dead) or "no dead letters"
+    seconds = int(rest[0]) if rest and rest[0].isascii() and rest[0].isdigit() else 0
+    if name == "tick":
+        return tick(seconds) if 0 < seconds <= 3600 else "usage: tick <seconds>, from 1 to 3600"
+    if name == "later":
+        return add(" ".join(rest[1:]), seconds) if 0 < seconds <= 3600 and rest[1:] else "usage: later <seconds> <job>, from 1 to 3600"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
