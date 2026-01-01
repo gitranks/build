@@ -16,6 +16,10 @@ HELP = [
     "exit                    stop server",
 ]
 
+# The stand-in model's made-up speed. Each step of the model writes one more token for every request on it.
+STEP = 40  # ms each step takes, however many requests it writes for
+EACH = 10  # ms more for each request in the step
+
 
 # A request, as the server keeps it.
 @dataclass
@@ -38,6 +42,8 @@ class Server:
         self.requests = []  # every request, in the order it came
         self.queue = []  # the requests that wait for the model, the oldest first
         self.now = 0  # the clock, in ms. It moves only when you tick, never by itself.
+        self.batch = []  # the requests on the model
+        self.ends = -1  # the time the model's step ends, or -1 while the model is idle
 
     # A caller sends a request. It waits in the queue for the model.
     def send(self, caller, tokens):
@@ -56,8 +62,31 @@ class Server:
     # Move the clock on to the time `to`. Gives back what happened on the way, a line each.
     def advance(self, to):
         said = []
+        while True:
+            at = self.ends if self.ends >= 0 else self.now if self.queue else float("inf")
+            if at > to:
+                break
+            self.now = max(self.now, at)
+            if self.ends >= 0:
+                self.end(said)
+            else:
+                self.begin(said)
         self.now = to
         return said
+
+    # The model takes the oldest request and writes its whole reply: one step for each token.
+    def begin(self, said):
+        self.batch = [self.queue.pop(0)]
+        self.batch[0].state = "running"
+        self.ends = self.now + (STEP + EACH) * self.batch[0].tokens
+
+    # The reply is written, and its caller gets it whole.
+    def end(self, said):
+        self.ends = -1
+        for r in self.batch:
+            r.state = "done"
+            said.append(f"{self.now}ms: {r.id} done: all {tokens_of(r.tokens)} go to {r.caller} at once, {self.now - r.at}ms after it came")
+        self.batch = []
 
 
 # Run one command, its name and then its words, and give back the answer.
