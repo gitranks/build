@@ -190,10 +190,32 @@ def show(node):
 # rest fails, it comes back and tries another way, if the node has one: that is backtracking.
 steps = 0
 spans = []  # where each group matched, [-1, -1] when it did not
+# (a+)+b tries every way to split the a's before it fails, so its steps double with each a. A limit keeps the
+# prompt from hanging.
+# Each node a match goes into is one call deeper, and a long text means many: past DEEPEST, rx gives up too, at the
+# same depth in both languages, long before Python's own limit of about 1000 calls.
+LIMIT = 100000
+DEEPEST = 120
+depth = 0
+
+class GaveUp(Exception):
+    pass
 
 def m(node, i, k):
-    global steps
+    global steps, depth
     steps += 1
+    if steps > LIMIT:
+        raise GaveUp(f"gave up after {LIMIT} steps")
+    depth += 1
+    try:
+        if depth > DEEPEST:
+            raise GaveUp(f"too deep: more than {DEEPEST} calls inside each other")
+        return fit(node, i, k)
+    finally:
+        depth -= 1
+
+# The node itself: does it fit at text[i], and does the rest, k, match after it?
+def fit(node, i, k):
     t = node["t"]
     if t == "char":
         return i < len(text) and text[i] == node["c"] and k(i + 1)
@@ -283,6 +305,10 @@ def run(line):
         return f"matched {span(found[0])}"
     except PatternError as error:
         return f"error: {error}"
+    except GaveUp as error:
+        return str(error)
+    except RecursionError:  # groups inside groups, hundreds deep, can still use up the stack while the pattern is read
+        return "too deep for the call stack"
 
 print("rx: ready. Type help for the commands.")
 while True:
