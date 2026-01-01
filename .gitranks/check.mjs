@@ -131,6 +131,8 @@ async function run(cases, embedModel = "stand-in-embed", where = url) {
 const cases = [];
 const session = (about, lines, label = "") => cases.push([about, label, lines]);
 session("what-you-will-build", []);
+session("read-commands", ["help", "", pick(["hello", "find", "list"])]);
+session("read-commands", ["exit", "help"]);
 await run(cases);
 server.close();
 try {
