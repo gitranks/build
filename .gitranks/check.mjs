@@ -81,6 +81,7 @@ groups.push(["a-class-of-characters", [`find [aeiou]+ ${pick(["queue", "rhythm a
 groups.push(["ranges-in-a-class", [`find [0-9]+ ${w}${pick(["123", "2026", "7"])}`, `find [a-c]+ xx${pick(["abc", "cab", "bad"])}`, `tree [a-cx-z]`, `tree [${pick(["z-a", "9-0", "b-a"])}]`, "find [-a]+ x-a-"]]);
 groups.push(["escapes-and-shorthands", [`find \\d+ room ${pick(["42", "7", "101"])}`, "find \\w+ ...hi_5!", "find a\\sb a b", "find 1\\.5 1x5 1.5", "tree [\\d.]", `tree \\${pick(["q", "k", "z"])}`, "tree a\\"]]);
 groups.push(["capture-groups", [`groups (\\d+)-(\\d+) call ${pick(["555-0199", "12-34", "7-8"])} now`, `groups (${a})|(${b}) ${b}`, `groups (${a}+)(${b}*) ${a}${a}`, "groups x(y)? x", `groups (${a})${b}|${a}c ${a}c`, `groups ((${a})|${b})+ ${a}${b}`]]);
+groups.push(["counted-repeats", [`find ${a}{2,3} ${a.repeat(pick([1, 4, 5]))}`, "find \\d{3} 12 345", `tree ${a}{2,}`, `tree ${a}{${pick(["3,1", ",2", "2"])}`, `find (${g}){2} ${g}${g}${g}`, `tree ${a}{101}`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);

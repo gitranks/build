@@ -59,14 +59,32 @@ function parseSeq(): Node {
 function parseRep(): Node {
   const x = parseAtom();
   const c = pat[at];
-  const [min, max] = c === "*" ? [0, MANY] : c === "+" ? [1, MANY] : c === "?" ? [0, 1] : [-1, -1];
+  let [min, max] = c === "*" ? [0, MANY] : c === "+" ? [1, MANY] : c === "?" ? [0, 1] : [-1, -1];
+  if (c === "{") [min, max] = parseCount();
+  else if (min >= 0) at++;
   if (min < 0) return x;
-  at++;
   return { t: "rep", x, min, max };
+}
+// {3} is 3 times, {2,} at least 2, {2,5} from 2 to 5, and no number over 100.
+function parseCount(): [number, number] {
+  const from = at++;
+  const num = () => {
+    let digits = "";
+    while (pat[at] >= "0" && pat[at] <= "9") digits += pat[at++];
+    return digits === "" ? -1 : Number(digits);
+  };
+  const min = num();
+  let max = min;
+  if (pat[at] === ",") [at, max] = [at + 1, MANY];
+  if (max === MANY && pat[at] !== "}") max = num();
+  if (pat[at++] !== "}" || min < 0 || min > 100 || max < min || (max > 100 && max !== MANY)) {
+    throw new PatternError(`bad {m,n} at ${from}`);
+  }
+  return [min, max];
 }
 function parseAtom(): Node {
   const c = pat[at++];
-  if ("*+?".includes(c)) throw new PatternError(`nothing to repeat at ${at - 1}`);
+  if ("*+?{".includes(c)) throw new PatternError(`nothing to repeat at ${at - 1}`);
   if (c === ".") return { t: "any" };
   if (c === "^") return { t: "start" };
   if (c === "$") return { t: "end" };
