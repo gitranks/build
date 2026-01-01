@@ -15,6 +15,7 @@ HELP = [
     "report                  tokens a second, how busy the model was, how long callers wait",
     "cancel <request>        the caller of a request goes away, such as cancel r2",
     "fail                    the model step that ends next fails",
+    "compare [ms]            one load with batches of 1, 2, 4 and 8, a request every so many ms",
     "help                    this list",
     "exit                    stop server",
 ]
@@ -224,6 +225,28 @@ class Server:
         return "\n".join(said)
 
 
+# The load compare sends: eight requests of different lengths, from three callers in turn.
+LOAD = [6, 2, 9, 4, 3, 8, 5, 1]
+
+
+# The same load on four servers, with batches of 1, 2, 4 and 8, a request every `gap` ms. A line for each: how many
+# were served, the tokens a second in all until the last reply ended, the tokens a second for one caller after its
+# first token, and the average wait for the first token. A refused or timed out request is not served.
+def compare(gap):
+    said = []
+    for size in [1, 2, 4, 8]:
+        server = Server(size)
+        for i, tokens in enumerate(LOAD):
+            server.advance(i * gap)
+            server.send(["ana", "bob", "cy"][i % 3], tokens)
+        server.advance(60000)
+        done = [r for r in server.requests if r.state == "done"]
+        in_all = round_(sum(r.tokens for r in done) * 1000, max(r.done for r in done))
+        first = round_(sum(r.first - r.at for r in done), len(done))
+        said.append(f"batch of {size}: {len(done)} of {len(LOAD)} served, {in_all} tokens a second in all, {after_first(done)} for one caller, first token after {first}ms")
+    return "\n".join(said)
+
+
 # Run one command, its name and then its words, and give back the answer.
 def run(words):
     name, rest = words[0], words[1:]
@@ -242,6 +265,8 @@ def run(words):
     if name == "fail":
         server.fails = True
         return "the model step that ends next fails"
+    if name == "compare":
+        return compare(20) if not rest else compare(ms) if 0 <= ms <= 1000 else "usage: compare [ms], from 0 to 1000"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
