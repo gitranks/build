@@ -20,6 +20,7 @@ HELP = [
     "search <a> OR <b>     the files with either",
     'search "<words>"      the words side by side',
     "search <start>*       any word that starts so",
+    "search <word>~        the word or one close to it",
     "words <text>          the words kept from a text",
     "rank <tf|tfidf|bm25>  how results are ordered",
     "stats                 how big the index is",
@@ -170,7 +171,17 @@ def starting_with(prefix):
 # The words a query word stands for: ca* for each word that starts with ca.
 def expand(word):
     start = word[:-1]
-    return starting_with(start) if word.endswith("*") else [word]
+    if word.endswith("*") and word not in expanded:
+        expanded[word] = starting_with(start)
+    # A short word may be 1 edit off, a longer one 2.
+    most = 2 if len(start) > 4 else 1
+    if word.endswith("~") and word not in expanded:
+        expanded[word] = sorted(each for each, _ in near(start, most))
+    return expanded.get(word, [word])
+
+
+# Each is found once a search and kept till the next.
+expanded = {}
 
 
 # A query word's postings: for ca*, café's, cat's and catalog's merged.
@@ -252,8 +263,14 @@ def bm25(tf, df, length):
 # A term: a word, or a "phrase", each word with its place in it.
 def terms_of(group):
     terms = re.findall(r'"[^"]*"|[^\s"]+', group)
+
+    # ca* is kept as typed, in lower case. foks~ is cut first, to fok~.
     def term_of(term):
-        return [(unicodedata.normalize("NFC", term).lower(), 0)] if term.endswith("*") else tokens(term)
+        if term.endswith("*"):
+            return [(unicodedata.normalize("NFC", term).lower(), 0)]
+        if term.endswith("~"):
+            return [(word + "~", 0) for word, _ in tokens(term)[:1]]
+        return tokens(term)
 
     return [term for term in map(term_of, terms) if term]
 
@@ -304,6 +321,7 @@ def run(name, rest):
         groups = [terms for terms in map(terms_of, re.split(r"\s+OR\s+", rest)) if terms]
         if not groups:
             return "usage: search <words>. Stop words such as the are left out."
+        expanded.clear()
         words = list(dict.fromkeys(word for terms in groups for term in terms for word, _ in term))
         found = set()
         for terms in groups:
