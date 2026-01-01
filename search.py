@@ -25,6 +25,7 @@ HELP = [
     "stats                 how big the index is",
     "vocab <start>         the words that start so",
     "complete <start>      the same, the most used first",
+    "distance <a> <b>      the edits from a to b",
     "help                  this list",
     "exit                  stop search",
 ]
@@ -181,6 +182,18 @@ def postings(word):
     return merged
 
 
+# The edit distance: the fewest letters to add, take away or change to turn a into b.
+# row[j]: the distance from the first i letters of a to the first j of b.
+def distance(a, b):
+    row = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        following = [i]
+        for j in range(1, len(b) + 1):
+            following.append(min(row[j] + 1, following[j - 1] + 1, row[j - 1] + (0 if a[i - 1] == b[j - 1] else 1)))
+        row = following
+    return row[len(b)]
+
+
 # How well a file matches a query.
 # tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
 # bm25: each repeat adds less, and a long file needs more of a word.
@@ -313,6 +326,11 @@ def run(name, rest):
             return f"no word of the index starts with {rest}"
         found.sort(key=lambda pair: (-pair[1], pair[0]))
         return ", ".join(f"{word} ({count(files, 'file')})" for word, files in found[:5])
+    if name == "distance":
+        words = rest.split(" ")
+        if len(words) != 2:
+            return "usage: distance <a> <b>"
+        return f"from {words[0]} to {words[1]}: {count(distance(*words), 'edit')}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
