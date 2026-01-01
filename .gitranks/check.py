@@ -148,8 +148,15 @@ third = [("a-checkpoint", ["SELECT * FROM notes"])]  # sql starts again: it read
 before = size(WAL)
 word = pick(["draft", "maybe", "later"])
 third.append(("transactions", ["BEGIN", f"UPDATE notes SET text = '{word}' WHERE id = 1", "ROLLBACK", "SELECT text FROM notes WHERE id = 1", "BEGIN", f"UPDATE notes SET text = '{word}' WHERE id = 2", "COMMIT", "COMMIT"]))
+third.append(("survive-a-crash", ["BEGIN", "DELETE FROM notes"]))
 run(third, dir=dir)
 lines_of("transactions", WAL, before)
+whole = size(WAL)
+with open(WAL, "ab") as f:
+    f.write('["delete","notes",1]\n["delete","notes",2]'[: pick([25, 30, 35])].encode())
+said.append(("survive-a-crash", "the check added to data.wal what a crash in a COMMIT leaves: a change, part of another, no commit"))
+one("survive-a-crash", ["SELECT * FROM notes", f"INSERT INTO notes VALUES (4, '{note}')"], dir=dir, quiet=True)
+lines_of("survive-a-crash", WAL, whole)
 shutil.rmtree(root, ignore_errors=True)
 
 # This step's lines, then the others folded into one line with a fingerprint; --all prints every line.

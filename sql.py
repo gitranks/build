@@ -164,21 +164,34 @@ def write(change):
 def save(file, records, mode):
     with open(file, mode) as f:
         f.write("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in records).encode())
+        f.flush()
+        os.fsync(f.fileno())  # wait until the disk has it
 def commit():
     global pending
     if pending:
         save("data.wal", pending + [["commit"]], "ab")
     pending = []
-# Read a log back: apply each of its changes in turn. A commit record ends a statement's changes.
+# Read a log back: apply each transaction that reached its commit record, and no other.
 def replay(file):
     log = Path(file).read_bytes() if os.path.exists(file) else b""
     start = 0
+    good = 0  # where the last commit record ends
+    changes = []
     while log.find(b"\n", start) >= 0:
         end = log.find(b"\n", start)
         record = json.loads(log[start:end].decode())
         start = end + 1
         if record[0] != "commit":
-            apply(record)
+            changes.append(record)
+            continue
+        for change in changes:
+            apply(change)
+        changes = []
+        good = start
+    if good == len(log):
+        return
+    os.truncate(file, good)  # cut off what never committed
+    print(f"sql: dropped a transaction that never committed, from {file}")
 # Write every table to data.db, then empty the log: data.db holds its changes.
 def checkpoint():
     if saved is not None:
