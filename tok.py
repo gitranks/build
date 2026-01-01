@@ -19,6 +19,7 @@ HELP = [
     "load <file>            read the merges from a file",
     "count <text>           characters, bytes and tokens",
     "compare <text>         the tokens with fewer merges",
+    "race <file> <merges>   train and encode both ways, and count the work",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -191,6 +192,20 @@ def encode(text, up_to=None):
 def decode(ids):
     return to_text([b for token in ids for b in piece(token)])
 
+# Train both ways, then encode each different word, and count the work of each.
+def race(text, count):
+    train(text, count, False)
+    if not merges:
+        return "nothing learned: no pair comes twice"
+    learned, plain = list(merges), f"Train plain: counted {work['counted']} pairs, looked at {work['looked']}"
+    train(text, count)
+    same = "the same merges" if learned == merges else "NOT the same merges"
+    fast = f"fast: counted {work['counted']}, looked at {work['looked']}"
+    work["looked"] = 0
+    ids = [token for word, _ in words_of(text) for token in encode_word(word)]
+    encoded = f"Encode each different word: looked at {work['looked']} pairs"
+    return f"{many(len(merges), 'merge')}, {same}. {plain}, {fast}. {encoded}, {len(ids)} tokens"
+
 # Answer one command with one line. The first word is the command, the rest its text.
 def run(line):
     global merges, vocab
@@ -221,7 +236,7 @@ def run(line):
         return f"{show([a])} + {show([b])} = 256, seen {n} times: {' '.join(map(str, ids))} | {pieces}"
     words = [word for word in rest.split(" ") if word]
     count = (read_ids(words[1] if len(words) > 1 else "") or [0])[0]
-    if name == "train":
+    if name in ("train", "race"):
         if len(words) != 2 or not 1 <= count <= 1000:
             return f"usage: {name} <file> <merges>, merges from 1 to 1000"
         try:
@@ -229,7 +244,7 @@ def run(line):
                 text = file.read()
         except (OSError, ValueError):
             return f"can not read the file {words[0]}"
-        return train(text, count)
+        return race(text, count) if name == "race" else train(text, count)
     if name == "vocab":
         first = ", ".join(f"{256 + m} {show(vocab[256 + m])}" for m in range(min(10, len(merges))))
         learned = f"{many(len(merges), 'merge')}. The first: {first}" if merges else "no merges yet: train to learn some"
