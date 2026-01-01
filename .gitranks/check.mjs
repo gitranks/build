@@ -47,9 +47,18 @@ const session = (about, lines) => cases.push([about, lines]);
 const MARK = "exit                  stop jp";
 
 session("what-you-will-build", []);
+session("read-lines", ["help", "", pick(["[1, 2]", "true", "hello"]), "exit", "help"]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;
+// exit stops jp, so its case has a run of its own. It starts with help, which gives the lines help prints.
+const [[exitAbout, exitLines]] = cases.splice(1, 1); // the case of read-lines
+said.push([exitAbout, `sent: ${exitLines.map(shown).join(" | ")}`]);
+const first = start(exitLines);
+keep(exitAbout, first.out);
+said.push(...first.end);
+stop = first.end.length > 0;
+help = first.out.split("\n").slice(0, first.out.split("\n").indexOf(MARK) + 1);
 const run = stop ? { out: "", end: [] } : start(cases.flatMap(([, lines]) => [...lines, "", "help"]));
 const answers = run.out.split("\n");
 for (const [about, lines] of cases) {
