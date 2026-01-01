@@ -81,6 +81,8 @@ session("replies-of-different-lengths", [`send ${ana} 3`, `send ${bob} ${pick([1
 session("join-and-leave-at-each-step", [`send ${ana} ${long}`, `send ${bob} 1`, `send ${cy} 1`, `send ${dan} 1`, `send ${cy} 2`, "tick 400"]);
 const big = pick([20, 25, 30]);
 session("refuse-when-the-queue-is-full", [`send ${ana} ${big}`, `send ${bob} ${35 - big}`, `send ${cy} 6`, `send ${cy} 5`, `send ${dan} 1`, "tick 100", `send ${dan} 30`, "status"]);
+const at = pick([130, 170]);
+session("a-caller-who-leaves", [`send ${ana} 3`, `send ${bob} 2`, `tick ${at}`, `send ${cy} 1`, "cancel r3", "cancel r2", `tick ${230 - at}`, "report"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.

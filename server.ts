@@ -8,6 +8,7 @@ const HELP = [
   "tick <ms>               move the clock on",
   "status                  the time, what the model is doing and what waits",
   "report                  tokens a second, how busy the model was, how long callers wait",
+  "cancel <request>        the caller of a request goes away, such as cancel r2",
   "help                    this list",
   "exit                    stop server",
 ];
@@ -56,6 +57,7 @@ class Server {
   now = 0; // the clock, in ms. It moves only when you tick, never by itself.
   batch: Request[] = []; // the requests on the model
   ends = -1; // the time the model's step ends, or -1 while the model is idle
+  places = 0; // how many requests the step in progress was started for
   busy = 0; // the ms the model worked, step by step
   paid = 0; // the places of every step: one for each request a step was started for
   used = 0; // the places that wrote a token
@@ -85,6 +87,20 @@ class Server {
     const waiting = this.queue.map((r) => `${r.id} from ${r.caller} for ${tokensOf(r.tokens)}, ${this.now - r.at}ms so far`);
     said.push(waiting.length ? `waiting: ${waiting.join("; ")}` : "nothing waits");
     return said.join("\n");
+  }
+
+  // The caller of a request goes away. A waiting request leaves the queue. A running one leaves the model: the step in
+  // progress still costs its place, but from the next step the place is free. The other callers go on as before.
+  cancel(name: string): string {
+    const request = this.requests.find((r) => r.id === name);
+    if (!request) return "usage: cancel <request>, such as cancel r2";
+    if (request.state !== "waiting" && request.state !== "running") return `${name} is ${request.state}: nothing to cancel`;
+    this.queue = this.queue.filter((r) => r !== request);
+    this.batch = this.batch.filter((r) => r !== request);
+    const was = request.state;
+    request.state = "cancelled";
+    if (was === "waiting") return `${name} cancelled: it never reached the model`;
+    return `${name} cancelled after ${request.sent} of ${tokensOf(request.tokens)}: its place is free from the next step`;
   }
 
   // When the idle model starts its next step: at once while a batch runs or a full batch waits, else once the
@@ -118,15 +134,16 @@ class Server {
       joined.push(r.id);
     }
     if (joined.length) said.push(`${this.now}ms: ${joined.join(", ")} ${joined.length === 1 ? "joins" : "join"}, ${this.batch.length} on the model`);
-    this.ends = this.now + STEP + EACH * this.batch.length;
+    this.places = this.batch.length;
+    this.ends = this.now + STEP + EACH * this.places;
   }
 
   // A step ends: each request on the model gets one more token, sent to its caller at once. A request with all its
   // tokens is done.
   end(said: string[]): void {
     this.ends = -1;
-    this.busy += STEP + EACH * this.batch.length;
-    this.paid += this.batch.length;
+    this.busy += STEP + EACH * this.places;
+    this.paid += this.places;
     const out: string[] = [];
     for (const r of this.batch) {
       r.sent += 1;
@@ -135,7 +152,7 @@ class Server {
       out.push(`${r.id} ${r.sent}/${r.tokens}${r.state === "done" ? " done" : ""}`);
     }
     this.used += out.length;
-    said.push(`${this.now}ms: ${out.join(", ")}`);
+    if (out.length) said.push(`${this.now}ms: ${out.join(", ")}`);
     this.batch = this.batch.filter((r) => r.state === "running");
   }
 
@@ -172,6 +189,7 @@ function run(words: string[]): string {
   if (name === "tick") return ms >= 1 && ms <= 60000 ? [...server.advance(server.now + ms), `time ${server.now}ms`].join("\n") : "usage: tick <ms>, from 1 to 60000";
   if (name === "status") return server.status();
   if (name === "report") return server.report();
+  if (name === "cancel") return rest.length === 1 ? server.cancel(rest[0]) : "usage: cancel <request>, such as cancel r2";
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
