@@ -139,7 +139,13 @@ note = pick(["buy milk", "call Ada", "fix bug"])
 one("a-log-on-disk", ["CREATE TABLE notes (id INT, text TEXT)", f"INSERT INTO notes VALUES (1, '{note}')"], dir=dir, quiet=True)
 lines_of("a-log-on-disk", WAL)
 second = [("a-log-on-disk", ["SELECT * FROM notes"])]  # sql starts again: it reads the log back
+second.append(("a-checkpoint", [f"INSERT INTO notes VALUES (2, '{pick(['walk', 'rest'])}')", "CHECKPOINT"]))
 run(second, dir=dir, head="a-log-on-disk")
+DB = os.path.join(dir, "data.db")
+lines = open(DB, "rb").read().count(b"\n") if size(DB) else 0
+said.append(("a-checkpoint", f"data.db has {lines or 'no'} lines, data.wal " + (f"{size(WAL)} bytes" if size(WAL) else "is empty")))
+third = [("a-checkpoint", ["SELECT * FROM notes"])]  # sql starts again: it reads data.db back
+run(third, dir=dir)
 shutil.rmtree(root, ignore_errors=True)
 
 # This step's lines, then the others folded into one line with a fingerprint; --all prints every line.

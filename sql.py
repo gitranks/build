@@ -22,6 +22,7 @@ HELP = [
     "DELETE FROM t WHERE ...",
     "CREATE INDEX ON t (a)",
     "EXPLAIN SELECT ...",
+    "CHECKPOINT",
     ".tokens <statement>  .help  .exit",
     ".read people.sql",
 ]
@@ -157,11 +158,13 @@ pending = []  # the changes not yet in the log
 def write(change):
     apply(change)
     pending.append(change)
+def save(file, records, mode):
+    with open(file, mode) as f:
+        f.write("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in records).encode())
 def commit():
     global pending
     if pending:
-        with open("data.wal", "ab") as f:
-            f.write("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in pending + [["commit"]]).encode())
+        save("data.wal", pending + [["commit"]], "ab")
     pending = []
 # Read a log back: apply each of its changes in turn. A commit record ends a statement's changes.
 def replay(file):
@@ -173,6 +176,17 @@ def replay(file):
         start = end + 1
         if record[0] != "commit":
             apply(record)
+# Write every table to data.db, then empty the log: data.db holds its changes.
+def checkpoint():
+    records = []
+    for name, t in tables.items():
+        records.append(["create", name, t["columns"], t["types"]])
+        records += [["insert", name, i, values] for i, values in t["rows"].items()]
+        records += [["index", name, c] for c in t["indexes"]]
+    save("data.db.new", records + [["commit"]], "wb")
+    os.replace("data.db.new", "data.db")  # a rename is all or nothing, even in a crash
+    save("data.wal", [], "wb")
+    return f"wrote {count(len(records), 'record')} to data.db, and emptied data.wal"
 def create_table():
     n = name()
     columns, types = [], []
@@ -334,6 +348,9 @@ def statement():
         return update()
     if take("delete"):
         return remove()
+    if take("checkpoint"):
+        done()
+        return checkpoint()
     fail(f"unknown statement {shown(peek())}")
 
 # A line that starts with a dot is a command for sql itself.
@@ -348,6 +365,7 @@ def command(line):
         return "\n".join(run(each) for each in Path(line[6:]).read_text(encoding="utf-8").split("\n") if each.strip())
     fail(f"unknown command {line.split(' ')[0]}")
 
+replay("data.db")
 replay("data.wal")
 print(f"sql: ready, {count(len(tables), 'table')}. Type .help for the commands.")
 while True:

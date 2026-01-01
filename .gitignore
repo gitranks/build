@@ -1,3 +1,5 @@
 .gitranks/build.json
 __pycache__/
 data.wal
+data.db
+data.db.new
