@@ -266,13 +266,21 @@ def gen_need(e, d):
     return f"h.need({gen_expr(e, d)}, {lit('.'.join(e['path']))}, {lit(e['where'])})"
 
 
-def gen(nodes, d, pad):  # pad: the spaces in front of each line
+def gen(nodes, d, pad, depth=0):  # pad: the spaces in front of each line
     code = ""
     for n in nodes:
         if n["kind"] == "text":
             code += f"{pad}out.append({lit(n['text'])})\n"
         elif n["kind"] == "var":
             code += f"{pad}out.append(h.print_({gen_need(n['e'], d)}, {is_safe(n['e'])}))\n"
+        elif n["kind"] == "if":
+            code += f"{pad}if h.truthy({gen_expr(n['e'], d)}):\n{gen(n['yes'], d, pad + '    ', depth)}"
+            code += f"{pad}else:\n{gen(n['no'], d, pad + '    ', depth)}"
+        elif n["kind"] == "for":
+            code += f"{pad}for d{d + 1} in h.scopes({gen_need(n['e'], d)}, {lit(n['name'])}, d{d}, {lit(n['e']['where'])}):\n"
+            code += gen(n["body"], d + 1, pad + "    ", depth)
+        else:  # an include's code goes in whole
+            code += gen(load(n["file"], n["where"], depth + 1), d, pad, depth + 1)
     return code or f"{pad}pass\n"
 
 
