@@ -95,12 +95,17 @@ function show(v: Value): string {
   return v == null ? "" : "[object]";
 }
 
+// The five signs that mean something in HTML, each as an entity.
+const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" };
+const escape = (text: string) => text.replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
+
 const FILTERS: Record<string, (v: Value, arg: string) => Value> = {
   upper: (v) => show(v).toUpperCase(),
   lower: (v) => show(v).toLowerCase(),
   length: (v) => (Array.isArray(v) ? v.length : [...show(v)].length),
   default: (v, arg) => (v == null || v === "" ? arg : v),
   join: (v, arg) => (Array.isArray(v) ? v.map(show).join(arg) : show(v)),
+  safe: (v) => v,
 };
 
 // A missing name skips all filters but default.
@@ -110,6 +115,8 @@ function need(v: Value, name: string): Value {
   if (v === undefined && strict) fail(`no value for ${name}`);
   return v;
 }
+const print = (v: Value, safe: boolean) => (safe ? show(v) : escape(show(v)));
+const isSafe = (e: Expr) => e.filters.some((f) => f.name === "safe");
 
 // Fill the page: each piece of text as it is, each {{ }} with its value.
 function render(nodes: Token[], data: Data): string {
@@ -119,7 +126,7 @@ function render(nodes: Token[], data: Data): string {
     else if (n.kind === "tag") fail(`unknown tag: ${n.text}`);
     else {
       const e = expr(n.text);
-      out += show(need(evaluate(e, data), e.path.join(".")));
+      out += print(need(evaluate(e, data), e.path.join(".")), isSafe(e));
     }
   }
   return out;
