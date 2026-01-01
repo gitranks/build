@@ -161,6 +161,17 @@ put("main", "a-function-that-records", "18-mock.check.ts", [
   "const sends = () => { send(1, 2); expect(send.calls).toEqual([[1, 3]]); };",
   'test("says which argument differs", sends);',
 ]);
+const times = pick([1, 3, 4]);
+put("main", "expect-the-calls", "19-calls.check.ts", [
+  "const ping = mock();",
+  'const twice = () => { ping("a"); ping("b"); expect(ping).toHaveBeenCalledTimes(2); };',
+  'test("is called twice", twice);',
+  'test("is called with b", () => expect(ping).toHaveBeenCalledWith("b"));',
+  'test("is called with c", () => expect(ping).toHaveBeenCalledWith("c"));',
+  `test("counts its calls", () => expect(ping).toHaveBeenCalledTimes(${times}));`,
+  "const quiet = mock();",
+  'test("is called at all", () => expect(quiet).toHaveBeenCalledWith(1));',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

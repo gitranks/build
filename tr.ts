@@ -71,6 +71,13 @@ function expect(got: any) {
       const difference = differ(got, want);
       if (difference) throw new Failure(difference);
     },
+    toHaveBeenCalledTimes(times: number) {
+      if (got.calls.length !== times) throw new Failure(`expected ${calls(times)}, received ${calls(got.calls.length)}`);
+    },
+    toHaveBeenCalledWith(...args: unknown[]) {
+      if (got.calls.some((call: unknown[]) => !differ(call, args))) return;
+      throw new Failure(`expected a call with ${show(args)}, received ${got.calls.length ? show(got.calls) : "no calls"}`);
+    },
   };
 }
 Object.assign(globalThis, {
