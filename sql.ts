@@ -36,11 +36,41 @@ const shown = (t?: Token) => (!t ? "the end" : t.kind === "text" ? show(t.value)
 // The parser reads the tokens from left to right. at is the next one.
 let tokens: Token[] = [];
 let at = 0;
+// take and token step past the next token when it is what they want, and give its value.
+function take(...words: string[]): string | undefined {
+  const t = tokens[at];
+  if (t && (t.kind === "word" || t.kind === "symbol") && words.includes(t.value as string)) return tokens[at++].value as string;
+}
+function expect(word: string): void {
+  if (!take(word)) fail(`expected ${word.toUpperCase()} but found ${shown(tokens[at])}`);
+}
+function token(kinds: string[], what: string): Value {
+  if (!kinds.includes(tokens[at]?.kind)) fail(`expected ${what} but found ${shown(tokens[at])}`);
+  return tokens[at++].value;
+}
+const name = () => token(["word"], "a name") as string;
+
+function createTable(): string {
+  const n = name();
+  const columns: string[] = [];
+  const types: string[] = [];
+  expect("(");
+  do {
+    columns.push(name());
+    types.push(name().toUpperCase());
+  } while (take(","));
+  expect(")");
+  return `read: a table ${n}, with ${columns.map((c, i) => `${c} ${types[i]}`).join(", ")}. It is not kept yet.`;
+}
 
 // Run one statement, and give back the answer.
 function run(sql: string): string {
   tokens = tokenize(sql);
   at = 0;
+  return statement();
+}
+function statement(): string {
+  if (take("create")) return (expect("table"), createTable());
   fail(`unknown statement ${shown(tokens[at])}`);
 }
 // A line that starts with a dot is a command for sql itself.

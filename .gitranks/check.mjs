@@ -50,6 +50,8 @@ one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT
 const commands = [".help", pick(["select * from t", "Drop table t"]), "", pick([".quit", ".show"]), ".exit", ".help"];
 const early = [];
 early.push(["split-into-tokens", [`.tokens SELECT name FROM t WHERE age >= ${pick([-7, -30])} AND name != 'it''s';`, ".tokens SELECT 'Ada", `.tokens a ${pick(["#", "@", "?"])} b`, "hello world"]]);
+const t = pick(["books", "songs", "cities"]);
+early.push(["read-a-statement", [`CREATE TABLE ${t} (id INT, name TEXT)`, pick(["CREATE TABLE t id INT", "CREATE t (id INT)"]), "CREATE TABLE t (id INT,"]]);
 early.push(["read-commands", commands]); // last: its .exit stops sql
 run(early);
 try {
