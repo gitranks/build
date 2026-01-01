@@ -93,6 +93,13 @@ try {
   about = "what-you-will-build";
   await go();
   await go(pick(["push", "pull", "clone"]));
+
+  about = "make-a-repository";
+  await go(pick(["status", "log", "add"]));
+  await go("init");
+  await go("init");
+  tell(`.mygit holds: ${list(".mygit/").join(", ")}`);
+  tell(`HEAD says: ${read(".mygit/HEAD").toString().trim()}`);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
