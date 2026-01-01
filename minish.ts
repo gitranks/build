@@ -1,6 +1,7 @@
 // minish: a small command shell, written from nothing, with no library.
 // You type a command, such as echo hello, and it runs it. Start it with: node minish.ts
 import { spawn } from "node:child_process";
+import * as fs from "node:fs";
 import { homedir } from "node:os";
 import { createInterface } from "node:readline";
 
@@ -9,8 +10,8 @@ const vars: Record<string, string | undefined> = { ...process.env, NODE: process
 
 let status = 0; // the exit code of the last command: $?
 
-// A command as read from the line: its words.
-type Command = { words: string[] };
+// A command as read from the line: its words, and the file its output goes to.
+type Command = { words: string[]; output?: string };
 type Write = (text: string) => void;
 
 // Write a message on the error stream and give back the exit code that goes with it.
@@ -19,22 +20,24 @@ function fail(message: string, code: number, err: Write = (text) => process.stde
   return code;
 }
 
-const OPS = ["&&", "||", ";"];
+const OPS = ["&&", "||", ";", ">"];
 
 // Read one command from the line, from position i, up to ; && || or the end.
 // Variables are read now, so $? is the code of the command just before.
 function read(line: string, i: number) {
   const command: Command = { words: [] };
   let word = "", has = false, quote = "";
+  let target = ""; // the sign the next word is the file of
   const add = (text: string) => {
     word += text;
     has = true;
   };
   const end = () => {
     if (!has) return;
-    if (!command.words.length && !word) throw new Error("a command's name can not be empty");
-    command.words.push(word);
-    word = "";
+    if (!target && !command.words.length && !word) throw new Error("a command's name can not be empty");
+    if (target === ">") command.output = word;
+    else command.words.push(word);
+    word = target = "";
     has = false;
   };
   for (; i < line.length; i++) {
@@ -55,11 +58,15 @@ function read(line: string, i: number) {
     } else if (c === " " || c === "\t") end();
     else if (op) {
       end();
-      return { command, op, next: i + op.length };
+      if (target) throw new Error(`a file name is missing after ${target}`);
+      i += op.length - 1;
+      if (op === ";" || op === "&&" || op === "||") return { command, op, next: i + 1 };
+      target = op;
     } else add(c);
   }
   if (quote) throw new Error("a quote is not closed");
   end();
+  if (target) throw new Error(`a file name is missing after ${target}`);
   return { command, op: "", next: line.length };
 }
 
@@ -99,13 +106,23 @@ const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => numbe
 // Start one command: a builtin runs inside minish, any other as a program of its own. wait ends with its exit code.
 function start(command: Command) {
   const [name, ...args] = command.words;
-  if (Object.hasOwn(BUILTINS, name)) return { wait: Promise.resolve(BUILTINS[name](args, (text) => process.stdout.write(text), (text) => process.stderr.write(text))) };
-  const child = spawn(name, args, { env: vars, stdio: "inherit" });
+  const files: { in?: number; out?: number; err?: number } = {};
+  try {
+    if (command.output !== undefined) files.out = fs.openSync(command.output, "w");
+  } catch (error) {
+    return { wait: Promise.resolve(fail(`cannot open ${command.output}`, 1)) };
+  }
+  const close = (code: number) => {
+    for (const fd of Object.values(files)) fs.closeSync(fd);
+    return code;
+  };
+  if (Object.hasOwn(BUILTINS, name)) return { wait: Promise.resolve(close(BUILTINS[name](args, (text) => process.stdout.write(text), (text) => process.stderr.write(text)))) };
+  const child = spawn(name, args, { env: vars, stdio: ["inherit", files.out ?? "inherit", "inherit"] });
   const wait = new Promise<number>((done) => {
     child.on("error", (error: NodeJS.ErrnoException) => done(error.code === "ENOENT" ? fail(`${name}: command not found`, 127) : fail(`${name}: cannot run it`, 126)));
     child.on("close", (code) => done(code ?? 1));
   });
-  return { wait };
+  return { wait: wait.then(close) };
 }
 
 // Run one command and wait for it to end.
