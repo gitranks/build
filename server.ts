@@ -7,7 +7,7 @@ const HELP = [
   "send <caller> <tokens>  a caller asks for a reply of so many tokens",
   "tick <ms>               move the clock on",
   "status                  the time, what the model is doing and what waits",
-  "report                  tokens a second, and how busy the model was",
+  "report                  tokens a second, how busy the model was, how long callers wait",
   "help                    this list",
   "exit                    stop server",
 ];
@@ -25,6 +25,7 @@ type Request = {
   at: number; // the time it came, in ms
   sent: number; // how many of its tokens went back to the caller so far
   first?: number; // the time its first token went back
+  done?: number; // the time its last token went back
 };
 
 // A number of tokens, as a person says it: 1 token, 2 tokens.
@@ -32,6 +33,18 @@ const tokensOf = (n: number) => `${n} ${n === 1 ? "token" : "tokens"}`;
 
 // a / b rounded to a whole number, a half up. Only whole numbers go in, so every language rounds the same way.
 const round = (a: number, b: number) => Math.floor((2 * a + b) / (2 * b));
+
+// The sum of some numbers.
+const sum = (list: number[]) => list.reduce((total, each) => total + each, 0);
+
+// The average and the worst of some waits, in ms.
+const spread = (waits: number[]) => `${round(sum(waits), waits.length)}ms on average, ${Math.max(...waits)}ms at worst`;
+
+// The tokens a second one caller gets after its first token, over replies that are done. 0 when none had a second.
+function afterFirst(done: Request[]): number {
+  const ms = sum(done.map((r) => (r.done as number) - (r.first as number)));
+  return ms ? round(sum(done.map((r) => r.tokens - 1)) * 1000, ms) : 0;
+}
 
 // The server: the requests and the queue they wait in.
 class Server {
@@ -91,7 +104,7 @@ class Server {
     for (const r of this.batch) {
       r.sent += 1;
       r.first ??= this.now;
-      if (r.sent === r.tokens) r.state = "done";
+      if (r.sent === r.tokens) Object.assign(r, { state: "done", done: this.now });
       out.push(`${r.id} ${r.sent}/${r.tokens}${r.state === "done" ? " done" : ""}`);
     }
     said.push(`${this.now}ms: ${out.join(", ")}`);
@@ -108,6 +121,11 @@ class Server {
     said.push(`tokens a second: ${round(sent * 1000, this.now)} in all, from ${tokensOf(sent)} sent in ${this.now}ms`);
     const busy = `the model was busy ${this.busy}ms of ${this.now}ms: ${round(this.busy * 100, this.now)}%`;
     said.push(busy);
+    const done = this.requests.filter((r) => r.state === "done");
+    if (!done.length) return said.join("\n");
+    const speed = afterFirst(done);
+    said.push(`first token: ${spread(done.map((r) => (r.first as number) - r.at))}${speed ? `; after it, ${speed} tokens a second for one caller` : ""}`);
+    said.push(`whole reply: ${spread(done.map((r) => (r.done as number) - r.at))}`);
     return said.join("\n");
   }
 }

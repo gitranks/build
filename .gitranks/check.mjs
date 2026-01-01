@@ -73,6 +73,7 @@ session("a-slow-model", [`send ${ana} ${long}`, `send ${bob} 2`, `tick ${long * 
 session("stream-the-tokens", [`send ${ana} ${long}`, `send ${bob} 1`, `tick ${long * 50 - 30}`, "status", "tick 80"]);
 const per = pick([400, 80]);
 session("count-tokens-a-second", ["report", `send ${ana} ${long}`, `send ${bob} 1`, `tick ${(long + 1) * per}`, "report"]);
+session("measure-the-waits", [`send ${ana} 1`, `tick ${gap}`, `send ${bob} 3`, "tick 300", "report"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
