@@ -109,6 +109,17 @@ def read_tree(oid):
     return entries
 
 
+# Every file of a commit: path to blob id.
+def snapshot(commit, tree=None, folder=""):
+    tree, found = tree or (commit and read_commit(commit)["tree"]), {}
+    for mode, name, oid in read_tree(tree) if tree else []:
+        if mode == "40000":
+            found.update(snapshot(None, oid, f"{folder}{name}/"))
+        else:
+            found[folder + name] = oid
+    return found
+
+
 # A commit: its tree, its parents, who made it and when, then the message.
 def commit_tree(tree, parents, message):
     env = os.environ
@@ -124,16 +135,20 @@ def read_commit(oid):
     return {"tree": text[5:45], "parents": parents, "message": text[text.index("\n\n") + 2 :].strip()}
 
 
-# Each path that differs, with git's letters: here the folder against the index.
+# Each path that differs, with git's letters: index against last commit, folder against index.
 def changes():
-    index, found = read_index(), []
+    last, index, found = snapshot(tip(branch())), read_index(), []
     work = {path: hash_object("blob", open(path, "rb").read(), False) for path in files("")}
-    for path in sorted({*index, *work}):
-        staged, now = index.get(path), work.get(path)
-        if not staged:
+    for path in sorted({*last, *index, *work}):
+        was, staged, now = last.get(path), index.get(path), work.get(path)
+        if not was and not staged:
             found.append(("??", path))
-        elif staged != now:
-            found.append((" M" if now else " D", path))
+        x = " " if was == staged else "A" if not was else "D" if not staged else "M"
+        y = " " if not staged or staged == now else "D" if not now else "M"
+        if staged and x + y != "  ":
+            found.append((x + y, path))
+        elif not staged and was:
+            found.append((f"{x} ", path))
     return found
 
 
@@ -171,9 +186,14 @@ elif command == "add":
     index = read_index()
     for arg in args:
         path = re.sub(r"^\.(/|$)", "", arg.replace("\\", "/")).rstrip("/")
-        found = [path] if os.path.isfile(path) else []
-        if not found:
+        found = (files(path) if os.path.isdir(path or ".") else [path]) if not path or os.path.exists(path) else []
+        # A file in the index that is gone from the folder is staged as deleted.
+        inside = [file for file in index if not path or file == path or file.startswith(f"{path}/")]
+        if not found and not inside:
             die(f"pathspec '{arg}' did not match any files")
+        for file in inside:
+            if not os.path.exists(file):
+                del index[file]
         for file in found:
             index[file] = hash_object("blob", open(file, "rb").read(), True)
     write_index(index)

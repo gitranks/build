@@ -239,6 +239,10 @@ try:
     put(f"{word}.txt", [first, third])
     os.remove(os.path.join(at, f"docs/{doc}.md"))
     go("status")
+
+    about = "staged-or-not"
+    for words in [["add", f"{word}.txt"], ["status"], ["add", "."], ["commit", "-m", "tidy up"], ["status"]]:
+        go(*words)
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
