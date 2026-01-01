@@ -132,6 +132,12 @@ try {
   tell("the index holds:");
   show(".mygit/index");
   await go("add", "nothing.txt");
+
+  about = "write-a-tree";
+  put("docs.md", ["# docs"]);
+  await go("add", "docs.md");
+  const [root = "none"] = await go("write-tree");
+  await go("write-tree");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

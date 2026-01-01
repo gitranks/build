@@ -54,6 +54,20 @@ function writeIndex(index: Map<string, string>): void {
   save(`${DIR}/index`, [...index.keys()].sort().map((path) => `${index.get(path)} ${path}\n`).join(""));
 }
 
+// Write the tree of a folder of the index, after the trees of the folders in it. Gives its id.
+function writeTree(index: Map<string, string>, folder = ""): string {
+  const entries = new Map<string, Buffer>();
+  const entry = (mode: string, name: string, id: string) => Buffer.concat([Buffer.from(`${mode} ${name}\0`), Buffer.from(id, "hex")]);
+  for (const [path, id] of index) {
+    if (!path.startsWith(folder)) continue;
+    const name = path.slice(folder.length).split("/")[0];
+    if (name === path.slice(folder.length)) entries.set(name, entry("100644", name, id));
+    else if (!entries.has(`${name}/`)) entries.set(`${name}/`, entry("40000", name, writeTree(index, `${folder}${name}/`)));
+  }
+  // Git sorts a folder as its name with a / after it.
+  return hashObject("tree", Buffer.concat([...entries.keys()].sort().map((key) => entries.get(key) as Buffer)), true);
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -83,5 +97,7 @@ if (command === "init") {
     for (const file of found) index.set(file, hashObject("blob", fs.readFileSync(file), true));
   }
   writeIndex(index);
+} else if (command === "write-tree") {
+  console.log(writeTree(readIndex()));
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");
