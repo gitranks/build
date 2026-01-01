@@ -9,14 +9,20 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 # What sql knows, as .help shows it.
 HELP = [
+    "CREATE TABLE t (a INT, b TEXT)",
     ".tokens <statement>  .help  .exit",
 ]
+
+# The tables, by name. Each one is a dict, made by apply below.
+tables = {}
 
 # An error in what was typed: sql says it and goes on. Any other error is a bug, and it stops sql.
 class SqlError(Exception):
     pass
 def fail(message):
     raise SqlError(message)
+def count(n, what):
+    return f"no {what}s" if n == 0 else f"1 {what}" if n == 1 else f"{n} {what}s"
 # The tokenizer cuts a statement into numbers, 'texts', words and symbols: (kind, value) each.
 TOKEN = re.compile(r"(-?[0-9]+)|'((?:[^']|'')*)'|([A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|[=<>(),*;])|(\S)")
 KINDS = (None, "number", "text", "word", "symbol", "other")  # the kind of each group of TOKEN
@@ -55,6 +61,20 @@ def name():
 def expect(word):
     if not take(word):
         fail(f"expected {word.upper()} but found {shown(peek())}")
+def done():
+    take(";")
+    if peek():
+        fail(f"unexpected {shown(peek())} after the statement")
+
+# Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
+def apply(change):
+    op, name, a, b = (change + [None, None])[:4]
+    if op == "create":
+        if name not in tables:
+            tables[name] = {"columns": a, "types": b}
+        return
+def write(change):
+    apply(change)
 def create_table():
     n = name()
     columns, types = [], []
@@ -63,7 +83,11 @@ def create_table():
         columns.append(name())
         types.append(name().upper())
     expect(")")
-    return f"read: a table {n}, with {', '.join(f'{c} {k}' for c, k in zip(columns, types))}. It is not kept yet."
+    done()
+    if n in tables:
+        fail(f"table {n} already exists")
+    write(["create", n, columns, types])
+    return f"created table {n} with {count(len(columns), 'column')}"
 
 # Run one statement, and give back the answer.
 def run(sql):

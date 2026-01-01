@@ -97,6 +97,8 @@ early = []
 early.append(("split-into-tokens", [f".tokens SELECT name FROM t WHERE age >= {pick([-7, -30])} AND name != 'it''s';", ".tokens SELECT 'Ada", ".tokens a " + pick(["#", "@", "?"]) + " b", "hello world"]))
 t = pick(["books", "songs", "cities"])
 early.append(("read-a-statement", [f"CREATE TABLE {t} (id INT, name TEXT)", pick(["CREATE TABLE t id INT", "CREATE t (id INT)"]), "CREATE TABLE t (id INT,"]))
+P = "CREATE TABLE people (id INT, name TEXT, city TEXT, age INT)"
+early.append(("create-a-table", [P, f"CREATE TABLE {t} (id INT)", "CREATE TABLE people (id INT)", "CREATE TABLE x (a INT) " + pick(["extra", ";;"])]))
 early.append(("read-commands", commands))  # last: its .exit stops sql
 run(early)
 shutil.rmtree(root, ignore_errors=True)
