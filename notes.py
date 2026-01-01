@@ -1,5 +1,6 @@
 # notes: search over your own notes, and answers from them, written from nothing, with no library.
 # Start it: python3 notes.py on macOS and Linux, python notes.py or py notes.py on Windows. Then type add notes.
+import hashlib
 import json
 import math
 import os
@@ -70,7 +71,7 @@ def split(file, text):
         start, part = 0, 1
         while start < len(words):
             name = f"{heading} (part {part})" if len(words) > SIZE else heading
-            found.append({"file": file, "heading": name, "text": " ".join(words[start:start + SIZE]), "vector": []})
+            found.append({"file": file, "heading": name, "text": " ".join(words[start:start + SIZE]), "hash": "", "vector": []})
             if start + SIZE >= len(words):
                 break
             start, part = start + SIZE - OVERLAP, part + 1
@@ -121,12 +122,21 @@ def add(folder):
     if not notes:
         return print(f"notes: {folder} has no .md notes")
     fresh = [c for note in notes for c in split(note["file"], note["text"])]
+    # A chunk whose text is as before keeps its vector: the hash of what is embedded says when.
     for c in fresh:
+        c["hash"] = hashlib.sha256(input_of(c).encode()).hexdigest()
+    known = {c.get("hash"): c["vector"] for c in chunks}  # a chunk saved before this step has no hash
+    todo = [c for c in fresh if c["hash"] not in known]
+    for c in fresh:
+        c["vector"] = known.get(c["hash"], [])
+    for c in todo:
         c["vector"] = embed([input_of(c)])[0]
     chunks = [c for c in chunks if not c["file"].startswith(f"{folder}/")] + fresh
     with open(STORE, "w", encoding="utf-8") as f:
         json.dump({"model": EMBED, "chunks": chunks}, f)
-    print(f"notes: {count(len(notes), 'note')}, {count(len(fresh), 'chunk')}: embedded {count(len(fresh), 'chunk')}, one call each")
+    done = f"embedded {count(len(todo), 'chunk')}, one call each" if todo else "nothing new to embed"
+    kept = len(fresh) - len(todo)
+    print(f"notes: {count(len(notes), 'note')}, {count(len(fresh), 'chunk')}: {done}" + (f", {kept} unchanged" if kept else ""))
 
 # A question and notes to search, or a line that says which is missing.
 def ready(command, arg, example="how do I water tomatoes?"):
