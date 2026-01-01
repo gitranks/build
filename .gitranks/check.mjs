@@ -1,0 +1,74 @@
+// The quiet check of a step: it starts jp a few times, each time with lines made from the seed, and prints what jp
+// answered. It decides nothing: GitRanks compares the print with what it expects.
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+
+const step = process.argv[2] ?? "";
+let n = 1;
+for (const ch of process.argv[3] ?? "1") n = (n * 31 + ch.charCodeAt(0)) % 2147483647;
+const pick = (list) => list[(n = (n * 48271) % 2147483647 || 1) % list.length];
+const said = []; // each line to print, with the step it is about, or "always"
+
+// A line as the print shows it: a character that does not show, such as a tab, as its code, and a long line cut.
+function shown(line) {
+  const text = [...line].map((ch) => (ch.charCodeAt(0) < 32 || (ch >= "\u007f" && ch <= "\u00a0") ? `<U+${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}>` : ch)).join("");
+  return [...text].length > 100 ? `${[...text].slice(0, 60).join("")}... (${[...text].length} characters)` : text;
+}
+
+// What jp printed, 12 lines at most for each case: a jp that prints without end must not flood the check.
+function keep(about, out) {
+  const printed = out.split("\n").map((line) => line.replace(/[ \r]+$/, "")).filter((line) => line);
+  const kept = printed.length > 12 ? 11 : 12;
+  for (const line of printed.slice(0, kept)) said.push([about, shown(line)]);
+  if (printed.length > kept) said.push([about, `and ${printed.length - kept} more lines`]);
+}
+
+// Start jp and send it lines. All the runs together get 20 seconds at most. A crash's line is kept, with each path in
+// it cut to its file's name.
+const deadline = Date.now() + 20000;
+function start(lines) {
+  const input = lines.map((line) => line + "\n").join("");
+  const timeout = Math.max(1000, deadline - Date.now());
+  const run = spawnSync(process.execPath, ["jp.ts"], { input, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 });
+  const crash = (run.stderr ?? "").split("\n").find((line) => /^[A-Za-z]*Error\b/.test(line));
+  const cut = (line) => line.replace(/(['"])[^'"]*[\\/]([^\\/'"]*)\1/g, "$1$2$1").replace(/(?:[A-Za-z]:)?[\\/]\S*[\\/]([^\\/\s]+)/g, "$1");
+  // One line at most on how jp ended, so the print stays within 15 lines.
+  const end = [];
+  if (run.status === null) end.push(["always", "jp did not stop when its input ended, so the check stopped there"]);
+  else if (crash) end.push(["always", `jp crashed: ${shown(cut(crash.trim()))}`]);
+  else if (run.status !== 0) end.push(["always", `jp stopped with code ${run.status}`]);
+  return { out: run.stdout ?? "", end };
+}
+
+// Every case goes to one run of jp, one after another. After each case come an empty line, which ends a value still
+// open, and help, whose last line marks where the next case's answers start.
+const cases = [];
+const session = (about, lines) => cases.push([about, lines]);
+const MARK = "exit                  stop jp";
+
+session("what-you-will-build", []);
+
+let help = []; // the lines help prints, taken off the end of each case's answers
+let stop = false;
+const run = stop ? { out: "", end: [] } : start(cases.flatMap(([, lines]) => [...lines, "", "help"]));
+const answers = run.out.split("\n");
+for (const [about, lines] of cases) {
+  said.push([about, `sent: ${lines.map(shown).join(" | ") || "nothing"}`]);
+  const at = answers.indexOf(MARK);
+  const part = answers.splice(0, at < 0 ? answers.length : at + 1);
+  const helped = help.length > 0 && part.slice(-help.length).join("\n") === help.join("\n");
+  keep(about, (helped ? part.slice(0, -help.length) : part).join("\n"));
+}
+said.push(...run.end);
+
+// What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
+// print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
+const every = process.argv[4] === "--all";
+const show = ([about]) => every || about === "always" || about === step;
+if (every) console.log("all lines, printed with --all: never send this print, send the one without --all");
+for (const line of said) if (show(line)) console.log(line[1]);
+const other = said.filter((line) => !show(line)).map(([, text]) => text);
+if (other.length) {
+  const digest = createHash("sha256").update(other.join("\n"), "utf8").digest("hex").slice(0, 8);
+  console.log(`${other.length} more lines (earlier steps' answers and the logs), fingerprint ${digest}: to see them, add --all at the end of the check command`);
+}
