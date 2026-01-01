@@ -101,10 +101,14 @@ def look():
     return found
 
 
-# A worker claims a job: it is running from now on.
+# A worker claims a job. It checks that the job is still ready and claims it in one go, with nothing in between,
+# so two workers can never both claim it: the second one is told no.
 def claim(job, worker):
+    if job["state"] != "ready":
+        return False
     job.update(state="running", worker=worker, until=now + LEASE, tries=job["tries"] + 1)
     save(job)
+    return True
 
 
 # What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
@@ -162,6 +166,17 @@ def finish(job, dies):
     return f"failed ({error}), try {job['tries']} of {TRIES}: again at {job['at']}s"
 
 
+# A worker that saw a job tries to take it. When another worker was first, it looks once more.
+def take(worker, seen, said):
+    if claim(seen, worker):
+        said.append(f"{worker} took {seen['id']}")
+        return seen
+    found = look()
+    got = found if found and claim(found, worker) else None
+    said.append(f"{worker} could not take {seen['id']}, " + (f"so it looked again and took {got['id']}" if got else "and found nothing else"))
+    return got
+
+
 # Two workers at once. Their turns come in a fixed order, so it goes the same way every time:
 # w1 looks, w2 looks, w1 takes, w2 takes, w1 finishes, w2 finishes.
 def race():
@@ -170,10 +185,12 @@ def race():
     if not first or not second:
         return idle()
     said = [f"w1 looks, then w2 looks: both see {first['id']}"]
-    claim(first, "w1")
-    claim(second, "w2")
-    said += [f"w1 took {first['id']}", f"w2 took {second['id']}"]
-    said += [f"w1 on {first['id']}: {finish(first, False)}", f"w2 on {second['id']}: {finish(second, False)}"]
+    one = take("w1", first, said)
+    two = take("w2", second, said)
+    if one:
+        said.append(f"w1 on {one['id']}: {finish(one, False)}")
+    if two:
+        said.append(f"w2 on {two['id']}: {finish(two, False)}")
     return "\n".join(said)
 
 
