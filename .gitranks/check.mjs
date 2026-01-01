@@ -108,6 +108,10 @@ line("builtins-in-pipes", "cd nowhere | $NODE tools/upper.mjs; echo $?");
 line("close-the-pipe", "$NODE tools/yes.mjs | $NODE tools/head.mjs");
 line("close-the-pipe", `$NODE tools/yes.mjs | echo ${w}`);
 line("close-the-pipe", "$NODE tools/yes.mjs | nosuch; echo $?");
+line("errors-apart", `cd ${pick(["nowhere", "lost"])} > o.txt`, ["o.txt"]);
+line("errors-apart", `$NODE -e "console.error('oops'); console.log('fine')" 2> e.txt`, ["e.txt"]);
+line("errors-apart", `nosuch 2> e2.txt; echo $?`, ["e2.txt"]);
+line("errors-apart", "cd nowhere 2> e3.txt", ["e3.txt"]);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

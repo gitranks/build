@@ -12,7 +12,7 @@ const vars: Record<string, string | undefined> = { ...process.env, NODE: process
 let status = 0; // the exit code of the last command: $?
 
 // A command as read from the line: its words, and the files its streams go to.
-type Command = { words: string[]; input?: string; output?: string; append?: boolean };
+type Command = { words: string[]; input?: string; output?: string; append?: boolean; errors?: string };
 type Write = (text: string) => void;
 
 // Write a message on the error stream and give back the exit code that goes with it.
@@ -21,7 +21,7 @@ function fail(message: string, code: number, err: Write = (text) => process.stde
   return code;
 }
 
-const OPS = ["&&", "||", ">>", ";", "|", ">", "<"];
+const OPS = ["&&", "||", ">>", "2>", ";", "|", ">", "<"];
 
 // Read one pipeline from the line, from position i, up to ; && || or the end.
 // Variables are read now, so $? is the code of the command just before.
@@ -39,13 +39,14 @@ function read(line: string, i: number) {
     if (!target && !command.words.length && !word) throw new Error("a command's name can not be empty");
     if (target === ">" || target === ">>") Object.assign(command, { output: word, append: target === ">>" });
     else if (target === "<") command.input = word;
+    else if (target === "2>") command.errors = word;
     else command.words.push(word);
     word = target = "";
     has = false;
   };
   for (; i < line.length; i++) {
     const c = line[i];
-    const op = quote ? undefined : OPS.find((o) => line.startsWith(o, i));
+    const op = quote ? undefined : OPS.find((o) => line.startsWith(o, i) && (o !== "2>" || !has));
     if (c === quote) quote = "";
     else if (quote === "'") add(c);
     else if (c === "\\" && (!quote || '"\\$'.includes(line[i + 1]))) add(line[++i] ?? "\\");
@@ -115,11 +116,12 @@ function start(command: Command, incoming: Readable | string | undefined, last: 
   try {
     if (command.input !== undefined) files.in = fs.openSync(command.input, "r");
     if (command.output !== undefined) files.out = fs.openSync(command.output, command.append ? "a" : "w");
+    if (command.errors !== undefined) files.err = fs.openSync(command.errors, "w");
   } catch (error) {
     for (const fd of Object.values(files)) fs.closeSync(fd);
     if (typeof incoming === "object") incoming.destroy(); // nobody reads it now: close it, so the writer stops
     // The files open in this order, so the first one not open yet is the one that failed.
-    const failed = [command.input, command.output].filter((file) => file !== undefined)[Object.keys(files).length];
+    const failed = [command.input, command.output, command.errors].filter((file) => file !== undefined)[Object.keys(files).length];
     return { wait: Promise.resolve(fail(`cannot open ${failed}`, 1)), output: "" };
   }
   const to = (fd: number | undefined, other: Write): Write => (fd === undefined ? other : (text) => fs.writeSync(fd, text));
@@ -127,13 +129,14 @@ function start(command: Command, incoming: Readable | string | undefined, last: 
     for (const fd of Object.values(files)) fs.closeSync(fd);
     return code;
   };
+  const err = to(files.err, (text) => process.stderr.write(text));
   if (Object.hasOwn(BUILTINS, name)) {
     if (typeof incoming === "object") incoming.destroy(); // a builtin reads nothing: close the pipe, so the writer stops
     let text = "";
-    const code = BUILTINS[name](args, to(files.out, last ? (t) => process.stdout.write(t) : (t) => (text += t)), (t) => process.stderr.write(t));
+    const code = BUILTINS[name](args, to(files.out, last ? (t) => process.stdout.write(t) : (t) => (text += t)), err);
     return { wait: Promise.resolve(close(code)), output: text };
   }
-  const child = spawn(name, args, { env: vars, stdio: [files.in ?? (incoming === undefined ? "inherit" : "pipe"), files.out ?? (last ? "inherit" : "pipe"), "inherit"] });
+  const child = spawn(name, args, { env: vars, stdio: [files.in ?? (incoming === undefined ? "inherit" : "pipe"), files.out ?? (last ? "inherit" : "pipe"), files.err ?? "inherit"] });
   // When the reader stops, close the pipe it read from, so the writer before it stops too.
   const stop = () => typeof incoming === "object" && incoming.destroy();
   child.stdin?.on("error", stop);
@@ -142,7 +145,7 @@ function start(command: Command, incoming: Readable | string | undefined, last: 
   if (typeof incoming === "string") child.stdin?.end(incoming);
   if (typeof incoming === "object" && child.stdin) incoming.pipe(child.stdin);
   const wait = new Promise<number>((done) => {
-    child.on("error", (error: NodeJS.ErrnoException) => done(error.code === "ENOENT" ? fail(`${name}: command not found`, 127) : fail(`${name}: cannot run it`, 126)));
+    child.on("error", (error: NodeJS.ErrnoException) => done(error.code === "ENOENT" ? fail(`${name}: command not found`, 127, err) : fail(`${name}: cannot run it`, 126, err)));
     child.on("close", (code) => done(code ?? 1));
   });
   return { wait: wait.then(close), output: child.stdout ?? undefined };
