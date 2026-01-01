@@ -23,6 +23,7 @@ def fail(message, where=""):
 
 MISSING = object()  # a name the data does not have
 strict = True  # a missing name is an error; with strict off it prints nothing
+MAX_DEPTH = 10  # includes inside includes
 
 
 # Split a page into text, {{ }} and {% %}.
@@ -86,6 +87,8 @@ def parse(tokens):
             elif word == "for" and re.fullmatch(r"[A-Za-z_]\w*", rest[0] if rest else "", re.A) and rest[1:2] == ["in"]:
                 e = expr(" ".join(rest[2:]), t["where"])
                 nodes.append({"kind": "for", "name": rest[0], "e": e, "body": block(["endfor"], t)[0]})
+            elif word == "include" and re.fullmatch(r'"[^"]+"', " ".join(rest)):
+                nodes.append({"kind": "include", "file": " ".join(rest)[1:-1], "where": t["where"]})
             elif word in ("else", "endif", "endfor"):
                 fail(f"{word} without {'for' if word == 'endfor' else 'if'}", t["where"])
             else:
@@ -97,16 +100,18 @@ def parse(tokens):
     return block([])[0]
 
 
-def read(file):
+def read(file, where=""):
     try:
         with open(file, encoding="utf-8", errors="replace", newline="") as f:
             return f.read()
     except (OSError, ValueError):
-        fail(f"no file {file}")
+        fail(f"no file {file}", where)
 
 
-def load(file):
-    return parse(tokenize(file, read(file)))
+def load(file, where="", depth=0):
+    if depth > MAX_DEPTH:
+        fail(f"includes go deeper than {MAX_DEPTH}: does a page include itself?", where)
+    return parse(tokenize(file, read(file, where)))
 
 
 # The data: a JSON file of one object, or none.
@@ -217,7 +222,7 @@ def scopes(items, name, data, where):
 
 
 # The tree walker: do what each node says.
-def render(nodes, data):
+def render(nodes, data, depth=0):
     out = ""
     for n in nodes:
         if n["kind"] == "text":
@@ -225,11 +230,13 @@ def render(nodes, data):
         elif n["kind"] == "var":
             out += print_(need(evaluate(n["e"], data), ".".join(n["e"]["path"]), n["e"]["where"]), is_safe(n["e"]))
         elif n["kind"] == "if":
-            out += render(n["yes"] if truthy(evaluate(n["e"], data)) else n["no"], data)
+            out += render(n["yes"] if truthy(evaluate(n["e"], data)) else n["no"], data, depth)
         elif n["kind"] == "for":
             items = need(evaluate(n["e"], data), ".".join(n["e"]["path"]), n["e"]["where"])
             for scope in scopes(items, n["name"], data, n["e"]["where"]):
-                out += render(n["body"], scope)
+                out += render(n["body"], scope, depth)
+        else:
+            out += render(load(n["file"], n["where"], depth + 1), data, depth + 1)
     return out
 
 
@@ -255,6 +262,8 @@ def tree(nodes, indent=""):
             lines.append(f"{indent}text {json.dumps(n['text'], ensure_ascii=False)}")
         elif n["kind"] == "var":
             lines.append(f"{indent}var {expr_text(n['e'])}")
+        elif n["kind"] == "include":
+            lines.append(f'{indent}include "{n["file"]}"')
         elif n["kind"] == "for":
             lines += [f"{indent}for {n['name']} in {expr_text(n['e'])}", *tree(n["body"], indent + "  ")]
         else:
