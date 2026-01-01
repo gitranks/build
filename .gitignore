@@ -1,2 +1,4 @@
 .gitranks/build.json
 __pycache__/
+index.json
+index.json.new

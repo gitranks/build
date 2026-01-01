@@ -124,7 +124,11 @@ add("match-a-phrase", ["rank bm25", f"search black {pet}", f'search "black {pet}
 add("show-a-snippet", [f"search {animal}", "search " + pick(["mouse", "snow", "door"])])
 add("skip-stop-words", ["words " + pick(["The cat sat on the mat", "A fox is at the door", "It was the end of it"]), "index docs", "search the", f"search the {pet}"])
 add("stem-the-words", ["words " + pick(["Foxes were running", "The puppies hopped", "Classes ended"]), f"search {pet}", "search running"])
+# A restart: the next run reads index.json.
+add("save-the-index", ["index " + pick(["docs", "./docs"])])
 run()
+said.append(("save-the-index", "index.json is there: " + ("yes" if os.path.exists(os.path.join(folder, "index.json")) else "no")))
+add("save-the-index", [f"search {animal}"])
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
 run()

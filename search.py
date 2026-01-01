@@ -1,5 +1,6 @@
 # search: a search engine over a folder of text files, with no library.
 # Type index docs, then search fox. Start it with: python search.py
+import json
 import math
 import os
 import sys
@@ -78,6 +79,24 @@ def single(word):
 # The index: for each word, its postings (each file that holds it, with the places).
 # For each file, its length in words.
 index = {"folder": "", "files": {}, "words": {}}
+
+# The index is kept in index.json, so a restart keeps it.
+FILE = "index.json"
+
+
+# Write a new file, then rename it over the old one: a crash leaves one whole file.
+def save():
+    with open(FILE + ".new", "w", encoding="utf-8") as file:
+        file.write(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    os.replace(FILE + ".new", FILE)
+
+
+# Read index.json back, if it is there.
+def load():
+    global index
+    if os.path.exists(FILE):
+        with open(FILE, encoding="utf-8") as file:
+            index = json.load(file)
 
 
 # Put each word of a file in the index, with its places.
@@ -169,6 +188,7 @@ def run(name, rest):
         index = {"folder": rest, "files": {}, "words": {}}
         for file in names:
             add(file, read(os.path.join(rest, file)))
+        save()
         words = sum(file["length"] for file in index["files"].values())
         return f"indexed {rest}: {count(len(names), 'file')}, {count(words, 'word')}"
     if name == "search":
@@ -203,7 +223,9 @@ def run(name, rest):
     return f"unknown command: {name}. Type help for the list."
 
 
-print("search: ready. Type help for the commands.")
+load()
+holds = f"{count(len(index['files']), 'file')} of {index['folder']}" if index["files"] else "nothing"
+print(f"search: ready, the index holds {holds}. Type help for the commands.")
 while True:
     try:
         # The prompt only at a terminal.
