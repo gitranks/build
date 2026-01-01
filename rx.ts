@@ -4,9 +4,15 @@ import { createInterface } from "node:readline";
 
 // The commands rx knows, as help shows them.
 const HELP = [
+  "match <pattern> <text>   match the pattern at the start of the text",
   "help                     this list",
   "exit                     stop rx",
 ];
+
+// The text, as a list of code points: é and 😀 are one character each.
+let text: string[] = [];
+
+const span = ([a, b]: number[]) => `"${text.slice(a, b).join("")}" at ${a} to ${b}`;
 
 // Split off the first word: "find a+ x y" gives "find" and "a+ x y".
 function cut(line: string): [string, string] {
@@ -18,7 +24,13 @@ function cut(line: string): [string, string] {
 function run(line: string): string {
   const [name, rest] = cut(line);
   if (name === "help") return HELP.join("\n");
-  return `unknown command: ${name}. Type help for the list.`;
+  // The pattern is one word, and the text is everything after the space that ends it.
+  const [pattern, said] = cut(rest.trimStart());
+  const help = HELP.find((each) => cut(each)[0] === name);
+  if (!help) return `unknown command: ${name}. Type help for the list.`;
+  if (!pattern) return `usage: ${help.split("  ")[0]}`;
+  text = Array.from(said);
+  return said.startsWith(pattern) ? `matched ${span([0, Array.from(pattern).length])}` : "no match";
 }
 
 console.log("rx: ready. Type help for the commands.");
