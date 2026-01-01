@@ -149,8 +149,27 @@ function index(t: Table, id: number, put: boolean): void {
     else ids.delete(id);
   }
 }
+
+// The log: each change goes to the end of data.wal before sql answers.
+let pending: any[][] = []; // the changes not yet in the log
 function write(change: any[]): void {
   apply(change);
+  pending.push(change);
+}
+function commit(): void {
+  if (pending.length) fs.appendFileSync("data.wal", [...pending, ["commit"]].map((record) => JSON.stringify(record) + "\n").join(""));
+  pending = [];
+}
+// Read a log back: apply each of its changes in turn. A commit record ends a statement's changes.
+function replay(file: string): void {
+  if (!fs.existsSync(file)) return;
+  const log = fs.readFileSync(file);
+  let start = 0;
+  for (let end = log.indexOf("\n"); end >= 0; end = log.indexOf("\n", start)) {
+    const record = JSON.parse(log.toString("utf8", start, end));
+    start = end + 1;
+    if (record[0] !== "commit") apply(record);
+  }
 }
 
 function createTable(): string {
@@ -296,7 +315,9 @@ function grid(labels: string[], rows: Value[][]): string {
 function run(sql: string): string {
   tokens = tokenize(sql);
   at = 0;
-  return statement();
+  const answer = statement();
+  commit();
+  return answer;
 }
 function statement(): string {
   if (take("create")) return take("index") ? createIndex() : (expect("table"), createTable());
@@ -321,7 +342,8 @@ function command(line: string): string {
   fail(`unknown command ${line.split(" ")[0]}`);
 }
 
-console.log("sql: ready. Type .help for the commands.");
+replay("data.wal");
+console.log(`sql: ready, ${count(tables.size, "table")}. Type .help for the commands.`);
 const ask = () => process.stdin.isTTY && process.stdout.write("sql> "); // the prompt shows only at a terminal
 ask();
 createInterface({ input: process.stdin }).on("line", (line) => {

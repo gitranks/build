@@ -46,6 +46,12 @@ function run(groups, { setup = [], dir = folder(), quiet = false, plain = false,
 }
 const one = (about, lines, options) => run([[about, lines]], { plain: true, ...options });
 
+const size = (file) => (fs.existsSync(file) ? fs.statSync(file).size : 0);
+function linesOf(about, file, start = 0) {
+  const text = fs.existsSync(file) ? fs.readFileSync(file).subarray(start).toString("utf8") : "";
+  for (const line of text.split("\n").filter((line) => line)) said.push([about, `${file.split(/[\\/]/).at(-1)}: ${line}`]);
+}
+
 one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT)", "DROP TABLE t"]), ".exit", "SELECT 1"]);
 const commands = [".help", pick(["select * from t", "Drop table t"]), "", pick([".quit", ".show"]), ".exit", ".help"];
 const early = [];
@@ -74,6 +80,13 @@ const E = "EXPLAIN SELECT * FROM people WHERE";
 const changes = [`INSERT INTO people VALUES (6, 'Eve', '${place}', 30)`, `UPDATE people SET city = '${place}' WHERE id = 1`, "DELETE FROM people WHERE id = 5"];
 later.push(["use-the-index", [`${E} city = '${place}'`, `${E} age = ${age} AND city = '${place}'`, `${E} age = ${age}`, ...changes, `SELECT id, name FROM people WHERE city = '${place}'`]]);
 run(later, { files: ["people.sql"] });
+const dir = folder();
+const WAL = join(dir, "data.wal");
+const note = pick(["buy milk", "call Ada", "fix bug"]);
+one("a-log-on-disk", ["CREATE TABLE notes (id INT, text TEXT)", `INSERT INTO notes VALUES (1, '${note}')`], { dir, quiet: true });
+linesOf("a-log-on-disk", WAL);
+const second = [["a-log-on-disk", ["SELECT * FROM notes"]]]; // sql starts again: it reads the log back
+run(second, { dir, head: "a-log-on-disk" });
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
