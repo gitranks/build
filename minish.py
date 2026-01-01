@@ -35,10 +35,12 @@ def read(line, i=0):
             quote = ""
         elif quote == "'":
             add(c)
-        elif c == "\\":
+        elif c == "\\" and (not quote or line[i + 1 : i + 2] in ('"', "\\", "$")):
             i += 1
             add(line[i : i + 1] or "\\")
-        elif c == "'":
+        elif quote:
+            add(c)
+        elif c in "'\"":
             quote, has = c, True
         elif c in " \t":
             end()
