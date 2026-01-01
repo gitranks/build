@@ -10,6 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 # The commands, as help lists them.
 HELP = [
     "index <folder>        read the .txt files of a folder",
+    "search <word>         the files with the word",
     "help                  this list",
     "exit                  stop search",
 ]
@@ -27,16 +28,36 @@ def files_of(folder):
     return sorted(name for name in os.listdir(folder) if name.endswith(".txt") and os.path.isfile(os.path.join(folder, name)))
 
 
+# A file's text. A byte that is not UTF-8 becomes a mark, as in TypeScript.
+def read(path):
+    with open(path, "rb") as file:
+        return file.read().decode("utf-8", "replace")
+
+
+# The text of each file, by name.
+texts = {}
+
+
 # Run one command and give back the answer.
 def run(name, rest):
+    global texts
     if name == "index":
         if not rest:
             return "usage: index <folder>"
         names = files_of(rest)
         if not names:
             return f"no .txt files found in {rest}"
+        texts = {file: read(os.path.join(rest, file)) for file in names}
         size = sum(os.path.getsize(os.path.join(rest, file)) for file in names)
         return f"read {rest}: {count(len(names), 'file')}, {count(size, 'byte')}"
+    if name == "search":
+        if not rest:
+            return "usage: search <word>"
+        if not texts:
+            return "nothing is read yet: index a folder first"
+        # Read every file for the word.
+        found = [file for file in texts if rest in texts[file]]
+        return f"{count(len(found), 'file')}: {', '.join(found)}" if found else f"no file holds {rest}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."

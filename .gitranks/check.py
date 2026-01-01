@@ -108,7 +108,9 @@ def run():
 
 
 add(("what-you-will-build", "save-the-index"), [])
+add(("scan-for-a-word", "an-inverted-index"), [f"search {animal}"])
 add("read-a-folder", ["index docs", "index " + pick(["notes", "nowhere", "papers"]), "index empty", "index"])
+add("scan-for-a-word", [f"search {animal}", f"search {pet}", f"search {Pet}", "search"])
 run()
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
