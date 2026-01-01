@@ -304,6 +304,34 @@ function parseWithStack(parser: Parser, event: (text: string) => void = () => {}
   }
 }
 
+// write and pretty with no recursion: a list of work to do, where a string is text to add and a pair is a value
+// to write at an indent. An array or object puts its parts on the list, the last one first, so the first comes off.
+function writeWithStack(value: Json, many: boolean): string {
+  let out = "";
+  const work: (string | [Json, string])[] = [[value, ""]];
+  while (work.length) {
+    const part = work.pop()!;
+    if (typeof part === "string") {
+      out += part;
+      continue;
+    }
+    const [item, indent] = part;
+    const inner = many ? `${indent}  ` : "";
+    const line = many ? "\n" : "";
+    let entries: [string, Json][] = [];
+    if (Array.isArray(item)) entries = item.map((v) => ["", v]);
+    if (item instanceof Map) entries = [...item].map(([k, v]) => [writeString(k) + (many ? ": " : ":"), v]);
+    if (!entries.length) {
+      out += write(item);
+      continue;
+    }
+    out += Array.isArray(item) ? "[" : "{";
+    work.push(line + indent + (Array.isArray(item) ? "]" : "}"));
+    for (let i = entries.length - 1; i >= 0; i--) work.push([entries[i][1], inner], (i ? "," : "") + line + inner + entries[i][0]);
+  }
+  return out;
+}
+
 // Where the error is, and what is wrong there.
 function report(text: string, error: JsonError): void {
   const before = text.slice(0, error.pos);
@@ -324,7 +352,7 @@ function answer(text: string, how: string, more: boolean): boolean {
   try {
     const events = how === "events" ? (e: string) => console.log(e) : undefined;
     const value = mode === "stack" || events ? parseWithStack(parser, events) : parser.parse(); // events come from the stack parser
-    console.log(how === "pretty" ? pretty(value) : write(value));
+    console.log(mode === "stack" || how === "events" ? writeWithStack(value, how === "pretty") : how === "pretty" ? pretty(value) : write(value));
   } catch (error) {
     if (!(error instanceof JsonError)) throw error;
     if (more && how !== "events" && parser.depth > 0 && error.pos === text.length) return false; // events reads one line
