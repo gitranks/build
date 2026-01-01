@@ -43,6 +43,7 @@ add("every-page", "tools")
 a, b = pick([[2, 3], [40, 2], [-7, 12]])
 add("call-a-tool", f'call add {{"a": {a}, "b": {b}}}', 'call add {"a": 1,', "call", f"request ping {pick(['[1, 2]', '7', 'null'])}")
 add("pictures-and-links", f'call draw {{"shape": "{pick(["star", "moon", "cat"])}"}}')
+add("when-a-tool-fails", f'call add {{"a": "{pick(["two", "2", "x"])}", "b": 2}}', f"call {pick(['subtract', 'ad', 'Add'])} {{}}")
 add("read-commands", "exit", "help")
 
 
