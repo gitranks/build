@@ -262,7 +262,23 @@ def compile(source):
             raise VmError(f"expected a value but found {token}")
 
     statements("the end")
+    if faster:
+        shorten_jumps(p)
     return p
+
+# A jump to a jump goes straight to where that one goes.
+def shorten_jumps(p):
+    pc = 0
+    while pc < len(p.code):
+        name, arg, following = decode(p.code, pc)
+        if name in ("jump", "jump_if_false"):
+            to = arg
+            for _ in range(10):
+                if to >= len(p.code) or p.code[to] != CODES["jump"]:
+                    break
+                to = decode(p.code, to)[1]
+            p.code[pc + 1 : pc + 3] = two(to)
+        pc = following
 
 # One operator on two numbers: a was under b on the stack.
 def operate(name, a, b):
