@@ -8,7 +8,7 @@ const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
   "INSERT INTO t VALUES (1, 'x')",
   "SELECT a, b FROM t",
-  "  ... t JOIN u ON t.a = u.b",
+  "  ... t JOIN u ON t.a = u.b, LEFT JOIN",
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
   "  ... ORDER BY a DESC LIMIT 5",
   "UPDATE t SET b = 'z' WHERE ...",
@@ -115,6 +115,7 @@ function truth(e: Expr, row: Row): boolean {
   if (op === "or") return truth(a, row) || truth(b, row);
   const x = a[0] === "column" ? lookup(row, a[1]) : a[1];
   const y = b[0] === "column" ? lookup(row, b[1]) : b[1];
+  if (x === null || y === null) return false; // NULL matches nothing, not even NULL
   if (typeof x !== typeof y) fail(`can not compare ${show(x)} with ${show(y)}`);
   return op === "=" ? x === y : op === "!=" ? x !== y : op === "<" ? x < y : op === "<=" ? x <= y : op === ">" ? x > y : x >= y;
 }
@@ -300,10 +301,12 @@ function query(): Query {
   if (!take("*")) do items.push(name()); while (take(","));
   expect("from");
   const q: Query = { items, from: name(), desc: false };
-  if (take("join")) {
+  const left = take("left") !== undefined;
+  if (left) expect("join");
+  if (left || take("join")) {
     const other = name();
     expect("on");
-    q.join = { table: other, on: compare(), left: false };
+    q.join = { table: other, on: compare(), left };
   }
   if (take("where")) q.where = or();
   if (take("order")) {
@@ -353,9 +356,10 @@ function join(q: Query, rows: Row[]): Row[] {
     if (!hash.has(row.get(inner)!)) hash.set(row.get(inner)!, []);
     hash.get(row.get(inner)!)!.push(row);
   }
+  const empty = named(q.join!.table, t.columns.map(() => null)); // a row of NULLs, for LEFT JOIN
   return rows.flatMap((row) => {
     const found = inner ? (hash.get(row.get(outer!)!) ?? []) : all.filter((other) => truth(q.join!.on, new Map([...other, ...row])));
-    return found.map((other) => new Map([...other, ...row]));
+    return (found.length || !q.join!.left ? found : [empty]).map((other) => new Map([...other, ...row]));
   });
 }
 function select(q: Query): string {
