@@ -15,6 +15,7 @@ const HELP = [
 // The stand-in model's made-up speed. Each step of the model writes one more token for every request on it.
 const STEP = 40; // ms each step takes, however many requests it writes for
 const EACH = 10; // ms more for each request in the step
+const SIZE = 4; // the most requests the model takes at once
 
 // A request, as the server keeps it.
 type Request = {
@@ -54,6 +55,11 @@ class Server {
   batch: Request[] = []; // the requests on the model
   ends = -1; // the time the model's step ends, or -1 while the model is idle
   busy = 0; // the ms the model worked, step by step
+  size: number; // the most requests the model takes at once
+
+  constructor(size: number) {
+    this.size = size;
+  }
 
   // A caller sends a request. It waits in the queue for the model.
   send(caller: string, tokens: number): string {
@@ -72,11 +78,16 @@ class Server {
     return said.join("\n");
   }
 
+  // When the idle model starts its next step: at once while a batch runs or a full batch waits.
+  startsAt(): number {
+    return this.batch.length || this.queue.length >= this.size ? this.now : Infinity;
+  }
+
   // Move the clock on to the time `to`. Gives back what happened on the way, a line each.
   advance(to: number): string[] {
     const said: string[] = [];
     for (;;) {
-      const at = this.ends >= 0 ? this.ends : this.batch.length || this.queue.length ? this.now : Infinity;
+      const at = this.ends >= 0 ? this.ends : this.startsAt();
       if (at > to) break;
       this.now = Math.max(this.now, at);
       if (this.ends >= 0) this.end(said);
@@ -86,11 +97,12 @@ class Server {
     return said;
   }
 
-  // The model starts a step. When it is free, it takes the oldest request first.
+  // The model starts a step. When it is free, it takes a batch of the oldest requests, and runs it to its end.
   begin(said: string[]): void {
     if (!this.batch.length) {
-      this.batch = this.queue.splice(0, 1);
-      this.batch[0].state = "running";
+      this.batch = this.queue.splice(0, this.size);
+      for (const r of this.batch) r.state = "running";
+      said.push(`${this.now}ms: a batch of ${this.batch.length} starts: ${this.batch.map((r) => r.id).join(", ")}`);
     }
     this.ends = this.now + STEP + EACH * this.batch.length;
   }
@@ -102,13 +114,14 @@ class Server {
     this.busy += STEP + EACH * this.batch.length;
     const out: string[] = [];
     for (const r of this.batch) {
+      if (r.state !== "running") continue;
       r.sent += 1;
       r.first ??= this.now;
       if (r.sent === r.tokens) Object.assign(r, { state: "done", done: this.now });
       out.push(`${r.id} ${r.sent}/${r.tokens}${r.state === "done" ? " done" : ""}`);
     }
     said.push(`${this.now}ms: ${out.join(", ")}`);
-    this.batch = this.batch.filter((r) => r.state === "running");
+    if (this.batch.every((r) => r.state === "done")) this.batch = [];
   }
 
   // The numbers of a model server: how much it serves, and later how long callers wait.
@@ -148,7 +161,7 @@ function run(words: string[]): string {
   return `unknown command: ${name}. Type help for the list.`;
 }
 
-const server = new Server();
+const server = new Server(SIZE);
 console.log("server: ready. Type help for the commands.");
 ask();
 const input = createInterface({ input: process.stdin });
