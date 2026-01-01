@@ -6,12 +6,15 @@ import { createInterface } from "node:readline";
 // The commands the client knows, as help shows them.
 const HELP = [
   "connect <command>        start an MCP server: connect node .gitranks/server.mjs",
+  "tools                    list the server's tools",
   "request <method>         send any request: request ping",
   "help                     this list",
   "exit                     stop the client",
 ];
 // The versions of MCP this client speaks, newest first.
 const VERSIONS = ["2025-11-25", "2025-06-18"];
+// What each list holds, by the command that lists it.
+const LISTS: Record<string, string> = { tools: "tool" };
 let server: ChildProcess | undefined;
 let inbox: (string | null)[] = []; // the server's lines not read yet, and null once it stopped
 let wake = () => {};
@@ -102,10 +105,23 @@ async function connect(command: string): Promise<void> {
   say(`it offers: ${Object.keys(offers).join(", ") || "nothing"}`);
 }
 
+async function list(what: string): Promise<any[]> {
+  if (!Object.hasOwn(offers, what)) throw new Error(`this server offers no ${what}`);
+  return (await request(`${what}/list`))[what] ?? [];
+}
+
 async function run(word: string, rest: string): Promise<void> {
   if (word === "help") HELP.forEach((line) => say(line));
   else if (word === "connect") await connect(rest);
   else if (word === "request") say(`result: ${JSON.stringify(await request(rest))}`);
+  else if (Object.hasOwn(LISTS, word)) {
+    const items = await list(word);
+    for (const item of items) {
+      const names = Object.keys(item.inputSchema?.properties ?? {});
+      say(`${item.name}(${names.join(", ")}): ${item.description ?? ""}`);
+    }
+    say(items.length === 1 ? `1 ${LISTS[word]}` : `${items.length || "no"} ${LISTS[word]}s`);
+  }
   else say(`unknown command: ${word}. Type help for the list.`);
 }
 
