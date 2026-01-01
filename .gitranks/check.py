@@ -77,6 +77,7 @@ def alone(about, lines):
 
 
 alone("what-you-will-build", [])
+alone("read-commands", ["help", "", pick(["fly", "hello", "throttle"]) + " away", "exit", "help"])
 
 # This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
 every = sys.argv[3:4] == ["--all"]
