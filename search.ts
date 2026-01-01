@@ -10,6 +10,7 @@ const HELP = [
   "search <words>        the files with every word",
   "search <a> OR <b>     the files with either",
   "words <text>          the words kept from a text",
+  "rank <tf|tfidf>       how results are ordered",
   "help                  this list",
   "exit                  stop search",
 ];
@@ -49,14 +50,16 @@ function add(file: string, text: string): void {
 }
 
 // How well a file matches a query.
-const rank = "tf";
+// tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
+let rank = "tfidf";
 function score(file: string, words: string[]): number {
   let total = 0;
   for (const word of words) {
     const files = index.words.get(word);
     const tf = files?.get(file)?.length ?? 0;
     if (!files || !tf) continue;
-    total += tf;
+    if (rank === "tf") total += tf;
+    if (rank === "tfidf") total += tf * Math.log(index.files.size / files.size);
   }
   return total;
 }
@@ -107,6 +110,11 @@ function run(name: string, rest: string): string {
   if (name === "words") {
     const words = tokens(rest).map(([word]) => word);
     return words.length ? `${count(words.length, "word")}: ${words.join(" ")}` : "no words in that text";
+  }
+  if (name === "rank") {
+    if (!["tf", "tfidf"].includes(rest)) return "usage: rank <tf|tfidf>";
+    rank = rest;
+    return `results are ranked by ${rank} now`;
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
