@@ -10,6 +10,7 @@ const HELP = [
   "groups <pattern> <text>  find, and show what each group matched",
   "tree <pattern>           show the tree the pattern is read into",
   "program <pattern>        show the program the machine runs",
+  "ways <pattern>           show where the machine's ways wait at the start",
   "help                     this list",
   "exit                     stop rx",
 ];
@@ -285,6 +286,27 @@ function showIns(ins: Ins, n: number): string {
   return `${n} match`;
 }
 
+// A thread is one way through the program: the instruction it waits at, and where its match started. add follows
+// jumps, splits and anchors at once, until each way waits at a leaf or at the match. A way that comes to an
+// instruction another way reached first is dropped: from there it would only do the same again.
+type Thread = { pc: number; start: number };
+function add(list: Thread[], seen: Set<number>, first: Thread, i: number): void {
+  const todo = [first];
+  while (todo.length) {
+    const th = todo.pop()!;
+    if (seen.has(th.pc)) continue;
+    seen.add(th.pc);
+    steps++;
+    const ins = prog[th.pc];
+    const on = (...pcs: number[]) => todo.push(...pcs.map((pc) => ({ pc, start: th.start })));
+    if (ins.op === "jmp") on(ins.x);
+    else if (ins.op === "split") on(ins.y, ins.x); // x on top of the pile, so x goes first
+    else if (ins.op === "leaf" && (ins.node.t === "start" || ins.node.t === "end")) {
+      if (fit(ins.node, i, () => true)) on(th.pc + 1);
+    } else list.push(th); // a leaf to fit at text[i], or the match
+  }
+}
+
 const span = ([a, b]: number[]) => (a < 0 ? "none" : `"${text.slice(a, b).join("")}" at ${a} to ${b}`);
 
 // Split off the first word: "find a+ x y" gives "find" and "a+ x y".
@@ -307,6 +329,12 @@ function run(line: string): string {
     if (name === "tree") return show(tree);
     if (name === "program") return program(tree).map(showIns).join(", ");
     text = Array.from(said);
+    if (name === "ways") {
+      const ways: Thread[] = [];
+      program(tree);
+      add(ways, new Set(), { pc: 0, start: 0 }, 0);
+      return ways.map((th) => showIns(prog[th.pc], th.pc)).join(", ");
+    }
     const found = search(tree, name !== "match");
     if (name === "steps") return `${found ? `matched ${span(found[0])}` : "no match"} after ${steps} steps`;
     if (!found) return "no match";
