@@ -198,15 +198,24 @@ async function evaluate(file: string) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return console.log(`notes: there is no file ${file}`);
   const tests = read(file).split("\n").filter((line) => line.includes("|"));
   const ranks: number[] = []; // for each question with an answer: its note's rank, or 0
+  const tops: number[] = []; // their closest scores
+  const nones: number[] = []; // the closest scores of questions with no answer
   for (const [question, want] of tests.map((test) => test.split("|").map((part) => part.trim()))) {
     const found = await closest(question, 5);
+    if (want === "-") nones.push(found[0].score);
+    if (want === "-") continue;
     const rank = found.findIndex((f) => source(f.c).startsWith(want)) + 1;
     ranks.push(rank);
+    tops.push(found[0].score);
     console.log(`${rank ? `rank ${rank}` : "missed"}  ${question}${rank === 1 ? "" : `  (first: ${source(found[0].c)})`}`);
   }
   const of = (n: number, all: number) => `${n || "none"} of ${all}`;
   if (ranks.length) console.log([1, 3, 5].map((k) => `recall@${k} ${of(ranks.filter((r) => r && r <= k).length, ranks.length)}`).join(", "));
   if (ranks.length) console.log(`mean reciprocal rank ${fmt(ranks.reduce((sum, r) => sum + (r ? 1 / r : 0), 0) / ranks.length)}`);
+  if (tops.length && nones.length) {
+    const kept = `answers ${of(tops.filter((s) => s >= MIN).length, tops.length)}`;
+    console.log(`at MIN ${fmt(MIN)}: ${kept}, says I don't know to ${of(nones.filter((s) => s < MIN).length, nones.length)}`);
+  }
 }
 
 // Do one command you typed.
