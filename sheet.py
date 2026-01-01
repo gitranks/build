@@ -14,6 +14,7 @@ HELP = [
     "get <cell>          what the cell holds",
     "show                the grid",
     "tokens <formula>    the tokens of a formula",
+    "tree <formula>      the tree of a formula",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -67,6 +68,33 @@ def tokenize(formula):
     if len(tokens) > 200:
         raise Refused("a formula holds 200 tokens at most")
     return tokens
+
+# The parser makes a tree of lists, with a level for each kind of operator, the loosest first.
+LEVELS = [["+", "-"], ["*", "/"]]
+
+# It takes the tokens from the front of the list.
+def parse(tokens):
+    def level(n):
+        if n == len(LEVELS):
+            return atom()
+        tree = level(n + 1)
+        while tokens and tokens[0] in LEVELS[n]:
+            tree = [tokens.pop(0), tree, level(n + 1)]
+        return tree
+
+    def atom():
+        token = tokens.pop(0) if tokens else "the end"
+        if re.match(r"[0-9]", token):
+            return ["num", float(token)]
+        raise Refused(f"expected a value but found {token}")
+    tree = level(0)
+    if tokens:
+        raise Refused(f"unexpected {tokens[0]} after the formula")
+    return tree
+
+# A tree as text, each operator first: (+ 1 (* 2 3)).
+def shape(tree):
+    return show(tree[1]) if tree[0] == "num" else "(" + " ".join(shape(x) if isinstance(x, list) else x for x in tree) + ")"
 
 # A cell's value, or None when it is empty.
 def value(key):
@@ -131,6 +159,8 @@ def run(words):
         return "usage: tokens <formula>, such as tokens =1+2*3"
     if name == "tokens":
         return " ".join(f"[{token}]" for token in tokenize(formula))
+    if name == "tree":
+        return shape(parse(tokenize(formula)))
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
