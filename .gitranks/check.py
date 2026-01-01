@@ -181,6 +181,13 @@ put("main", "a-time-limit", "16_time_check.py", [
     "async def quick(): await asyncio.sleep(0)",
     'test("ends in time", ms=50)(quick)',
 ])
+team = pick(["ana", "bo", "cy"])
+put("order", "shuffle-with-a-seed", "17_order_check.py", [
+    'state = {"user": ""}',
+    f'test("signs in")(lambda: state.update(user="{team}"))',
+    f'test("reads the name")(lambda: expect(state["user"]).to_be("{team}"))',
+    'test("signs out")(lambda: state.update(user=""))',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")
@@ -188,6 +195,10 @@ run("a-summary-and-an-exit-code", "green", [], "tr in a folder where every test 
 words = pick([[fruit], [fruit, "two"], ["in", "a", "group"]])
 run("pick-tests-by-name", "green", words, f"tr {' '.join(words)}:")
 run("stop-at-the-first-failure", "bail", ["--bail"], "tr --bail:")
+seed = pick(["7", "42", "2026", "31337"])
+run("shuffle-with-a-seed", "order", ["--seed", seed], f"tr --seed {seed}:")
+bad = pick(["x", "0", "-3", "1e3"])
+run("shuffle-with-a-seed", "order", ["--seed", bad], f"tr --seed {bad}:")
 shutil.rmtree(folder, ignore_errors=True)
 
 # This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.

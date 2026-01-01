@@ -4,6 +4,7 @@ import asyncio
 import inspect
 import json
 import os
+import re
 import sys
 import traceback
 from contextlib import contextmanager
@@ -105,6 +106,24 @@ given = {
 
 # The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.
 args = sys.argv[1:]
+# --seed 42 shuffles the tests of each file: the same seed gives the same order, here and in TypeScript.
+seed = ""
+if "--seed" in args:
+    at = args.index("--seed")
+    seed = (args[at + 1 : at + 2] or [""])[0]
+    del args[at : at + 2]
+    if not re.fullmatch(r"[1-9][0-9]{0,8}", seed):
+        print("usage: --seed <a whole number, such as 42>")
+        sys.exit(2)
+n = int(seed or 0)
+
+
+def shuffle():
+    global n
+    for i in range(len(tests) - 1, 0, -1):
+        n = n * 48271 % 2147483647
+        j = n % (i + 1)
+        tests[i], tests[j] = tests[j], tests[i]
 
 
 wanted = " ".join(arg for arg in args if not arg.startswith("--"))
@@ -161,6 +180,8 @@ async def within(coroutine, ms):
 passed = 0
 failed = 0
 skipped = 0
+if seed:
+    print(f"shuffled with seed {seed}")
 
 # Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for path in files:
@@ -176,6 +197,8 @@ for path in files:
         failed += 1
         say(path, f"fail could not load: {why(error, path)}")
         continue
+    if seed:
+        shuffle()
     only = any(t["mode"] == "only" for t in tests)
     for t in tests:
         if bail and failed:
