@@ -85,10 +85,13 @@ function look(): Job | undefined {
   return next;
 }
 
-// A worker claims a job: it is running from now on.
-function claim(job: Job, worker: string): void {
+// A worker claims a job. It checks that the job is still ready and claims it in one go, with nothing in between,
+// so two workers can never both claim it: the second one is told no.
+function claim(job: Job, worker: string): boolean {
+  if (job.state !== "ready") return false;
   Object.assign(job, { state: "running", worker, until: now + LEASE, tries: job.tries + 1 });
   save(job);
+  return true;
 }
 
 // What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
@@ -139,6 +142,18 @@ function finish(job: Job, dies: boolean): string {
   return `failed (${error}), try ${job.tries} of ${TRIES}: again at ${job.at}s`;
 }
 
+// A worker that saw a job tries to take it. When another worker was first, it looks once more.
+function take(worker: string, seen: Job, said: string[]): Job | undefined {
+  if (claim(seen, worker)) {
+    said.push(`${worker} took ${seen.id}`);
+    return seen;
+  }
+  const next = look();
+  const got = next && claim(next, worker) ? next : undefined;
+  said.push(`${worker} could not take ${seen.id}, ${got ? `so it looked again and took ${got.id}` : "and found nothing else"}`);
+  return got;
+}
+
 // Two workers at once. Their turns come in a fixed order, so it goes the same way every time:
 // w1 looks, w2 looks, w1 takes, w2 takes, w1 finishes, w2 finishes.
 function race(): string {
@@ -146,10 +161,10 @@ function race(): string {
   const second = look();
   if (!first || !second) return idle();
   const said = [`w1 looks, then w2 looks: both see ${first.id}`];
-  claim(first, "w1");
-  claim(second, "w2");
-  said.push(`w1 took ${first.id}`, `w2 took ${second.id}`);
-  said.push(`w1 on ${first.id}: ${finish(first, false)}`, `w2 on ${second.id}: ${finish(second, false)}`);
+  const one = take("w1", first, said);
+  const two = take("w2", second, said);
+  if (one) said.push(`w1 on ${one.id}: ${finish(one, false)}`);
+  if (two) said.push(`w2 on ${two.id}: ${finish(two, false)}`);
   return said.join("\n");
 }
 
