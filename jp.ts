@@ -177,11 +177,13 @@ class Parser {
     return items;
   }
 
-  // A key and its :.
-  key(): string {
+  // A key and its :. A key that is there already is refused: parsers differ on which one wins.
+  key(members: Map<string, Json>): string {
     this.space();
     if (this.text[this.pos] !== '"') this.fail("a key in double quotes");
+    const start = this.pos;
     const key = this.string();
+    if (members.has(key)) throw new JsonError(`duplicate key ${writeString(key)}`, start);
     this.space();
     if (this.text[this.pos] !== ":") this.fail(": after the key");
     this.pos++;
@@ -190,7 +192,7 @@ class Parser {
 
   object(): Map<string, Json> {
     const members = new Map<string, Json>(); // a Map keeps its keys in the order they came
-    this.commas("}", () => members.set(this.key(), this.value()));
+    this.commas("}", () => members.set(this.key(members), this.value()));
     return members;
   }
 }
