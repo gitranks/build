@@ -111,6 +111,7 @@ W = "SELECT name FROM people WHERE"
 age, place, id = pick([30, 40, 50]), pick(["London", "Kyiv", "Helsinki"]), pick([2, 3, 4])
 later.append(("filter-with-where", [f"{W} age > {age}", f"SELECT name, age FROM people WHERE city = '{place}'", f"{W} age 30"]))
 later.append(("and-and-or", [f"{W} city = '{place}' AND age > {age} OR id = {id}", f"{W} id = 1 OR id = {id} AND age > 100"]))
+later.append(("order-and-limit", [f"SELECT name, age FROM people ORDER BY age{pick([' DESC', ''])} LIMIT {pick([2, 3])}", f"{W} age < 40 ORDER BY name", "SELECT name FROM people LIMIT 'all'"]))
 run(later, files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 

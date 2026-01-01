@@ -1,5 +1,6 @@
 # sql: a small SQL database, written from nothing, with no library.
 # You type a statement, such as SELECT * FROM people, and it answers. Start it with: python sql.py
+from functools import cmp_to_key
 import os
 from pathlib import Path
 import re
@@ -15,6 +16,7 @@ HELP = [
     "INSERT INTO t VALUES (1, 'x')",
     "SELECT a, b FROM t",
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
+    "  ... ORDER BY a DESC LIMIT 5",
     ".tokens <statement>  .help  .exit",
     ".read people.sql",
 ]
@@ -105,6 +107,9 @@ def truth(e, row):
     x = lookup(row, a[1]) if a[0] == "column" else a[1]
     y = lookup(row, b[1]) if b[0] == "column" else b[1]
     return x == y if op == "=" else x != y if op == "!=" else x < y if op == "<" else x <= y if op == "<=" else x > y if op == ">" else x >= y
+# Whether x sorts before y (-1), with it (0) or after it (1). NULL sorts first.
+def order(x, y):
+    return 0 if x == y else -1 if x is None or (y is not None and x < y) else 1
 def row_of(t, values):
     return dict(zip(t["columns"], values))
 
@@ -160,9 +165,16 @@ def query():
         while not items or take(","):
             items.append(name())
     expect("from")
-    q = {"items": items, "from": name(), "where": None}
+    q = {"items": items, "from": name(), "where": None, "order": None, "desc": False, "limit": None}
     if take("where"):
         q["where"] = or_()
+    if take("order"):
+        expect("by")
+        q["order"] = name()
+        q["desc"] = take("desc", "asc") == "desc"
+    if take("limit"):
+        n = literal()
+        q["limit"] = n if isinstance(n, int) and n >= 0 else fail(f"LIMIT needs a whole number, not {show(n)}")
     done()
     return q
 def select(q):
@@ -170,6 +182,11 @@ def select(q):
     rows = [row_of(t, values) for values in t["rows"].values()]
     if q["where"]:
         rows = [row for row in rows if truth(q["where"], row)]
+    key = q["order"]
+    if key:
+        rows.sort(key=cmp_to_key(lambda a, b: order(lookup(a, key), lookup(b, key)) * (-1 if q["desc"] else 1)))
+    if q["limit"] is not None:
+        rows = rows[: q["limit"]]
     labels = t["columns"]
     labels = q["items"] or labels
     return grid(labels, [[lookup(row, label) for label in labels] for row in rows])
