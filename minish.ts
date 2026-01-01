@@ -119,16 +119,21 @@ function start(command: Command, incoming: Readable | string | undefined, last: 
     for (const fd of Object.values(files)) fs.closeSync(fd);
     // The files open in this order, so the first one not open yet is the one that failed.
     const failed = [command.input, command.output].filter((file) => file !== undefined)[Object.keys(files).length];
-    return { wait: Promise.resolve(fail(`cannot open ${failed}`, 1)) };
+    return { wait: Promise.resolve(fail(`cannot open ${failed}`, 1)), output: "" };
   }
   const to = (fd: number | undefined, other: Write): Write => (fd === undefined ? other : (text) => fs.writeSync(fd, text));
   const close = (code: number) => {
     for (const fd of Object.values(files)) fs.closeSync(fd);
     return code;
   };
-  if (Object.hasOwn(BUILTINS, name)) return { wait: Promise.resolve(close(BUILTINS[name](args, to(files.out, (text) => process.stdout.write(text)), (text) => process.stderr.write(text)))) };
+  if (Object.hasOwn(BUILTINS, name)) {
+    let text = "";
+    const code = BUILTINS[name](args, to(files.out, last ? (t) => process.stdout.write(t) : (t) => (text += t)), (t) => process.stderr.write(t));
+    return { wait: Promise.resolve(close(code)), output: text };
+  }
   const child = spawn(name, args, { env: vars, stdio: [files.in ?? (incoming === undefined ? "inherit" : "pipe"), files.out ?? (last ? "inherit" : "pipe"), "inherit"] });
   child.stdin?.on("error", () => {}); // a reader that stopped early is not an error of minish's
+  if (typeof incoming === "string") child.stdin?.end(incoming);
   if (typeof incoming === "object" && child.stdin) incoming.pipe(child.stdin);
   const wait = new Promise<number>((done) => {
     child.on("error", (error: NodeJS.ErrnoException) => done(error.code === "ENOENT" ? fail(`${name}: command not found`, 127) : fail(`${name}: cannot run it`, 126)));

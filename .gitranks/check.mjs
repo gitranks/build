@@ -103,6 +103,8 @@ line("read-from-a-file", `$NODE tools/upper.mjs < ${pick(["missing", "gone"])}.t
 line("read-from-a-file", `echo < in.txt ${w2}`);
 line("pipes", `$NODE -e "console.log('${w2}')" | $NODE tools/upper.mjs`);
 line("pipes", `echo x ${pick(["|", "| | echo y"])}`);
+line("builtins-in-pipes", `echo ${a} ${w2} | $NODE tools/head.mjs | $NODE tools/upper.mjs`);
+line("builtins-in-pipes", "cd nowhere | $NODE tools/upper.mjs; echo $?");
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
