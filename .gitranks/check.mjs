@@ -79,7 +79,11 @@ main.push(["list-the-vocabulary", ["vocab"]]);
 const said3 = pick(["the cat sat on the mat", "the rat ran to the hat", "the boat was red"]);
 main.push(["encode-with-the-merges", [`encode ${said3}`, `encode ${pick(["zebra", "jumps", "quiz"])}`, "decode 256 257 258"]]);
 main.push(["the-round-trip", [`roundtrip ${u}`, `roundtrip the ${e}`, "roundtrip"]]);
+const file = ".gitranks/check.merges";
+main.push(["save-and-load", [`save ${file}`, "load text.txt", `load ${pick(["old", "mine", "saved"])}.merges`, "save"]]);
 session(main);
+// A new tok reads back the merges the first one saved, and encodes the same text.
+session([["save-and-load", [`load ${file}`, `encode ${said3}`]]]);
 
 // What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 // print stays short. With --all, every line is printed, after a first line that says this print is only to look at.

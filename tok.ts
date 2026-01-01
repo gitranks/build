@@ -1,6 +1,6 @@
 // tok: a tokenizer that learns its pieces of text by byte pair encoding, written from nothing, with no library.
 // You train it on a text, then encode turns any text into token ids. Start it with: node tok.ts
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 // The commands tok knows, as help shows them.
 const HELP = [
@@ -11,6 +11,8 @@ const HELP = [
   "train <file> <merges>  learn up to this many merges from a file",
   "vocab                  the tokens tok knows",
   "roundtrip <text>       encode, decode, and compare",
+  "save <file>            write the merges to a file",
+  "load <file>            read the merges from a file",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -163,6 +165,32 @@ function run(line: string): string {
     const parts = ids.filter((id) => toBytes(toText(piece(id))).join() !== piece(id).join()).length;
     const cut = parts ? `, ${parts} of them only part of a character` : "";
     return `${back === rest ? "the same text" : "NOT the same text"}: ${quote(back)}, from ${many(ids.length, "token")}${cut}`;
+  }
+  if (name === "save" || name === "load") {
+    if (words.length !== 1) return `usage: ${name} <file>`;
+    if (name === "save") {
+      if (!merges.length) return "nothing to save: train first";
+      try {
+        writeFileSync(words[0], ["tok 1", ...merges.map(([a, b]) => `${a} ${b}`)].join("\n") + "\n");
+      } catch {
+        return `can not write the file ${words[0]}`;
+      }
+      return `saved ${many(merges.length, "merge")} to ${words[0]}`;
+    }
+    let lines: string[] = [];
+    try {
+      lines = readFileSync(words[0], "utf8").split("\n").filter((line) => line);
+    } catch {
+      return `can not read the file ${words[0]}`;
+    }
+    const pairs = lines.slice(1).map((line) => readIds(line) ?? []);
+    // Each line is a pair of ids tok knows by then: a byte, or a token an earlier line made.
+    if (lines[0] !== "tok 1" || !pairs.length || pairs.some((ids, m) => ids.length !== 2 || ids.some((id) => id >= 256 + m)))
+      return `${words[0]} is not a file of merges that tok saved`;
+    merges = pairs;
+    vocab = vocab.slice(0, 256);
+    for (const [a, b] of merges) vocab.push([...vocab[a], ...vocab[b]]);
+    return `loaded ${many(merges.length, "merge")} from ${words[0]}`;
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
