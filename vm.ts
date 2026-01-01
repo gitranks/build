@@ -35,6 +35,7 @@ class Program {
   constants: number[] = []; // the numbers push puts on the stack
   places = new Map<number, number>(); // each number's place in constants
 }
+let faster = true; // the compiler shortens the bytecode; compare turns it off once
 let place = ""; // where the machine is, for an error: the offset and the instruction
 
 // A whole number, from its digits.
@@ -335,6 +336,26 @@ function stats(p: Program): string {
   return total ? `instructions run ${total}: ${list.map(([name, n]) => `${name} ${n}`).join(", ")}` : "nothing ran";
 }
 
+// Run the program plain, then faster: the instructions each takes, and the answers.
+function compare(text: string): string {
+  const runs = [false, true].map((on) => {
+    [faster, place] = [on, ""];
+    const said: string[] = [];
+    let ran = 0;
+    try {
+      execute(compile(text), said, () => ran++);
+    } finally {
+      faster = true;
+    }
+    return { ran, answer: said.join(", ") || "nothing printed" };
+  });
+  const [plain, fast] = runs;
+  if (!plain.ran && !fast.ran) return "nothing ran";
+  const fewer = plain.ran > fast.ran ? `, ${plain.ran - fast.ran} fewer` : "";
+  const same = plain.answer === fast.answer ? "the same answer" : `not the same answer: ${plain.answer}`;
+  return `instructions run plain ${plain.ran}, faster ${fast.ran}${fewer}; ${same}: ${fast.answer}`;
+}
+
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
   asm: (text, said) => execute(assemble(text), said),
   run: (text, said) => execute(compile(text), said),
@@ -342,6 +363,7 @@ const COMMANDS: Record<string, (text: string, said: string[]) => string | void> 
   dis: (text) => dis(compile(text)),
   trace: (text, said) => trace(compile(text), said),
   stats: (text) => stats(compile(text)),
+  compare: (text) => compare(text),
 };
 
 // Answer one line typed at the prompt, with one line.
