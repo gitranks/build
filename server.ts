@@ -102,13 +102,16 @@ class Server {
     return said;
   }
 
-  // The model starts a step. When it is free, it takes a batch of the oldest requests, and runs it to its end.
+  // The model starts a step. Before each step, the requests that wait join it while there is a free place.
   begin(said: string[]): void {
-    if (!this.batch.length) {
-      this.batch = this.queue.splice(0, this.size);
-      for (const r of this.batch) r.state = "running";
-      said.push(`${this.now}ms: a batch of ${this.batch.length} starts: ${this.batch.map((r) => r.id).join(", ")}`);
+    const joined: string[] = [];
+    while (this.batch.length < this.size && this.queue.length) {
+      const r = this.queue.shift() as Request;
+      r.state = "running";
+      this.batch.push(r);
+      joined.push(r.id);
     }
+    if (joined.length) said.push(`${this.now}ms: ${joined.join(", ")} ${joined.length === 1 ? "joins" : "join"}, ${this.batch.length} on the model`);
     this.ends = this.now + STEP + EACH * this.batch.length;
   }
 
@@ -120,17 +123,14 @@ class Server {
     this.paid += this.batch.length;
     const out: string[] = [];
     for (const r of this.batch) {
-      if (r.state !== "running") continue;
       r.sent += 1;
       r.first ??= this.now;
       if (r.sent === r.tokens) Object.assign(r, { state: "done", done: this.now });
       out.push(`${r.id} ${r.sent}/${r.tokens}${r.state === "done" ? " done" : ""}`);
     }
     this.used += out.length;
-    const empty = this.batch.length - out.length;
-    if (empty) out.push(`${empty} of ${this.batch.length} places empty`);
     said.push(`${this.now}ms: ${out.join(", ")}`);
-    if (this.batch.every((r) => r.state === "done")) this.batch = [];
+    this.batch = this.batch.filter((r) => r.state === "running");
   }
 
   // The numbers of a model server: how much it serves, and later how long callers wait.
