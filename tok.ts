@@ -9,6 +9,7 @@ const HELP = [
   "pairs <text>           the most frequent pairs side by side",
   "merge <text>           merge the top pair into a new token",
   "train <file> <merges>  learn up to this many merges from a file",
+  "vocab                  the tokens tok knows",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -138,6 +139,11 @@ function run(line: string): string {
       return `can not read the file ${words[0]}`;
     }
     return train(text, count);
+  }
+  if (name === "vocab") {
+    const first = merges.slice(0, 10).map((_, m) => `${256 + m} ${show(vocab[256 + m])}`).join(", ");
+    const learned = merges.length ? `${many(merges.length, "merge")}. The first: ${first}` : "no merges yet: train to learn some";
+    return `${many(vocab.length, "token")}: 256 bytes and ${learned}`;
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
