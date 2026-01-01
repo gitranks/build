@@ -17,6 +17,7 @@ CODES = {
     "mul": 3, "div": 4,
     "load": 101, "store": 102,
     "lt": 7, "le": 8, "gt": 9, "ge": 10, "eq": 11, "ne": 12,
+    "jump": 103, "jump_if_false": 104,
 }
 WIDE = 100
 NAMES = {code: name for name, code in CODES.items()}  # each opcode back to its name
@@ -26,6 +27,7 @@ SYMBOLS = {  # each operator and its instruction
     "<": "lt", "<=": "le", ">": "gt", ">=": "ge", "==": "eq", "!=": "ne",
 }
 LIMIT = 2**53 - 1  # the largest whole number a JavaScript number holds exactly
+MOST = 100000  # instructions a run may take: an endless loop stops
 
 # A program for the machine.
 class Program:
@@ -185,6 +187,10 @@ def operate(name, a, b):
 # The instruction at offset pc: its name, its operand, and the next offset.
 def decode(code, pc):
     name = NAMES.get(code[pc])
+    if name is None:
+        raise VmError(f"bad opcode {code[pc]}")
+    if CODES[name] >= WIDE and pc + 3 > len(code):
+        raise VmError("the operand is cut short")
     if CODES[name] < WIDE:
         return name, 0, pc + 1
     return name, code[pc + 1] * 256 + code[pc + 2], pc + 3
@@ -206,19 +212,34 @@ def execute(p, said, watch=None):
         return stack.pop()
 
     local = {}  # the top level's frame: its slots, each 0 until it is stored
+
+    # A constant from the pool. Bytecode by hand can point past its end.
+    def pooled(k):
+        if k >= len(p.constants):
+            raise VmError(f"bad operand {k}")
+        return p.constants[k]
+
+    ran = 0
     pc = 0
     while pc < len(p.code):
         place = f"at {pc}"
         name, arg, pc = decode(p.code, pc)
         place += f" {name}"
+        ran += 1
+        if ran > MOST:
+            raise VmError(f"stopped after {MOST} instructions")
         if name == "push":
-            stack.append(p.constants[arg])
+            stack.append(pooled(arg))
         elif name == "print":
             said.append(str(pop()))
         elif name == "load":
             stack.append(local.get(arg, 0))
         elif name == "store":
             local[arg] = pop()
+        elif name == "jump":
+            pc = arg
+        elif name == "jump_if_false":
+            pc = arg if pop() == 0 else pc
         else:
             b = pop()
             stack.append(operate(name, pop(), b))
