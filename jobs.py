@@ -10,6 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "add <job>             add a job at the end of the queue",
     "status                list every job and where it is",
+    "work [worker]         a worker takes the next job and does it",
     "help                  this list",
     "exit                  stop jobs",
 ]
@@ -28,6 +29,25 @@ def add(name):
     return f"added {job['id']}: {name}"
 
 
+# The next job a worker should take: the oldest that is ready.
+def look():
+    for job in jobs.values():
+        if job["state"] == "ready":
+            return job
+    return None
+
+
+# A worker claims a job: it is running from now on.
+def claim(job):
+    job["state"] = "running"
+
+
+# The worker does the job, then says how it went.
+def finish(job):
+    job["state"] = "done"
+    return "did the work, done"
+
+
 # Every job, the oldest first, and where it is.
 def status():
     said = []
@@ -44,6 +64,13 @@ def run(words):
         return add(text) if text else "usage: add <job>"
     if name == "status":
         return status()
+    if name == "work":
+        job = look()
+        if not job:
+            return "nothing to do"
+        worker = rest[0] if rest else "w1"
+        claim(job)
+        return f"{worker} took {job['id']} ({job['name']}): {finish(job)}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."

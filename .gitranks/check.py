@@ -128,6 +128,7 @@ session("read-commands", ["help", "", pick(["fly", "hello", "remember"]) + " awa
 first = pick(["send email", "resize photo", "make report"])
 second = pick(["backup files", "ping site", "clean cache"])
 session("add-a-job", ["status", f"add {first}", f"add {second}", "add", "status"])
+session("work-a-job", [f"add {first}", f"add {second}", "work", "work " + pick(["w2", "w3", "w7"]), "work", "status"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
