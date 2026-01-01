@@ -157,6 +157,8 @@ with open(WAL, "ab") as f:
 said.append(("survive-a-crash", "the check added to data.wal what a crash in a COMMIT leaves: a change, part of another, no commit"))
 one("survive-a-crash", ["SELECT * FROM notes", f"INSERT INTO notes VALUES (4, '{note}')"], dir=dir, quiet=True)
 lines_of("survive-a-crash", WAL, whole)
+sums = [("count-the-rows", ["SELECT COUNT(*) FROM people", f"SELECT COUNT(*) FROM people WHERE age > {age}", "SELECT name, COUNT(*) FROM people"])]
+run(sums, setup=[".read people.sql"], files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 
 # This step's lines, then the others folded into one line with a fingerprint; --all prints every line.

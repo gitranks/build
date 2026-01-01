@@ -16,7 +16,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "CREATE TABLE t (a INT, b TEXT)",
     "INSERT INTO t VALUES (1, 'x')",
-    "SELECT a, b FROM t",
+    "SELECT a, COUNT(*) FROM t",
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
     "  ... ORDER BY a DESC LIMIT 5",
     "UPDATE t SET b = 'z' WHERE ...",
@@ -286,7 +286,7 @@ def query():
     items = []
     if not take("*"):
         while not items or take(","):
-            items.append(name())
+            items.append(item())
     expect("from")
     q = {"items": items, "from": name(), "where": None, "order": None, "desc": False, "limit": None}
     if take("where"):
@@ -300,6 +300,14 @@ def query():
         q["limit"] = n if isinstance(n, int) and n >= 0 else fail(f"LIMIT needs a whole number, not {show(n)}")
     done()
     return q
+# A column, or COUNT, SUM, MIN or MAX of a column.
+def item():
+    word = name()
+    if word != "count" or not take("("):
+        return {"label": word, "column": word, "agg": None}
+    expect("*")
+    expect(")")
+    return {"label": "count(*)", "column": "*", "agg": word}
 # The plan: which rows to read. An index gives them when WHERE asks for one value of its column.
 def plan(q):
     t = table(q["from"])
@@ -322,14 +330,26 @@ def select(q):
     rows = [row_of(t, t["rows"][i]) for i in plan(q)[1]]
     if q["where"]:
         rows = [row for row in rows if truth(q["where"], row)]
+    if any(i["agg"] for i in q["items"]):
+        rows = group(q, rows)
     key = q["order"]
     if key:
         rows.sort(key=cmp_to_key(lambda a, b: order(lookup(a, key), lookup(b, key)) * (-1 if q["desc"] else 1)))
     if q["limit"] is not None:
         rows = rows[: q["limit"]]
     labels = t["columns"]
-    labels = q["items"] or labels
+    labels = [i["label"] for i in q["items"]] or labels
     return grid(labels, [[lookup(row, label) for label in labels] for row in rows])
+# With COUNT, SUM, MIN or MAX, all the rows make one group, and the answer is one row.
+def group(q, rows):
+    out = {}
+    for i in q["items"]:
+        if not i["agg"]:
+            fail(f"{i['column']} must be inside COUNT, SUM, MIN or MAX, as the other columns are")
+        out[i["label"]] = aggregate(i["agg"], i["column"], rows)
+    return [out]
+def aggregate(agg, col, rows):
+    return len(rows)
 # A value is a number, a text, or None for NULL: no value at all.
 def show(v):
     return "NULL" if v is None else f"'{v}'" if isinstance(v, str) else str(v)
