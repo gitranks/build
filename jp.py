@@ -121,10 +121,38 @@ class Parser:
     def escape(self):
         self.pos += 1  # the \
         ch = self.at()
+        if ch == "u":
+            return self.unicode()
         if ch == "" or ch not in ESCAPES:
-            self.fail('an escape: one of " \\ / b f n r t')
+            self.fail('an escape: one of " \\ / b f n r t u')
         self.pos += 1
         return ESCAPES[ch]
+
+    # Four hex digits after \u: a code from 0000 to ffff.
+    def hex(self):
+        self.pos += 1  # the u
+        for _ in range(4):
+            if self.at() == "" or self.at() not in "0123456789abcdefABCDEF":
+                self.fail("a hex digit")
+            self.pos += 1
+        return int(self.text[self.pos - 4 : self.pos], 16)
+
+    # A character past ffff, such as an emoji, is written as two codes, a high surrogate and a low one.
+    def unicode(self):
+        start = self.pos - 1
+        code = self.hex()
+        name = f"\\u{code:04x}"
+        if 0xDC00 <= code <= 0xDFFF:
+            raise JsonError(f"{name} is a low surrogate with no high one before it", start)
+        if not 0xD800 <= code <= 0xDBFF:
+            return chr(code)
+        if not self.text.startswith("\\u", self.pos):
+            self.fail(f"\\u and a low surrogate after {name}")
+        self.pos += 1
+        low = self.hex()
+        if not 0xDC00 <= low <= 0xDFFF:
+            raise JsonError(f"expected a low surrogate after {name}", self.pos - 6)
+        return chr(0x10000 + (code - 0xD800) * 0x400 + (low - 0xDC00))
 
 
 # A float written the same way in both languages: Python's own repr already writes the shortest digits that read

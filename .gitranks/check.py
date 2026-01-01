@@ -93,6 +93,7 @@ session("exponents", [pick(["1e3", "1E-7", "2.5e+20"]), pick(["1e", "1e+", "1ex"
 word = pick(["hello", "jp", "Ada"])
 session("strings", [f'"{word}"', '"' + pick(["café", "кіт", "😀 ok"]) + '"', '""', '"' + pick(["no end", "half"]), f'"a\t{word}"'])
 session("escapes", [f'"say \\"{word}\\""', '"one\\ntwo"', '"a\\/b\\\\c"', '"bad \\' + pick(["x", "a", "0"]) + '"'])
+session("unicode-escapes", ['"caf\\u00' + pick(["e9", "E9"]) + '"', '"\\ud83d\\ude' + pick(["00", "0d", "4b"]) + '"', '"\\u12' + pick(["g4", '"', "z"]) + '"', '"\\ud83d' + pick(["", "x", "\\u0041"]) + '"', '"\\ude00"', '"\\u0001"'])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
