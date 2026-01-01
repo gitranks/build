@@ -105,6 +105,9 @@ line("pipes", `$NODE -e "console.log('${w2}')" | $NODE tools/upper.mjs`);
 line("pipes", `echo x ${pick(["|", "| | echo y"])}`);
 line("builtins-in-pipes", `echo ${a} ${w2} | $NODE tools/head.mjs | $NODE tools/upper.mjs`);
 line("builtins-in-pipes", "cd nowhere | $NODE tools/upper.mjs; echo $?");
+line("close-the-pipe", "$NODE tools/yes.mjs | $NODE tools/head.mjs");
+line("close-the-pipe", `$NODE tools/yes.mjs | echo ${w}`);
+line("close-the-pipe", "$NODE tools/yes.mjs | nosuch; echo $?");
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

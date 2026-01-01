@@ -117,6 +117,7 @@ function start(command: Command, incoming: Readable | string | undefined, last: 
     if (command.output !== undefined) files.out = fs.openSync(command.output, command.append ? "a" : "w");
   } catch (error) {
     for (const fd of Object.values(files)) fs.closeSync(fd);
+    if (typeof incoming === "object") incoming.destroy(); // nobody reads it now: close it, so the writer stops
     // The files open in this order, so the first one not open yet is the one that failed.
     const failed = [command.input, command.output].filter((file) => file !== undefined)[Object.keys(files).length];
     return { wait: Promise.resolve(fail(`cannot open ${failed}`, 1)), output: "" };
@@ -127,12 +128,17 @@ function start(command: Command, incoming: Readable | string | undefined, last: 
     return code;
   };
   if (Object.hasOwn(BUILTINS, name)) {
+    if (typeof incoming === "object") incoming.destroy(); // a builtin reads nothing: close the pipe, so the writer stops
     let text = "";
     const code = BUILTINS[name](args, to(files.out, last ? (t) => process.stdout.write(t) : (t) => (text += t)), (t) => process.stderr.write(t));
     return { wait: Promise.resolve(close(code)), output: text };
   }
   const child = spawn(name, args, { env: vars, stdio: [files.in ?? (incoming === undefined ? "inherit" : "pipe"), files.out ?? (last ? "inherit" : "pipe"), "inherit"] });
-  child.stdin?.on("error", () => {}); // a reader that stopped early is not an error of minish's
+  // When the reader stops, close the pipe it read from, so the writer before it stops too.
+  const stop = () => typeof incoming === "object" && incoming.destroy();
+  child.stdin?.on("error", stop);
+  child.on("exit", stop);
+  child.on("error", stop);
   if (typeof incoming === "string") child.stdin?.end(incoming);
   if (typeof incoming === "object" && child.stdin) incoming.pipe(child.stdin);
   const wait = new Promise<number>((done) => {
