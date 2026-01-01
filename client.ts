@@ -153,6 +153,7 @@ async function run(word: string, rest: string): Promise<void> {
   else if (word === "call") {
     if (!name) return say('call needs a tool: call add {"a": 2, "b": 3}');
     const result = await request("tools/call", { name, arguments: args(json) });
+    if (result.isError) say("the tool failed:");
     (result.content ?? []).forEach(show);
   }
   else say(`unknown command: ${word}. Type help for the list.`);
