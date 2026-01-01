@@ -19,6 +19,7 @@ const EACH = 10; // ms more for each request in the step
 const SIZE = 4; // the most requests the model takes at once
 const WAIT = 100; // ms the oldest request waits for a full batch before a smaller one starts
 const QUEUE = 40; // the most tokens the queue holds: a request that would go past it is refused
+const GIVE_UP = 300; // ms a caller waits for the model, then it gives up. The server sees it when a step starts.
 
 // A request, as the server keeps it.
 type Request = {
@@ -126,6 +127,11 @@ class Server {
 
   // The model starts a step. Before each step, the requests that wait join it while there is a free place.
   begin(said: string[]): void {
+    for (const r of this.queue.filter((each) => this.now - each.at >= GIVE_UP)) {
+      r.state = "timed out";
+      said.push(`${this.now}ms: ${r.id} timed out: ${r.caller} waited ${this.now - r.at}ms, ${GIVE_UP} at most`);
+    }
+    this.queue = this.queue.filter((r) => r.state === "waiting");
     const joined: string[] = [];
     while (this.batch.length < this.size && this.queue.length) {
       const r = this.queue.shift() as Request;
@@ -134,6 +140,7 @@ class Server {
       joined.push(r.id);
     }
     if (joined.length) said.push(`${this.now}ms: ${joined.join(", ")} ${joined.length === 1 ? "joins" : "join"}, ${this.batch.length} on the model`);
+    if (!this.batch.length) return;
     this.places = this.batch.length;
     this.ends = this.now + STEP + EACH * this.places;
   }
