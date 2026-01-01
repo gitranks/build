@@ -14,6 +14,8 @@ const sent = []; // each command for the client, with the step it is about
 const add = (about, ...commands) => sent.push(...commands.map((command) => [about, command]));
 const S = `node .gitranks/server.mjs --seed ${seed}`;
 
+add("read-commands", "help", "", `${pick(["fly", "hello", "list"])} away`);
+add("read-commands", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
 function start(lines) {
