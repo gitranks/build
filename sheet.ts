@@ -12,6 +12,7 @@ const HELP = [
   "tree <formula>      the tree of a formula",
   "deps <cell>         what it reads, and what reads it",
   "save <file>         write the cells to a file",
+  "load <file>         read them back",
   "help                this list",
   "exit                stop sheet",
 ];
@@ -316,6 +317,27 @@ function onFile<T>(file: string, action: () => T): T {
   }
 }
 
+// Read the cells back from a file, in place of the sheet.
+function load(file: string): string {
+  if (!fs.existsSync(file)) throw new Refused(`there is no file ${file}`);
+  const content = onFile(file, () => new TextDecoder("utf-8", { fatal: true }).decode(fs.readFileSync(file)));
+  const inputs = new Map<string, string>();
+  for (const text of content.split(/\r?\n/)) {
+    const [key, ...words] = text.split(" ");
+    if (text.trim()) inputs.set(cellOf(key), words.join(" "));
+  }
+  if (!inputs.size) throw new Refused(`${file} holds no cells`);
+  return [`loaded ${count(inputs.size, "cell")} from ${file}`, ...fill(inputs)].join("\n");
+}
+// Put these inputs in place of every cell, and recalculate them all. A bad formula is refused first.
+function fill(inputs: Map<string, string>): string[] {
+  for (const input of inputs.values()) if (input.startsWith("=")) readsOf(parse(tokenize(input.slice(1))));
+  cells.clear();
+  readBy.clear();
+  for (const [key, input] of inputs) store(key, input);
+  return recalculate([...cells.keys()]);
+}
+
 // The prompt sheet> shows only at a terminal, not when a program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("sheet> ");
@@ -339,6 +361,8 @@ function run(words: string[]): string {
   }
   if (name === "save" && !first) return "usage: save <file>, such as save book.sheet";
   if (name === "save") return save(first);
+  if (name === "load" && !first) return "usage: load <file>, such as load book.sheet";
+  if (name === "load") return load(first);
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

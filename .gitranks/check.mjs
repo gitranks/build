@@ -71,6 +71,7 @@ add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit"
 run("main", groups);
 const saved = fs.existsSync(join(root, "main", file)) ? fs.readFileSync(join(root, "main", file), "utf8") : "";
 for (const line of saved.split("\n")) if (/^(C1|C4|D1|E2|M5) /.test(line)) said.push(["save-to-a-file", `${file}: ${line}`]);
+run("main", [["load-it-back", [`load ${pick(["missing.sheet", "none.sheet"])}`, `load ${file}`, "get M5", "get C1"]]], "setup");
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
