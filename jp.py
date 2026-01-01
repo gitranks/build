@@ -60,6 +60,8 @@ class Parser:
         self.space()
         if self.at() == "[":
             return self.array()
+        if self.at() == "{":
+            return self.object()
         return self.scalar()
 
     # A value that holds no other value: a string, a number, true, false or null.
@@ -180,6 +182,28 @@ class Parser:
         self.commas("]", lambda: items.append(self.value()))
         return items
 
+    # A key and its :.
+    def key(self):
+        self.space()
+        if self.at() != '"':
+            self.fail("a key in double quotes")
+        key = self.string()
+        self.space()
+        if self.at() != ":":
+            self.fail(": after the key")
+        self.pos += 1
+        return key
+
+    def object(self):
+        members = {}  # a dict keeps its keys in the order they came
+
+        def member():
+            key = self.key()
+            members[key] = self.value()
+
+        self.commas("}", member)
+        return members
+
 
 # A float written the same way in both languages: Python's own repr already writes the shortest digits that read
 # back as the same float, with .0 on a whole one, and an exponent when it is under 0.0001 or has more than 16
@@ -213,6 +237,8 @@ def write(value):
         return write_string(value)
     if isinstance(value, list):
         return "[" + ",".join(write(item) for item in value) + "]"
+    if isinstance(value, dict):
+        return "{" + ",".join(write_string(key) + ":" + write(item) for key, item in value.items()) + "}"
 
 
 # Where the error is, and what is wrong there.
