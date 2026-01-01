@@ -48,7 +48,10 @@ const one = (about, lines, options) => run([[about, lines]], { plain: true, ...o
 
 one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT)", "DROP TABLE t"]), ".exit", "SELECT 1"]);
 const commands = [".help", pick(["select * from t", "Drop table t"]), "", pick([".quit", ".show"]), ".exit", ".help"];
-one("read-commands", commands);
+const early = [];
+early.push(["split-into-tokens", [`.tokens SELECT name FROM t WHERE age >= ${pick([-7, -30])} AND name != 'it''s';`, ".tokens SELECT 'Ada", `.tokens a ${pick(["#", "@", "?"])} b`, "hello world"]]);
+early.push(["read-commands", commands]); // last: its .exit stops sql
+run(early);
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
