@@ -70,6 +70,7 @@ session("point-at-the-error", [`[1, 2,, ${a}]`, `{"text": "${"abcdefghij".repeat
 session("limit-the-depth", ["deep 100", "deep 101", `deep ${pick([5000, 100000, 1000000])}`, pick(["deep 0", "deep many"]), "9".repeat(pick([101, 150, 400]))]);
 session("choose-the-parser", ["mode", "mode stack", `"${word}"`, `${a} ${pick(["x", "1"])}`, "[1]", `mode ${pick(["fast", "loop"])}`, "mode recursive", "[1]"]);
 session("arrays-on-a-stack", ["mode stack", `[1, [${a}, "${word}"], []]`, `[1, 2${pick([",", " 3"])}]`, '{"a": 1}', `deep ${pick([101, 500, 5000])}`]);
+session("objects-on-a-stack", ["mode stack", `{"${key}": [1, {"b": ${a}}], "c": {}}`, `{"${key}": 1, "${key}": 2}`, `{"${key}" 1}`, '{"a": 1,}']);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;
