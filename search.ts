@@ -7,7 +7,8 @@ import { createInterface } from "node:readline";
 // The commands, as help lists them.
 const HELP = [
   "index <folder>        read the .txt files of a folder",
-  "search <word>         the files with the word",
+  "search <words>        the files with every word",
+  "search <a> OR <b>     the files with either",
   "words <text>          the words kept from a text",
   "help                  this list",
   "exit                  stop search",
@@ -47,6 +48,16 @@ function add(file: string, text: string): void {
   index.files.set(file, { length: words.length });
 }
 
+// The terms of a group of the query: a file must hold every one.
+function termsOf(group: string): string[] {
+  return tokens(group).map(([word]) => word);
+}
+
+// The files that hold a word.
+function holders(word: string): Set<string> {
+  return new Set(index.words.get(word)?.keys());
+}
+
 // The prompt only at a terminal.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("search> ");
@@ -64,12 +75,16 @@ function run(name: string, rest: string): string {
     return `indexed ${rest}: ${count(names.length, "file")}, ${count(words, "word")}`;
   }
   if (name === "search") {
-    if (!rest) return "usage: search <word>";
     if (!index.files.size) return "the index is empty: index a folder first";
-    // No file is read: the index gives the files.
-    const word = tokens(rest)[0]?.[0] ?? "";
-    const found = [...(index.words.get(word)?.keys() ?? [])].sort();
-    return found.length ? `${count(found.length, "file")}: ${found.join(", ")}` : `no file holds ${rest}`;
+    const groups = rest.split(/\s+OR\s+/).map(termsOf).filter((terms) => terms.length);
+    if (!groups.length) return "usage: search <words>";
+    const found = new Set<string>();
+    for (const terms of groups) {
+      const each = terms.map(holders);
+      for (const file of each[0]) if (each.every((files) => files.has(file))) found.add(file);
+    }
+    if (!found.size) return `no file holds ${rest}`;
+    return `${count(found.size, "file")}: ${[...found].sort().join(", ")}`;
   }
   if (name === "words") {
     const words = tokens(rest).map(([word]) => word);
