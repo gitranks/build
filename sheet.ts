@@ -1,5 +1,6 @@
 // sheet: a spreadsheet engine, written from nothing, with no library.
 // You type a command, such as set B1 =A1*2, and it answers. Start it with: node sheet.ts
+import * as fs from "node:fs";
 import { createInterface } from "node:readline";
 
 // The commands sheet knows, as help shows them.
@@ -10,6 +11,7 @@ const HELP = [
   "tokens <formula>    the tokens of a formula",
   "tree <formula>      the tree of a formula",
   "deps <cell>         what it reads, and what reads it",
+  "save <file>         write the cells to a file",
   "help                this list",
   "exit                stop sheet",
 ];
@@ -298,6 +300,22 @@ function grid(): string {
   return lines.map((line) => line.trimEnd()).join("\n");
 }
 
+// Write each cell to a file: its address, a space, and what was typed.
+function save(file: string): string {
+  if (!cells.size) throw new Refused("the sheet is empty");
+  const keys = inOrder([...cells.keys()]);
+  onFile(file, () => fs.writeFileSync(file, keys.map((key) => `${key} ${cells.get(key)!.input}\n`).join("")));
+  return `saved ${count(keys.length, "cell")} to ${file}`;
+}
+// Run a file action: a file that can not be written or read is refused, not a crash.
+function onFile<T>(file: string, action: () => T): T {
+  try {
+    return action();
+  } catch {
+    throw new Refused(`can not use the file ${file}`);
+  }
+}
+
 // The prompt sheet> shows only at a terminal, not when a program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("sheet> ");
@@ -319,6 +337,8 @@ function run(words: string[]): string {
     const list = (keys: Iterable<string> = []) => inOrder([...keys]).join(" ") || "nothing";
     return `${key} reads: ${list(cells.get(key)?.reads)}\n${key} is read by: ${list(readBy.get(key))}`;
   }
+  if (name === "save" && !first) return "usage: save <file>, such as save book.sheet";
+  if (name === "save") return save(first);
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

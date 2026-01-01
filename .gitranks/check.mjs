@@ -65,8 +65,12 @@ add("sum-a-range", ...L, "set M6 =L1:L2");
 const M = ["AVERAGE(L1:L3)", "MIN(L1:L3)+MAX(L1:L3)*10", "COUNT(L1:L3, A1:A3)", `AVERAGE(${pick(["N1:N3", "Q5:Q9"])})`, "IF(L1>L2, L1, L2)"];
 M.push(`IF(${pick(["L1<>L1", "L1>=L2*100"])}, 1/0, ${pick([42, 7])})`);
 add("more-functions-and-if", ...M.map((formula, i) => `set M${i + 7} =${formula}`));
+const file = pick(["book.sheet", "week.sheet", "my.sheet"]);
+add("save-to-a-file", "save", `save ${file}`);
 add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
 run("main", groups);
+const saved = fs.existsSync(join(root, "main", file)) ? fs.readFileSync(join(root, "main", file), "utf8") : "";
+for (const line of saved.split("\n")) if (/^(C1|C4|D1|E2|M5) /.test(line)) said.push(["save-to-a-file", `${file}: ${line}`]);
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
