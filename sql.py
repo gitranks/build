@@ -16,7 +16,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "CREATE TABLE t (a INT, b TEXT)",
     "INSERT INTO t VALUES (1, 'x')",
-    "SELECT a, COUNT(*) FROM t",
+    "SELECT a, COUNT(*), SUM(a), MIN(a), MAX(a) FROM t",
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
     "  ... ORDER BY a DESC LIMIT 5",
     "UPDATE t SET b = 'z' WHERE ...",
@@ -303,11 +303,13 @@ def query():
 # A column, or COUNT, SUM, MIN or MAX of a column.
 def item():
     word = name()
-    if word != "count" or not take("("):
+    if word not in ("count", "sum", "min", "max") or not take("("):
         return {"label": word, "column": word, "agg": None}
-    expect("*")
+    col = take("*") or name()
     expect(")")
-    return {"label": "count(*)", "column": "*", "agg": word}
+    if col == "*" and word != "count":
+        fail(f"{word.upper()} needs a column, not *")
+    return {"label": f"{word}({col})", "column": col, "agg": word}
 # The plan: which rows to read. An index gives them when WHERE asks for one value of its column.
 def plan(q):
     t = table(q["from"])
@@ -349,7 +351,16 @@ def group(q, rows):
         out[i["label"]] = aggregate(i["agg"], i["column"], rows)
     return [out]
 def aggregate(agg, col, rows):
-    return len(rows)
+    if agg == "count":
+        return len(rows)
+    values = [lookup(row, col) for row in rows]
+    if agg == "sum" and values and isinstance(values[0], str):
+        fail(f"SUM needs an INT column, and {col} is TEXT")
+    if not values:
+        return None
+    if agg == "sum" and abs(sum(values)) > 2**53 - 1:
+        fail("the sum is too big")
+    return sum(values) if agg == "sum" else min(values) if agg == "min" else max(values)
 # A value is a number, a text, or None for NULL: no value at all.
 def show(v):
     return "NULL" if v is None else f"'{v}'" if isinstance(v, str) else str(v)

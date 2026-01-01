@@ -158,6 +158,7 @@ said.append(("survive-a-crash", "the check added to data.wal what a crash in a C
 one("survive-a-crash", ["SELECT * FROM notes", f"INSERT INTO notes VALUES (4, '{note}')"], dir=dir, quiet=True)
 lines_of("survive-a-crash", WAL, whole)
 sums = [("count-the-rows", ["SELECT COUNT(*) FROM people", f"SELECT COUNT(*) FROM people WHERE age > {age}", "SELECT name, COUNT(*) FROM people"])]
+sums.append(("sum-min-and-max", [f"SELECT SUM(age), MIN(age), MAX(name) FROM people WHERE city != '{place}'", "SELECT COUNT(*), MIN(age) FROM people WHERE age > 1000", f"SELECT SUM({pick(['name', 'city'])}) FROM people"]))
 run(sums, setup=[".read people.sql"], files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 
