@@ -88,6 +88,7 @@ def alone(about, lines):
 
 
 alone("what-you-will-build", [])
+alone("read-commands", ["help", "", pick(["fly", "grep", "parse"]) + " away", "exit", "help"])
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 # print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
