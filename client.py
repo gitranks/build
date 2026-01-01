@@ -117,10 +117,17 @@ def connect(command):
     say(f"it offers: {', '.join(offers) or 'nothing'}")
 
 
+# Every page of a list: nextCursor says where the next page starts.
 def list_all(what):
     if what not in offers:
         raise RuntimeError(f"this server offers no {what}")
-    return request(f"{what}/list").get(what) or []
+    items, cursor = [], None
+    while True:
+        page = request(f"{what}/list", {"cursor": cursor} if isinstance(cursor, str) else {})
+        items += page.get(what) or []
+        cursor = page.get("nextCursor")
+        if not isinstance(cursor, str):
+            return items
 
 
 def run(word, rest):
