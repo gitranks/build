@@ -40,6 +40,8 @@ BROKEN = f"python -c \"import sys; print('{pick(['hello', 'ready', 'started'])}'
 add("when-the-server-breaks", f"connect {BROKEN}", "request ping")
 add("say-hello", f"connect {S} --old", f"connect {S}", "request logging/setLevel")
 add("every-page", "tools")
+a, b = pick([[2, 3], [40, 2], [-7, 12]])
+add("call-a-tool", f'call add {{"a": {a}, "b": {b}}}', 'call add {"a": 1,', "call", f"request ping {pick(['[1, 2]', '7', 'null'])}")
 add("read-commands", "exit", "help")
 
 

@@ -16,7 +16,8 @@ sys.stderr.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "connect <command>        start an MCP server: connect python .gitranks/server.py",
     "tools                    list the server's tools",
-    "request <method>         send any request: request ping",
+    'call <tool> [json]       call a tool: call add {"a": 2, "b": 3}',
+    "request <method> [json]  send any request: request ping",
     "help                     this list",
     "exit                     stop the client",
 ]
@@ -37,6 +38,16 @@ def say(text):
 
 def first_word(text):
     return re.match(r"(\S*)\s*(.*)", text.strip(), re.S).groups()
+
+
+def args(text):
+    try:
+        value = json.loads(text or "{}")
+    except ValueError:
+        value = None
+    if isinstance(value, dict):
+        return value
+    raise RuntimeError('the arguments must be a JSON object, such as {"a": 2}')
 
 
 # A thread reads each line the server writes into a queue, so the client can wait for one with a time limit.
@@ -130,20 +141,35 @@ def list_all(what):
             return items
 
 
+# A piece of content: text is printed line by line.
+def show(block):
+    block = block if isinstance(block, dict) else {}
+    if isinstance(block.get("text"), str):
+        for line in re.split(r"\r?\n", block["text"]):
+            say(line)
+
+
 def run(word, rest):
+    name, text = first_word(rest)
     if word == "help":
         for line in HELP:
             say(line)
     elif word == "connect":
         connect(rest)
     elif word == "request":
-        say(f"result: {json.dumps(request(rest), ensure_ascii=False, separators=(',', ':'))}")
+        say(f"result: {json.dumps(request(name, args(text)), ensure_ascii=False, separators=(',', ':'))}")
     elif word in LISTS:
         items = list_all(word)
         for item in items:
             names = list((item.get("inputSchema") or {}).get("properties") or {})
             say(f"{item['name']}({', '.join(names)}): {item.get('description', '')}")
         say(f"1 {LISTS[word]}" if len(items) == 1 else f"{len(items) or 'no'} {LISTS[word]}s")
+    elif word == "call":
+        if not name:
+            return say('call needs a tool: call add {"a": 2, "b": 3}')
+        result = request("tools/call", {"name": name, "arguments": args(text)})
+        for block in result.get("content") or []:
+            show(block)
     elif word:
         say(f"unknown command: {word}. Type help for the list.")
 
