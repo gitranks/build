@@ -174,6 +174,8 @@ def run(word, rest):
         if not name:
             return say('call needs a tool: call add {"a": 2, "b": 3}')
         result = request("tools/call", {"name": name, "arguments": args(text)})
+        if result.get("isError"):
+            say("the tool failed:")
         for block in result.get("content") or []:
             show(block)
     elif word:
