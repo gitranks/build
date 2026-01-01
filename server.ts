@@ -22,6 +22,8 @@ type Request = {
   tokens: number; // how many tokens its reply has
   state: string; // waiting, running or done, and later refused, cancelled, timed out or failed
   at: number; // the time it came, in ms
+  sent: number; // how many of its tokens went back to the caller so far
+  first?: number; // the time its first token went back
 };
 
 // A number of tokens, as a person says it: 1 token, 2 tokens.
@@ -37,7 +39,7 @@ class Server {
 
   // A caller sends a request. It waits in the queue for the model.
   send(caller: string, tokens: number): string {
-    const request: Request = { id: `r${this.requests.length + 1}`, caller, tokens, state: "waiting", at: this.now };
+    const request: Request = { id: `r${this.requests.length + 1}`, caller, tokens, state: "waiting", at: this.now, sent: 0 };
     this.requests.push(request);
     this.queue.push(request);
     return `${request.id} from ${caller}: ${tokensOf(tokens)}, ${this.queue.length} waiting`;
@@ -45,7 +47,8 @@ class Server {
 
   // The time, what the model is doing, and what waits.
   status(): string {
-    const said = [`time ${this.now}ms`];
+    const said = [`time ${this.now}ms, the model is ${this.ends < 0 ? "idle" : `on a step until ${this.ends}ms`}`];
+    if (this.batch.length) said.push(`on the model: ${this.batch.map((r) => `${r.id} ${r.sent}/${r.tokens}`).join(", ")}`);
     const waiting = this.queue.map((r) => `${r.id} from ${r.caller} for ${tokensOf(r.tokens)}, ${this.now - r.at}ms so far`);
     said.push(waiting.length ? `waiting: ${waiting.join("; ")}` : "nothing waits");
     return said.join("\n");
@@ -55,7 +58,7 @@ class Server {
   advance(to: number): string[] {
     const said: string[] = [];
     for (;;) {
-      const at = this.ends >= 0 ? this.ends : this.queue.length ? this.now : Infinity;
+      const at = this.ends >= 0 ? this.ends : this.batch.length || this.queue.length ? this.now : Infinity;
       if (at > to) break;
       this.now = Math.max(this.now, at);
       if (this.ends >= 0) this.end(said);
@@ -65,21 +68,28 @@ class Server {
     return said;
   }
 
-  // The model takes the oldest request and writes its whole reply: one step for each token.
+  // The model starts a step. When it is free, it takes the oldest request first.
   begin(said: string[]): void {
-    this.batch = this.queue.splice(0, 1);
-    this.batch[0].state = "running";
-    this.ends = this.now + (STEP + EACH) * this.batch[0].tokens;
+    if (!this.batch.length) {
+      this.batch = this.queue.splice(0, 1);
+      this.batch[0].state = "running";
+    }
+    this.ends = this.now + STEP + EACH * this.batch.length;
   }
 
-  // The reply is written, and its caller gets it whole.
+  // A step ends: each request on the model gets one more token, sent to its caller at once. A request with all its
+  // tokens is done.
   end(said: string[]): void {
     this.ends = -1;
+    const out: string[] = [];
     for (const r of this.batch) {
-      r.state = "done";
-      said.push(`${this.now}ms: ${r.id} done: all ${tokensOf(r.tokens)} go to ${r.caller} at once, ${this.now - r.at}ms after it came`);
+      r.sent += 1;
+      r.first ??= this.now;
+      if (r.sent === r.tokens) r.state = "done";
+      out.push(`${r.id} ${r.sent}/${r.tokens}${r.state === "done" ? " done" : ""}`);
     }
-    this.batch = [];
+    said.push(`${this.now}ms: ${out.join(", ")}`);
+    this.batch = this.batch.filter((r) => r.state === "running");
   }
 }
 

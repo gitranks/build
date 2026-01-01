@@ -70,6 +70,7 @@ const gap = pick([20, 30, 45]);
 session("a-clock-of-its-own", ["status", `send ${ana} 3`, `tick ${gap}`, `send ${bob} 2`, "tick 25", "status", `tick ${pick(["0", "60001"])}`, "tick soon"]);
 const long = pick([2, 3, 4]);
 session("a-slow-model", [`send ${ana} ${long}`, `send ${bob} 2`, `tick ${long * 50 - 10}`, "status", "tick 200"]);
+session("stream-the-tokens", [`send ${ana} ${long}`, `send ${bob} 1`, `tick ${long * 50 - 30}`, "status", "tick 80"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
