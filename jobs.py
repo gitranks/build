@@ -47,6 +47,7 @@ worked = set()  # the ids of the jobs whose work is done: the work looks here fi
 #   name: the job it adds, such as backup
 #   every: the seconds between two runs
 #   next: the time of its next run
+#   last: the id of the job it added last
 schedules = {}  # every schedule by its id
 now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
 
@@ -232,7 +233,15 @@ def due():
         missed = (now - each["next"]) // each["every"]
         each["next"] += missed * each["every"]
         skipped = f", and skipped {missed} older " + ("runs" if missed > 1 else "run") if missed else ""
-        said.append(f"{each['id']}: " + add(f"{each['name']} at {each['next']}s", 0, False) + skipped)
+        # A run whose job from the last run is still to do is skipped, so two runs never overlap.
+        last = jobs.get(each.get("last", ""))
+        new = f"j{len(jobs) + 1}"
+        if last and is_open(last):
+            said.append(f"{each['id']}: skipped the run at {each['next']}s, since {last['id']} is still to do")
+        else:
+            said.append(f"{each['id']}: " + add(f"{each['name']} at {each['next']}s", 0, False) + skipped)
+        if new in jobs:
+            each["last"] = new
         each["next"] += each["every"]
     return said
 
