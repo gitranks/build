@@ -65,11 +65,20 @@ function writeIndex(index: Map<string, string>): void {
   save(`${DIR}/index`, [...index.keys()].sort().map((path) => `${index.get(path)} ${path}\n`).join(""));
 }
 
+// .mygitignore: a name a line, * for any characters, such as *.log. A tracked file is never ignored.
+const IGNORE = fs.existsSync(".mygitignore") ? fs.readFileSync(".mygitignore", "utf8").split("\n") : [];
+const PATTERNS = IGNORE.map((line) => line.trim().replace(/\/$/, "")).filter((line) => line && !line.startsWith("#"));
+const TRACKED = [...readIndex().keys()];
+function ignored(name: string, path: string): boolean {
+  if (TRACKED.some((file) => file === path || file.startsWith(`${path}/`))) return false;
+  return PATTERNS.some((pattern) => new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*")}$`).test(name));
+}
+
 // Every file under a folder, as sorted paths with /. Never .mygit or .git.
 function files(folder: string): string[] {
   const found = fs.readdirSync(folder || ".", { withFileTypes: true }).flatMap((entry) => {
     const path = folder ? `${folder}/${entry.name}` : entry.name;
-    if (entry.name === DIR || entry.name === ".git") return [];
+    if (entry.name === DIR || entry.name === ".git" || ignored(entry.name, path)) return [];
     return entry.isDirectory() ? files(path) : [path];
   });
   return found.sort();

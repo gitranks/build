@@ -198,6 +198,17 @@ try {
   put(`${feature}.txt`, ["not tracked here"]);
   await go("checkout", feature);
   fs.rmSync(join(at, `${feature}.txt`));
+
+  about = "ignore-files";
+  const [ext, out] = [pick(["log", "tmp", "bak"]), pick(["build", "dist", "out"])];
+  put(".mygitignore", ["# made by the check", `*.${ext}`, `${out}/`, "hello.*"]);
+  put(`debug.${ext}`, ["noise"]);
+  fs.mkdirSync(join(at, out));
+  put(`${out}/app.js`, ["built"]);
+  put("hello.txt", ["hello, world"]);
+  put(`${pick(["memo", "idea", "draft"])}.md`, ["# not ignored"]);
+  for (const words of [["status"], ["add", "."], ["status"]]) await go(...words);
+  await quiet("commit", "-m", "ignore what is built");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
