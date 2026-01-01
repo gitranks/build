@@ -68,6 +68,17 @@ def perform(job):
     return ""
 
 
+# How long a failed job waits: 5s, then twice as long each try, and a random part on top, up to as long again,
+# so jobs that failed together do not all come back at once. The random part comes from the job's id and try,
+# mixed as a random number generator does it: the same on every run, but spread out.
+def backoff(job):
+    wait = 5 * 2 ** (job["tries"] - 1)
+    n = int(job["id"][1:]) * 31 + job["tries"]
+    for _ in range(3):
+        n = (n * 48271) % 2147483647
+    return wait + n * wait // 2147483647
+
+
 # The worker does the job, then says how it went.
 def finish(job):
     error = perform(job)
@@ -77,7 +88,7 @@ def finish(job):
     elif job["tries"] >= TRIES:
         job["state"] = "dead"
     else:
-        job.update(state="ready", at=now + 10)
+        job.update(state="ready", at=now + backoff(job))
     if not error:
         return "did the work, done"
     if job["state"] == "dead":
