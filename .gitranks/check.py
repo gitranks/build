@@ -1,0 +1,106 @@
+# The quiet check: it writes test files made from the seed into folders of its own, runs tr on them and prints what
+# tr said. It decides nothing: GitRanks compares.
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+step = sys.argv[1] if len(sys.argv) > 1 else ""
+n = 1
+for ch in sys.argv[2] if len(sys.argv) > 2 else "1":
+    n = (n * 31 + ord(ch)) % 2147483647
+
+
+def pick(options):
+    global n
+    n = (n * 48271) % 2147483647 or 1
+    return options[n % len(options)]
+
+
+said = []  # each line to print, with the step it is about, or "always"
+TR = os.path.abspath("tr.py")
+folder = tempfile.mkdtemp(prefix="tr-check-")
+ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+
+
+def cut(line):
+    line = re.sub(r"""(['"])[^'"]*[\\/]([^\\/'"]*)\1""", r"\1\2\1", line)
+    return re.sub(r"(?:[A-Za-z]:)?[\\/]\S*[\\/]([^\\/\s]+)", r"\1", line)
+
+
+# A test file in one of the check's folders, written from its lines. Its path, as tr prints it, names its step.
+owner = {}
+
+
+def put(box, about, path, lines):
+    file = os.path.join(folder, box, path)
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    with open(file, "w", encoding="utf-8", newline="") as out:
+        out.write("".join(line + "\n" for line in lines))
+    owner[path] = about
+
+
+# Run tr once in a folder. A line under a file's path goes to that file's step, any other line to about. All runs
+# share 20 seconds, and a tr that hangs ends the check. Files, not pipes: a program left running can not keep the
+# check waiting.
+deadline = time.monotonic() + 20
+stopped = False
+
+
+def run(about, box, words, label=""):
+    global stopped
+    if stopped:
+        return
+    timeout = min(10, deadline - time.monotonic())
+    if timeout < 0.5:
+        stopped = True
+        said.append(("always", "the check ran out of time: tr took too long"))
+        return
+    if label:
+        said.append((about, label))
+    os.makedirs(os.path.join(folder, box), exist_ok=True)
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        try:
+            code = subprocess.run([sys.executable, TR, *words], cwd=os.path.join(folder, box), stdout=out, stderr=err, timeout=timeout, env=ENV).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+        out.seek(0)
+        err.seek(0)
+        stdout, stderr = out.read().decode("utf-8", "replace"), err.read().decode("utf-8", "replace")
+    current = about
+    for line in [line for line in stdout.split("\n") if line.strip()][:300]:
+        if not line.startswith(" "):
+            current = owner.get(line, about)
+        said.append((current, cut(line.rstrip())))
+    # A crash's line, with each path in it cut to its file's name.
+    crash = [line for line in stderr.splitlines() if line[:1].isalpha() and "Error" in line.split(":")[0]]
+    if crash:
+        said.append(("always", "tr crashed: " + cut(crash[-1].strip())))
+    if code is None:
+        stopped = True
+        said.append(("always", "tr did not stop, so the check stopped there"))
+    elif code != 0:
+        said.append(("always", f"tr stopped with code {code}"))
+
+
+tail = "what-you-will-build"
+
+run(tail, "main", [])
+shutil.rmtree(folder, ignore_errors=True)
+
+# This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
+every = sys.argv[3:4] == ["--all"]
+shown = [text for about, text in said if every or about in ("always", step)]
+folded = [text for about, text in said if not (every or about in ("always", step))]
+if every:
+    print("all lines, printed with --all: never send this print, send the one without --all")
+for text in shown:
+    print(text)
+if folded:
+    digest = hashlib.sha256("\n".join(folded).encode()).hexdigest()[:8]
+    print(f"{len(folded)} more lines (earlier steps' answers and the logs), fingerprint {digest}: to see them, add --all at the end of the check command")
