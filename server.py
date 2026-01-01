@@ -143,7 +143,8 @@ class Server:
         self.queue = [r for r in self.queue if r.state == "waiting"]
         joined = []
         while len(self.batch) < self.size and self.queue:
-            r = self.queue.pop(0)
+            r = self.next_to_join()
+            self.queue = [each for each in self.queue if each is not r]
             r.state = "running"
             self.batch.append(r)
             joined.append(r.id)
@@ -153,6 +154,18 @@ class Server:
             return
         self.places = len(self.batch)
         self.ends = self.now + STEP + EACH * self.places
+
+    # The next request to join: the oldest of the caller with the fewest requests on the model. So a caller who sends
+    # many requests at once cannot take every place while others wait.
+    def next_to_join(self):
+        def on(caller):
+            return len([r for r in self.batch if r.caller == caller])
+
+        best = self.queue[0]
+        for r in self.queue:
+            if on(r.caller) < on(best.caller):
+                best = r
+        return best
 
     # A step ends: each request on the model gets one more token, sent to its caller at once. A request with all its
     # tokens is done.
