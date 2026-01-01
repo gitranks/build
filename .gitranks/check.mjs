@@ -16,6 +16,8 @@ const S = `node .gitranks/server.mjs --seed ${seed}`;
 
 add("read-commands", "help", "", `${pick(["fly", "hello", "list"])} away`);
 add("start-a-server", `connect ${pick(["nothing-here", "no-such-server"])}`, "connect", `connect ${S}`);
+add("send-a-line", `send ${pick(["hello", "{}", "[1, 2]"])}`, `send {"jsonrpc": "2.0", "id": ${pick([1, 7, 42])}, "method": "ping"}`);
+add("send-a-line", 'send {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}');
 add("read-commands", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.

@@ -6,10 +6,14 @@ import { createInterface } from "node:readline";
 // The commands the client knows, as help shows them.
 const HELP = [
   "connect <command>        start an MCP server: connect node .gitranks/server.mjs",
+  "send <line>              send the server a line and show the line it writes back",
   "help                     this list",
   "exit                     stop the client",
 ];
 let server: ChildProcess | undefined;
+let inbox: (string | null)[] = []; // the server's lines not read yet, and null once it stopped
+let wake = () => {};
+let stopped = "";
 
 function say(text: string): void {
   console.log(text);
@@ -18,6 +22,12 @@ function say(text: string): void {
 function firstWord(text: string): [string, string] {
   const [, word = "", rest = ""] = /^(\S*)\s*([\s\S]*)$/.exec(text.trim()) ?? [];
   return [word, rest];
+}
+
+// The next line the server wrote, or null once it stopped.
+async function nextLine(): Promise<string | null> {
+  while (!inbox.length) await new Promise<void>((done) => (wake = done));
+  return inbox.shift() as string | null;
 }
 
 async function connect(command: string): Promise<void> {
@@ -34,12 +44,29 @@ async function connect(command: string): Promise<void> {
     return say(`could not start ${words[0]}: ${error.code === "ENOENT" ? "no such program" : error.message}`);
   }
   server = child;
+  stopped = "";
+  const mine: (string | null)[] = (inbox = []);
+  createInterface({ input: child.stdout }).on("line", (line) => {
+    if (line.trim()) mine.push(line);
+    wake();
+  });
+  child.on("close", (code) => {
+    if (server === child) [server, stopped] = [undefined, `the server stopped with code ${code}`];
+    mine.push(null);
+    wake();
+  });
   say(`started: ${command}`);
 }
 
 async function run(word: string, rest: string): Promise<void> {
   if (word === "help") HELP.forEach((line) => say(line));
   else if (word === "connect") await connect(rest);
+  else if (word === "send") {
+    if (!server) return say("connect to a server first");
+    server.stdin?.write(`${rest}\n`);
+    const line = await nextLine();
+    say(line === null ? stopped : `<- ${line}`);
+  }
   else say(`unknown command: ${word}. Type help for the list.`);
 }
 
