@@ -76,12 +76,16 @@ class mock:
         return self
 
 
+restores = []
+
+
 # A spy: the object's method becomes a mock that calls the real method, so each call is recorded.
 def spy_on(thing, name):
     real = getattr(thing, name)
     spy = mock(real)
     setattr(thing, name, spy)
     spy.restore = lambda: setattr(thing, name, real)
+    restores.append(spy.restore)
     return spy
 
 
@@ -271,6 +275,9 @@ for path in files:
                     call(hook, t["ms"])
                 except Exception as error:
                     failure = failure or why(error, path)
+        # Every spy of the test is put back, the last one first, so the next test meets the real methods.
+        while restores:
+            restores.pop()()
         if failure:
             failed += 1
         else:

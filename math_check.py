@@ -69,11 +69,9 @@ def _():
     floor = spy_on(math, "floor")
     expect(math.floor(2.7)).to_be(2)
     expect(floor).to_have_been_called_with(2.7)
-    floor.restore()
 
 
 @test("a spy can replace random.random")
 def _():
     fake = spy_on(random, "random").returns(0.5)
     expect(random.random()).to_be(0.5)
-    fake.restore()

@@ -235,6 +235,17 @@ put("main", "replace-a-method", "22_replace_check.py", [
     'test("reads a fake time")(fake)',
     'test("reads the real time")(lambda: expect(clock.now()).to_be(1000))',
 ])
+stuck = pick([1, 2, 3])
+put("main", "restore-after-each-test", "23_restore_check.py", [
+    "from types import SimpleNamespace",
+    "clock = SimpleNamespace(now=lambda: 1000)",
+    f'def fails(): spy_on(clock, "now").returns({stuck}); expect(clock.now()).to_be({stuck + 1})',
+    'test("fails while the clock is fake")(fails)',
+    'test("meets the real clock after a failure")(lambda: expect(clock.now()).to_be(1000))',
+    'def twice(): spy_on(clock, "now").returns(1); spy_on(clock, "now").returns(2); expect(clock.now()).to_be(2)',
+    'test("spies twice")(twice)',
+    'test("still meets the real clock")(lambda: expect(clock.now()).to_be(1000))',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")
