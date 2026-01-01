@@ -3,6 +3,14 @@
 import * as fs from "node:fs";
 import { createInterface } from "node:readline";
 
+// The model server and its models: Ollama here, unless --url, --embed-model and --model say another.
+function option(name: string, fallback: string): string {
+  const at = process.argv.indexOf(name);
+  return at > 0 && process.argv[at + 1] ? process.argv[at + 1] : fallback;
+}
+const SERVER = option("--url", "http://127.0.0.1:11434/v1");
+const EMBED = option("--embed-model", "nomic-embed-text");
+
 // The commands you can type, as help shows them.
 const HELP = [
   "help             this list",
@@ -13,10 +21,11 @@ const HELP = [
 const count = (n: number, word: string) => `${n || "no"} ${word}${n === 1 ? "" : "s"}`;
 
 // A chunk: a piece of a note, and where it is.
-type Chunk = { file: string; heading: string; text: string };
+type Chunk = { file: string; heading: string; text: string; vector: number[] };
 let chunks: Chunk[] = [];
 const NONE = "notes: no notes yet. Add a folder first, such as: add notes";
 const source = (c: Chunk) => (c.heading ? `${c.file} > ${c.heading}` : c.file);
+const input = (c: Chunk) => c.text; // what is embedded: the chunk's text
 
 // A file's text, less the mark some editors put first, with every line end as \n.
 const read = (path: string) => fs.readFileSync(path, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
@@ -36,9 +45,22 @@ function split(file: string, text: string): Chunk[] {
     const title = /^#{1,6}\s+(.*)/.exec(first);
     const heading = title ? title[1].trim() : "";
     const words = (title ? rest : [first, ...rest]).join(" ").split(/\s+/).filter(Boolean);
-    if (words.length) found.push({ file, heading, text: words.join(" ") });
+    if (words.length) found.push({ file, heading, text: words.join(" "), vector: [] });
   }
   return found;
+}
+
+// Send a request to the model server, and give back its answer.
+async function post(path: string, body: object) {
+  const headers = { "Content-Type": "application/json" };
+  const response = await fetch(SERVER + path, { method: "POST", headers, body: JSON.stringify(body) });
+  return await response.json();
+}
+
+// The embedding of each text: a list of numbers, close together for texts that mean the same.
+async function embed(texts: string[]): Promise<number[][]> {
+  const answer = await post("/embeddings", { model: EMBED, input: texts });
+  return answer.data.sort((a: any, b: any) => a.index - b.index).map((item: any) => item.embedding);
 }
 
 // Read a folder's notes.
@@ -49,15 +71,16 @@ async function add(folder: string) {
   const notes = readNotes(folder);
   if (!notes.length) return console.log(`notes: ${folder} has no .md notes`);
   const fresh = notes.flatMap((note) => split(note.file, note.text));
+  for (const c of fresh) [c.vector] = await embed([input(c)]);
   chunks = [...chunks.filter((c) => !c.file.startsWith(`${folder}/`)), ...fresh];
-  console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}`);
+  console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}: embedded ${count(fresh.length, "chunk")}, one call each`);
 }
 
 // Do one command you typed.
 async function run(command: string, arg: string) {
   if (command === "help") console.log(HELP);
   else if (command === "add") await add(arg);
-  else if (command === "chunks") console.log(chunks.map((c) => `${source(c)}: ${count(c.text.split(" ").length, "word")}`).join("\n") || NONE);
+  else if (command === "chunks") console.log(chunks.map((c) => `${source(c)}: ${count(c.text.split(" ").length, "word")}, ${count(c.vector.length, "number")}`).join("\n") || NONE);
   else console.log(`notes: unknown command ${command}. Type help for the commands.`);
 }
 
