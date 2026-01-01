@@ -22,7 +22,7 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
-OPS = ["&&", "||", ";", ">"]
+OPS = ["&&", "||", ">>", ";", ">"]
 
 
 # Read one command from the line, from position i, up to ; && || or the end.
@@ -41,8 +41,8 @@ def read(line, i=0):
             return
         if not target and not command["words"] and not word:
             raise ValueError("a command's name can not be empty")
-        if target == ">":
-            command["output"] = word
+        if target in (">", ">>"):
+            command.update(output=word, append=target == ">>")
         else:
             command["words"].append(word)
         word, has, target = "", False, ""
@@ -88,7 +88,7 @@ def read(line, i=0):
     return command, "", len(line)
 
 
-# The commands minish runs itself. They write through out and err: the screen, for now.
+# The commands minish runs itself. They write through out and err, so > and | work for them too.
 def echo(args, out, err):
     out(" ".join(args) + "\n")
     return 0
@@ -133,11 +133,15 @@ def start(command):
     files = {}
     try:
         if "output" in command:
-            files["out"] = open(command["output"], "wb")
+            files["out"] = open(command["output"], "ab" if command.get("append") else "wb")
     except OSError as error:
         return fail(f"cannot open {error.filename}", 1)
+
+    def to(file, other):
+        return (lambda text: file.write(text.encode())) if file else other
+
     if name in BUILTINS:
-        child = BUILTINS[name](args, sys.stdout.write, sys.stderr.write)
+        child = BUILTINS[name](args, to(files.get("out"), sys.stdout.write), sys.stderr.write)
     else:
         try:
             child = subprocess.Popen([name, *args], env=VARS, stdout=files.get("out"))
