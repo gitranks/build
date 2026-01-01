@@ -196,6 +196,7 @@ session("what-you-will-build", [])
 session("read-commands", ["help", "", pick(["hello", "find", "list"])])
 session("read-the-notes", ["add", "add " + pick(["nothing", "my-notes", "docs"]), "add notes"])
 session("split-by-heading", ["chunks"])
+session("embed-the-chunks", ["add notes", "chunks"])
 session("read-commands", ["exit", "help"])
 run(cases)
 shutil.rmtree(top, ignore_errors=True)  # the server's thread ends with the check
