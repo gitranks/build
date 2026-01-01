@@ -44,6 +44,8 @@ class Frame:
     def __init__(self, ret):
         self.ret = ret
         self.locals = {}  # its slots, each 0 until it is stored
+
+faster = True  # the compiler shortens the bytecode; compare turns it off once
 place = ""  # where the machine is, for an error: the offset and the instruction
 
 # A whole number, from its digits.
@@ -382,6 +384,30 @@ def stats(p):
         return "nothing ran"
     return f"instructions run {total}: " + ", ".join(f"{name} {n}" for name, n in ranked)
 
+# Run the program plain, then faster: the instructions each takes, and the answers.
+def compare(text):
+    global faster, place
+    runs = []
+    for on in (False, True):
+        faster, place = on, ""
+        said = []
+        ran = 0
+        def count(name, arg, stack):
+            nonlocal ran
+            ran += 1
+
+        try:
+            execute(compile(text), said, count)
+        finally:
+            faster = True
+        runs.append((ran, ", ".join(said) or "nothing printed"))
+    (plain, plain_answer), (fast, fast_answer) = runs
+    if not plain and not fast:
+        return "nothing ran"
+    fewer = f", {plain - fast} fewer" if plain > fast else ""
+    same = "the same answer" if plain_answer == fast_answer else f"not the same answer: {plain_answer}"
+    return f"instructions run plain {plain}, faster {fast}{fewer}; {same}: {fast_answer}"
+
 COMMANDS = {  # the commands, each given the rest of the line
     "asm": lambda text, said: execute(assemble(text), said),
     "run": lambda text, said: execute(compile(text), said),
@@ -389,6 +415,7 @@ COMMANDS = {  # the commands, each given the rest of the line
     "dis": lambda text, said: dis(compile(text)),
     "trace": lambda text, said: trace(compile(text), said),
     "stats": lambda text, said: stats(compile(text)),
+    "compare": lambda text, said: compare(text),
 }
 
 # Answer one line typed at the prompt, with one line.
