@@ -16,6 +16,7 @@ const CODES: Record<string, number> = {
   ret: 13, call: 105,
   pop: 6,
   add_const: 106,
+  tail_call: 107,
 };
 const WIDE = 100;
 const NAMES: Record<number, string> = {}; // each opcode back to its name
@@ -35,6 +36,7 @@ class Program {
   code: number[] = []; // its bytecode: numbers from 0 to 255
   constants: number[] = []; // the numbers push puts on the stack
   places = new Map<number, number>(); // each number's place in constants
+  last = 0; // the offset of the last instruction written
 }
 let faster = true; // the compiler shortens the bytecode; compare turns it off once
 let place = ""; // where the machine is, for an error: the offset and the instruction
@@ -59,6 +61,7 @@ function constant(p: Program, value: number): number {
 
 // Add one instruction to the program.
 function emit(p: Program, op: string, arg = 0): void {
+  p.last = p.code.length;
   p.code.push(CODES[op]);
   if (CODES[op] >= WIDE) p.code.push(...two(arg));
 }
@@ -172,6 +175,8 @@ function compile(source: string): Program {
     if (accept("return")) {
       if (!inside) throw new VmError("return is only for inside a function");
       expression();
+      // A tail call: the last thing the function does, so it can take over this frame.
+      if (faster && p.code[p.last] === CODES.call) p.code[p.last] = CODES.tail_call;
       return emit(p, "ret");
     }
     if (isName(peek()) && tokens[i + 1] === "=") {
@@ -327,6 +332,10 @@ function execute(p: Program, said: string[], watch?: Watch): void {
     else if (name === "ret") pc = frames.length > 1 ? (frames.pop() as Frame).ret : p.code.length;
     else if (name === "pop") pop();
     else if (name === "add_const") stack.push(operate("add", pop(), pooled(arg)));
+    else if (name === "tail_call") {
+      frame.locals = {}; // the same frame, new slots
+      pc = arg;
+    }
     else {
       const b = pop();
       stack.push(operate(name, pop(), b));
