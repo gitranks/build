@@ -16,8 +16,10 @@ let text: string[] = [];
 // A pattern read into a tree: each node is one piece of the pattern.
 type Node =
   | { t: "seq"; items: Node[] }
+  | { t: "rep"; x: Node; min: number; max: number }
   | { t: "any" }
   | { t: "char"; c: string };
+const MANY = Infinity;
 
 // The parser reads the pattern one character at a time, from pat[at].
 let pat: string[] = [];
@@ -28,8 +30,17 @@ function parse(pattern: string): Node {
 }
 function parseSeq(): Node {
   const items: Node[] = [];
-  while (at < pat.length) items.push(parseAtom());
+  while (at < pat.length) items.push(parseRep());
   return items.length === 1 ? items[0] : { t: "seq", items };
+}
+// x* lets x come any number of times, none too: from min to max times.
+function parseRep(): Node {
+  const x = parseAtom();
+  const c = pat[at];
+  const [min, max] = c === "*" ? [0, MANY] : [-1, -1];
+  if (min < 0) return x;
+  at++;
+  return { t: "rep", x, min, max };
 }
 function parseAtom(): Node {
   const c = pat[at++];
@@ -40,6 +51,10 @@ function parseAtom(): Node {
 // The tree as one line, such as seq('a', rep(0, many, 'b')).
 function show(node: Node): string {
   if (node.t === "seq") return `seq(${node.items.map(show).join(", ")})`;
+  if (node.t === "rep") {
+    const max = node.max === MANY ? "many" : node.max;
+    return `rep(${node.min}, ${max}, ${show(node.x)})`;
+  }
   if (node.t === "char") return `'${node.c}'`;
   return node.t;
 }
@@ -49,11 +64,18 @@ function show(node: Node): string {
 function m(node: Node, i: number, k: (j: number) => boolean): boolean {
   if (node.t === "char") return text[i] === node.c && k(i + 1);
   if (node.t === "any") return i < text.length && k(i + 1);
+  if (node.t === "rep") return rep(node, 0, i, k);
   return seq(node.items, 0, i, k);
 }
 // A sequence: the first item, then the rest of the sequence, then k.
 function seq(items: Node[], n: number, i: number, k: (j: number) => boolean): boolean {
   return n === items.length ? k(i) : m(items[n], i, (j) => seq(items, n + 1, j, k));
+}
+// The heart of the classic question: at x*, take one more x and stay on x*, or stop. Greedy: one more first, and
+// stop only when that fails. A pass of x that matched nothing ends the repeat, or x* could go round for ever.
+function rep(node: Node & { t: "rep" }, count: number, i: number, k: (j: number) => boolean): boolean {
+  const again = (j: number) => (j === i && count >= node.min ? k(j) : rep(node, count + 1, j, k));
+  return (count < node.max && m(node.x, i, again)) || (count >= node.min && k(i));
 }
 
 // Match the tree at the start of the text: where it matched, or null.
