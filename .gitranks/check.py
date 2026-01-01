@@ -102,6 +102,7 @@ early.append(("create-a-table", [P, f"CREATE TABLE {t} (id INT)", "CREATE TABLE 
 names = [pick(["Ada", "Grace", "Zoë"]), pick(["Alan", "Ken"]), pick(["Edsger", "Margaret"])]
 rows = ", ".join(f"({i + 1}, '{name}', 'Oslo', {30 + i})" for i, name in enumerate(names))
 early.append(("insert-rows", [f"INSERT INTO people VALUES {rows}", "INSERT INTO pets VALUES (1)", "INSERT INTO people VALUES (4, 'Eve')", "INSERT INTO people VALUES (5, 'Bo', 'Oslo' 30)"]))
+early.append(("select-every-row", ["SELECT * FROM people", "SELECT * FROM peeple"]))
 early.append(("read-commands", commands))  # last: its .exit stops sql
 run(early)
 shutil.rmtree(root, ignore_errors=True)

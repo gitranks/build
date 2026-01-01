@@ -11,6 +11,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "CREATE TABLE t (a INT, b TEXT)",
     "INSERT INTO t VALUES (1, 'x')",
+    "SELECT * FROM t",
     ".tokens <statement>  .help  .exit",
 ]
 
@@ -116,6 +117,27 @@ def insert():
         write(["insert", n, t["next"], values])
     return f"inserted {count(len(rows), 'row')}"
 
+# A SELECT, read into its parts: a dict.
+def query():
+    expect("*")
+    expect("from")
+    q = {"items": [], "from": name()}
+    done()
+    return q
+def select(q):
+    t = table(q["from"])
+    return grid(t["columns"], list(t["rows"].values()))
+# A value is a number, a text, or None for NULL: no value at all.
+def show(v):
+    return "NULL" if v is None else f"'{v}'" if isinstance(v, str) else str(v)
+# The rows as a plain text table, each column as wide as its widest value.
+def grid(labels, rows):
+    cells = [labels] + [[v if isinstance(v, str) else show(v) for v in row] for row in rows]
+    widths = [max(len(row[i]) for row in cells) for i in range(len(labels))]
+    lines = [" | ".join(cell.ljust(widths[i]) for i, cell in enumerate(row)).rstrip() for row in cells]
+    lines.insert(1, "-+-".join("-" * width for width in widths))
+    return "\n".join(lines + [f"({count(len(rows), 'row')})"])
+
 # Run one statement, and give back the answer.
 def run(sql):
     global tokens, at
@@ -127,6 +149,8 @@ def statement():
         return create_table()
     if take("insert"):
         return insert()
+    if take("select"):
+        return select(query())
     fail(f"unknown statement {shown(peek())}")
 
 # A line that starts with a dot is a command for sql itself.
