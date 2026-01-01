@@ -272,13 +272,14 @@ def pretty(value, indent=""):
 mode = "recursive"  # which parser reads the text: recursive or stack
 
 
-def parse_with_stack(parser):
+def parse_with_stack(parser, event=lambda text: None):
     stack = []  # the arrays and objects open, the innermost last
     while True:
         parser.space()
         ch = parser.at()
         if ch in ("[", "{"):
             top = Open(value=[], close="]") if ch == "[" else Open(value={}, close="}", key="")
+            event(ch)
             parser.pos += 1
             parser.space()
             if parser.at() != top.close:
@@ -286,11 +287,14 @@ def parse_with_stack(parser):
                 parser.depth = len(stack)
                 if top.close == "}":
                     top.key = parser.key(top.value)
+                    event("key " + write_string(top.key))
                 continue
             parser.pos += 1
+            event(top.close)
             value = top.value
         else:
             value = parser.scalar()
+            event(write(value))
         # A value is read: it goes into the array or object on top of the stack, and each one that ends there is closed.
         while True:
             if not stack:
@@ -308,6 +312,7 @@ def parse_with_stack(parser):
                 parser.pos += 1
                 if top.close == "}":
                     top.key = parser.key(top.value)
+                    event("key " + write_string(top.key))
                 break
             if parser.at() != top.close:
                 parser.fail(", or " + top.close)
@@ -315,6 +320,7 @@ def parse_with_stack(parser):
             stack.pop()
             parser.depth = len(stack)
             value = top.value
+            event(top.close)
 
 
 # Where the error is, and what is wrong there.
@@ -335,10 +341,11 @@ def report(text, error):
 def answer(text, how, more):
     parser = Parser(text)
     try:
-        value = parse_with_stack(parser) if mode == "stack" else parser.parse()
+        events = print if how == "events" else None
+        value = parse_with_stack(parser, events or (lambda text: None)) if mode == "stack" or events else parser.parse()  # events come from the stack parser
         print(pretty(value) if how == "pretty" else write(value))
     except JsonError as error:
-        if more and parser.depth > 0 and error.pos == len(text):
+        if more and how != "events" and parser.depth > 0 and error.pos == len(text):  # events reads one line
             return False
         report(text, error)
     return True
@@ -362,6 +369,7 @@ HELP = [
     "pretty <json>         write it back over many lines",
     "deep <n>              read n arrays inside each other",
     "mode stack|recursive  which parser reads: with a stack, or by recursion",
+    "events <json>         what the stack parser sees, one line each",
     "help                  this list",
     "exit                  stop jp",
 ]
@@ -399,7 +407,7 @@ def repl():
         if not pending and (not word or command(word, rest)):
             continue
         if not pending:
-            how = "pretty" if word == "pretty" else "show"
+            how = word if word in ("pretty", "events") else "show"
         text = pending + "\n" + line if pending else line if how == "show" else rest
         pending = "" if answer(text, how, line.strip() != "") else text
 
