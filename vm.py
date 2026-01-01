@@ -53,6 +53,31 @@ def assemble(text):
         emit(p, op, number(rest[0]) if wide else 0)
     return p
 
+# The compiler writes bytecode as it reads the program: one pass, no tree.
+def compile(source):
+    p = Program()
+    # Tokens: a number, a name, <= and the like, or any other character.
+    tokens = re.findall(r"[0-9]+|[A-Za-z_][A-Za-z_0-9]*|[=!<>]=|[^ \t]", source) + ["the end"]
+    i = 0
+    def peek():
+        return tokens[i] if i < len(tokens) else None
+    def take():
+        nonlocal i
+        i += 1
+        return tokens[i - 1]
+    def primary():
+        token = take()
+        if token[0] in "0123456789":
+            emit(p, "push", number(token))
+        else:
+            raise VmError(f"expected a value but found {token}")
+
+    primary()
+    if peek() != "the end":
+        raise VmError(f"expected the end but found {peek()}")
+    emit(p, "print")
+    return p
+
 # One operator on two numbers: a was under b on the stack.
 def operate(name, a, b):
     if name == "add":
@@ -77,6 +102,7 @@ def execute(p, said):
 
 COMMANDS = {  # the commands, each given the rest of the line
     "asm": lambda text, said: execute(assemble(text), said),
+    "run": lambda text, said: execute(compile(text), said),
 }
 
 # Answer one line typed at the prompt, with one line.
