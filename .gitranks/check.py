@@ -136,6 +136,7 @@ session("a-job-that-fails", [f"add flaky {thing}", "work", "work", "work"])
 session("a-dead-letter-list", ["dead", f"add broken {thing}", f"add {third}", "work", "work", "work", "work", "dead"])
 later = pick([10, 20, 45])
 session("a-clock-and-later-jobs", [f"later {later} {first}", f"add {second}", "work", "status", f"tick {later}", "work", "status", "tick " + pick(["0", "soon", "-5"])])
+session("wait-before-a-retry", [f"add flaky {thing}", "work", "work", "tick 10", "work", "tick 10", "work"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

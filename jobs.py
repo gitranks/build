@@ -52,6 +52,12 @@ def claim(job):
     job.update(state="running", tries=job["tries"] + 1)
 
 
+# What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
+def idle():
+    times = [job["at"] for job in jobs.values() if job["state"] == "ready"]
+    return f"nothing ready: the next job is ready at {min(times)}s" if times else "nothing to do"
+
+
 # What a job does. This queue has no real work, so a job's name says how it goes: a name with flaky fails its
 # first two tries, a name with broken fails every time, and any other job works.
 def perform(job):
@@ -71,12 +77,12 @@ def finish(job):
     elif job["tries"] >= TRIES:
         job["state"] = "dead"
     else:
-        job["state"] = "ready"
+        job.update(state="ready", at=now + 10)
     if not error:
         return "did the work, done"
     if job["state"] == "dead":
         return f"failed ({error}), try {job['tries']} of {TRIES}: moved to the dead letters"
-    return f"failed ({error}), try {job['tries']} of {TRIES}: back in the queue"
+    return f"failed ({error}), try {job['tries']} of {TRIES}: again at {job['at']}s"
 
 
 # The clock moves on.
@@ -108,7 +114,7 @@ def run(words):
     if name == "work":
         job = look()
         if not job:
-            return "nothing to do"
+            return idle()
         worker = rest[0] if rest else "w1"
         claim(job)
         return f"{worker} took {job['id']} ({job['name']}): {finish(job)}"
