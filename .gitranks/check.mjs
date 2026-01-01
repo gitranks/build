@@ -104,6 +104,7 @@ session("write-it-down", [`add ${first}`, "work", `later ${later} ${second}`, "t
 runs.push({ about: "write-it-down", read: join(folder, "kept.log") });
 session("read-it-back", [`add ${first}`, `add ${second}`, `crash ${worker}`, "tick 10"], "again.log");
 session("read-it-back", ["status", "tick 20", "work", "work"], "again.log");
+session("two-workers-race", [`add ${first}`, `add ${second}`, "race", "status"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.

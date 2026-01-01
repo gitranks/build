@@ -13,6 +13,7 @@ const HELP = [
   "later <seconds> <job> add a job that waits before it is ready",
   "crash [worker]        a worker takes a job, does it and dies before it says so",
   "urgent <job>          add a job that goes before the others",
+  "race                  two workers take a job at the same time",
   "help                  this list",
   "exit                  stop jobs",
 ];
@@ -138,6 +139,20 @@ function finish(job: Job, dies: boolean): string {
   return `failed (${error}), try ${job.tries} of ${TRIES}: again at ${job.at}s`;
 }
 
+// Two workers at once. Their turns come in a fixed order, so it goes the same way every time:
+// w1 looks, w2 looks, w1 takes, w2 takes, w1 finishes, w2 finishes.
+function race(): string {
+  const first = look();
+  const second = look();
+  if (!first || !second) return idle();
+  const said = [`w1 looks, then w2 looks: both see ${first.id}`];
+  claim(first, "w1");
+  claim(second, "w2");
+  said.push(`w1 took ${first.id}`, `w2 took ${second.id}`);
+  said.push(`w1 on ${first.id}: ${finish(first, false)}`, `w2 on ${second.id}: ${finish(second, false)}`);
+  return said.join("\n");
+}
+
 // The clock moves on.
 // A job whose worker said nothing for the whole lease comes back, for another worker, unless that was its
 // last try: a job that kills every worker that takes it goes to the dead letters.
@@ -194,6 +209,7 @@ function run(words: string[]): string {
   if (name === "tick") return seconds > 0 && seconds <= 3600 ? tick(seconds) : "usage: tick <seconds>, from 1 to 3600";
   if (name === "later") return seconds > 0 && seconds <= 3600 && rest[1] ? add(rest.slice(1).join(" "), seconds, false) : "usage: later <seconds> <job>, from 1 to 3600";
   if (name === "urgent") return text ? add(text, 0, true) : "usage: urgent <job>";
+  if (name === "race") return race();
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
