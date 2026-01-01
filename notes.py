@@ -240,6 +240,11 @@ def evaluate(file):
         first = "" if rank == 1 else f"  (first: {source(found[0]['c'])})"
         print(f"{f'rank {rank}' if rank else 'missed'}  {question}{first}")
 
+    def of(n, every):
+        return f"{n or 'none'} of {every}"
+    if ranks:
+        print(", ".join(f"recall@{k} {of(sum(1 for r in ranks if r and r <= k), len(ranks))}" for k in (1, 3, 5)))
+
 # Do one command you typed.
 def run(command, arg):
     if command == "help":

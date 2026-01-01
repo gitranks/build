@@ -222,6 +222,7 @@ write("eval.txt", "\n".join([
     "how much does a new bike cost? | -",
 ]))
 session("a-set-of-questions", ["eval", "eval missing.txt", "eval eval.txt"])
+session("recall-at-k", ["eval eval.txt"])
 session("read-commands", ["exit", "help"])
 
 # No model server: notes says what went wrong, and goes on.
