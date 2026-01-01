@@ -111,6 +111,7 @@ gap = pick([20, 30, 45])
 session("a-clock-of-its-own", ["status", f"send {ana} 3", f"tick {gap}", f"send {bob} 2", "tick 25", "status", "tick " + pick(["0", "60001"]), "tick soon"])
 long = pick([2, 3, 4])
 session("a-slow-model", [f"send {ana} {long}", f"send {bob} 2", f"tick {long * 50 - 10}", "status", "tick 200"])
+session("stream-the-tokens", [f"send {ana} {long}", f"send {bob} 1", f"tick {long * 50 - 30}", "status", "tick 80"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

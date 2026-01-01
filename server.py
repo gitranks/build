@@ -29,6 +29,8 @@ class Request:
     tokens: int  # how many tokens its reply has
     state: str  # waiting, running or done, and later refused, cancelled, timed out or failed
     at: int  # the time it came, in ms
+    sent: int = 0  # how many of its tokens went back to the caller so far
+    first: int | None = None  # the time its first token went back
 
 
 # A number of tokens, as a person says it: 1 token, 2 tokens.
@@ -54,7 +56,9 @@ class Server:
 
     # The time, what the model is doing, and what waits.
     def status(self):
-        said = [f"time {self.now}ms"]
+        said = [f"time {self.now}ms, the model is " + ("idle" if self.ends < 0 else f"on a step until {self.ends}ms")]
+        if self.batch:
+            said.append("on the model: " + ", ".join(f"{r.id} {r.sent}/{r.tokens}" for r in self.batch))
         waiting = [f"{r.id} from {r.caller} for {tokens_of(r.tokens)}, {self.now - r.at}ms so far" for r in self.queue]
         said.append("waiting: " + "; ".join(waiting) if waiting else "nothing waits")
         return "\n".join(said)
@@ -63,7 +67,7 @@ class Server:
     def advance(self, to):
         said = []
         while True:
-            at = self.ends if self.ends >= 0 else self.now if self.queue else float("inf")
+            at = self.ends if self.ends >= 0 else self.now if self.batch or self.queue else float("inf")
             if at > to:
                 break
             self.now = max(self.now, at)
@@ -74,19 +78,27 @@ class Server:
         self.now = to
         return said
 
-    # The model takes the oldest request and writes its whole reply: one step for each token.
+    # The model starts a step. When it is free, it takes the oldest request first.
     def begin(self, said):
-        self.batch = [self.queue.pop(0)]
-        self.batch[0].state = "running"
-        self.ends = self.now + (STEP + EACH) * self.batch[0].tokens
+        if not self.batch:
+            self.batch = [self.queue.pop(0)]
+            self.batch[0].state = "running"
+        self.ends = self.now + STEP + EACH * len(self.batch)
 
-    # The reply is written, and its caller gets it whole.
+    # A step ends: each request on the model gets one more token, sent to its caller at once. A request with all its
+    # tokens is done.
     def end(self, said):
         self.ends = -1
+        out = []
         for r in self.batch:
-            r.state = "done"
-            said.append(f"{self.now}ms: {r.id} done: all {tokens_of(r.tokens)} go to {r.caller} at once, {self.now - r.at}ms after it came")
-        self.batch = []
+            r.sent += 1
+            if r.first is None:
+                r.first = self.now
+            if r.sent == r.tokens:
+                r.state = "done"
+            out.append(f"{r.id} {r.sent}/{r.tokens}" + (" done" if r.state == "done" else ""))
+        said.append(f"{self.now}ms: " + ", ".join(out))
+        self.batch = [r for r in self.batch if r.state == "running"]
 
 
 # Run one command, its name and then its words, and give back the answer.
