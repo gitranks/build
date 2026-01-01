@@ -102,6 +102,7 @@ groups.append(("variables-in-slots", [f"run {v} = {a}; y = {v} * 2; {v} + y", f"
 groups.append(("compare-two-numbers", [f"run {a} < {b}; {b} < {a}", f"run {a} == {a}; {a} != {a}", "run 1 + 2 < 2 * 2", f"dis {v} = {a}; {v} >= {b}", "run 3 <= 3; 4 >= 5; 2 > 1"]))
 w = pick([0, 1])
 groups.append(("jump-in-the-bytecode", [f"asm push {w}; jump_if_false 10; push {a}; print; push {b}; print", f"asm jump 7; push {a}; print; push {b}; print", f"asm push {x}; jump 1", f"asm push {x}; jump 5", "asm jump 0", "asm jump 2"]))
+groups.append(("if-and-else", [f"run {v} = {a}; if {v} > {b} {{ 1 }} else {{ 2 }}", f"run if {a} < 0 {{ 1 }} {b}", f"run if {a} > 0 {{ 1 }} {b}", f"dis {v} = {a}; if {v} < {b} {{ 3 }} else {{ 4 }}", "run if 1 { 2"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

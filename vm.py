@@ -68,6 +68,10 @@ def two(n):
         raise VmError(f"{n} does not fit in two bytes")
     return [n >> 8, n & 255]
 
+# Back-patching: the jump at offset at goes to here, now that here is known.
+def patch(p, at):
+    p.code[at + 1 : at + 3] = two(len(p.code))
+
 # The assembler: text such as push 2; push 3; add, one instruction a line. At the prompt ; ends a line.
 def assemble(text):
     p = Program()
@@ -114,12 +118,33 @@ def compile(source):
 
     names = {}  # the variables being compiled, each with its slot
 
+    # A jump to a place not known yet: patch fills it in later.
+    def jump_ahead(op):
+        at = len(p.code)
+        emit(p, op, 0)
+        return at
+    def block():
+        expect("{")
+        nested(lambda: statements("}"))
+
     # Statements, up to the end or a block's }. A ; between two is allowed, not needed.
     def statements(end):
         while not accept(end):
+            if peek() == "the end":
+                raise VmError(f"expected {end} but found the end")
             if not accept(";"):
                 statement()
     def statement():
+        if accept("if"):
+            expression()
+            skip = jump_ahead("jump_if_false")
+            block()
+            if not accept("else"):
+                return patch(p, skip)
+            end = jump_ahead("jump")
+            patch(p, skip)
+            block()
+            return patch(p, end)
         if is_name(peek()) and tokens[i + 1] == "=":
             name = take()
             take()
