@@ -36,6 +36,7 @@ class Parser:
     def __init__(self, text):
         self.text = text
         self.pos = 0  # where the parser is in the text
+        self.depth = 0  # the arrays and objects open around pos
 
     def at(self):
         return self.text[self.pos : self.pos + 1]  # the character at pos, or "" at the end
@@ -164,6 +165,7 @@ class Parser:
 
     # The items of an array or the members of an object: read one, then a comma and another, up to the close.
     def commas(self, close, read):
+        self.depth += 1
         self.pos += 1  # the [ or {
         self.space()
         if self.at() != close:
@@ -176,6 +178,7 @@ class Parser:
                     self.fail(", or " + close)
                 self.pos += 1
         self.pos += 1
+        self.depth -= 1
 
     def array(self):
         items = []
@@ -257,17 +260,24 @@ def pretty(value, indent=""):
 
 # Where the error is, and what is wrong there.
 def report(text, error):
-    column = len(text[: error.pos]) + 1  # a column counts characters: an emoji is one
-    print(f"error at column {column}: {error}")
+    before = text[: error.pos]
+    line = before.count("\n") + 1
+    column = len(before) - (before.rfind("\n") + 1) + 1  # a column counts characters: an emoji is one
+    print(f"error at line {line}, column {column}: {error}")
 
 
-# Read a text, and say what value it holds or what is wrong with it.
-def answer(text, how):
+# Read a text, and say what value it holds or what is wrong with it. Returns False when an array or object is
+# still open at the end of the text, and more lines may end it.
+def answer(text, how, more):
+    parser = Parser(text)
     try:
-        value = Parser(text).parse()
+        value = parser.parse()
         print(pretty(value) if how == "pretty" else write(value))
     except JsonError as error:
+        if more and parser.depth > 0 and error.pos == len(text):
+            return False
         report(text, error)
+    return True
 
 
 HELP = [
@@ -288,18 +298,25 @@ def command(word, rest):
 
 
 # The prompt: read a line, answer it, and again, until exit or the end of the input.
+# A line that leaves an array or object open waits for more lines, and an empty line ends it.
 def repl():
+    pending = ""  # the lines of a value not ended yet
+    how = "show"
     while True:
         try:
-            line = input("jp> " if sys.stdin.isatty() else "")  # a prompt only for a person at a terminal
+            line = input(("...> " if pending else "jp> ") if sys.stdin.isatty() else "")
         except EOFError:  # the input has ended
             break
         word = line.split()[0] if line.split() else ""
         rest = line.strip()[len(word) :].strip()
-        if word == "exit":
+        if not pending and word == "exit":
             break
-        if word and not command(word, rest):
-            answer(rest if word == "pretty" else line, "pretty" if word == "pretty" else "show")
+        if not pending and (not word or command(word, rest)):
+            continue
+        if not pending:
+            how = "pretty" if word == "pretty" else "show"
+        text = pending + "\n" + line if pending else line if how == "show" else rest
+        pending = "" if answer(text, how, line.strip() != "") else text
 
 
 repl()
