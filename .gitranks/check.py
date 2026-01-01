@@ -264,6 +264,11 @@ colour = pick(["red", "green", "blue"])
 file = pick(["chat.json", "talk.json", "saved.json"])
 answer(f"my favourite colour is {colour}", "I will remember that.")
 group("save-the-conversation", [f"my favourite colour is {colour}", f"/save {file}", "/save no/such/folder/chat.json"])
+paint = pick(["paint it red", "make it bright"])
+answer(paint, "Here it is: \x1b[31mred\x1b[0m\rDone.")
+trap = pick(["clear my screen", "hide this"])
+answer(trap, {"status": 503, "text": json.dumps({"error": {"message": "busy \x1b[2J\x1b[H"}})})
+group("show-only-text", [paint, trap])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 try:

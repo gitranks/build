@@ -2,6 +2,7 @@
 import http.client
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -70,7 +71,7 @@ def post(body):
             raise RuntimeError(f"{why}, and it asks to wait {wait} s: send your message again later.")
         if tries == 3:
             raise RuntimeError(why)
-        print(f"chat: trying again in {wait} s: {why}")
+        print(f"chat: trying again in {wait} s: {shown(why)}")
         time.sleep(wait / 1000 if QUICK else wait)
 
 
@@ -110,7 +111,7 @@ def ask(sent):
                 chunk = json.loads(line[5:])
                 choice = (chunk.get("choices") or [{}])[0]
                 words = (choice.get("delta") or {}).get("content") or ""
-                print(words, end="", flush=True)
+                print(shown(words), end="", flush=True)
                 text += words
                 reason = choice.get("finish_reason") or reason
                 # The last chunk has no words, only the counts.
@@ -150,7 +151,7 @@ def turn(text):
         messages.append({"role": "assistant", "content": ask(messages)})
     except Exception as error:
         messages.pop()  # no answer, so your message leaves the conversation
-        print("chat: " + failed(error))
+        print("chat: " + shown(failed(error)))
 
 
 # /set name value: a setting to send, its value in JSON. With no value, it is sent no more.
@@ -197,6 +198,11 @@ def load(file):
     model = saved["model"]
     messages = [{"role": m["role"], "content": m["content"]} for m in listed]
     return f"loaded {file}, model {model}, messages: {len(messages)}."
+
+
+# The model's words are data, not commands for your terminal: each control character is shown as its code.
+def shown(text):
+    return re.sub("[\x00-\x08\x0b-\x1f\x7f-\x9f]", lambda found: f"\\x{ord(found.group()):02x}", text)
 
 
 def line():
