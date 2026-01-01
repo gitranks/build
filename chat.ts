@@ -67,7 +67,7 @@ async function post(body: object): Promise<Response> {
     }
     if (wait > 30) throw new Error(`${why}, and it asks to wait ${wait} s: send your message again later.`);
     if (tries === 3) throw new Error(why);
-    console.log(`chat: trying again in ${wait} s: ${why}`);
+    console.log(`chat: trying again in ${wait} s: ${shown(why)}`);
     await new Promise((done) => setTimeout(done, QUICK ? wait : wait * 1000));
   }
 }
@@ -108,7 +108,7 @@ async function ask(sent: Message[]): Promise<string> {
         if (done) continue;
         const chunk = JSON.parse(line.slice(5));
         const words = chunk.choices?.[0]?.delta?.content ?? "";
-        process.stdout.write(words);
+        process.stdout.write(shown(words));
         text += words;
         reason = chunk.choices?.[0]?.finish_reason ?? reason;
         // The last chunk has no words, only the counts.
@@ -146,7 +146,7 @@ async function turn(text: string): Promise<void> {
     messages.push({ role: "assistant", content: await ask(messages) });
   } catch (error) {
     messages.pop(); // no answer, so your message leaves the conversation
-    console.log(`chat: ${failed(error as Error)}`);
+    console.log(`chat: ${shown(failed(error as Error))}`);
   }
 }
 
@@ -193,6 +193,12 @@ function load(file: string): string {
   model = saved.model;
   messages = list.map(({ role, content }: Message) => ({ role, content }));
   return `loaded ${file}, model ${model}, messages: ${messages.length}.`;
+}
+
+// The model's words are data, not commands for your terminal: each control character is shown as its code.
+function shown(text: string): string {
+  const code = (c: string) => `\\x${c.charCodeAt(0).toString(16).padStart(2, "0")}`;
+  return text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, code);
 }
 
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();

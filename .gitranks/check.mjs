@@ -203,6 +203,11 @@ const colour = pick(["red", "green", "blue"]);
 const file = pick(["chat.json", "talk.json", "saved.json"]);
 answer(`my favourite colour is ${colour}`, "I will remember that.");
 group("save-the-conversation", [`my favourite colour is ${colour}`, `/save ${file}`, "/save no/such/folder/chat.json"]);
+const paint = pick(["paint it red", "make it bright"]);
+answer(paint, "Here it is: \u001b[31mred\u001b[0m\rDone.");
+const trap = pick(["clear my screen", "hide this"]);
+answer(trap, { status: 503, text: JSON.stringify({ error: { message: "busy \u001b[2J\u001b[H" } }) });
+group("show-only-text", [paint, trap]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 try {
