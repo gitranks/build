@@ -95,8 +95,8 @@ def failed(error):
 
 # Send messages to the model, and give back its answer.
 # The answer comes in pieces as the model writes them, each printed at once.
-def ask(sent, show=True):
-    body = {**settings, "model": model, "messages": sent, "stream": True, "stream_options": {"include_usage": True}}
+def ask(sent, show=True, more=None):
+    body = {**settings, **(more or {}), "model": model, "messages": sent, "stream": True, "stream_options": {"include_usage": True}}
     text, done = "", False
     reason = ""
     with post(body) as response:
@@ -253,7 +253,8 @@ def extract(text):
     sent = [{"role": "system", "content": EXTRACT}, {"role": "user", "content": text}]
     # A wrong answer is sent back with what is wrong, once. One still wrong is not used: a program must not trust it.
     for tries in (1, 2):
-        answer = ask(sent, False)
+        # JSON mode: the server makes the model write JSON. Not always of the right shape, so it is still checked.
+        answer = ask(sent, False, {"response_format": {"type": "json_object"}})
         found = parse(answer)
         wrong = ["it is not JSON"] if found is NOT_JSON else problems(found)
         if not wrong:

@@ -206,6 +206,17 @@ def demo_again(ask, headers):
 
 answer(demo, '{"title": "Demo", "date": "3 March 2027", "people": ["Kim"]}', demo_again)
 group("try-once-more", [f"/extract {demo}"])
+party = pick(["Party at Omar's on 2026-12-31.", "On 2026-12-31, a party at Omar's."])
+
+
+def party_answer(ask, headers):
+    mode = (ask.get("response_format") or {}).get("type") == "json_object"
+    notes.append((party, f"the stand-in: the request asked for JSON mode: {'yes' if mode else 'no'}"))
+    return ("" if mode else "Of course! ") + '{"title": "Party", "date": "2026-12-31", "people": ["Omar"]}'
+
+
+answer(party, party_answer)
+group("json-mode", [f"/extract {party}"])
 session("", main)
 done.set()
 server.shutdown()
