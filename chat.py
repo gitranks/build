@@ -1,6 +1,7 @@
 # chat: a chat client for a model, written from nothing. Start it: python3 chat.py (py chat.py on Windows)
 import json
 import sys
+import urllib.error
 import urllib.request
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
@@ -31,7 +32,27 @@ messages = [{"role": "system", "content": "You are a helpful assistant. Answer i
 def post(body):
     headers = {"Content-Type": "application/json"}
     request = urllib.request.Request(SERVER + "/chat/completions", json.dumps(body).encode(), headers)
-    return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request)  # never through a proxy
+    try:
+        return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request)
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(problem(error.code, error.read().decode("utf-8", "replace"))) from None
+
+
+# What the server said: its JSON error's message, or its text's first line.
+def problem(status, body):
+    why = body.strip().split("\n")[0][:100]
+    try:
+        error = json.loads(body)["error"]
+        why = error if isinstance(error, str) else error.get("message")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return f"the server answered {status}: {why or 'no reason given'}"
+
+
+def failed(error):
+    if isinstance(error, urllib.error.URLError):
+        return f"no answer from the server at {SERVER}. Is it running? README.md says how to start it."
+    return str(error)
 
 
 # Send messages to the model, and give back its answer.
@@ -42,9 +63,12 @@ def ask(sent):
 
 def turn(text):
     messages.append({"role": "user", "content": text})
-    answer = ask(messages)
-    messages.append({"role": "assistant", "content": answer})
-    print(answer)
+    try:
+        messages.append({"role": "assistant", "content": ask(messages)})
+        print(messages[-1]["content"])
+    except Exception as error:
+        messages.pop()  # no answer, so your message leaves the conversation
+        print("chat: " + failed(error))
 
 
 def line():

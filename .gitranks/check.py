@@ -191,8 +191,19 @@ def first(ask, headers):
 who = pick(["who are you?", "how should you answer?"])
 answer(who, first)
 group("a-system-prompt", [who, "/system", "/system " + pick(["Answer like a pirate.", "Answer in rhyme."]), who, "/reset", who])
+crashed = pick(["tell me a joke", "write a poem"])
+answer(crashed, {"status": 500, "text": '{"error": {"message": "the model crashed while loading"}}'})
+gateway = pick(["what time is it?", "how are you?"])
+answer(gateway, {"status": 502, "text": "Bad Gateway\n<html><body>the proxy got no answer</body></html>"})
+empty = pick(["say nothing", "be quiet"])
+answer(empty, {"status": 400, "text": '{"error": "the request is not valid: messages must alternate"}'})
+answer("are you still there?", heard)
+group("when-it-fails", [crashed, gateway, empty, "are you still there?"])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
+# One message: on Windows each refused try can take a second or two.
+alone = [["when-it-fails", pick(["are you there?", "hello?"])]]
+session("(another chat: its server is not there, and it has no key)", alone, ["--url", nowhere], key=False)
 done.set()
 server.shutdown()
 shutil.rmtree(folder, ignore_errors=True)
