@@ -108,6 +108,18 @@ try {
   put("copy.txt", [first, second]);
   put("hello.txt", ["hello"]);
   for (const file of [`${word}.txt`, "hello.txt", "copy.txt", "missing.txt"]) await go("hash-object", file);
+
+  about = "store-an-object";
+  const [blob = "none"] = await go("hash-object", "-w", `${word}.txt`);
+  await go("hash-object", "-w", "copy.txt");
+  const stored = list(".mygit/objects/").filter((path) => path.split("/").length === 4);
+  tell(`.mygit/objects holds: ${stored.join(", ") || "nothing"}`);
+  let data = Buffer.from("not zlib\0");
+  try {
+    data = inflateSync(read(stored[0]));
+  } catch {}
+  const [head, body] = [data.subarray(0, data.indexOf(0)), data.subarray(data.indexOf(0) + 1)];
+  tell(`unzipped: "${head}", a zero byte, then ${body.equals(read(`${word}.txt`)) ? `the bytes of ${word}.txt` : "other bytes"}`);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
