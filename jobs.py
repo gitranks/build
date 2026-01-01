@@ -36,8 +36,16 @@ worked = set()  # the ids of the jobs whose work is done: the work looks here fi
 now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
 
 
+# A job still to do: ready, waiting for its time, or held by a worker.
+def is_open(job):
+    return job["state"] in ("ready", "running")
+
+
 # Add a job at the end of the queue, with the next id.
 def add(name, wait):
+    for job in jobs.values():
+        if is_open(job) and job["name"] == name:
+            return f"already in the queue as {job['id']}: {name}"
     job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready", "tries": 0, "at": now + wait}
     jobs[job["id"]] = job
     return f"added {job['id']}: {name}" + (f", ready at {job['at']}s" if wait else "")
