@@ -163,6 +163,11 @@ try {
   await quiet("add", `${word}.txt`);
   await go("commit", "-m", `add ${third}`);
   await go("log");
+
+  about = "find-what-changed";
+  put(`${word}.txt`, [first, third]);
+  fs.rmSync(join(at, `docs/${doc}.md`));
+  await go("status");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

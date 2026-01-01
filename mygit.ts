@@ -63,6 +63,16 @@ function writeIndex(index: Map<string, string>): void {
   save(`${DIR}/index`, [...index.keys()].sort().map((path) => `${index.get(path)} ${path}\n`).join(""));
 }
 
+// Every file under a folder, as sorted paths with /. Never .mygit or .git.
+function files(folder: string): string[] {
+  const found = fs.readdirSync(folder || ".", { withFileTypes: true }).flatMap((entry) => {
+    const path = folder ? `${folder}/${entry.name}` : entry.name;
+    if (entry.name === DIR || entry.name === ".git") return [];
+    return entry.isDirectory() ? files(path) : [path];
+  });
+  return found.sort();
+}
+
 // Write the tree of a folder of the index, after the trees of the folders in it. Gives its id.
 function writeTree(index: Map<string, string>, folder = ""): string {
   const entries = new Map<string, Buffer>();
@@ -101,6 +111,19 @@ function readCommit(id: string): { tree: string; parents: string[]; message: str
   const text = readObject(id).content.toString("utf8");
   const parents = [...text.matchAll(/^parent (\w+)$/gm)].map((match) => match[1]);
   return { tree: text.slice(5, 45), parents, message: text.slice(text.indexOf("\n\n") + 2).trim() };
+}
+
+// Each path that differs, with git's letters: here the folder against the index.
+function changes(): [string, string][] {
+  const index = readIndex();
+  const work = new Map(files("").map((path) => [path, hashObject("blob", fs.readFileSync(path), false)]));
+  const found: [string, string][] = [];
+  for (const path of [...new Set([...index.keys(), ...work.keys()])].sort()) {
+    const [staged, now] = [index.get(path), work.get(path)];
+    if (!staged) found.push(["??", path]);
+    else if (staged !== now) found.push([now ? " M" : " D", path]);
+  }
+  return found;
 }
 
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
@@ -154,5 +177,8 @@ if (command === "init") {
   for (let id = tip(branch()) ?? die("no commit yet"); id; id = readCommit(id).parents[0]) {
     console.log(`${id.slice(0, 7)} ${readCommit(id).message}`);
   }
+} else if (command === "status") {
+  const found = changes();
+  console.log(found.length ? found.map(([code, path]) => `${code} ${path}`).join("\n") : "nothing to commit, working tree clean");
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");
