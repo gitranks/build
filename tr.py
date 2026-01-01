@@ -35,6 +35,17 @@ def describe(name):
         groups.pop()
 
 
+# A hook runs before or after each test of its group, and of every group inside it.
+def before_each(fn):
+    groups[-1]["before"].append(fn)
+    return fn
+
+
+def after_each(fn):
+    groups[-1]["after"].append(fn)
+    return fn
+
+
 # A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
 MISSING = object()
 
@@ -82,6 +93,8 @@ given = {
     "test": test,
     "expect": expect,
     "describe": describe,
+    "before_each": before_each,
+    "after_each": after_each,
 }
 
 # Every file under this folder whose name ends in _check.py, with / between folders, sorted: the same order on every
@@ -121,7 +134,7 @@ failed = 0
 # Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for path in files:
     tests.clear()
-    groups.clear()
+    groups[:] = [{"name": "", "before": [], "after": []}]
     with open(path, encoding="utf-8") as source:
         code = source.read()
     try:
@@ -133,9 +146,19 @@ for path in files:
     for t in tests:
         failure = ""
         try:
+            for group in t["groups"]:
+                for hook in group["before"]:
+                    hook()
             t["fn"]()
         except Exception as error:
             failure = why(error, path)
+        # The after hooks run even when the test failed, the innermost group's first.
+        for group in reversed(t["groups"]):
+            for hook in group["after"]:
+                try:
+                    hook()
+                except Exception as error:
+                    failure = failure or why(error, path)
         if failure:
             failed += 1
         else:

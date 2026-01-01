@@ -16,7 +16,11 @@ def _():
 
 
 with describe("a basket"):
-    items = ["apple"]
+    items = []
+
+    @before_each
+    def _():
+        items[:] = ["apple"]
 
     @test("starts with one item")
     def _():

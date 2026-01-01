@@ -134,6 +134,19 @@ put("main", "group-with-describe", "10_describe_check.py", [
     '        test("fails")(lambda: expect("x").to_be("y"))',
     'test("is outside every group")(lambda: None)',
 ])
+setup = pick(["the setup broke", "no test user", "the fixture is missing"])
+put("main", "before-and-after-each", "11_hooks_check.py", [
+    "def boom(message): raise TypeError(message)",
+    "log = []",
+    'before_each(lambda: log.append("before"))',
+    'after_each(lambda: log.append("after"))',
+    'test("sees one before")(lambda: expect(log).to_equal(["before"]))',
+    f'test("fails")(lambda: expect(len(log)).to_be({pick([5, 7, 9])}))',
+    'test("sees the after of a failed test")(lambda: expect(log).to_equal(["before", "after", "before", "after", "before"]))',
+    'with describe("a group"):',
+    f'    before_each(lambda: boom("{setup}"))',
+    '    test("never gets past its setup")(lambda: None)',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")
