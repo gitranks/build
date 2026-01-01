@@ -172,6 +172,29 @@ function distance(a: string, b: string): number {
   return row[y.length];
 }
 
+// The words of the index at most max edits away, each with its distance.
+function near(word: string, max: number): [string, number][] {
+  const found: [string, number][] = [];
+  for (const each of index.words.keys()) {
+    const d = distance(word, each);
+    if (d <= max) found.push([each, d]);
+  }
+  return found;
+}
+
+// The closest word, 2 edits at most. On a tie: more files, then the order.
+function nearest(word: string): string {
+  const found = near(word, 2).map(([each, d]) => [each, d, index.words.get(each)!.size] as const);
+  found.sort((a, b) => a[1] - b[1] || b[2] - a[2] || (a[0] < b[0] ? -1 : 1));
+  return found[0]?.[0] ?? "";
+}
+
+// For each query word the index lacks, the closest word it has.
+function suggest(words: string[]): string {
+  const fixes = words.filter((word) => !/[*~]$/.test(word) && !index.words.has(word)).map(nearest);
+  return fixes.some((word) => word) ? `. Did you mean ${fixes.filter((word) => word).join(" ")}?` : "";
+}
+
 // How well a file matches a query.
 // tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
 // bm25: each repeat adds less, and a long file needs more of a word.
@@ -257,7 +280,7 @@ function run(name: string, rest: string): string {
       const each = terms.map(holders);
       for (const file of each[0]) if (each.every((files) => files.has(file))) found.add(file);
     }
-    if (!found.size) return `no file holds ${rest}`;
+    if (!found.size) return `no file holds ${rest}${suggest(words)}`;
     const ranked = [...found].map((file) => ({ file, score: score(file, words) }));
     ranked.sort((a, b) => b.score - a.score || (a.file < b.file ? -1 : 1));
     const marked = words.flatMap(expand);
