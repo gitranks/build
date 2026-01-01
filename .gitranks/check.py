@@ -98,6 +98,13 @@ for path in ["02_notes.py", ".cache/02_hidden_check.py", "__pycache__/02_cached_
 put("main", "find-the-test-files", pick(["02_find_check.txt", "02_find_check.py.bak", "test_02_find.py"]), decoy)
 verbs = pick([["adds", "subtracts", "multiplies"], ["opens", "reads"], ["starts", "runs", "waits", "stops"]])
 put("main", "collect-the-tests", "03_collect_check.py", [f'test("{verb}")(lambda: None)' for verb in verbs])
+oops = pick(["the cart is empty", "no such user", "the door is shut"])
+put("main", "run-each-test", "04_run_check.py", [
+    "def boom(message): raise TypeError(message)",
+    'test("runs first")(lambda: None)',
+    f'test("throws")(lambda: boom("{oops}"))',
+    'test("still runs after a failure")(lambda: None)',
+])
 
 run(tail, "main", [])
 shutil.rmtree(folder, ignore_errors=True)

@@ -31,12 +31,32 @@ files.sort()
 if not files:
     print("no test files found")
 
+# Print a line under its file's path, which comes once, before the file's first line.
+shown = ""
+
+
+def say(path, line):
+    global shown
+    if shown != path:
+        shown = path
+        print(path)
+    print("  " + line)
+
+
+# Why a test failed, in one line.
+def why(error):
+    return f"{type(error).__name__}: {error}"
+
 # Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for path in files:
     tests.clear()
     with open(path, encoding="utf-8") as source:
         code = source.read()
     exec(compile(code, path, "exec"), dict(given))
-    print(path)
     for t in tests:
-        print("  " + t["name"])
+        failure = ""
+        try:
+            t["fn"]()
+        except Exception as error:
+            failure = why(error)
+        say(path, f"fail {t['name']}: {failure}" if failure else f"pass {t['name']}")
