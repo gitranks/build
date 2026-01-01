@@ -86,6 +86,8 @@ def parse_atom():
         return {"t": "group", "x": x, "n": n}
     if c == "[":
         return parse_class()
+    if c == "\\":
+        return escape()
     return {"t": "char", "c": c}
 
 # [abc], [a-z0-9], [^ab]: one character that is, or with ^ is not, in the class.
@@ -100,6 +102,9 @@ def parse_class():
         if at >= len(pat):
             raise PatternError(f"missing ] at {start}")
         low = item()
+        if low["t"] == "class":
+            ranges += low["ranges"]  # \d in a class brings every range of \d
+            continue
         high = low
         if peek() == "-" and peek(1) not in ("]", ""):
             at += 1
@@ -114,7 +119,22 @@ def parse_class():
 def item():
     global at
     at += 1
-    return {"t": "char", "c": pat[at - 1]}
+    return escape() if pat[at - 1] == "\\" else {"t": "char", "c": pat[at - 1]}
+
+# \d a digit, \w a letter, digit or _, \s a space or a tab. \ before any other sign is that sign: \. is a dot.
+ESCAPES = {"d": [["0", "9"]], "w": [["a", "z"], ["A", "Z"], ["0", "9"], ["_", "_"]], "s": [[" ", " "], ["\t", "\t"]]}
+
+def escape():
+    global at
+    c = peek()
+    at += 1
+    if c == "":
+        raise PatternError(f"nothing after \\ at {at - 2}")
+    if c in ESCAPES:
+        return {"t": "class", "ranges": ESCAPES[c], "not": False}
+    if "a" <= c <= "z" or "A" <= c <= "Z" or "0" <= c <= "9":
+        raise PatternError(f"bad escape \\{c} at {at - 2}")
+    return {"t": "char", "c": c}
 
 # The tree as one line, such as seq('a', rep(0, many, 'b')).
 def show(node):
