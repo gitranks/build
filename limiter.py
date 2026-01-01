@@ -14,6 +14,7 @@ HELP = [
     "use <algorithm>       count with another algorithm, such as use log",
     "plan <key> <plan>     put the key on a plan: free or pro",
     "keys                  count the keys the limiter keeps",
+    "compare [bursts]      the same bursts through every algorithm",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "reset                 set the clock back to 0s and forget every key",
@@ -175,6 +176,32 @@ def forget():
             del queues[key]
 
 
+# Send the same bursts through every algorithm, on the free plan, each on a key of its own that is forgotten after.
+# A burst such as 10@9.5 is 10 hits at 9.5s, on a clock of its own that starts at 0s.
+def compare(bursts):
+    global now
+    parsed = []
+    for burst in bursts or ["10@9", "10@11", "10@19"]:
+        match = re.fullmatch(r"([0-9]{1,3})@(.*)", burst)
+        at = parse_seconds(match[2]) if match else None
+        parsed.append((int(match[1]), at) if match and at is not None else (0, -1))
+    if any(count < 1 or at < (parsed[i - 1][1] if i else 0) for i, (count, at) in enumerate(parsed)):
+        return "usage: compare [bursts], such as compare 10@9.5 10@10.5: count@seconds, in time order"
+    saved = now
+    said = []
+    for name, (_, limiter) in ALGORITHMS.items():
+        key = f"compare {name}"  # a key with a space, which no hit typed at the prompt can have
+        allowed = []
+        for count, at in parsed:
+            now = at
+            allowed.append(str(sum(1 for _ in range(count) if limiter(key, PLANS["free"], 1)[0]) or "none"))
+        for kept in (windows, logs, pairs, buckets, queues):
+            kept.pop(key, None)
+        said.append(f"{name} {', '.join(allowed)}")
+    now = saved
+    return "allowed in each burst: " + "; ".join(said)
+
+
 # Run one command, its name and then its words, and give back the answer: always one line.
 def run(words):
     global now
@@ -224,6 +251,8 @@ def run(words):
         kept = {"fixed": windows, "log": logs, "sliding": pairs, "bucket": buckets, "leaky": queues}
         held = [f"{what} {len(keys)}" for what, keys in kept.items() if keys]
         return "keys kept: " + ", ".join(held) if held else "no keys kept"
+    if name == "compare":
+        return compare(words[1:])
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
