@@ -10,6 +10,8 @@ const HELP = [
   'call <tool> [json]       call a tool: call add {"a": 2, "b": 3}',
   "resources                list the server's resources",
   "read <uri>               read a resource: read notes://todo",
+  "prompts                  list the server's prompts",
+  'prompt <name> [json]     get a prompt: prompt review {"code": "x = 1"}',
   "request <method> [json]  send any request: request ping",
   "timeout <seconds>        how long to wait for an answer: 10 at first",
   "help                     this list",
@@ -18,7 +20,7 @@ const HELP = [
 // The versions of MCP this client speaks, newest first.
 const VERSIONS = ["2025-11-25", "2025-06-18"];
 // What each list holds, by the command that lists it.
-const LISTS: Record<string, string> = { tools: "tool", resources: "resource" };
+const LISTS: Record<string, string> = { tools: "tool", resources: "resource", prompts: "prompt" };
 let server: ChildProcess | undefined;
 let inbox: (string | null)[] = []; // the server's lines not read yet, and null once it stopped
 let wake = () => {};
@@ -186,6 +188,7 @@ async function run(word: string, rest: string): Promise<void> {
     const items = await list(word);
     for (const item of items) {
       const names = Object.keys(item.inputSchema?.properties ?? {});
+      for (const arg of item.arguments ?? []) names.push(`${arg.name}${arg.required ? "*" : ""}`);
       say(item.uri ? `${item.uri} (${item.mimeType ?? "?"})` : `${item.name}(${names.join(", ")}): ${item.description ?? ""}`);
     }
     say(items.length === 1 ? `1 ${LISTS[word]}` : `${items.length || "no"} ${LISTS[word]}s`);
@@ -199,6 +202,13 @@ async function run(word: string, rest: string): Promise<void> {
   else if (word === "read") {
     if (!Object.hasOwn(offers, "resources")) return say("this server offers no resources");
     ((await request("resources/read", { uri: rest })).contents ?? []).forEach(show);
+  }
+  else if (word === "prompt") {
+    if (!Object.hasOwn(offers, "prompts")) return say("this server offers no prompts");
+    for (const message of (await request("prompts/get", { name, arguments: args(json) })).messages ?? []) {
+      say(`${message.role}:`);
+      show(message.content);
+    }
   }
   else say(`unknown command: ${word}. Type help for the list.`);
 }

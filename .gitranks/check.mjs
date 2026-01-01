@@ -29,8 +29,11 @@ add("when-a-tool-fails", `call add {"a": "${pick(["two", "2", "x"])}", "b": 2}`,
 add("a-time-limit", "timeout 0.2", "call sleep", `timeout ${pick(["5", "10", "20"])}`, "call heard", `timeout ${pick(["soon", "0", "-1"])}`);
 add("messages-from-the-server", `call countdown {"from": ${pick([2, 3, 4])}}`, "call launch", "call heard");
 add("read-resources", "resources", "read notes://todo", "read pictures://dot", `read notes://${pick(["done", "old", "x"])}`);
+const code = pick(["x = 1", "print(x)", "let y = 2"]);
+add("get-prompts", "prompts", `prompt review {"code": "${code}", "focus": "${pick(["bugs", "names", "speed"])}"}`, "prompt review");
 // A server with tools alone, that does not stop when its input ends.
 add("read-resources", `connect ${S} --minimal`, "resources", "read notes://todo");
+add("get-prompts", "prompts");
 add("read-commands", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
