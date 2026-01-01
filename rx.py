@@ -15,6 +15,7 @@ HELP = [
     "tree <pattern>           show the tree the pattern is read into",
     "program <pattern>        show the program the machine runs",
     "ways <pattern>           show where the machine's ways wait at the start",
+    "race <pattern> <text>    find with the machine, and count its steps",
     "help                     this list",
     "exit                     stop rx",
 ]
@@ -360,6 +361,25 @@ def add(threads, seen, first, i):
         else:
             threads.append((pc, start))  # a leaf to fit at text[i], or the match
 
+# All threads move one character at a time, together, a thread that started earlier first. An instruction holds
+# one thread at most, so the steps grow with the text times the program, and never faster.
+def machine():
+    global steps
+    steps = 0
+    threads, seen = [], set()
+    for i in range(len(text) + 1):
+        add(threads, seen, (0, i), i)  # a new way, for a match that starts here
+        after, after_seen = [], set()
+        for pc, start in threads:
+            ins = prog[pc]
+            if ins["op"] == "match":
+                return [start, i]  # the first way to reach the match
+            steps += 1  # a leaf tried at text[i]: fit, not m, so the backtracker's limits do not apply
+            if ins["op"] == "leaf" and fit(ins["node"], i, lambda j: True):
+                add(after, after_seen, (pc + 1, start), i + 1)
+        threads, seen = after, after_seen
+    return None
+
 def span(s):
     return "none" if s[0] < 0 else f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
 
@@ -388,6 +408,8 @@ def run(line):
             program(tree)
             add(ways, set(), (0, 0), 0)
             return ", ".join(show_ins(pc, prog[pc]) for pc, _ in ways)
+        if name == "race":
+            return race(tree)
         found = search(tree, name != "match")
         if name == "steps":
             return (f"matched {span(found[0])}" if found else "no match") + f" after {steps} steps"
@@ -402,6 +424,12 @@ def run(line):
         return str(error)
     except RecursionError:  # groups inside groups, hundreds deep, can still use up the stack while the pattern is read
         return "too deep for the call stack"
+
+# The machine finds the pattern in the text, and counts its steps.
+def race(tree):
+    program(tree)
+    found = machine()
+    return "machine " + (f"matched {span(found)}" if found else "no match") + f" after {steps} steps"
 
 print("rx: ready. Type help for the commands.")
 while True:

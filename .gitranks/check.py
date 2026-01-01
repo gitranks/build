@@ -125,6 +125,8 @@ groups.append(("compile-to-a-program", [f"program {w}", "program ^a.$", f"progra
 groups.append(("split-into-two-ways", [f"program {a}|{b}", f"program {p}|{q}|x", f"program ({a}|{b})c"]))
 groups.append(("loop-back", [f"program {a}*", f"program {a}+{b}", f"program {a}?", f"program {a}{{2,3}}", f"program {a}*?", "program (a{100}){100}"]))
 groups.append(("follow-every-way", [f"ways {a}*{b}|c", f"ways ^{a}|{b}", f"ways ({a}|{b})*c", f"ways {a}?{b}?", f"ways ({a}*)*"]))
+race = [f"race {a}+ {a}{a}{a}", f"race {a}.*c|{b} {a}{b}c", "race (a+)+b " + "a" * pick([20, 25, 30]), f"race x+ {w}xx"]
+groups.append(("run-every-thread-at-once", race))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
