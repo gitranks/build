@@ -31,6 +31,7 @@ HELP = "\n".join([
     "chunks           list the chunks of the notes",
     "search <words>   the chunks closest to the words",
     "ask <question>   an answer from your notes",
+    "eval <file>      how often search finds the right note",
     "exit             stop notes",
 ])
 
@@ -224,6 +225,21 @@ def ask(question):
     if not cited:
         print("  the answer cites no note: check it against your notes")
 
+# Run each question of a file through search, and say where the note it names came.
+def evaluate(file):
+    if not ready("eval", file, "eval.txt"):
+        return
+    if not os.path.isfile(file):
+        return print(f"notes: there is no file {file}")
+    tests = [line for line in Path(file).read_text(encoding="utf-8-sig").split("\n") if "|" in line]
+    ranks = []  # for each question with an answer: its note's rank, or 0
+    for question, want, *_ in ([part.strip() for part in test.split("|")] for test in tests):
+        found = closest(question, 5)
+        rank = next((i + 1 for i, f in enumerate(found) if source(f["c"]).startswith(want)), 0)
+        ranks.append(rank)
+        first = "" if rank == 1 else f"  (first: {source(found[0]['c'])})"
+        print(f"{f'rank {rank}' if rank else 'missed'}  {question}{first}")
+
 # Do one command you typed.
 def run(command, arg):
     if command == "help":
@@ -236,6 +252,8 @@ def run(command, arg):
         search(arg)
     elif command == "ask":
         ask(arg)
+    elif command == "eval":
+        evaluate(arg)
     else:
         print(f"notes: unknown command {command}. Type help for the commands.")
 

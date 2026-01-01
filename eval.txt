@@ -1,0 +1,8 @@
+when do I sow tomato seeds? | notes/garden.md > Sowing
+how warm should the room be? | notes/garden.md > Sowing
+how often do tomatoes need water? | notes/garden.md > Watering
+what goes on the chain? | notes/bike.md > Chain
+how hot is the oven for bread? | notes/kitchen.md > Bread
+when is Sam's birthday? | notes/friends.md > Sam
+will it rain tomorrow? | -
+how much does a new bike cost? | -
