@@ -54,6 +54,13 @@ function run(about, box, words, label) {
 }
 let tail = "what-you-will-build";
 
+const deeper = pick(["deeper", "inner", "more"]);
+put("main", "find-the-test-files", "02-find.check.ts", ['test("is found at the top", () => {});']);
+put("main", "find-the-test-files", `02-find/${deeper}.check.ts`, ['test("is found in a folder", () => {});']);
+const decoy = ['throw new Error("tr must not load this file");'];
+for (const path of ["02-notes.ts", ".cache/02-hidden.check.ts", "node_modules/02-dep.check.ts"]) put("main", "find-the-test-files", path, decoy);
+put("main", "find-the-test-files", pick(["02-find.check.txt", "02-find.check.ts.bak", "02-find.test.ts"]), decoy);
+
 run(tail, "main", []);
 fs.rmSync(folder, { recursive: true, force: true });
 
