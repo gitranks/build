@@ -177,6 +177,7 @@ def group(about, lines):
 
 
 group("read-messages", ["/help", "", pick(["hello", "hi there"]), pick(["/weather", "/joke", "/undo"])])
+group("ask-the-model", [pick(["hey", "hi"]), pick(["what is 6 times 7?", "what is the capital of France?", "is water wet?"])])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 done.set()
