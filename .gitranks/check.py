@@ -77,6 +77,8 @@ groups.append(("set-and-get", ["set a1 hello", f"set {pick(['B2', 'C7', 'D4'])} 
 groups.append(("cell-addresses", [f"get {pick(['AA10', 'AB3', 'ZZ1'])}", f"set {pick(['A0', '1A', 'ABCD1'])} x", f"get {pick(['A01', 'b'])}", "get"]))
 groups.append(("numbers-and-text", [f"set C1 {pick(['007', '2.50', '-0'])}", f"set C2 {pick(['0.123456', '1.99996', '-3.14159'])}", f"set C3 {pick(['12abc', '1,000', '1e5'])}", f"set C4 {pick(['0001234567890123456', '9007199254740993'])}"]))
 groups.append(("show-the-grid", [f"set AA{pick([1, 2])} {pick(['far', 'right'])}", "show"]))
+tokens = [f"tokens ={pick(['a1*(2+$B$3)', 'SUM(A1:B2)/-4.5', 'IF(A1>=2,1,0)'])}", f"tokens {pick(['1 + 2 # 3', '=A1 & B1', '=5%'])}"]
+groups.append(("cut-into-tokens", [*tokens, "tokens", f"set D1 ={pick(['1 + 2*3', '7 - 2 / 4'])}"]))
 groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
 run("main", groups)
 shutil.rmtree(root, ignore_errors=True)

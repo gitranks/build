@@ -13,6 +13,7 @@ HELP = [
     "set <cell> <input>  a number, a text or a =formula",
     "get <cell>          what the cell holds",
     "show                the grid",
+    "tokens <formula>    the tokens of a formula",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -55,6 +56,18 @@ def show(value):
     sign = "-" if value < 0 and whole + part > 0 else ""
     return sign + str(whole) + ("." + str(part).rjust(4, "0").rstrip("0") if part else "")
 
+# The tokenizer: numbers, cells such as $B$2, names such as SUM, and symbols.
+def tokenize(formula):
+    tokens = []
+    pieces = r"([0-9]{1,15}(?:\.[0-9]+)?|\$?[A-Z]+\$?[0-9]+|[A-Z]+|#REF|<=|>=|<>|[-+*/(),:=<>])|(\S)"
+    for m in re.finditer(pieces, formula.upper()):
+        if m[2]:
+            raise Refused(f"a formula can not hold {m[2]}")
+        tokens.append(m[1])
+    if len(tokens) > 200:
+        raise Refused("a formula holds 200 tokens at most")
+    return tokens
+
 # A cell's value, or None when it is empty.
 def value(key):
     cell = cells.get(key)
@@ -70,6 +83,9 @@ def line(key):
 
 # Put an input in a cell, and say what it holds now. A bad formula is refused first.
 def put(key, text):
+    tokens = tokenize(text[1:]) if text.startswith("=") else None
+    if tokens is not None:
+        text = "=" + "".join(tokens)  # written the one way sheet keeps it: =A1*2
     cells[key] = {"input": text, "value": value_of(text)}
     return line(key)
 
@@ -110,6 +126,11 @@ def run(words):
         return line(cell_of(first))
     if name == "show":
         return grid()
+    formula = re.sub(r"^=", "", " ".join(words[1:]))  # the formula after the command, with no =
+    if name == "tokens" and not first:
+        return "usage: tokens <formula>, such as tokens =1+2*3"
+    if name == "tokens":
+        return " ".join(f"[{token}]" for token in tokenize(formula))
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
