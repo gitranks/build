@@ -185,10 +185,13 @@ function scopes(list: Value, name: string, data: Data, where: string): Data[] {
   return list.map((item, k) => ({ ...data, [name]: item, loop: { index: k + 1, first: k === 0, last: k === list.length - 1 } }));
 }
 
+let visits = 0; // the nodes the renderer looked at, to decide what to do with each
+
 // The tree walker: do what each node says.
 function render(nodes: Node[], data: Data, depth = 0): string {
   let out = "";
   for (const n of nodes) {
+    visits++;
     if (n.kind === "text") out += n.text;
     else if (n.kind === "var") out += print(need(evaluate(n.e, data), n.e.path.join("."), n.e.where), isSafe(n.e));
     else if (n.kind === "if") out += render(truthy(evaluate(n.e, data)) ? n.yes : n.no, data, depth);
@@ -209,6 +212,7 @@ const genNeed = (e: Expr, d: number) => `h.need(${genExpr(e, d)}, ${lit(e.path.j
 function gen(nodes: Node[], d: number, depth = 0): string {
   let code = "";
   for (const n of nodes) {
+    visits++;
     if (n.kind === "text") code += `out += ${lit(n.text)};\n`;
     else if (n.kind === "var") code += `out += h.print(${genNeed(n.e, d)}, ${isSafe(n.e)});\n`;
     else if (n.kind === "if") code += `if (h.truthy(${genExpr(n.e, d)})) {\n${gen(n.yes, d, depth)}} else {\n${gen(n.no, d, depth)}}\n`;
@@ -239,6 +243,7 @@ const HELP = [
   "code <page>            the code of the page",
   "mode walk|compile      how render works",
   "compare <page> [data]  do both ways render the same?",
+  "count <page> [data]    the nodes looked at in 100 renders",
   "help                   this list",
   "exit                   stop tpl",
 ];
@@ -280,6 +285,18 @@ function command(word: string, args: string[]): void {
     const data = readData(args[1]);
     const nodes = load(args[0]);
     console.log(render(nodes, data) === compile(nodes)(data, helpers) ? "they agree" : "they differ");
+  }
+  else if (word === "count" && args.length > 0) {
+    const data = readData(args[1]);
+    const nodes = load(args[0]);
+    if (!nodes.length) return console.log("an empty page");
+    visits = 0;
+    for (let k = 0; k < 100; k++) render(nodes, data);
+    const walked = visits;
+    visits = 0;
+    const run = compile(nodes);
+    for (let k = 0; k < 100; k++) run(data, helpers);
+    console.log(`walker: ${walked} node visits; compiled: ${visits}, all while compiling`);
   }
   else {
     const usage = HELP.find((line) => line.startsWith(`${word} `));
