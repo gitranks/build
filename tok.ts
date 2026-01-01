@@ -15,6 +15,7 @@ const HELP = [
   "load <file>            read the merges from a file",
   "count <text>           characters, bytes and tokens",
   "compare <text>         the tokens with fewer merges",
+  "race <file> <merges>   train and encode both ways, and count the work",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -176,6 +177,20 @@ function encode(text: string, upTo = merges.length): number[] {
 // Token ids to text: the bytes of each token joined, then read as text.
 const decode = (ids: number[]) => toText(ids.flatMap(piece));
 
+// Train both ways, then encode each different word, and count the work of each.
+function race(text: string, count: number): string {
+  train(text, count, false);
+  if (!merges.length) return "nothing learned: no pair comes twice";
+  const [learned, plain] = [merges.join(" "), `Train plain: counted ${counted} pairs, looked at ${looked}`];
+  train(text, count);
+  const same = learned === merges.join(" ") ? "the same merges" : "NOT the same merges";
+  const fast = `fast: counted ${counted}, looked at ${looked}`;
+  looked = 0;
+  const ids = wordsOf(text).flatMap(([word]) => encodeWord(word));
+  const encoded = `Encode each different word: looked at ${looked} pairs`;
+  return `${many(merges.length, "merge")}, ${same}. ${plain}, ${fast}. ${encoded}, ${ids.length} tokens`;
+}
+
 // Answer one command with one line. The first word is the command, the rest its text.
 function run(line: string): string {
   const name = line.split(" ")[0];
@@ -204,7 +219,7 @@ function run(line: string): string {
   }
   const words = rest.split(" ").filter((word) => word);
   const count = readIds(words[1] ?? "")?.[0] ?? 0;
-  if (name === "train") {
+  if (name === "train" || name === "race") {
     if (words.length !== 2 || count < 1 || count > 1000) return `usage: ${name} <file> <merges>, merges from 1 to 1000`;
     let text = "";
     try {
@@ -212,7 +227,7 @@ function run(line: string): string {
     } catch {
       return `can not read the file ${words[0]}`;
     }
-    return train(text, count);
+    return name === "race" ? race(text, count) : train(text, count);
   }
   if (name === "vocab") {
     const first = merges.slice(0, 10).map((_, m) => `${256 + m} ${show(vocab[256 + m])}`).join(", ");
