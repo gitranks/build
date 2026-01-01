@@ -278,6 +278,8 @@ def parse_with_stack(parser, event=lambda text: None):
         parser.space()
         ch = parser.at()
         if ch in ("[", "{"):
+            if len(stack) == MAX_STACK:
+                raise JsonError(f"too deep: more than {MAX_STACK} arrays and objects inside each other", parser.pos)
             top = Open(value=[], close="]") if ch == "[" else Open(value={}, close="}", key="")
             event(ch)
             parser.pos += 1
@@ -321,6 +323,9 @@ def parse_with_stack(parser, event=lambda text: None):
             parser.depth = len(stack)
             value = top.value
             event(top.close)
+
+
+MAX_STACK = 100000  # arrays and objects inside each other, for the stack parser: a limit we choose
 
 
 # write and pretty with no recursion: a list of work to do, where a string is text to add and a pair is a value
