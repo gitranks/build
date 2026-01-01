@@ -6,6 +6,7 @@ const HELP = [
   "encode <text>          text to token ids, and each token's bytes",
   "decode <ids>           token ids back to text",
   "pairs <text>           the most frequent pairs side by side",
+  "merge <text>           merge the top pair into a new token",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -56,6 +57,18 @@ function ranked(counts: Map<string, number>): number[][] {
   return [...counts].map(([key, n]) => [...key.split(" ").map(Number), n]).sort((x, y) => y[2] - x[2] || x[0] - y[0] || x[1] - y[1]);
 }
 
+// The ids with each pair a, b side by side, from the left, made into the one id new.
+function merge(ids: number[], [a, b]: number[], id: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < ids.length; i++) {
+    if (ids[i] === a && ids[i + 1] === b) {
+      out.push(id);
+      i++;
+    } else out.push(ids[i]);
+  }
+  return out;
+}
+
 // Text to token ids.
 const encode = (text: string) => toBytes(text);
 // Token ids to text: the bytes of each token joined, then read as text.
@@ -80,6 +93,12 @@ function run(line: string): string {
     const top = ranked(countPairs(wordsOf(rest)));
     if (!top.length) return "usage: pairs <text>, a text of 2 bytes at least";
     return top.slice(0, 5).map(([a, b, n]) => `${show([a])}${show([b])} ${n}`).join(", ");
+  }
+  if (name === "merge") {
+    const [a, b, n] = ranked(countPairs(wordsOf(rest)))[0] ?? [0, 0, 0];
+    if (n < 2) return "usage: merge <text>, a text where a pair comes twice";
+    const ids = merge(toBytes(rest), [a, b], 256);
+    return `${show([a])} + ${show([b])} = 256, seen ${n} times: ${ids.join(" ")} | ${ids.map((id) => show(id === 256 ? [a, b] : [id])).join("")}`;
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
