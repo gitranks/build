@@ -105,6 +105,24 @@ def request(method, params=None):
             if "error" in msg:
                 raise RuntimeError(f"error {msg['error'].get('code')}: {msg['error'].get('message')}")
             return msg.get("result") or {}
+        if isinstance(msg, dict) and "method" in msg:
+            heard(msg)
+
+
+# A message the server sent on its own while we waited: a notification, or a request to answer.
+def heard(msg):
+    if "id" in msg:
+        error = {"code": -32601, "message": f"Method not found: {msg['method']}"}
+        return send({"id": msg["id"], **({"result": {}} if msg["method"] == "ping" else {"error": error})})
+    params = msg.get("params") or {}
+    if msg["method"] == "notifications/message":
+        data = params.get("data")
+        data = data if isinstance(data, str) else json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        say(f"log {params.get('level')}{' from ' + params['logger'] if params.get('logger') else ''}: {data}")
+    elif str(msg["method"]).endswith("/list_changed"):
+        say(f"the server's {str(msg['method']).split('/')[1]} changed: list them again to see")
+    else:
+        say(f"the server sent {msg['method']}")
 
 
 def connect(command):
