@@ -84,6 +84,8 @@ def write(name, lines):
 
 part.append(("move-the-cells", [f"set A1 {pick([2, 3])}", f"set A2 {pick([10, 20])}", "set A3 =A1+A2", "insert row 2", "get A4", "show", f"insert row {pick(['0', 'two'])}"]))
 part.append(("move-the-references", ["set B1 =SUM(A1:A4)", "set C1 =$A$1*2", f"insert row {pick([1, 3])}"]))
+write("rows.sheet", [f"A1 {pick([1, 2])}", f"A2 {pick([10, 20])}", "A3 100", "B1 =A2*2", "B4 =A1+A3"])
+part.append(("delete-a-row", ["load rows.sheet", "delete row 2", "get B1", "get B3"]))
 copies = [f"set K1 {pick([2, 3])}", f"set K2 {pick([5, 7])}", "set L1 =K1*$K$1", "copy L1 L2", "set L3 =SUM(K1:K2)", "copy L3 M3", "copy L1 A9"]
 part.append(("copy-a-formula", [*copies, f"copy {pick(['Q9', 'X1'])} P5"]))  # last: its cells are its own
 run("part", part, "setup")

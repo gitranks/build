@@ -21,6 +21,7 @@ HELP = [
     "save <file>         write the cells to a file",
     "load <file>         read them back",
     "insert row <n>      a new row n: the rows below move",
+    "delete row <n>      the rows below move up",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -407,18 +408,22 @@ def fill(inputs):
 def move(axis, n, by):
     def end(a):
         p = place(a)
-        if p[axis] >= n:
+        if by < 0 and p[axis] == n:
+            return "#REF"  # the cell it read is deleted
+        if p[axis] > n or (by > 0 and p[axis] == n):
             p[axis] += by
         return moved(a, p[0], p[1])
 
     def change(a, b):
         return both(end(a), end(b))
 
-    lines = [f"inserted row {n}"]
+    lines = [f"{'inserted' if by > 0 else 'deleted'} row {n}"]
     inputs = {}
     for key in in_order(cells):
         p = place(key)
-        if p[axis] >= n:
+        if by < 0 and p[axis] == n:
+            continue  # a cell of the deleted row goes
+        if p[axis] > n or (by > 0 and p[axis] == n):
             p[axis] += by
         to = cell_of(letters(p[0]) + str(p[1]))  # refused when it would go past the sheet's last row
         text = rewrite(cells[key]["input"], change)
@@ -459,7 +464,7 @@ def run(words):
         return "usage: load <file>, such as load book.sheet"
     if name == "load":
         return load(first)
-    if name == "insert" and first == "row":
+    if name in ("insert", "delete") and first == "row":
         at = place("A" + rest[0]) if len(rest) == 1 and re.fullmatch(r"[0-9]+", rest[0]) else None
         if not at:
             return f"usage: {name} row <n>, such as {name} row 2"
