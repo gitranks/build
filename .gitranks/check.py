@@ -105,6 +105,7 @@ for group in groups:
     said.append((group["about"], "sent: " + " | ".join(group["commands"])))
     said.extend((group["about"], line) for line in group["printed"][:12])
 # What the client wrote to its standard error: the servers' logs, and the line of a crash, with its paths cut.
+said.append(("show-the-server-log", "sent: no new command; here is the client's standard error, where the servers' logs go:"))
 crash = [line for line in err.split("\n") if line[:1].isalpha() and "Error" in line.split(":")[0]]
 for line in err.split("\n"):
     if "example: " in line:
