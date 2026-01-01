@@ -51,6 +51,7 @@ session("read-lines", ["help", "", pick(["[1, 2]", "true", "hello"]), "exit", "h
 session("true-false-and-null", [pick(["true", "false", "null"]), pick(["True", "NULL", "yes"]), pick(["truex", "nulll", "falsey"])]);
 session("read-from-a-place", [pick(["truex", "nulll", "falsey"]), `${pick(["true", "null"])} false`, pick(["null", "false"])]);
 session("say-where-it-is-wrong", [pick(["truex", "nulll"]), pick(["True", "[1]", "hello"]), "true false"]);
+session("skip-whitespace", [`  ${pick(["true", "null"])}   `, `\t${pick(["false", "null"])}`, pick(["\u00a0true", "true\u00a0"]), `null ${pick(["x", "true"])}`]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;

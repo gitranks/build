@@ -39,11 +39,18 @@ class Parser {
   // The whole text is one value, with nothing after it.
   parse(): Json {
     const value = this.value();
+    this.space();
     if (this.pos < this.text.length) this.fail("the end");
     return value;
   }
 
+  // JSON's whitespace is these four characters and no other.
+  space(): void {
+    while (this.pos < this.text.length && " \t\n\r".includes(this.text[this.pos])) this.pos++;
+  }
+
   value(): Json {
+    this.space();
     for (const [word, value] of LITERALS) {
       if (this.text.startsWith(word, this.pos)) {
         this.pos += word.length;
