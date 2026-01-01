@@ -30,7 +30,7 @@ group_count = 0
 def parse(pattern):
     global pat, at, group_count
     pat, at, group_count = pattern, 0, 0
-    node = parse_seq()
+    node = parse_alt()
     if at < len(pat):
         raise PatternError(f"unmatched ) at {at}")
     return node
@@ -38,9 +38,18 @@ def parse(pattern):
 def peek(ahead=0):
     return pat[at + ahead] if at + ahead < len(pat) else ""
 
+# Lowest first: a|b, then ab, then a*, then one piece. So ab|cd is (ab)|(cd), and ab* is a(b*).
+def parse_alt():
+    global at
+    options = [parse_seq()]
+    while peek() == "|":
+        at += 1
+        options.append(parse_seq())
+    return options[0] if len(options) == 1 else {"t": "alt", "options": options}
+
 def parse_seq():
     items = []
-    while at < len(pat) and peek() != ")":
+    while at < len(pat) and peek() not in ("|", ")"):
         items.append(parse_rep())
     return items[0] if len(items) == 1 else {"t": "seq", "items": items}
 
@@ -70,7 +79,7 @@ def parse_atom():
     if c == "(":
         group_count += 1
         n = group_count
-        x = parse_seq()
+        x = parse_alt()
         if peek() != ")":
             raise PatternError(f"missing ) at {at}")
         at += 1
@@ -87,6 +96,8 @@ def show(node):
         return f"rep({node['min']}, {high}, {show(node['x'])})"
     if t == "group":
         return f"group({node['n']}, {show(node['x'])})"
+    if t == "alt":
+        return "alt(" + ", ".join(map(show, node["options"])) + ")"
     if t == "char":
         return f"'{node['c']}'"
     return t
@@ -111,6 +122,8 @@ def m(node, i, k):
         return rep(node, 0, i, k)
     if t == "group":
         return m(node["x"], i, k)
+    if t == "alt":
+        return any(m(x, i, k) for x in node["options"])
     return seq(node["items"], 0, i, k)
 
 # A sequence: the first item, then the rest of the sequence, then k.
