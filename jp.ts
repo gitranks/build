@@ -253,13 +253,25 @@ function pretty(value: Json, indent = ""): string {
 // The stack parser: the same grammar with no recursion. Each array or object being read waits on a stack of our
 // own, so how deep a text may go is not set by the size of the language's call stack.
 let mode = "recursive"; // which parser reads the text: recursive or stack
+type Open = { value: Json[]; close: string }; // an array being read
 
 function parseWithStack(parser: Parser): Json {
-  const stack: Json[] = []; // the arrays and objects open, the innermost last
+  const stack: Open[] = []; // the arrays and objects open, the innermost last
   for (;;) {
     parser.space();
-    if (parser.text[parser.pos] === "[" || parser.text[parser.pos] === "{") throw new JsonError("the stack parser reads no arrays or objects yet", parser.pos);
-    let value = parser.scalar();
+    let value: Json;
+    if (parser.text[parser.pos] === "{") throw new JsonError("the stack parser reads no objects yet", parser.pos);
+    if (parser.text[parser.pos] === "[") {
+      const open: Open = { value: [], close: "]" };
+      parser.pos++;
+      parser.space();
+      if (parser.text[parser.pos] !== open.close) {
+        parser.depth = stack.push(open); // push gives the stack's new length
+        continue;
+      }
+      parser.pos++;
+      value = open.value;
+    } else value = parser.scalar();
     // A value is read: it goes into the array or object on top of the stack, and each one that ends there is closed.
     for (;;) {
       const top = stack.at(-1);
@@ -268,6 +280,17 @@ function parseWithStack(parser: Parser): Json {
         if (parser.pos < parser.text.length) parser.fail("the end");
         return value;
       }
+      top.value.push(value);
+      parser.space();
+      if (parser.text[parser.pos] === ",") {
+        parser.pos++;
+        break;
+      }
+      if (parser.text[parser.pos] !== top.close) parser.fail(`, or ${top.close}`);
+      parser.pos++;
+      stack.pop();
+      parser.depth = stack.length;
+      value = top.value;
     }
   }
 }
