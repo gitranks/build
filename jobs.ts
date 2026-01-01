@@ -15,6 +15,7 @@ const HELP = [
   "urgent <job>          add a job that goes before the others",
   "race                  two workers take a job at the same time",
   "every <seconds> <job> add the job again and again, every so many seconds",
+  "schedules             list the schedules and when each one runs next",
   "help                  this list",
   "exit                  stop jobs",
 ];
@@ -200,10 +201,13 @@ function tick(seconds: number): string {
 function due(): string[] {
   const said: string[] = [];
   for (const each of schedules.values()) {
-    while (each.next <= now) {
-      said.push(`${each.id}: ${add(`${each.name} at ${each.next}s`, 0, false)}`);
-      each.next += each.every;
-    }
+    if (each.next > now) continue;
+    // The runs missed while the clock jumped are skipped: only the latest one that was due is added.
+    const missed = Math.floor((now - each.next) / each.every);
+    each.next += missed * each.every;
+    const skipped = missed ? `, and skipped ${missed} older ${missed > 1 ? "runs" : "run"}` : "";
+    said.push(`${each.id}: ${add(`${each.name} at ${each.next}s`, 0, false)}${skipped}`);
+    each.next += each.every;
   }
   return said;
 }
@@ -251,6 +255,10 @@ function run(words: string[]): string {
     const each: Schedule = { id: `s${schedules.size + 1}`, name: rest.slice(1).join(" "), every: seconds, next: now + seconds };
     schedules.set(each.id, each);
     return `${each.id}: ${each.name}, every ${seconds}s, first at ${each.next}s`;
+  }
+  if (name === "schedules") {
+    const said = [...schedules.values()].map((each) => `${each.id} every ${each.every}s, next at ${each.next}s: ${each.name}`);
+    return said.join("\n") || "no schedules";
   }
   if (name === "urgent") return text ? add(text, 0, true) : "usage: urgent <job>";
   if (name === "race") return race();

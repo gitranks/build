@@ -109,6 +109,7 @@ session("take-a-job-atomically", [`add ${first}`, `add ${second}`, "race", `add 
 const period = pick([20, 30, 60]);
 const task = pick(["backup", "report", "cleanup"]);
 session("every-few-seconds", [`every ${period} ${task}`, `tick ${period}`, "work", `tick ${period * 3}`, `every ${pick(["0", "often", "-1"])} ${task}`]);
+session("skip-missed-runs", [`every ${period} ${task}`, `tick ${period * pick([3, 4, 5]) + 5}`, "schedules", `tick ${period}`, "status"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
