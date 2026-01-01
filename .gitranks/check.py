@@ -73,7 +73,8 @@ def run(folder, groups, head="read-commands"):
 
 
 groups = []  # each step's commands, all sent to one sheet, in order
-run("main", groups, "what-you-will-build")
+groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
+run("main", groups)
 shutil.rmtree(root, ignore_errors=True)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
