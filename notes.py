@@ -45,8 +45,8 @@ NONE = "notes: no notes yet. Add a folder first, such as: add notes"
 def source(c):
     return f"{c['file']} > {c['heading']}" if c["heading"] else c["file"]
 
-def input_of(c):  # what is embedded: the chunk's text
-    return c["text"]
+def input_of(c):  # what is embedded: the chunk's text, and where it is
+    return f"{source(c)}: {c['text']}"
 
 STORE = "store.json"
 
