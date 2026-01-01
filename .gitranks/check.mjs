@@ -78,6 +78,8 @@ const k10 = pick(["ned", "nia", "oz"]);
 groups.push(["a-token-bucket", ["reset", "use bucket", `hits ${k10} 5`, `hit ${k10}`, `wait ${pick(["0.5", "1", "1.5"])}`, `hit ${k10}`, "wait 2", `hit ${k10}`, "wait 60", `hit ${k10}`, `hits ${k10} 6`]]);
 const k11 = pick(["pat", "pia", "quin"]);
 groups.push(["a-leaky-bucket", ["reset", "use leaky", `hits ${k11} 3`, `hit ${k11}`, `hit ${k11}`, `hit ${k11}`, `wait ${pick(["1", "2", "3.5"])}`, `hit ${k11}`, "wait 20", `hit ${k11}`]]);
+const [k12, k13] = pick([["ray", "rex"], ["sam", "sky"], ["tom", "tia"]]);
+groups.push(["a-limit-for-each-plan", ["reset", "use fixed", `plan ${k12} pro`, `hits ${k12} 25`, `hits ${k13} 7`, `plan ${k12} ${pick(["gold", "PRO", "free!"])}`, `plan ${k12}`, "use bucket", "wait 10", `hits ${k12} 22`, `plan ${k12} free`, `hit ${k12}`]]);
 
 // One run for every group, then each command beside its answer.
 const sent = groups.flatMap(([, items]) => items.flatMap((item) => (typeof item === "string" ? [item] : Array(item.times).fill(item.loop).flat())));

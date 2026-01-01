@@ -7,6 +7,7 @@ const HELP = [
   "hit <key>             one request from the key: allowed or denied",
   "hits <key> <count>    many requests from the key, all at the same moment",
   "use <algorithm>       count with another algorithm, such as use log",
+  "plan <key> <plan>     put the key on a plan: free or pro",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "reset                 set the clock back to 0s and forget every key",
@@ -28,7 +29,11 @@ function parseSeconds(text: string | undefined): number | null {
 // A rule: at most limit hits in a window of so many milliseconds. An answer: allowed or not, and what to say.
 type Rule = { limit: number; window: number };
 type Answer = [boolean, string];
-const RULE: Rule = { limit: 5, window: 10000 };
+
+// The plans, each with its rule. A key is on free until plan puts it on another.
+const PLANS: Record<string, Rule> = { free: { limit: 5, window: 10000 }, pro: { limit: 20, window: 10000 } };
+const plans = new Map<string, string>();
+const ruleOf = (key: string): Rule => PLANS[plans.get(key) ?? "free"];
 
 // Fixed window: count the hits in windows of the rule's length: 0s to 10s, then 10s to 20s, and on.
 const windows = new Map<string, { start: number; count: number }>();
@@ -116,7 +121,7 @@ const ALGORITHMS: Record<string, [string, (key: string, rule: Rule) => Answer]> 
 let using = "fixed";
 
 // One hit from a key: what the limiter answers.
-const take = (key: string): Answer => ALGORITHMS[using][1](key, RULE);
+const take = (key: string): Answer => ALGORITHMS[using][1](key, ruleOf(key));
 
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
@@ -140,6 +145,7 @@ function run(words: string[]): string {
     pairs.clear();
     buckets.clear();
     queues.clear();
+    plans.clear();
     return "the clock is at 0s, and every key is forgotten";
   }
   if (name === "hit") {
@@ -160,6 +166,11 @@ function run(words: string[]): string {
     if (!word || !Object.hasOwn(ALGORITHMS, word)) return `usage: use <algorithm>, one of ${Object.keys(ALGORITHMS).join(", ")}`;
     using = word;
     return `using ${ALGORITHMS[word][0]}`;
+  }
+  if (name === "plan") {
+    if (!word || !more || !Object.hasOwn(PLANS, more)) return "usage: plan <key> <plan>, a plan being free or pro";
+    plans.set(word, more);
+    return `${word} is on ${more}: ${PLANS[more].limit} hits each ${secs(PLANS[more].window)}`;
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
