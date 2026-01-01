@@ -160,6 +160,7 @@ lines_of("survive-a-crash", WAL, whole)
 sums = [("count-the-rows", ["SELECT COUNT(*) FROM people", f"SELECT COUNT(*) FROM people WHERE age > {age}", "SELECT name, COUNT(*) FROM people"])]
 sums.append(("sum-min-and-max", [f"SELECT SUM(age), MIN(age), MAX(name) FROM people WHERE city != '{place}'", "SELECT COUNT(*), MIN(age) FROM people WHERE age > 1000", f"SELECT SUM({pick(['name', 'city'])}) FROM people"]))
 sums.append(("group-the-rows", [f"SELECT city, COUNT(*), {pick(['MAX(age)', 'MIN(name)', 'SUM(age)'])} FROM people WHERE age < {pick([40, 50, 90])} GROUP BY city", "SELECT name FROM people GROUP BY city"]))
+sums.append(("sort-the-groups", [f"SELECT city, COUNT(*) FROM people GROUP BY city ORDER BY count(*) DESC, city{pick(['', ' DESC'])}", f"SELECT name, age FROM people ORDER BY age, name DESC LIMIT {pick([2, 3])}"]))
 run(sums, setup=[".read people.sql"], files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 

@@ -289,7 +289,7 @@ def query():
         while not items or take(","):
             items.append(item())
     expect("from")
-    q = {"items": items, "from": name(), "where": None, "group": [], "having": None, "order": None, "desc": False, "limit": None}
+    q = {"items": items, "from": name(), "where": None, "group": [], "having": None, "order": [], "limit": None}
     if take("where"):
         q["where"] = or_()
     if take("group"):
@@ -298,8 +298,8 @@ def query():
             q["group"].append(name())
     if take("order"):
         expect("by")
-        q["order"] = name()
-        q["desc"] = take("desc", "asc") == "desc"
+        while not q["order"] or take(","):
+            q["order"].append((item()["label"], take("desc", "asc") == "desc"))
     if take("limit"):
         n = literal()
         q["limit"] = n if isinstance(n, int) and n >= 0 else fail(f"LIMIT needs a whole number, not {show(n)}")
@@ -339,9 +339,15 @@ def select(q):
         rows = [row for row in rows if truth(q["where"], row)]
     if q["group"] or any(i["agg"] for i in q["items"]):
         rows = group(q, rows)
-    key = q["order"]
-    if key:
-        rows.sort(key=cmp_to_key(lambda a, b: order(lookup(a, key), lookup(b, key)) * (-1 if q["desc"] else 1)))
+    for key, desc in q["order"] if rows else []:
+        lookup(rows[0], key)  # a column that is not there is an error
+    # Sort by the first column; where two rows are equal there, by the next, and on.
+    def by(a, b):
+        for key, desc in q["order"]:
+            if order(lookup(a, key), lookup(b, key)):
+                return order(lookup(a, key), lookup(b, key)) * (-1 if desc else 1)
+        return 0
+    rows.sort(key=cmp_to_key(by))
     if q["limit"] is not None:
         rows = rows[: q["limit"]]
     labels = t["columns"]
