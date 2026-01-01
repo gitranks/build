@@ -105,9 +105,17 @@ async function connect(command: string): Promise<void> {
   say(`it offers: ${Object.keys(offers).join(", ") || "nothing"}`);
 }
 
+// Every page of a list: nextCursor says where the next page starts.
 async function list(what: string): Promise<any[]> {
   if (!Object.hasOwn(offers, what)) throw new Error(`this server offers no ${what}`);
-  return (await request(`${what}/list`))[what] ?? [];
+  const items: any[] = [];
+  let cursor: unknown;
+  do {
+    const page = await request(`${what}/list`, typeof cursor === "string" ? { cursor } : {});
+    items.push(...(page[what] ?? []));
+    cursor = page.nextCursor;
+  } while (typeof cursor === "string");
+  return items;
 }
 
 async function run(word: string, rest: string): Promise<void> {

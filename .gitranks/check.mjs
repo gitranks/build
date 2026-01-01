@@ -21,7 +21,7 @@ add("send-a-request", "request ping", "request tools/list", `request ${pick(["to
 const BROKEN = `node -e "console.log('${pick(["hello", "ready", "started"])}'); console.error('example: broken'); process.exit(3)"`;
 add("when-the-server-breaks", `connect ${BROKEN}`, "request ping");
 add("say-hello", `connect ${S} --old`, `connect ${S}`, "request logging/setLevel");
-add("list-the-tools", "tools");
+add("every-page", "tools");
 add("read-commands", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
