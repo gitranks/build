@@ -23,6 +23,8 @@ type Cell = { input: string; value?: Value; tree?: Tree };
 
 // Every cell that holds something, under its address.
 const cells = new Map<string, Cell>();
+let computed = 0; // how many formulas were worked out for one answer
+const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
 // A cell's place, [column, row], from its address. Letters count like digits: Z is 26, AA is 27.
 function place(address: string): number[] | undefined {
@@ -83,6 +85,7 @@ function parse(tokens: string[]): Tree {
     const token = tokens.shift() ?? "the end";
     if (/^[0-9]/.test(token)) return ["num", Number(token)];
     if (token === "-") return ["neg", atom()];
+    if (/[0-9]$/.test(token)) return ["cell", cellOf(token)];
     if (token !== "(") throw new Refused(`expected a value but found ${token}`);
     const tree = level(0);
     expect(")");
@@ -99,6 +102,7 @@ function evaluate(tree: Tree): number {
   const [kind, a, b] = tree;
   if (kind === "num") return a;
   if (kind === "neg") return -evaluate(a);
+  if (kind === "cell") return numberIn(a);
   const [x, y] = [evaluate(a), evaluate(b)];
   if (kind === "/" && y === 0) throw new Err("#DIV/0");
   return kind === "+" ? x + y : kind === "-" ? x - y : kind === "*" ? x * y : x / y;
@@ -113,11 +117,21 @@ function compute(tree: Tree): Value {
     throw error;
   }
 }
+// A cell's number for a formula: empty is 0, a text is #VALUE, an error goes on.
+function numberIn(key: string): number {
+  const v = value(key);
+  if (v instanceof Err) throw v;
+  if (typeof v === "string") throw new Err("#VALUE");
+  return v ?? 0;
+}
 
 // A cell's value, or undefined when it is empty.
 function value(key: string): Value | undefined {
   const cell = cells.get(key);
-  if (cell?.tree) return compute(cell.tree); // worked out each time it is asked for
+  if (cell?.tree) {
+    computed += 1;
+    return compute(cell.tree); // worked out each time it is asked for
+  }
   return cell?.value;
 }
 
@@ -175,7 +189,11 @@ function run(words: string[]): string {
   const [name, first, ...rest] = words;
   if (name === "set" && !rest.length) return "usage: set <cell> <input>, such as set A1 5";
   if (name === "set") return put(cellOf(first), rest.join(" "));
-  if (name === "get") return line(cellOf(first));
+  if (name === "get") {
+    computed = 0;
+    const answer = line(cellOf(first));
+    return computed ? `${answer}\nworked out ${count(computed, "formula")} for this answer` : answer;
+  }
   if (name === "show") return grid();
   const formula = [first, ...rest].join(" ").replace(/^=/, ""); // the formula after the command, with no =
   if (name === "tokens" && !first) return "usage: tokens <formula>, such as tokens =1+2*3";
