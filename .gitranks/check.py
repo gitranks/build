@@ -1,0 +1,108 @@
+# The quiet check of a step: it starts jp a few times, each time with lines made from the seed, and prints what jp
+# answered. It decides nothing: GitRanks compares the print with what it expects.
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+step = sys.argv[1] if len(sys.argv) > 1 else ""
+n = 1
+for ch in sys.argv[2] if len(sys.argv) > 2 else "1":
+    n = (n * 31 + ord(ch)) % 2147483647
+
+
+def pick(options):
+    global n
+    n = (n * 48271) % 2147483647 or 1
+    return options[n % len(options)]
+
+
+said = []  # each line to print, with the step it is about, or "always"
+
+
+# A line as the print shows it: a character that does not show, such as a tab, as its code, and a long line cut.
+def shown(line):
+    text = "".join(f"<U+{ord(ch):04X}>" if ord(ch) < 32 or 0x7F <= ord(ch) <= 0xA0 else ch for ch in line)
+    return f"{text[:60]}... ({len(text)} characters)" if len(text) > 100 else text
+
+
+# What jp printed, 12 lines at most for each case: a jp that prints without end must not flood the check.
+def keep(about, out):
+    printed = [line for line in (line.rstrip(" \r") for line in out.split("\n")) if line]
+    kept = 11 if len(printed) > 12 else 12
+    said.extend((about, shown(line)) for line in printed[:kept])
+    if len(printed) > kept:
+        said.append((about, f"and {len(printed) - kept} more lines"))
+
+
+# Start jp and send it lines. All the runs together get 20 seconds at most. A crash's line is kept, with each path in
+# it cut to its file's name.
+deadline = time.monotonic() + 20
+
+
+def start(lines):
+    sent = "".join(line + "\n" for line in lines).encode()
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    # Files, not pipes: a program jp started and left running can not keep the check waiting.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        try:
+            timeout = max(1, deadline - time.monotonic())
+            code = subprocess.run([sys.executable, "jp.py"], input=sent, stdout=out, stderr=err, timeout=timeout, env=env).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+        out.seek(0)
+        err.seek(0)
+        stdout, stderr = out.read().decode("utf-8", "replace"), err.read().decode("utf-8", "replace")
+    # One line at most on how jp ended, so the print stays within 15 lines.
+    end = []
+    crash = [line for line in stderr.splitlines() if line[:1].isalpha() and "Error" in line.split(":")[0]]
+    if code is None:
+        end.append(("always", "jp did not stop when its input ended, so the check stopped there"))
+    elif crash:
+        line = re.sub(r"""(['"])[^'"]*[\\/]([^\\/'"]*)\1""", r"\1\2\1", crash[-1].strip())
+        end.append(("always", "jp crashed: " + shown(re.sub(r"(?:[A-Za-z]:)?[\\/]\S*[\\/]([^\\/\s]+)", r"\1", line))))
+    elif code != 0:
+        end.append(("always", f"jp stopped with code {code}"))
+    return stdout, end
+
+
+# Every case goes to one run of jp, one after another. After each case come an empty line, which ends a value still
+# open, and help, whose last line marks where the next case's answers start.
+cases = []
+MARK = "exit                  stop jp"
+
+
+def session(about, lines):
+    cases.append((about, lines))
+
+
+session("what-you-will-build", [])
+
+help_lines = []  # the lines help prints, taken off the end of each case's answers
+stop = False
+run_out, run_end = ("", []) if stop else start([line for _, lines in cases for line in lines + ["", "help"]])
+answers = run_out.split("\n")
+for about, lines in cases:
+    said.append((about, "sent: " + (" | ".join(shown(line) for line in lines) or "nothing")))
+    at = answers.index(MARK) + 1 if MARK in answers else len(answers)
+    part, answers = answers[:at], answers[at:]
+    helped = help_lines and part[-len(help_lines) :] == help_lines
+    keep(about, "\n".join(part[: -len(help_lines)] if helped else part))
+said.extend(run_end)
+
+# What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
+# print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
+every = sys.argv[3:4] == ["--all"]
+shown_lines = [text for about, text in said if every or about in ("always", step)]
+other = [text for about, text in said if not (every or about in ("always", step))]
+if every:
+    print("all lines, printed with --all: never send this print, send the one without --all")
+for text in shown_lines:
+    print(text)
+if other:
+    digest = hashlib.sha256("\n".join(other).encode()).hexdigest()[:8]
+    print(f"{len(other)} more lines (earlier steps' answers and the logs), fingerprint {digest}: to see them, add --all at the end of the check command")
