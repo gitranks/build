@@ -1,8 +1,10 @@
 # my-client: an MCP client, written from nothing, with no library. It starts an MCP server as a child program
 # and talks to it in JSON-RPC, one message a line. Start it with python client.py, then type help.
+import queue
 import re
 import subprocess
 import sys
+import threading
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8")
@@ -12,10 +14,13 @@ sys.stderr.reconfigure(encoding="utf-8", newline="\n")
 # The commands the client knows, as help shows them.
 HELP = [
     "connect <command>        start an MCP server: connect python .gitranks/server.py",
+    "send <line>              send the server a line and show the line it writes back",
     "help                     this list",
     "exit                     stop the client",
 ]
 server = None
+lines = queue.Queue()  # the server's lines not read yet, and None once it stopped
+stopped = ""
 
 
 def say(text):
@@ -26,8 +31,20 @@ def first_word(text):
     return re.match(r"(\S*)\s*(.*)", text.strip(), re.S).groups()
 
 
+# A thread reads each line the server writes into a queue, so the client can wait for one with a time limit.
+def read_output(child, inbox):
+    global server, stopped
+    for raw in child.stdout:
+        line = raw.decode("utf-8", "replace").strip()
+        if line:
+            inbox.put(line)
+    if server is child:
+        server, stopped = None, f"the server stopped with code {child.wait()}"
+    inbox.put(None)
+
+
 def connect(command):
-    global server
+    global server, lines, stopped
     words = [quoted or plain for quoted, plain in re.findall(r'"([^"]*)"|(\S+)', command)]
     if not words:
         return say("connect needs a command: connect python .gitranks/server.py")
@@ -41,6 +58,8 @@ def connect(command):
     except OSError as error:
         return say(f"could not start {words[0]}: {'no such program' if isinstance(error, FileNotFoundError) else error}")
     server = child
+    lines, stopped = queue.Queue(), ""
+    threading.Thread(target=read_output, args=(child, lines), daemon=True).start()
     say(f"started: {command}")
 
 
@@ -50,6 +69,13 @@ def run(word, rest):
             say(line)
     elif word == "connect":
         connect(rest)
+    elif word == "send":
+        if not server:
+            return say("connect to a server first")
+        server.stdin.write((rest + "\n").encode())
+        server.stdin.flush()
+        line = lines.get()
+        say(stopped if line is None else f"<- {line}")
     elif word:
         say(f"unknown command: {word}. Type help for the list.")
 

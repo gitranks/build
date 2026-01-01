@@ -34,6 +34,8 @@ S = f"python .gitranks/server.py --seed {seed}"
 
 add("read-commands", "help", "", f"{pick(['fly', 'hello', 'list'])} away")
 add("start-a-server", f"connect {pick(['nothing-here', 'no-such-server'])}", "connect", f"connect {S}")
+add("send-a-line", f"send {pick(['hello', '{}', '[1, 2]'])}", f'send {{"jsonrpc": "2.0", "id": {pick([1, 7, 42])}, "method": "ping"}}')
+add("send-a-line", 'send {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}')
 add("read-commands", "exit", "help")
 
 
