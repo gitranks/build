@@ -88,6 +88,7 @@ groups.push(["count-the-instructions", [`stats ${a} + ${b} * 2`, `stats i = 0; w
 const loop = `i = 0; s = 0; while i < ${top * 2} { if i < ${top} { s = s + i } else { s = s + 2 * ${b} } i = i + 1 } s`;
 const down = `fn down(n) { if n == 0 { return 0 } return down(n - 1) }`;
 groups.push(["count-both-ways", [`compare ${a} + ${b} * 2`, `compare ${loop}`, `compare ${a} / 0`, `compare ${down} down(${pick([5, 8])})`]]);
+groups.push(["fold-constants", [`dis ${a} + ${b} * 2`, `compare ${v} = 60 * 60 * ${pick([24, 12])}; ${v}`, `dis ${a} / 0`, `dis ${v} = 1; ${v} * (2 + ${b})`, `bytes 1 + 2`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);

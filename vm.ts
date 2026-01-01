@@ -185,12 +185,30 @@ function compile(source: string): Program {
   }
   // An operand, then each operator of ops and the operand after it, left to right.
   function binary(ops: string[], operand: () => void): void {
+    const start = p.code.length;
     operand();
     while (ops.includes(peek())) {
       const op = SYMBOLS[take()];
+      const mid = p.code.length;
       operand();
+      if (fold(start, mid, op)) continue;
       emit(p, op);
     }
+  }
+  // Constant folding: two known numbers are worked out once, at compile time.
+  function fold(start: number, mid: number, op: string): boolean {
+    const end = p.code.length;
+    if (!faster || mid - start !== 3 || end - mid !== 3) return false;
+    if (p.code[start] !== CODES.push || p.code[mid] !== CODES.push) return false;
+    let value: number;
+    try {
+      value = operate(op, p.constants[decode(p.code, start)[1]], p.constants[decode(p.code, mid)[1]]);
+    } catch {
+      return false; // such as 1 / 0: left for the machine to say
+    }
+    p.code.length = start;
+    emit(p, "push", constant(p, value));
+    return true;
   }
   const expression = (): void => binary(["<", "<=", ">", ">=", "==", "!="], sum);
   const sum = (): void => binary(["+", "-"], product);
