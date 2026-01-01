@@ -50,7 +50,29 @@ WORD = re.compile(r"[^\W_]+")
 # A text's words in NFC and lower case, each with its place.
 def tokens(text):
     words = [word.lower() for word in WORD.findall(unicodedata.normalize("NFC", text))]
-    return [(word, place) for place, word in enumerate(words) if word not in STOP]
+    return [(stem(word), place) for place, word in enumerate(words) if word not in STOP]
+
+
+# Cut common endings, so cats is cat and running is run.
+def stem(word):
+    if len(word) <= 3:
+        return word
+    if word.endswith("ies"):
+        return word[:-3] + "y"
+    if re.search(r"(ss|x|ch|sh)es$", word):
+        return word[:-2]
+    if word.endswith("s") and not re.search(r"(ss|us|is)$", word):
+        return word[:-1]
+    if word.endswith("ing") and len(word) > 5:
+        return single(word[:-3])
+    if word.endswith("ed") and len(word) > 4:
+        return single(word[:-2])
+    return word
+
+
+# runn becomes run.
+def single(word):
+    return word[:-1] if re.search(r"([^aeiouls])\1$", word) else word
 
 
 # The index: for each word, its postings (each file that holds it, with the places).
