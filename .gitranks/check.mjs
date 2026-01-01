@@ -81,6 +81,7 @@ main.push(["encode-with-the-merges", [`encode ${said3}`, `encode ${pick(["zebra"
 main.push(["the-round-trip", [`roundtrip ${u}`, `roundtrip the ${e}`, "roundtrip"]]);
 const file = ".gitranks/check.merges";
 main.push(["save-and-load", [`save ${file}`, "load text.txt", `load ${pick(["old", "mine", "saved"])}.merges`, "save"]]);
+main.push(["split-into-words", [`train text.txt ${m}`, `encode ${said3}`, `pairs a cat`]]);
 session(main);
 // A new tok reads back the merges the first one saved, and encodes the same text.
 session([["save-and-load", [`load ${file}`, `encode ${said3}`]]]);

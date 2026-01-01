@@ -42,9 +42,33 @@ function readIds(text: string): number[] | null {
   return words.map(Number);
 }
 
+// A byte's kind: 1 a letter (or any byte beyond ASCII), 2 a digit, 3 a space or line end, 4 the rest.
+const kind = (b: number) =>
+  ((b | 32) >= 97 && (b | 32) <= 122) || b >= 128 ? 1 : b >= 48 && b <= 57 ? 2 : [9, 10, 13, 32].includes(b) ? 3 : 4;
+// Split bytes into words: a run of one kind, with the space before it, so no token crosses a word.
+function split(bytes: number[]): number[][] {
+  const words: number[][] = [];
+  for (let i = 0; i < bytes.length; ) {
+    const start = i;
+    const before = (j: number) => bytes[j] === 32 && j + 1 < bytes.length && kind(bytes[j + 1]) !== 3;
+    if (before(i)) i++;
+    const k = kind(bytes[i++]);
+    while (i < bytes.length && kind(bytes[i]) === k && !(k === 3 && before(i))) i++;
+    words.push(bytes.slice(start, i));
+  }
+  return words;
+}
+
 // The words of a text, each with how often it appears.
-// For now the whole text is one word.
-const wordsOf = (text: string): [number[], number][] => [[toBytes(text), 1]];
+function wordsOf(text: string): [number[], number][] {
+  const seen = new Map<string, [number[], number]>();
+  for (const word of split(toBytes(text))) {
+    const entry = seen.get(word.join(" "));
+    if (entry) entry[1]++;
+    else seen.set(word.join(" "), [word, 1]);
+  }
+  return [...seen.values()];
+}
 
 // How often each pair sits side by side, a word counted as often as it appears.
 function countPairs(words: [number[], number][]): Map<string, number> {
@@ -110,7 +134,7 @@ function encodeWord(word: number[], upTo = merges.length): number[] {
 }
 
 // Text to token ids.
-const encode = (text: string, upTo = merges.length) => encodeWord(toBytes(text), upTo);
+const encode = (text: string, upTo = merges.length) => split(toBytes(text)).flatMap((word) => encodeWord(word, upTo));
 // Token ids to text: the bytes of each token joined, then read as text.
 const decode = (ids: number[]) => toText(ids.flatMap(piece));
 
