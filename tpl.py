@@ -48,10 +48,10 @@ def tokenize(src):
 
 # A name, such as user.name or items.0, then filters, such as | upper or | default("you").
 def expr(text):
-    m = re.fullmatch(r"([A-Za-z_]\w*(?:\.\w+)*)((?: *\| *\w+)*)", text, re.A)
+    m = re.fullmatch(r"""([A-Za-z_]\w*(?:\.\w+)*)((?: *\| *\w+(?:\( *(?:"[^"]*"|'[^']*') *\))?)*)""", text, re.A)
     if not m:
         fail(f'expected a name such as user.name, found "{text}"')
-    filters = [(name, "", "") for name in re.findall(r"\| *(\w+)", m[2], re.A)]
+    filters = re.findall(r"""\| *(\w+)(?:\( *(?:"([^"]*)"|'([^']*)') *\))?""", m[2], re.A)
     for name, _, _ in filters:
         if name not in FILTERS:
             fail(f"unknown filter: {name}")
@@ -118,11 +118,14 @@ FILTERS = {
     "upper": lambda v, arg: show(v).upper(),
     "lower": lambda v, arg: show(v).lower(),
     "length": lambda v, arg: len(v) if isinstance(v, list) else len(show(v)),
+    "default": lambda v, arg: arg if v is None or v is MISSING or v == "" else v,
+    "join": lambda v, arg: arg.join(show(x) for x in v) if isinstance(v, list) else show(v),
 }
 
 
+# A missing name skips all filters but default.
 def filter_(name, v, arg):
-    return FILTERS[name](v, arg)
+    return v if v is MISSING and name != "default" else FILTERS[name](v, arg)
 
 
 def evaluate(e, data):
