@@ -18,6 +18,9 @@ HELP = [
 text = ""
 MANY = float("inf")
 
+class PatternError(Exception):
+    pass
+
 # A pattern read into a tree of dicts, such as {"t": "char", "c": "a"}. The parser reads it from pat[at] on.
 pat, at = "", 0
 
@@ -40,7 +43,7 @@ def parse_rep():
     global at
     x = parse_atom()
     c = peek()
-    low, high = (0, MANY) if c == "*" else (-1, -1)
+    low, high = {"*": (0, MANY), "+": (1, MANY), "?": (0, 1)}.get(c, (-1, -1))
     if low < 0:
         return x
     at += 1
@@ -50,6 +53,8 @@ def parse_atom():
     global at
     c = pat[at]
     at += 1
+    if c in "*+?":
+        raise PatternError(f"nothing to repeat at {at - 1}")
     if c == ".":
         return {"t": "any"}
     return {"t": "char", "c": c}
@@ -111,12 +116,15 @@ def run(line):
         return f"unknown command: {name}. Type help for the list."
     if not pattern:
         return "usage: " + helps[0].split("  ")[0]
-    tree = parse(pattern)
-    if name == "tree":
-        return show(tree)
-    text = said
-    found = search(tree)
-    return f"matched {span(found)}" if found else "no match"
+    try:
+        tree = parse(pattern)
+        if name == "tree":
+            return show(tree)
+        text = said
+        found = search(tree)
+        return f"matched {span(found)}" if found else "no match"
+    except PatternError as error:
+        return f"error: {error}"
 
 print("rx: ready. Type help for the commands.")
 while True:
