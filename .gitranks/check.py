@@ -38,6 +38,7 @@ add("send-a-request", "request ping", "request tools/list", f"request {pick(['to
 # A server that writes a line that is not JSON, then a line to its log, and stops.
 BROKEN = f"python -c \"import sys; print('{pick(['hello', 'ready', 'started'])}'); print('example: broken', file=sys.stderr); sys.exit(3)\""
 add("when-the-server-breaks", f"connect {BROKEN}", "request ping")
+add("say-hello", f"connect {S} --old", f"connect {S}", "request logging/setLevel")
 add("read-commands", "exit", "help")
 
 
