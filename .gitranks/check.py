@@ -96,6 +96,10 @@ into = pick([0, 2500, 6000])
 groups.append(("count-in-a-window", [f"wait {secs(10000 - clock % 10000 + into)}", f"hit {k1}", f"hit {k1}", f"hit {k1}", f"hit {k2}", f"hit {k2}", f"hit {k2}", f"wait {secs(10000 - into)}", f"hit {k2}", "hit"]))
 k3, k4 = pick([["carol", "dan"], ["cy", "dee"], ["max", "mia"]])
 groups.append(("a-window-for-each-key", ["reset", f"hit {k3}", f"hit {k3}", f"hit {k3}", f"hit {k4}", f"hit {k3}", f"hit {k3}", f"hit {k3}", "reset", f"hit {k3}"]))
+k5 = pick(["erin", "eli", "zoe"])
+late = pick(["9", "9.5", "9.9"])
+soon = pick(["0.2", "0.5", "1"])
+groups.append(("hit-many-at-once", ["reset", f"wait {late}", f"hits {k5} 5", f"wait {soon}", f"hits {k5} 5", f"hits {k5} 3", f"hits {k5} " + pick(["0", "lots", "1001"]), f"hits {k5}"]))
 
 # One run for every group, then each command beside its answer.
 sent = [line for _, items in groups for item in items for line in ([item] if isinstance(item, str) else item["loop"] * item["times"])]

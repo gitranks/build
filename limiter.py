@@ -10,6 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 # The commands the limiter knows, as help shows them.
 HELP = [
     "hit <key>             one request from the key: allowed or denied",
+    "hits <key> <count>    many requests from the key, all at the same moment",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "reset                 set the clock back to 0s and forget every key",
@@ -56,10 +57,15 @@ def fixed(key, rule):
     return True, f"{w['count']} of {rule['limit']} {where}"
 
 
+# One hit from a key: what the limiter answers.
+def take(key):
+    return fixed(key, RULE)
+
+
 # Run one command, its name and then its words, and give back the answer: always one line.
 def run(words):
     global now
-    name, word = (words + [None])[:2]
+    name, word, more = (words + [None, None])[:3]
     if name == "wait":
         ms = parse_seconds(word)
         if ms is None:
@@ -75,8 +81,14 @@ def run(words):
     if name == "hit":
         if not word:
             return "usage: hit <key>"
-        ok, said = fixed(word, RULE)
+        ok, said = take(word)
         return f"{'allowed' if ok else 'denied'}, {said}"
+    if name == "hits":
+        count = int(more) if re.fullmatch(r"[0-9]{1,4}", more or "") else 0
+        if not word or count < 1 or count > 1000:
+            return "usage: hits <key> <count>, a count from 1 to 1000"
+        allowed = sum(1 for _ in range(count) if take(word)[0])
+        return f"{word}: {allowed or 'none'} allowed, {count - allowed or 'none'} denied"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
