@@ -11,6 +11,7 @@ const HELP = [
   "search <words>        the files with every word",
   "search <a> OR <b>     the files with either",
   'search "<words>"      the words side by side',
+  "search <start>*       any word that starts so",
   "words <text>          the words kept from a text",
   "rank <tf|tfidf|bm25>  how results are ordered",
   "stats                 how big the index is",
@@ -139,6 +140,21 @@ function startingWith(prefix: string): string[] {
   return found;
 }
 
+// The words a query word stands for: ca* for each word that starts with ca.
+function expand(word: string): string[] {
+  const start = word.slice(0, -1);
+  return word.endsWith("*") ? startingWith(start) : [word];
+}
+
+// A query word's postings: for ca*, café's, cat's and catalog's merged.
+function postings(word: string): Map<string, number[]> {
+  const merged = new Map<string, number[]>();
+  for (const each of expand(word)) {
+    for (const [file, places] of index.words.get(each) ?? []) merged.set(file, [...(merged.get(file) ?? []), ...places]);
+  }
+  return merged;
+}
+
 // How well a file matches a query.
 // tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
 // bm25: each repeat adds less, and a long file needs more of a word.
@@ -147,7 +163,7 @@ const [K1, B] = [1.2, 0.75];
 function score(file: string, words: string[]): number {
   let total = 0;
   for (const word of words) {
-    const files = index.words.get(word);
+    const files = postings(word);
     const tf = files?.get(file)?.length ?? 0;
     if (!files || !tf) continue;
     if (rank === "tf") total += tf;
@@ -169,15 +185,16 @@ function bm25(tf: number, df: number, length: number): number {
 // A term: a word, or a "phrase", each word with its place in it.
 function termsOf(group: string): [string, number][][] {
   const terms = group.match(/"[^"]*"|[^\s"]+/g) ?? [];
-  return terms.map(tokens).filter((term) => term.length);
+  const wild = (term: string): [string, number][] => [[term.normalize("NFC").toLowerCase(), 0]];
+  return terms.map((term) => (term.endsWith("*") ? wild(term) : tokens(term))).filter((term) => term.length);
 }
 
 // The files where a term's words stand one after the other. A word is a phrase of one.
 function holders(phrase: [string, number][]): Set<string> {
   const [first, start] = phrase[0];
   const found = new Set<string>();
-  for (const [file, places] of index.words.get(first) ?? []) {
-    const there = (at: number) => phrase.every(([word, place]) => index.words.get(word)?.get(file)?.includes(at + place - start));
+  for (const [file, places] of postings(first)) {
+    const there = (at: number) => phrase.every(([word, place]) => postings(word).get(file)?.includes(at + place - start));
     if (places.some(there)) found.add(file);
   }
   return found;
@@ -226,7 +243,9 @@ function run(name: string, rest: string): string {
     if (!found.size) return `no file holds ${rest}`;
     const ranked = [...found].map((file) => ({ file, score: score(file, words) }));
     ranked.sort((a, b) => b.score - a.score || (a.file < b.file ? -1 : 1));
-    const lines = ranked.slice(0, 5).map(({ file, score }, i) => `${i + 1}. ${file} ${score.toFixed(3)}: ${snippet(file, words)}`);
+    const marked = words.flatMap(expand);
+    const lines = ranked.slice(0, 5).map(({ file, score }, i) => `${i + 1}. ${file} ${score.toFixed(3)}: ${snippet(file, marked)}`);
+    for (const word of words.filter((each) => /[*~]$/.test(each))) lines.unshift(`${word} stands for ${expand(word).join(", ")}`);
     if (ranked.length > 5) lines.push(`and ${count(ranked.length - 5, "more file")}`);
     return [`${count(found.size, "file")}, ranked by ${rank}:`, ...lines].join("\n");
   }
