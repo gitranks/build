@@ -10,6 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "encode <text>          text to token ids, and each token's bytes",
     "decode <ids>           token ids back to text",
+    "pairs <text>           the most frequent pairs side by side",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -49,6 +50,23 @@ def read_ids(text):
         return None
     return [int(word) for word in words]
 
+# The words of a text, each with how often it appears.
+# For now the whole text is one word.
+def words_of(text):
+    return [[to_bytes(text), 1]]
+
+# How often each pair sits side by side, a word counted as often as it appears.
+def count_pairs(words):
+    counts = {}
+    for ids, n in words:
+        for pair in zip(ids, ids[1:]):
+            counts[pair] = counts.get(pair, 0) + n
+    return counts
+
+# The pairs as (first id, second id, count), the most frequent first.
+def ranked(counts):
+    return sorted(((a, b, n) for (a, b), n in counts.items()), key=lambda p: -p[2])
+
 # Text to token ids.
 def encode(text):
     return to_bytes(text)
@@ -72,6 +90,11 @@ def run(line):
         if ids is None or any(token >= len(vocab) for token in ids):
             return f"usage: decode <ids>, each a number from 0 to {len(vocab) - 1}"
         return quote(decode(ids))
+    if name == "pairs":
+        top = ranked(count_pairs(words_of(rest)))
+        if not top:
+            return "usage: pairs <text>, a text of 2 bytes at least"
+        return ", ".join(f"{show([a])}{show([b])} {n}" for a, b, n in top[:5])
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
