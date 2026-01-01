@@ -47,10 +47,19 @@ function say(path: string, line: string) {
   console.log(`  ${line}`);
 }
 
+// Where the error came from: the first line of its stack in the test file, as path:line.
+function where(error: unknown, path: string) {
+  const stack = String((error as Error)?.stack).replaceAll("\\", "/");
+  // A file loaded as a URL shows a space as %20 in its stack.
+  const name = stack.includes(`/${path}:`) ? path : encodeURI(path);
+  const at = stack.indexOf(`/${name}:`);
+  return at < 0 ? "" : ` (${path}:${Number.parseInt(stack.slice(at + name.length + 2))})`;
+}
+
 // Why a test failed, in one line.
-function why(error: unknown) {
-  if (error instanceof Failure) return error.message;
-  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+function why(error: unknown, path: string) {
+  if (error instanceof Failure) return error.message + where(error, path);
+  return (error instanceof Error ? `${error.name}: ${error.message}` : String(error)) + where(error, path);
 }
 
 let passed = 0;
@@ -65,7 +74,7 @@ for (const path of files) {
     try {
       t.fn();
     } catch (error) {
-      failure = why(error);
+      failure = why(error, path);
     }
     if (failure) failed++;
     else passed++;

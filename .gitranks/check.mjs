@@ -77,6 +77,10 @@ put("main", "expect-a-value", "05-expect.check.ts", [
   `test("shouts", () => expect("${word}".toUpperCase()).toBe("${word}"));`,
 ]);
 put("green", "a-summary-and-an-exit-code", "06-green.check.ts", ['test("passes", () => {});', 'test("passes too", () => {});']);
+const above = pick([1, 2, 4]);
+const inner = pick(["deep", "nested", "sub"]);
+put("main", "where-it-failed", "07-where.check.ts", [...Array(above).fill("// a line before the test"), 'test("points at its line", () => expect(1).toBe(2));']);
+put("main", "where-it-failed", `07-where/${inner}.check.ts`, ["", 'test("points into a folder", () => expect("a").toBe("b"));']);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");
