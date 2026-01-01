@@ -206,6 +206,7 @@ async function evaluate(file: string) {
   }
   const of = (n: number, all: number) => `${n || "none"} of ${all}`;
   if (ranks.length) console.log([1, 3, 5].map((k) => `recall@${k} ${of(ranks.filter((r) => r && r <= k).length, ranks.length)}`).join(", "));
+  if (ranks.length) console.log(`mean reciprocal rank ${fmt(ranks.reduce((sum, r) => sum + (r ? 1 / r : 0), 0) / ranks.length)}`);
 }
 
 // Do one command you typed.
