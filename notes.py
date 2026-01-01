@@ -178,9 +178,9 @@ def chat(messages):
     return answer["choices"][0]["message"].get("content") or ""
 
 # What the model reads first: how to answer.
-SYSTEM = "Answer the question from the notes."
+SYSTEM = "Answer the question from the notes. Cite each note you use by its number, like [1]."
 
-# Answer a question from the closest chunks.
+# Answer a question from the closest chunks, and say which notes the answer used.
 def ask(question):
     if not ready("ask", question):
         return
@@ -189,6 +189,12 @@ def ask(question):
     user = "\n".join(blocks) + f"\n\nQuestion: {question}"
     answer = chat([{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}])
     print(answer)
+    cited = list(dict.fromkeys(re.findall(r"\[[0-9]+\]", answer)))
+    for n in cited:
+        f = found[int(n[1:-1]) - 1] if 0 < int(n[1:-1]) <= len(found) else None
+        print(f"  {n} {source(f['c'])}, score {fmt(f['score'])}" if f else f"  {n} is no note that was sent: the model made it up")
+    if not cited:
+        print("  the answer cites no note: check it against your notes")
 
 # Do one command you typed.
 def run(command, arg):
