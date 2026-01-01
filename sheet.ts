@@ -90,6 +90,18 @@ function parse(tokens: string[]): Tree {
     if (/^[0-9]/.test(token)) return ["num", Number(token)];
     if (token === "-") return ["neg", atom()];
     if (/[0-9]$/.test(token)) return ["cell", cellOf(token)];
+    if (/^[A-Z]+$/.test(token) && tokens[0] !== "(") return ["name", token];
+    if (/^[A-Z]+$/.test(token)) {
+      const tree: Tree = ["call", token]; // a function and its arguments: SUM(A1, 7)
+      expect("(");
+      if (tokens[0] !== ")") tree.push(level(0));
+      while (tokens[0] === ",") {
+        tokens.shift();
+        tree.push(level(0));
+      }
+      expect(")");
+      return tree;
+    }
     if (token !== "(") throw new Refused(`expected a value but found ${token}`);
     const tree = level(0);
     expect(")");
@@ -107,6 +119,8 @@ function evaluate(tree: Tree): number {
   if (kind === "num") return a;
   if (kind === "neg") return -evaluate(a);
   if (kind === "cell") return numberIn(a);
+  if (kind === "call") return call(a, tree.slice(2));
+  if (kind === "name") throw new Err("#NAME");
   const [x, y] = [evaluate(a), evaluate(b)];
   if (kind === "/" && y === 0) throw new Err("#DIV/0");
   return kind === "+" ? x + y : kind === "-" ? x - y : kind === "*" ? x * y : x / y;
@@ -127,6 +141,15 @@ function numberIn(key: string): number {
   if (v instanceof Err) throw v;
   if (typeof v === "string") throw new Err("#VALUE");
   return v ?? 0;
+}
+
+// A function's number, from its arguments.
+function call(name: string, args: Tree[]): number {
+  if (name !== "SUM") throw new Err("#NAME");
+  const numbers = args.map(evaluate);
+  let total = 0;
+  for (const n of numbers) total += n; // one at a time, from the first, in both languages
+  return total;
 }
 
 // The cells a tree reads, each once.
