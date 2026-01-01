@@ -75,6 +75,7 @@ async function runAll() {
 }
 
 session("what-you-will-build", []);
+session("read-commands", ["help", "", pick(["fly", "hello", "remember"]) + " away", "exit", "help"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
