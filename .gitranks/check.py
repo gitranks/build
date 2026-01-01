@@ -124,6 +124,7 @@ groups.append(("a-limit-on-steps", [f"steps a+b {'a' * 30}", "find a* " + "a" * 
 groups.append(("compile-to-a-program", [f"program {w}", "program ^a.$", f"program ({a})({b})", f"program [{a}{b}]\\d"]))
 groups.append(("split-into-two-ways", [f"program {a}|{b}", f"program {p}|{q}|x", f"program ({a}|{b})c"]))
 groups.append(("loop-back", [f"program {a}*", f"program {a}+{b}", f"program {a}?", f"program {a}{{2,3}}", f"program {a}*?", "program (a{100}){100}"]))
+groups.append(("follow-every-way", [f"ways {a}*{b}|c", f"ways ^{a}|{b}", f"ways ({a}|{b})*c", f"ways {a}?{b}?", f"ways ({a}*)*"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
