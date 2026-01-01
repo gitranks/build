@@ -17,6 +17,7 @@ const HELP = [
   "help             this list",
   "add <folder>     read the notes of a folder",
   "chunks           list the chunks of the notes",
+  "search <words>   the chunks closest to the words",
   "exit             stop notes",
 ].join("\n");
 const count = (n: number, word: string) => `${n || "no"} ${word}${n === 1 ? "" : "s"}`;
@@ -27,6 +28,8 @@ let chunks: Chunk[] = [];
 const NONE = "notes: no notes yet. Add a folder first, such as: add notes";
 const source = (c: Chunk) => (c.heading ? `${c.file} > ${c.heading}` : c.file);
 const input = (c: Chunk) => c.text; // what is embedded: the chunk's text
+// A score with 3 digits, by one rule that TypeScript and Python share.
+const fmt = (x: number) => (Math.floor(x * 1000 + 0.5) / 1000).toFixed(3);
 
 // A file's text, less the mark some editors put first, with every line end as \n.
 const read = (path: string) => fs.readFileSync(path, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
@@ -91,11 +94,32 @@ async function add(folder: string) {
   console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}: embedded ${count(fresh.length, "chunk")}, one call each`);
 }
 
+// A question and notes to search, or a line that says which is missing.
+function ready(command: string, arg: string, example = "how do I water tomatoes?"): boolean {
+  if (!arg || !chunks.length) console.log(arg ? NONE : `notes: ${command} what? Such as: ${command} ${example}`);
+  return Boolean(arg && chunks.length);
+}
+
+// How close two embeddings are: the cosine of their angle, 1 for the same direction.
+function cosine(a: number[], b: number[]): number {
+  let [dot, aa, bb] = [0, 0, 0];
+  for (let i = 0; i < a.length; i++) [dot, aa, bb] = [dot + a[i] * b[i], aa + a[i] * a[i], bb + b[i] * b[i]];
+  return aa && bb ? dot / Math.sqrt(aa * bb) : 0;
+}
+
+// Print how close each chunk is to the words.
+async function search(question: string) {
+  if (!ready("search", question)) return;
+  const [vector] = await embed([question]);
+  for (const c of chunks) console.log(`${fmt(cosine(vector, c.vector))}  ${source(c)}`);
+}
+
 // Do one command you typed.
 async function run(command: string, arg: string) {
   if (command === "help") console.log(HELP);
   else if (command === "add") await add(arg);
   else if (command === "chunks") console.log(chunks.map((c) => `${source(c)}: ${count(c.text.split(" ").length, "word")}, ${count(c.vector.length, "number")}`).join("\n") || NONE);
+  else if (command === "search") await search(arg);
   else console.log(`notes: unknown command ${command}. Type help for the commands.`);
 }
 

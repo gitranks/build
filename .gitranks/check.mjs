@@ -135,6 +135,7 @@ session("read-commands", ["help", "", pick(["hello", "find", "list"])]);
 session("read-the-notes", ["add", `add ${pick(["nothing", "my-notes", "docs"])}`, "add notes"]);
 session("split-by-heading", ["chunks"]);
 session("embed-the-chunks", ["add notes", "chunks"]);
+session("measure-closeness", ["search", `search ${pick(["how often should I water the tomatoes?", "when do I sow the seeds?", "what does the dough need?"])}`]);
 session("read-commands", ["exit", "help"]);
 
 // No model server: notes says what went wrong, and goes on.
