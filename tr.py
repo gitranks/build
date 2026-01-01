@@ -101,6 +101,12 @@ given = {
     "after_each": after_each,
 }
 
+# The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.
+args = sys.argv[1:]
+
+
+wanted = " ".join(arg for arg in args if not arg.startswith("--"))
+
 # Every file under this folder whose name ends in _check.py, with / between folders, sorted: the same order on every
 # machine. Folders whose names start with a dot or with __, such as __pycache__, are skipped.
 files = []
@@ -150,6 +156,8 @@ for path in files:
         continue
     only = any(t["mode"] == "only" for t in tests)
     for t in tests:
+        if wanted not in t["name"]:
+            continue
         if t["mode"] == "skip" or (only and t["mode"] != "only"):
             skipped += 1
             say(path, f"skip {t['name']}")
