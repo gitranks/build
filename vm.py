@@ -16,12 +16,14 @@ CODES = {
     "sub": 2,
     "mul": 3, "div": 4,
     "load": 101, "store": 102,
+    "lt": 7, "le": 8, "gt": 9, "ge": 10, "eq": 11, "ne": 12,
 }
 WIDE = 100
 NAMES = {code: name for name, code in CODES.items()}  # each opcode back to its name
 SYMBOLS = {  # each operator and its instruction
     "+": "add", "-": "sub",
     "*": "mul", "/": "div",
+    "<": "lt", "<=": "le", ">": "gt", ">=": "ge", "==": "eq", "!=": "ne",
 }
 LIMIT = 2**53 - 1  # the largest whole number a JavaScript number holds exactly
 
@@ -133,6 +135,8 @@ def compile(source):
             operand()
             emit(p, op)
     def expression():
+        binary(["<", "<=", ">", ">=", "==", "!="], sum_)
+    def sum_():
         binary(["+", "-"], product)
     def product():
         binary(["*", "/"], primary)
@@ -161,9 +165,22 @@ def operate(name, a, b):
         return checked(a - b)
     if name == "mul":
         return checked(a * b)
-    if b == 0:
-        raise VmError("division by zero")
-    return a // b  # rounded down: 7 / 2 is 3, and -7 / 2 is -4
+    if name == "div":
+        if b == 0:
+            raise VmError("division by zero")
+        return a // b  # rounded down: 7 / 2 is 3, and -7 / 2 is -4
+    # 1 for true and 0 for false: the machine has whole numbers only.
+    if name == "lt":
+        return int(a < b)
+    if name == "le":
+        return int(a <= b)
+    if name == "gt":
+        return int(a > b)
+    if name == "ge":
+        return int(a >= b)
+    if name == "eq":
+        return int(a == b)
+    return int(a != b)
 
 # The instruction at offset pc: its name, its operand, and the next offset.
 def decode(code, pc):
