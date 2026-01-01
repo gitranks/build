@@ -121,6 +121,8 @@ k12, k13 = pick([["ray", "rex"], ["sam", "sky"], ["tom", "tia"]])
 groups.append(("a-limit-for-each-plan", ["reset", "use fixed", f"plan {k12} pro", f"hits {k12} 25", f"hits {k13} 7", f"plan {k12} " + pick(["gold", "PRO", "free!"]), f"plan {k12}", "use bucket", "wait 10", f"hits {k12} 22", f"plan {k12} free", f"hit {k12}"]))
 k14 = pick(["uma", "val", "wes"])
 groups.append(("forget-idle-keys", ["reset", "use fixed", f"hits {k14} 2", "use log", f"hits {k14}2 2", "use bucket", f"hit {k14}3", "keys", "wait " + pick(["2", "5", "9.999"]), "keys", "wait 10", "keys"]))
+k15 = pick(["xia", "yan", "zed"])
+groups.append(("weigh-each-request", ["reset", "use fixed", f"hit {k15} 3", f"hit {k15} 3", f"hit {k15} 2", f"hit {k15} " + pick(["6", "9", "50"]), f"hit {k15} " + pick(["0", "x", "2.5"]), "use log", f"hit {k15}2 4", f"hit {k15}2 2", "use bucket", f"hit {k15}3 5"]))
 
 # One run for every group, then each command beside its answer.
 sent = [line for _, items in groups for item in items for line in ([item] if isinstance(item, str) else item["loop"] * item["times"])]

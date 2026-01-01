@@ -9,7 +9,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 # The commands the limiter knows, as help shows them.
 HELP = [
-    "hit <key>             one request from the key: allowed or denied",
+    "hit <key> [cost]      one request from the key, worth cost hits: allowed or denied",
     "hits <key> <count>    many requests from the key, all at the same moment",
     "use <algorithm>       count with another algorithm, such as use log",
     "plan <key> <plan>     put the key on a plan: free or pro",
@@ -54,15 +54,15 @@ def rule_of(key):
 windows = {}
 
 
-def fixed(key, rule):
+def fixed(key, rule, cost):
     start = now - now % rule["window"]
     w = windows.get(key)
     if not w or w["start"] != start:
         w = windows[key] = {"start": start, "count": 0}
     where = f"in the window {secs(start)} to {secs(start + rule['window'])}"
-    if w["count"] + 1 > rule["limit"]:
+    if w["count"] + cost > rule["limit"]:
         return False, f"try again in {secs(start + rule['window'] - now)}"
-    w["count"] += 1
+    w["count"] += cost
     return True, f"{w['count']} of {rule['limit']} {where}"
 
 
@@ -70,13 +70,14 @@ def fixed(key, rule):
 logs = {}
 
 
-def log(key, rule):
+def log(key, rule, cost):
     times = logs[key] = [time for time in logs.get(key, []) if time > now - rule["window"]]
     where = f"in the last {secs(rule['window'])}"
-    # The oldest hit leaves the last 10s at its time plus 10s, and that frees one place.
-    if len(times) + 1 > rule["limit"]:
-        return False, f"try again in {secs(times[len(times) - rule['limit']] + rule['window'] - now)}"
-    times.append(now)
+    # A hit worth 3 needs 3 places: it waits for the third of the hits that must leave.
+    leave = len(times) + cost - rule["limit"]
+    if leave > 0:
+        return False, f"try again in {secs(times[leave - 1] + rule['window'] - now)}"
+    times.extend([now] * cost)
     return True, f"{len(times)} of {rule['limit']} {where}"
 
 
@@ -85,8 +86,7 @@ def log(key, rule):
 pairs = {}
 
 
-def sliding(key, rule):
-    cost = 1  # what one hit costs
+def sliding(key, rule, cost):
     size = rule["window"]
     start = now - now % size
     p = pairs.get(key, {"start": start, "before": 0, "count": 0})
@@ -108,8 +108,7 @@ def sliding(key, rule):
 buckets = {}
 
 
-def bucket(key, rule):
-    cost = 1  # what one hit costs
+def bucket(key, rule, cost):
     full = rule["limit"] * rule["window"]
     b = buckets.setdefault(key, {"units": full, "at": now})
     b["units"] = min(full, b["units"] + (now - b["at"]) * rule["limit"])
@@ -127,8 +126,7 @@ def bucket(key, rule):
 queues = {}
 
 
-def leaky(key, rule):
-    cost = 1  # what one hit costs
+def leaky(key, rule, cost):
     gap = rule["window"] // rule["limit"]
     out = max(now, queues.get(key, now))  # when this hit goes out
     over = out - now + cost * gap - rule["limit"] * gap
@@ -150,8 +148,11 @@ using = "fixed"
 
 
 # One hit from a key: what the limiter answers.
-def take(key):
-    return ALGORITHMS[using][1](key, rule_of(key))
+def take(key, cost):
+    rule = rule_of(key)
+    if cost > rule["limit"]:
+        return False, f"it costs {cost}, more than the limit of {rule['limit']}"
+    return ALGORITHMS[using][1](key, rule, cost)
 
 
 # Forget each key that is back to where a new key starts: keeping it would only use memory.
@@ -198,15 +199,16 @@ def run(words):
         plans.clear()
         return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
-        if not word:
-            return "usage: hit <key>"
-        ok, said = take(word)
+        cost = 1 if more is None else int(more) if re.fullmatch(r"[0-9]{1,4}", more) else 0
+        if not word or cost < 1:
+            return "usage: hit <key> [cost], a cost being a whole number from 1"
+        ok, said = take(word, cost)
         return f"{'allowed' if ok else 'denied'}, {said}"
     if name == "hits":
         count = int(more) if re.fullmatch(r"[0-9]{1,4}", more or "") else 0
         if not word or count < 1 or count > 1000:
             return "usage: hits <key> <count>, a count from 1 to 1000"
-        allowed = sum(1 for _ in range(count) if take(word)[0])
+        allowed = sum(1 for _ in range(count) if take(word, 1)[0])
         return f"{word}: {allowed or 'none'} allowed, {count - allowed or 'none'} denied"
     if name == "use":
         if word not in ALGORITHMS:
