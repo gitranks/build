@@ -15,6 +15,7 @@ HELP = [
     "plan <key> <plan>     put the key on a plan: free or pro",
     "keys                  count the keys the limiter keeps",
     "compare [bursts]      the same bursts through every algorithm",
+    "on <server> hit ...   send hit or hits through server a or b",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "reset                 set the clock back to 0s and forget every key",
@@ -153,6 +154,8 @@ def take(key, cost):
     rule = rule_of(key)
     if cost > rule["limit"]:
         return False, f"it costs {cost}, more than the limit of {rule['limit']}"
+    if server:
+        return hit_on(server, key, rule, cost)
     return ALGORITHMS[using][1](key, rule, cost)
 
 
@@ -202,10 +205,27 @@ def compare(bursts):
     return "allowed in each burst: " + "; ".join(said)
 
 
+# Two servers behind a load balancer, counting with a fixed window. One program plays both, so we choose the order.
+SERVERS = {"a": {}, "b": {}}  # each counts in its own memory
+server = ""  # the server a hit goes through, or "" for the limiter's own algorithms
+
+
+# A hit on a server: read the count of the key's window, check it, and write it back.
+def hit_on(on, key, rule, cost):
+    start = now - now % rule["window"]
+    name = f"{key} {start}"  # a space, so no key typed at the prompt can make the same name
+    count = SERVERS[on].get(name, 0) + cost
+    if count > rule["limit"]:
+        return False, f"try again in {secs(start + rule['window'] - now)}"
+    SERVERS[on][name] = count
+    return True, f"{count} of {rule['limit']} in the window {secs(start)} to {secs(start + rule['window'])}"
+
+
 # Run one command, its name and then its words, and give back the answer: always one line.
 def run(words):
     global now
     global using
+    global server
     name, word, more = (words + [None, None])[:3]
     if name == "wait":
         ms = parse_seconds(word)
@@ -224,6 +244,8 @@ def run(words):
         buckets.clear()
         queues.clear()
         plans.clear()
+        for memory in SERVERS.values():
+            memory.clear()
         return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
         cost = 1 if more is None else int(more) if re.fullmatch(r"[0-9]{1,4}", more) else 0
@@ -253,6 +275,13 @@ def run(words):
         return "keys kept: " + ", ".join(held) if held else "no keys kept"
     if name == "compare":
         return compare(words[1:])
+    if name == "on":
+        if word not in SERVERS or more not in ("hit", "hits"):
+            return "usage: on <server> hit <key>, or hits, a server being a or b"
+        server = word
+        answer = run(words[2:])
+        server = ""
+        return f"{word}: {answer}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
