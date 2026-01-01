@@ -12,6 +12,7 @@ const HELP = [
   "search <a> OR <b>     the files with either",
   'search "<words>"      the words side by side',
   "search <start>*       any word that starts so",
+  "search <word>~        the word or one close to it",
   "words <text>          the words kept from a text",
   "rank <tf|tfidf|bm25>  how results are ordered",
   "stats                 how big the index is",
@@ -143,9 +144,15 @@ function startingWith(prefix: string): string[] {
 }
 
 // The words a query word stands for: ca* for each word that starts with ca.
+// Each is found once a search and kept till the next.
+const expanded = new Map<string, string[]>();
 function expand(word: string): string[] {
   const start = word.slice(0, -1);
-  return word.endsWith("*") ? startingWith(start) : [word];
+  if (word.endsWith("*") && !expanded.has(word)) expanded.set(word, startingWith(start));
+  // A short word may be 1 edit off, a longer one 2.
+  const max = [...start].length > 4 ? 2 : 1;
+  if (word.endsWith("~") && !expanded.has(word)) expanded.set(word, near(start, max).map(([each]) => each).sort());
+  return expanded.get(word) ?? [word];
 }
 
 // A query word's postings: for ca*, café's, cat's and catalog's merged.
@@ -225,8 +232,11 @@ function bm25(tf: number, df: number, length: number): number {
 // A term: a word, or a "phrase", each word with its place in it.
 function termsOf(group: string): [string, number][][] {
   const terms = group.match(/"[^"]*"|[^\s"]+/g) ?? [];
+  // ca* is kept as typed, in lower case. foks~ is cut first, to fok~.
   const wild = (term: string): [string, number][] => [[term.normalize("NFC").toLowerCase(), 0]];
-  return terms.map((term) => (term.endsWith("*") ? wild(term) : tokens(term))).filter((term) => term.length);
+  const typo = (term: string): [string, number][] => tokens(term).slice(0, 1).map(([word]) => [`${word}~`, 0]);
+  const termOf = (term: string) => (term.endsWith("*") ? wild(term) : term.endsWith("~") ? typo(term) : tokens(term));
+  return terms.map(termOf).filter((term) => term.length);
 }
 
 // The files where a term's words stand one after the other. A word is a phrase of one.
@@ -274,6 +284,7 @@ function run(name: string, rest: string): string {
     if (!index.files.size) return "the index is empty: index a folder first";
     const groups = rest.split(/\s+OR\s+/).map(termsOf).filter((terms) => terms.length);
     if (!groups.length) return "usage: search <words>. Stop words such as the are left out.";
+    expanded.clear();
     const words = [...new Set(groups.flat(2).map(([word]) => word))];
     const found = new Set<string>();
     for (const terms of groups) {
