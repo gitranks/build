@@ -19,6 +19,8 @@ HELP = [
     "connect <command>        start an MCP server: connect python .gitranks/server.py",
     "tools                    list the server's tools",
     'call <tool> [json]       call a tool: call add {"a": 2, "b": 3}',
+    "resources                list the server's resources",
+    "read <uri>               read a resource: read notes://todo",
     "request <method> [json]  send any request: request ping",
     "timeout <seconds>        how long to wait for an answer: 10 at first",
     "help                     this list",
@@ -27,7 +29,7 @@ HELP = [
 # The versions of MCP this client speaks, newest first.
 VERSIONS = ["2025-11-25", "2025-06-18"]
 # What each list holds, by the command that lists it.
-LISTS = {"tools": "tool"}
+LISTS = {"tools": "tool", "resources": "resource"}
 server = None
 lines = queue.Queue()  # the server's lines not read yet, and None once it stopped
 stopped = ""
@@ -180,9 +182,9 @@ def show(block):
     if isinstance(block.get("text"), str):
         for line in re.split(r"\r?\n", block["text"]):
             say(line)
-    elif block.get("data"):
-        size = len(base64.b64decode(str(block["data"])))
-        say(f"[{block.get('type')} {block.get('mimeType', '?')}, {size} bytes]")
+    elif block.get("data") or block.get("blob"):
+        size = len(base64.b64decode(str(block.get("data") or block.get("blob"))))
+        say(f"[{block.get('type', 'blob')} {block.get('mimeType', '?')}, {size} bytes]")
     else:
         say(f"[{block.get('type')} {block.get('uri', '')}]")
 
@@ -206,7 +208,10 @@ def run(word, rest):
         items = list_all(word)
         for item in items:
             names = list((item.get("inputSchema") or {}).get("properties") or {})
-            say(f"{item['name']}({', '.join(names)}): {item.get('description', '')}")
+            if "uri" in item:
+                say(f"{item['uri']} ({item.get('mimeType', '?')})")
+            else:
+                say(f"{item['name']}({', '.join(names)}): {item.get('description', '')}")
         say(f"1 {LISTS[word]}" if len(items) == 1 else f"{len(items) or 'no'} {LISTS[word]}s")
     elif word == "call":
         if not name:
@@ -215,6 +220,11 @@ def run(word, rest):
         if result.get("isError"):
             say("the tool failed:")
         for block in result.get("content") or []:
+            show(block)
+    elif word == "read":
+        if "resources" not in offers:
+            return say("this server offers no resources")
+        for block in request("resources/read", {"uri": rest}).get("contents") or []:
             show(block)
     elif word:
         say(f"unknown command: {word}. Type help for the list.")
