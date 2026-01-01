@@ -149,6 +149,13 @@ try {
   const [lone = "none"] = await go("commit-tree", root, "-m", message);
   const [next = "none"] = await go("commit-tree", root, "-p", lone.slice(0, 7), "-m", "a second one");
   await go("cat-file", "-p", next);
+
+  about = "commit-and-move-the-branch";
+  await go("commit", "-m", message);
+  tell(`HEAD says: ${read(".mygit/HEAD").toString().trim()}`);
+  tell("refs/heads/main holds:");
+  show(".mygit/refs/heads/main");
+  await go("commit", "-m", message);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

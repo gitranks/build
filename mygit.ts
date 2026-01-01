@@ -36,6 +36,15 @@ function readObject(id: string): { type: string; content: Buffer } {
   return { type: data.toString("utf8", 0, data.indexOf(32)), content: data.subarray(data.indexOf(0) + 1) };
 }
 
+// HEAD names the branch you are on. A branch is a file that holds the id of its newest commit.
+function branch(): string {
+  return fs.readFileSync(`${DIR}/HEAD`, "utf8").trim().slice(16);
+}
+function tip(name: string): string | undefined {
+  const file = `${DIR}/refs/heads/${name}`;
+  return /^\w[\w.-]*$/.test(name) && fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : undefined;
+}
+
 // A name for an object: its id, or the first 4 or more characters of it.
 function resolve(name: string): string {
   const folder = `${DIR}/objects/${name.slice(0, 2)}`;
@@ -88,6 +97,11 @@ function commitTree(tree: string, parents: string[], message: string): string {
   const text = [`tree ${tree}`, ...parents.map((id) => `parent ${id}`), `author ${who}`, `committer ${who}`, "", message, ""];
   return hashObject("commit", Buffer.from(text.join("\n")), true);
 }
+function readCommit(id: string): { tree: string; parents: string[]; message: string } {
+  const text = readObject(id).content.toString("utf8");
+  const parents = [...text.matchAll(/^parent (\w+)$/gm)].map((match) => match[1]);
+  return { tree: text.slice(5, 45), parents, message: text.slice(text.indexOf("\n\n") + 2).trim() };
+}
 
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
@@ -126,5 +140,14 @@ if (command === "init") {
   const parents = args.flatMap((word, i) => (args[i - 1] === "-p" ? [resolve(word)] : []));
   if (!args[0] || at < 0 || !args[at + 1]) die("usage: mygit commit-tree <tree> [-p <parent>] -m <message>");
   console.log(commitTree(resolve(args[0]), parents, args[at + 1]));
+} else if (command === "commit") {
+  if (args[0] !== "-m" || !args[1]) die("usage: mygit commit -m <message>");
+  const index = readIndex();
+  const parent = tip(branch());
+  const tree = writeTree(index);
+  if (parent && readCommit(parent).tree === tree) die("nothing to commit, working tree clean");
+  const id = commitTree(tree, parent ? [parent] : [], args[1]);
+  save(`${DIR}/refs/heads/${branch()}`, `${id}\n`);
+  console.log(`[${branch()} ${id.slice(0, 7)}] ${args[1]}`);
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");
