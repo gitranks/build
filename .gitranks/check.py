@@ -105,6 +105,9 @@ early.append(("insert-rows", [f"INSERT INTO people VALUES {rows}", "INSERT INTO 
 early.append(("select-every-row", ["SELECT * FROM people", "SELECT * FROM peeple"]))
 early.append(("read-commands", commands))  # last: its .exit stops sql
 run(early)
+later = []
+later.append(("pick-the-columns", [".read people.sql", f"SELECT {pick(['name, age', 'city, name', 'age, id, name'])} FROM people", ".read " + pick(["missing.sql", "peeple.sql"]), "SELECT phone FROM people"]))
+run(later, files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 
 # This step's lines, then the others folded into one line with a fingerprint; --all prints every line.

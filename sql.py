@@ -1,5 +1,7 @@
 # sql: a small SQL database, written from nothing, with no library.
 # You type a statement, such as SELECT * FROM people, and it answers. Start it with: python sql.py
+import os
+from pathlib import Path
 import re
 import sys
 
@@ -11,8 +13,9 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "CREATE TABLE t (a INT, b TEXT)",
     "INSERT INTO t VALUES (1, 'x')",
-    "SELECT * FROM t",
+    "SELECT a, b FROM t",
     ".tokens <statement>  .help  .exit",
+    ".read people.sql",
 ]
 
 # The tables, by name. Each one is a dict, made by apply below.
@@ -71,6 +74,11 @@ def done():
         fail(f"unexpected {shown(peek())} after the statement")
 def table(name):
     return tables[name] if name in tables else fail(f"no such table: {name}")
+# A row as a query sees it is a dict: each column's name and its value.
+def lookup(row, name):
+    return row[name] if name in row else fail(f"no such column: {name}")
+def row_of(t, values):
+    return dict(zip(t["columns"], values))
 
 # Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
 def apply(change):
@@ -119,14 +127,20 @@ def insert():
 
 # A SELECT, read into its parts: a dict.
 def query():
-    expect("*")
+    items = []
+    if not take("*"):
+        while not items or take(","):
+            items.append(name())
     expect("from")
-    q = {"items": [], "from": name()}
+    q = {"items": items, "from": name()}
     done()
     return q
 def select(q):
     t = table(q["from"])
-    return grid(t["columns"], list(t["rows"].values()))
+    rows = [row_of(t, values) for values in t["rows"].values()]
+    labels = t["columns"]
+    labels = q["items"] or labels
+    return grid(labels, [[lookup(row, label) for label in labels] for row in rows])
 # A value is a number, a text, or None for NULL: no value at all.
 def show(v):
     return "NULL" if v is None else f"'{v}'" if isinstance(v, str) else str(v)
@@ -159,6 +173,10 @@ def command(line):
         return "\n".join(HELP)
     if line.startswith(".tokens "):
         return " | ".join(f"{kind} {shown((kind, v))}" for kind, v in tokenize(line[8:]))
+    if line.startswith(".read ") and not os.path.exists(line[6:]):
+        fail(f"no such file: {line[6:]}")
+    if line.startswith(".read "):
+        return "\n".join(run(each) for each in Path(line[6:]).read_text(encoding="utf-8").split("\n") if each.strip())
     fail(f"unknown command {line.split(' ')[0]}")
 
 print("sql: ready. Type .help for the commands.")
