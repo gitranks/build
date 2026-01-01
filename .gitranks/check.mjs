@@ -41,7 +41,8 @@ function run(folder, groups, head = "read-commands") {
 }
 const groups = []; // each step's commands, all sent to one sheet, in order
 const add = (about, ...lines) => groups.push([about, lines]);
-run("main", groups, "what-you-will-build");
+add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
+run("main", groups);
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
