@@ -127,6 +127,7 @@ add("save-the-index", ["index " + pick(["docs", "./docs"])])
 run()
 said.append(("save-the-index", "index.json is there: " + ("yes" if os.path.exists(os.path.join(folder, "index.json")) else "no")))
 add("save-the-index", [f"search {animal}"])
+add("measure-the-index", ["stats"])
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
 run()
