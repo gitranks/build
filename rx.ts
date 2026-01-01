@@ -21,12 +21,14 @@ type Node =
   | { t: "rep"; x: Node; min: number; max: number }
   | { t: "group"; x: Node; n: number }
   | { t: "alt"; options: Node[] }
+  | { t: "class"; ranges: string[][]; not: boolean }
   | { t: "start" }
   | { t: "end" }
   | { t: "any" }
   | { t: "char"; c: string };
 const MANY = Infinity;
 class PatternError extends Error {}
+const cp = (c: string) => c.codePointAt(0) ?? -1; // a character's number, its code point
 
 // The parser reads the pattern one character at a time, from pat[at].
 let pat: string[] = [];
@@ -73,7 +75,25 @@ function parseAtom(): Node {
     if (pat[at++] !== ")") throw new PatternError(`missing ) at ${at - 1}`);
     return { t: "group", x, n };
   }
+  if (c === "[") return parseClass();
   return { t: "char", c };
+}
+
+// [abc] and [^abc]: one character that is, or with ^ is not, in the class.
+type Piece = Extract<Node, { t: "char" }>;
+const item = (): Piece => ({ t: "char", c: pat[at++] });
+function parseClass(): Node {
+  const from = at - 1;
+  const not = pat[at] === "^";
+  if (not) at++;
+  const ranges: string[][] = [];
+  while (pat[at] !== "]") {
+    if (at >= pat.length) throw new PatternError(`missing ] at ${from}`);
+    const lo = item();
+    ranges.push([lo.c, lo.c]);
+  }
+  at++;
+  return { t: "class", ranges, not };
 }
 
 // The tree as one line, such as seq('a', rep(0, many, 'b')).
@@ -85,6 +105,10 @@ function show(node: Node): string {
   }
   if (node.t === "group") return `group(${node.n}, ${show(node.x)})`;
   if (node.t === "alt") return `alt(${node.options.map(show).join(", ")})`;
+  if (node.t === "class") {
+    const ranges = node.ranges.map(([lo, hi]) => (lo === hi ? lo : `${lo}-${hi}`));
+    return `[${node.not ? "^" : ""}${ranges.join("")}]`;
+  }
   if (node.t === "char") return `'${node.c}'`;
   return node.t;
 }
@@ -101,6 +125,11 @@ function m(node: Node, i: number, k: (j: number) => boolean): boolean {
   if (node.t === "rep") return rep(node, 0, i, k);
   if (node.t === "group") return m(node.x, i, k);
   if (node.t === "alt") return node.options.some((x) => m(x, i, k));
+  if (node.t === "class") {
+    const c = cp(text[i] ?? "");
+    const inside = node.ranges.some(([lo, hi]) => c >= cp(lo) && c <= cp(hi));
+    return i < text.length && inside !== node.not && k(i + 1);
+  }
   return seq(node.items, 0, i, k);
 }
 // A sequence: the first item, then the rest of the sequence, then k.
