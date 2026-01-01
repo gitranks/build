@@ -131,6 +131,14 @@ function compile(source: string): Program {
       block();
       return patch(p, end);
     }
+    if (accept("while")) {
+      const top = p.code.length;
+      expression();
+      const done = jumpAhead("jump_if_false");
+      block();
+      emit(p, "jump", top);
+      return patch(p, done);
+    }
     if (isName(peek()) && tokens[i + 1] === "=") {
       const name = take();
       take();
