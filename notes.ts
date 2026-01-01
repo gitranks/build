@@ -11,6 +11,7 @@ function option(name: string, fallback: string): string {
 }
 const SERVER = option("--url", "http://127.0.0.1:11434/v1");
 const EMBED = option("--embed-model", "nomic-embed-text");
+const MODEL = option("--model", "qwen2.5:3b");
 const KEY = process.env.NOTES_API_KEY ?? ""; // a paid server's key: sent, never printed
 
 // The commands you can type, as help shows them.
@@ -19,6 +20,7 @@ const HELP = [
   "add <folder>     read the notes of a folder",
   "chunks           list the chunks of the notes",
   "search <words>   the chunks closest to the words",
+  "ask <question>   an answer from your notes",
   "exit             stop notes",
 ].join("\n");
 const count = (n: number, word: string) => `${n || "no"} ${word}${n === 1 ? "" : "s"}`;
@@ -142,12 +144,25 @@ async function search(question: string) {
   for (const f of await closest(question)) console.log(`${fmt(f.score)}  ${source(f.c)}`);
 }
 
+// Ask the chat model, and give back its words.
+async function chat(messages: object[]): Promise<string> {
+  const answer = await post("/chat/completions", { model: MODEL, messages });
+  return answer.choices[0].message.content ?? "";
+}
+
+// Send the question to the model, and print its answer.
+async function ask(question: string) {
+  if (!ready("ask", question)) return;
+  console.log(await chat([{ role: "user", content: question }]));
+}
+
 // Do one command you typed.
 async function run(command: string, arg: string) {
   if (command === "help") console.log(HELP);
   else if (command === "add") await add(arg);
   else if (command === "chunks") console.log(chunks.map((c) => `${source(c)}: ${count(c.text.split(" ").length, "word")}, ${count(c.vector.length, "number")}`).join("\n") || NONE);
   else if (command === "search") await search(arg);
+  else if (command === "ask") await ask(arg);
   else console.log(`notes: unknown command ${command}. Type help for the commands.`);
 }
 
