@@ -74,6 +74,16 @@ def write_index(index):
     save(f"{DIR}/index", "".join(f"{index[path]} {path}\n" for path in sorted(index)))
 
 
+# Every file under a folder, as sorted paths with /. Never .mygit or .git.
+def files(folder):
+    found = []
+    for entry in os.scandir(folder or "."):
+        path = f"{folder}/{entry.name}" if folder else entry.name
+        if entry.name not in (DIR, ".git"):
+            found += files(path) if entry.is_dir() else [path]
+    return sorted(found)
+
+
 # Write the tree of a folder of the index, after the trees of the folders in it. Gives its id.
 def write_tree(index, folder=""):
     entries = {}
@@ -112,6 +122,19 @@ def read_commit(oid):
     text = read_object(oid)[1].decode()
     parents = re.findall(r"^parent (\w+)$", text, re.M)
     return {"tree": text[5:45], "parents": parents, "message": text[text.index("\n\n") + 2 :].strip()}
+
+
+# Each path that differs, with git's letters: here the folder against the index.
+def changes():
+    index, found = read_index(), []
+    work = {path: hash_object("blob", open(path, "rb").read(), False) for path in files("")}
+    for path in sorted({*index, *work}):
+        staged, now = index.get(path), work.get(path)
+        if not staged:
+            found.append(("??", path))
+        elif staged != now:
+            found.append((" M" if now else " D", path))
+    return found
 
 
 if command and command != "init" and not os.path.exists(DIR):
@@ -179,6 +202,9 @@ elif command == "log":
         commit = read_commit(oid)
         print(f"{oid[:7]} {commit['message']}")
         oid = (commit["parents"] or [None])[0]
+elif command == "status":
+    found = changes()
+    print("\n".join(f"{code} {path}" for code, path in found) if found else "nothing to commit, working tree clean")
 elif command:
     die(f"'{command}' is not a mygit command")
 else:

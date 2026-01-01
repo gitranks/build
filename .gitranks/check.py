@@ -234,6 +234,11 @@ try:
     quiet("add", f"{word}.txt")
     go("commit", "-m", f"add {third}")
     go("log")
+
+    about = "find-what-changed"
+    put(f"{word}.txt", [first, third])
+    os.remove(os.path.join(at, f"docs/{doc}.md"))
+    go("status")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
