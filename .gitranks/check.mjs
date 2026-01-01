@@ -59,6 +59,9 @@ early.push(["insert-rows", [`INSERT INTO people VALUES ${names.map((name, i) => 
 early.push(["select-every-row", ["SELECT * FROM people", "SELECT * FROM peeple"]]);
 early.push(["read-commands", commands]); // last: its .exit stops sql
 run(early);
+const later = [];
+later.push(["pick-the-columns", [".read people.sql", `SELECT ${pick(["name, age", "city, name", "age, id, name"])} FROM people`, `.read ${pick(["missing.sql", "peeple.sql"])}`, "SELECT phone FROM people"]]);
+run(later, { files: ["people.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}

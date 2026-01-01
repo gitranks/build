@@ -1,16 +1,19 @@
 // sql: a small SQL database, written from nothing, with no library.
 // You type a statement, such as SELECT * FROM people, and it answers. Start it with: node sql.ts
+import * as fs from "node:fs";
 import { createInterface } from "node:readline";
 
 // What sql knows, as .help shows it.
 const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
   "INSERT INTO t VALUES (1, 'x')",
-  "SELECT * FROM t",
+  "SELECT a, b FROM t",
   ".tokens <statement>  .help  .exit",
+  ".read people.sql",
 ];
 
 type Value = number | string | null; // a number, a text, or NULL: no value at all
+type Row = Map<string, Value>; // a row as a query sees it: each column's name and its value
 type Table = {
   columns: string[];
   types: string[];
@@ -68,6 +71,12 @@ function done(): void {
 function table(name: string): Table {
   return tables.get(name) ?? fail(`no such table: ${name}`);
 }
+function lookup(row: Row, name: string): Value {
+  return row.has(name) ? (row.get(name) as Value) : fail(`no such column: ${name}`);
+}
+function rowOf(t: Table, values: Value[]): Row {
+  return new Map(t.columns.map((name, i) => [name, values[i]]));
+}
 
 // Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
 function apply([op, name, a, b]: any[]): void {
@@ -119,19 +128,23 @@ function insert(): string {
 
 // A SELECT, read into its parts.
 type Query = {
-  items: [];
+  items: string[];
   from: string;
 };
 function query(): Query {
-  expect("*");
+  const items: string[] = [];
+  if (!take("*")) do items.push(name()); while (take(","));
   expect("from");
-  const q: Query = { items: [], from: name() };
+  const q: Query = { items, from: name() };
   done();
   return q;
 }
 function select(q: Query): string {
   const t = table(q.from);
-  return grid(t.columns, [...t.rows.values()]);
+  let rows = [...t.rows.values()].map((values) => rowOf(t, values));
+  let labels = t.columns;
+  if (q.items.length) labels = q.items;
+  return grid(labels, rows.map((row) => labels.map((label) => lookup(row, label))));
 }
 // The rows as a plain text table, each column as wide as its widest value.
 function grid(labels: string[], rows: Value[][]): string {
@@ -158,6 +171,9 @@ function statement(): string {
 function command(line: string): string {
   if (line === ".help") return HELP.join("\n");
   if (line.startsWith(".tokens ")) return tokenize(line.slice(8)).map((t) => `${t.kind} ${shown(t)}`).join(" | ");
+  const file = line.slice(6);
+  if (line.startsWith(".read ") && !fs.existsSync(file)) fail(`no such file: ${file}`);
+  if (line.startsWith(".read ")) return fs.readFileSync(file, "utf8").split("\n").filter((each) => each.trim()).map(run).join("\n");
   fail(`unknown command ${line.split(" ")[0]}`);
 }
 
