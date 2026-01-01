@@ -255,7 +255,7 @@ function pretty(value: Json, indent = ""): string {
 let mode = "recursive"; // which parser reads the text: recursive or stack
 type Open = { value: Json[] | Map<string, Json>; close: string; key: string }; // an array or object being read
 
-function parseWithStack(parser: Parser): Json {
+function parseWithStack(parser: Parser, event: (text: string) => void = () => {}): Json {
   const stack: Open[] = []; // the arrays and objects open, the innermost last
   for (;;) {
     parser.space();
@@ -263,16 +263,20 @@ function parseWithStack(parser: Parser): Json {
     const ch = parser.text[parser.pos];
     if (ch === "[" || ch === "{") {
       const open: Open = ch === "[" ? { value: [], close: "]", key: "" } : { value: new Map(), close: "}", key: "" };
+      event(ch);
       parser.pos++;
       parser.space();
       if (parser.text[parser.pos] !== open.close) {
         parser.depth = stack.push(open); // push gives the stack's new length
         if (open.value instanceof Map) open.key = parser.key(open.value);
+        if (open.value instanceof Map) event(`key ${writeString(open.key)}`);
         continue;
       }
       parser.pos++;
+      event(open.close);
       value = open.value;
     } else value = parser.scalar();
+    if (!(value instanceof Map || Array.isArray(value))) event(write(value));
     // A value is read: it goes into the array or object on top of the stack, and each one that ends there is closed.
     for (;;) {
       const top = stack.at(-1);
@@ -287,10 +291,12 @@ function parseWithStack(parser: Parser): Json {
       if (parser.text[parser.pos] === ",") {
         parser.pos++;
         if (top.value instanceof Map) top.key = parser.key(top.value);
+        if (top.value instanceof Map) event(`key ${writeString(top.key)}`);
         break;
       }
       if (parser.text[parser.pos] !== top.close) parser.fail(`, or ${top.close}`);
       parser.pos++;
+      event(top.close);
       stack.pop();
       parser.depth = stack.length;
       value = top.value;
@@ -316,11 +322,12 @@ function report(text: string, error: JsonError): void {
 function answer(text: string, how: string, more: boolean): boolean {
   const parser = new Parser(text);
   try {
-    const value = mode === "stack" ? parseWithStack(parser) : parser.parse();
+    const events = how === "events" ? (e: string) => console.log(e) : undefined;
+    const value = mode === "stack" || events ? parseWithStack(parser, events) : parser.parse(); // events come from the stack parser
     console.log(how === "pretty" ? pretty(value) : write(value));
   } catch (error) {
     if (!(error instanceof JsonError)) throw error;
-    if (more && parser.depth > 0 && error.pos === text.length) return false;
+    if (more && how !== "events" && parser.depth > 0 && error.pos === text.length) return false; // events reads one line
     report(text, error);
   }
   return true;
@@ -345,6 +352,7 @@ const HELP = [
   "pretty <json>         write it back over many lines",
   "deep <n>              read n arrays inside each other",
   "mode stack|recursive  which parser reads: with a stack, or by recursion",
+  "events <json>         what the stack parser sees, one line each",
   "help                  this list",
   "exit                  stop jp",
 ];
@@ -373,7 +381,7 @@ function repl(): void {
     const rest = line.trim().slice(word.length).trim();
     if (!pending && word === "exit") process.exit(0);
     if (!pending && (!word || command(word, rest))) return ask(false);
-    if (!pending) how = word === "pretty" ? "pretty" : "show";
+    if (!pending) how = word === "pretty" || word === "events" ? word : "show";
     const text = pending ? `${pending}\n${line}` : how === "show" ? line : rest;
     pending = answer(text, how, line.trim() !== "") ? "" : text;
     ask(pending !== "");
