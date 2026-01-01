@@ -18,6 +18,7 @@ const HELP = [
 
 const TRIES = 3; // a job that fails this many times goes to the dead letters
 const LEASE = 30; // the seconds a worker has to say how it went before its job comes back
+const LIMIT = 5; // the most jobs to do at once: one more is refused
 
 // A job, as the queue keeps it.
 type Job = {
@@ -41,6 +42,7 @@ const open = (job: Job) => job.state === "ready" || job.state === "running";
 // Add a job at the end of the queue, with the next id.
 function add(name: string, wait: number, urgent: boolean): string {
   for (const job of jobs.values()) if (open(job) && job.name === name) return `already in the queue as ${job.id}: ${name}`;
+  if ([...jobs.values()].filter(open).length >= LIMIT) return `the queue is full, ${LIMIT} jobs to do: try again later`;
   const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready", tries: 0, at: now + wait, urgent };
   jobs.set(job.id, job);
   return `added ${job.id}: ${name}${wait ? `, ready at ${job.at}s` : ""}${urgent ? ", urgent" : ""}`;

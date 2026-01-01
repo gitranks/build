@@ -98,6 +98,8 @@ session("a-visibility-timeout", [`add ${first}`, `crash ${worker}`, `tick ${earl
 session("idempotent-work", [`add ${second}`, `crash ${worker}`, "tick 30", "work", `add broken ${thing}`, "crash", "tick 30", "work"]);
 session("no-duplicate-jobs", [`add ${first}`, `add ${first}`, `add ${second}`, "work", `add ${first}`, "status"]);
 session("urgent-jobs", [`add ${first}`, `add ${second}`, `urgent ${third}`, "status", "work", "work", "work", "urgent"]);
+const kind = pick(["mail", "text", "call"]);
+session("a-full-queue", [1, 2, 3, 4, 5, 6].map((i) => `add ${kind} ${i}`).concat(["work", `add ${kind} 6`]));
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
