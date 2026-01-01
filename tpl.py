@@ -1,10 +1,13 @@
 # tpl: a template engine written from nothing, with no library and no template feature of the language.
 # It fills a page with data from a JSON file. Start it with: python tpl.py
+import codecs
+import json
 import sys
 
 # UTF-8 and plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
-sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+codecs.register_error("tpl", lambda e: ("\ufffd".encode() * (e.end - e.start), e.end))  # as Node writes half an emoji
+sys.stdout.reconfigure(encoding="utf-8", newline="\n", errors="tpl")
 
 
 # A mistake in a page or a file: tpl prints it and waits for the next command.
@@ -24,8 +27,22 @@ def read(file):
         fail(f"no file {file}")
 
 
+# The data: a JSON file of one object, or none.
+def read_data(file):
+    if not file:
+        return {}
+    try:
+        with open(file, encoding="utf-8", errors="replace", newline="") as f:
+            data = json.loads(f.read(), parse_constant=int)  # int refuses NaN and Infinity, as JSON does
+    except (OSError, ValueError):
+        fail(f"{file} is missing or not JSON")
+    if not isinstance(data, dict):
+        fail(f'{file} must hold one object, such as {{"name": "Ada"}}')
+    return data
+
+
 HELP = [
-    "render <page>          print the page",
+    "render <page> [data]   fill the page with a JSON file of data",
     "help                   this list",
     "exit                   stop tpl",
 ]
@@ -38,8 +55,9 @@ def write(text):  # a page, with one line end at its end
 def command(word, args):
     if word == "help":
         print("\n".join(HELP))
-    elif word == "render" and len(args) == 1:
-        write(read(args[0]))
+    elif word == "render" and len(args) > 0:
+        data = read_data(args[1] if len(args) > 1 else None)
+        write(read(args[0]))  # the data is read and checked, and used from the step after next
     else:
         usage = [line for line in HELP if line.startswith(word + " ")]
         print(f"usage: {usage[0]}" if usage else f"unknown command: {word}. Type help for the list.")
