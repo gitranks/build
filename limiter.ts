@@ -37,8 +37,8 @@ function fixed(key: string, rule: Rule): Answer {
   let w = windows.get(key);
   if (!w || w.start !== start) windows.set(key, (w = { start, count: 0 }));
   const where = `in the window ${secs(start)} to ${secs(start + rule.window)}`;
+  if (w.count + 1 > rule.limit) return [false, `${w.count} of ${rule.limit} ${where}`];
   w.count += 1;
-  if (w.count > rule.limit) return [false, `${w.count} of ${rule.limit} ${where}`];
   return [true, `${w.count} of ${rule.limit} ${where}`];
 }
 
@@ -48,8 +48,8 @@ function log(key: string, rule: Rule): Answer {
   const times = (logs.get(key) ?? []).filter((time) => time > now - rule.window);
   logs.set(key, times);
   const where = `in the last ${secs(rule.window)}`;
+  if (times.length + 1 > rule.limit) return [false, `${times.length} of ${rule.limit} ${where}`];
   times.push(now);
-  if (times.length > rule.limit) return [false, `${times.length} of ${rule.limit} ${where}`];
   return [true, `${times.length} of ${rule.limit} ${where}`];
 }
 
