@@ -8,7 +8,7 @@ const HELP = [
   "decode <ids>           token ids back to text",
   "pairs <text>           the most frequent pairs side by side",
   "merge <text>           merge the top pair into a new token",
-  "train <file>           learn one merge from a file",
+  "train <file> <merges>  learn up to this many merges from a file",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -74,18 +74,26 @@ function merge(ids: number[], [a, b]: number[], id: number): number[] {
 // How many tokens the words make in all.
 const tokens = (words: [number[], number][]) => words.reduce((sum, [ids, n]) => sum + ids.length * n, 0);
 
-// Learn one merge: count the pairs, and make the top one a new token.
-function train(text: string): string {
+// Learn merges: count the pairs, make the top one a new token, and again, until count merges or no pair repeats.
+function train(text: string, count: number): string {
   merges = [];
   vocab = vocab.slice(0, 256);
   const words = wordsOf(text);
   const before = tokens(words);
-  const [a, b, n] = ranked(countPairs(words))[0] ?? [0, 0, 0];
-  if (n < 2) return "nothing learned: no pair comes twice";
-  merges.push([a, b]);
-  vocab.push([...vocab[a], ...vocab[b]]);
-  for (const word of words) word[0] = merge(word[0], [a, b], 256);
-  return `learned 1 merge, ${before} tokens became ${tokens(words)}: 256 ${show(vocab[256])} = ${show(vocab[a])} + ${show(vocab[b])}, seen ${n} times`;
+  let seen = 0;
+  while (merges.length < count) {
+    const [a, b, n] = ranked(countPairs(words))[0] ?? [0, 0, 0];
+    if (n < 2) break;
+    merges.push([a, b]);
+    vocab.push([...vocab[a], ...vocab[b]]);
+    for (const word of words) word[0] = merge(word[0], [a, b], vocab.length - 1);
+    seen = n;
+  }
+  if (!merges.length) return "nothing learned: no pair comes twice";
+  const [x, y] = merges[merges.length - 1];
+  const last = `${vocab.length - 1} ${show(vocab[vocab.length - 1])} = ${show(vocab[x])} + ${show(vocab[y])}, seen ${seen} times`;
+  const early = merges.length < count ? ", then no pair came twice" : "";
+  return `learned ${many(merges.length, "merge")}${early}, ${before} tokens became ${tokens(words)}. The last: ${last}`;
 }
 
 // Text to token ids.
@@ -120,13 +128,16 @@ function run(line: string): string {
     return `${show([a])} + ${show([b])} = 256, seen ${n} times: ${ids.join(" ")} | ${ids.map((id) => show(id === 256 ? [a, b] : [id])).join("")}`;
   }
   const words = rest.split(" ").filter((word) => word);
+  const count = readIds(words[1] ?? "")?.[0] ?? 0;
   if (name === "train") {
-    if (words.length !== 1) return "usage: train <file>";
+    if (words.length !== 2 || count < 1 || count > 1000) return `usage: ${name} <file> <merges>, merges from 1 to 1000`;
+    let text = "";
     try {
-      return train(readFileSync(words[0], "utf8"));
+      text = readFileSync(words[0], "utf8");
     } catch {
       return `can not read the file ${words[0]}`;
     }
+    return train(text, count);
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
