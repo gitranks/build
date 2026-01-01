@@ -105,6 +105,10 @@ groups.append(("a-sliding-log", ["reset", "use log", "use " + pick(["tree", "slo
 k7 = pick(["hal", "hope", "ida"])
 loop = {"loop": [f"hit {k7}", "wait " + pick(["1", "1.5"])], "times": 12}
 groups.append(("denied-spends-nothing", ["reset", "use log", loop, f"hit {k7}", "use fixed", f"hits {k7}2 7", f"hit {k7}2"]))
+k8 = pick(["jay", "jo", "kim"])
+at = pick([1500, 3000, 7250])
+groups.append(("when-to-try-again", ["reset", "use fixed", f"wait {secs(at)}", f"hits {k8} 5", f"hit {k8}", f"wait {secs(10000 - at)}", f"hit {k8}"]))
+groups.append(("when-to-try-again", ["use log", f"hit {k8}2", "wait 2", f"hits {k8}2 4", f"hit {k8}2", "wait " + pick(["7.999", "8"]), f"hit {k8}2"]))
 
 # One run for every group, then each command beside its answer.
 sent = [line for _, items in groups for item in items for line in ([item] if isinstance(item, str) else item["loop"] * item["times"])]

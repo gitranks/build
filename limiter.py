@@ -53,7 +53,7 @@ def fixed(key, rule):
         w = windows[key] = {"start": start, "count": 0}
     where = f"in the window {secs(start)} to {secs(start + rule['window'])}"
     if w["count"] + 1 > rule["limit"]:
-        return False, f"{w['count']} of {rule['limit']} {where}"
+        return False, f"try again in {secs(start + rule['window'] - now)}"
     w["count"] += 1
     return True, f"{w['count']} of {rule['limit']} {where}"
 
@@ -65,8 +65,9 @@ logs = {}
 def log(key, rule):
     times = logs[key] = [time for time in logs.get(key, []) if time > now - rule["window"]]
     where = f"in the last {secs(rule['window'])}"
+    # The oldest hit leaves the last 10s at its time plus 10s, and that frees one place.
     if len(times) + 1 > rule["limit"]:
-        return False, f"{len(times)} of {rule['limit']} {where}"
+        return False, f"try again in {secs(times[len(times) - rule['limit']] + rule['window'] - now)}"
     times.append(now)
     return True, f"{len(times)} of {rule['limit']} {where}"
 
