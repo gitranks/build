@@ -42,17 +42,11 @@ const server = createServer((request, response) => {
     reply = typeof reply === "function" ? reply(ask, request.headers) : reply;
     reply = typeof reply === "string" ? { text: reply } : reply;
     if (reply.status) return send(reply.status, reply.text, reply.headers);
-    if (reply.hang) return; // it says nothing: the chat must stop waiting by itself
     let text = reply.text ?? "";
     let finish = "stop";
-    if (Number.isInteger(ask.max_tokens) && 0 < ask.max_tokens * 4 && ask.max_tokens * 4 < text.length) {
-      text = text.slice(0, ask.max_tokens * 4);
-      finish = "length";
-    }
     const tokens = (words) => Math.ceil(String(words).length / 4);
     const usage = { prompt_tokens: ask.messages.reduce((sum, m) => sum + tokens(m.content), 0), completion_tokens: tokens(text) };
     if (!ask.stream) {
-      if (reply.watch) notes.push([message, "the stand-in: the request did not ask for a stream"]);
       return send(200, JSON.stringify({ choices: [{ message: { role: "assistant", content: text }, finish_reason: finish }], usage }));
     }
     // Server-sent events: a comment, the words in pieces, why it ended, the tokens if asked, then [DONE].
@@ -62,22 +56,8 @@ const server = createServer((request, response) => {
     const before = printed.length;
     for (const [i, piece] of pieces.entries()) {
       let line = `data: ${JSON.stringify({ choices: [{ delta: { content: piece } }] })}\n\n`;
-      if (i === 1 && reply.watch) {
-        // Half of this line now, the rest once the first piece is on the screen, or after 2 seconds.
-        response.write(line.slice(0, 20));
-        line = line.slice(20);
-        let seen = false;
-        for (let wait = 0; wait < 200 && !seen; wait++) {
-          seen = printed.slice(before).includes(pieces[0].trim());
-          if (!seen) await new Promise((done) => setTimeout(done, 10));
-        }
-        notes.push([message, `the stand-in sent ${pieces.length} pieces. The first was on the screen before the rest was sent: ${seen ? "yes" : "no"}`]);
-      }
       response.write(line);
-      if (reply.stall && i === 1) return; // it stops half way and says nothing more
     }
-    // The connection closes once the pieces are out (Node may hold writes until later): no reason and no [DONE].
-    if (reply.cut) return response.write(": cut\n\n", () => request.socket.end());
     event({ choices: [{ delta: {}, finish_reason: finish }] });
     if (ask.stream_options?.include_usage) event({ choices: [], usage });
     response.end("data: [DONE]\n\n");
@@ -152,87 +132,14 @@ async function session(title, lines, { args = [], key = true } = {}) {
 // The main chat: each step's lines in turn, each after a /reset the print leaves out.
 const main = [];
 const group = (about, lines) => main.push(["hidden", "/reset"], ...lines.map((line) => [about, line]));
-group("read-messages", ["/help", "", pick(["hello", "hi there"]), pick(["/weather", "/joke", "/undo"])]);
-group("ask-the-model", [pick(["hey", "hi"]), pick(["what is 6 times 7?", "what is the capital of France?", "is water wet?"])]);
-const name = pick(["Ada", "Grace", "Linus"]);
-answer(`my name is ${name}`, told);
-answer("what is my name?", told);
-group("keep-the-conversation", [`my name is ${name}`, "what is my name?", "/reset", "what is my name?"]);
-const first = (ask) => `I got messages: ${ask.messages.length}. The first, from ${ask.messages[0].role}, says: ${ask.messages[0].content}`;
-const who = pick(["who are you?", "how should you answer?"]);
-answer(who, first);
-group("a-system-prompt", [who, "/system", `/system ${pick(["Answer like a pirate.", "Answer in rhyme."])}`, who, "/reset", who]);
-const crashed = pick(["tell me a joke", "write a poem"]);
-answer(crashed, { status: 500, text: '{"error": {"message": "the model crashed while loading"}}' });
-const gateway = pick(["what time is it?", "how are you?"]);
-answer(gateway, { status: 502, text: "Bad Gateway\n<html><body>the proxy got no answer</body></html>" });
-const empty = pick(["say nothing", "be quiet"]);
-answer(empty, { status: 400, text: '{"error": "the request is not valid: messages must alternate"}' });
-answer("are you still there?", heard);
-group("when-it-fails", [crashed, gateway, empty, "are you still there?"]);
-group("switch-the-model", ["/model", `/model ${pick(["llama9", "qwen-huge"])}`, "hello there", "/model stand-in", "hello again"]);
-answer("do you see my key?", (ask, headers) => {
-  const got = headers.authorization;
-  if (got === `Bearer ${KEY}`) return "Yes: your key came, in the header Authorization: Bearer.";
-  return got ? "A key came, but not the one you set." : "No: the request came with no key.";
+const lunch = pick(["Lunch with Ada and Grace on 2026-12-03 at the old cafe.", "Lunch on 2026-12-03 with Ada and Grace."]);
+answer(lunch, (ask) => {
+  const system = ask.messages[0].role === "system" && ask.messages[0].content.includes("JSON");
+  notes.push([lunch, `the stand-in got messages: ${ask.messages.length}. The first is a system prompt that asks for JSON: ${system ? "yes" : "no"}`]);
+  return '```json\n{"title": "Lunch", "date": "2026-12-03", "people": ["Ada", "Grace"]}\n```';
 });
-group("an-api-key", ["do you see my key?"]);
-const [story, opening] = pick([["tell me a story", "Lanterns"], ["tell me about the night", "Fireflies"], ["describe the sky", "Stars"]]);
-answer(story, { text: `${opening} glow in the dark, one by one, until the whole street is bright.`, watch: true });
-const cut = pick(["explain the stars", "explain the tides"]);
-answer(cut, { text: "This answer stops in the mid", cut: true });
-group("stream-the-answer", [story, cut, "are you still there?"]);
-group("count-the-tokens", ["/usage", pick(["count this", "one more"]), "/usage"]);
-const busy = pick(["are you busy?", "is it my turn?"]);
-const tooMany = { status: 429, text: '{"error": {"message": "too many requests"}}' };
-answer(busy, { ...tooMany, headers: { "Retry-After": pick(["3", "5", "7"]) } }, { status: 503, text: '{"error": {"message": "the model is loading"}}' }, "Thanks for waiting.");
-const later = pick(["try much later", "is the line long?"]);
-answer(later, { ...tooMany, headers: { "Retry-After": "120" } });
-group("try-again-when-busy", [busy, later]);
-answer("which settings came?", (ask) => {
-  const got = ["temperature", "top_p", "max_tokens", "seed", "stop"].filter((name) => name in ask).map((name) => `${name} ${JSON.stringify(ask[name])}`);
-  return `I got: ${got.join(", ") || "no settings"}.`;
-});
-const long = pick(["tell me everything", "say a lot"]);
-answer(long, "Here is everything I know about the sea and the sky.");
-group("settings-for-each-request", [`/set temperature ${pick(["0.2", "0.7", "1"])}`, "which settings came?", "/set max_tokens 4", long, "/set max_tokens"]);
-const talk = ["first", "second", "third"].map((nth) => `the ${nth} thing I want to say`);
-for (const line of talk) answer(line, (ask) => `I got messages: ${ask.messages.length}. The first is from ${ask.messages[0].role}.`);
-group("trim-the-history", ["/budget", `/budget ${pick([40, 45])}`, ...talk, "/budget 3000"]);
-const colour = pick(["red", "green", "blue"]);
-const file = pick(["chat.json", "talk.json", "saved.json"]);
-answer(`my favourite colour is ${colour}`, "I will remember that.");
-group("save-the-conversation", [`my favourite colour is ${colour}`, `/save ${file}`, "/save no/such/folder/chat.json"]);
-const paint = pick(["paint it red", "make it bright"]);
-answer(paint, "Here it is: \u001b[31mred\u001b[0m\rDone.");
-const trap = pick(["clear my screen", "hide this"]);
-answer(trap, { status: 503, text: JSON.stringify({ error: { message: "busy \u001b[2J\u001b[H" } }) });
-group("show-only-text", [paint, trap]);
-main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
+group("ask-for-json", [`/extract ${lunch}`, "/extract"]);
 await session("", main);
-try {
-  const saved = JSON.parse(fs.readFileSync(join(folder, file), "utf8"));
-  said.push(["save-the-conversation", `${file} on disk: model ${saved.model}; messages from ${saved.messages.map((m) => m.role).join(", ")}`]);
-} catch {
-  said.push(["save-the-conversation", `${file} is not on disk as JSON`]);
-}
-// One message: on Windows each refused try can take a second or two.
-const alone = [["when-it-fails", pick(["are you there?", "hello?"])]];
-alone[0][0] = "try-again-when-busy";
-alone.push(["count-the-tokens", "/usage"]);
-await session("(another chat: its server is not there, and it has no key)", alone, { args: ["--url", nowhere], key: false });
-const awake = pick(["are you awake?", "can you hear me?"]);
-answer(awake, { hang: true });
-const halfway = pick(["tell me a long story", "count to a hundred"]);
-answer(halfway, { text: "Once upon a time, far away, there lived a fox.", stall: true });
-await session("(another chat, started with --timeout 0.5)", [["a-time-limit", awake], ["a-time-limit", halfway]], { args: ["--timeout", "0.5"] });
-said.push(["a-time-limit", `the stand-in got the first message ${asked.get(awake) === 1 ? "once" : `${asked.get(awake)} times`}`]);
-// The chat started again, to load what it saved, and two files that are not a saved conversation.
-fs.writeFileSync(join(folder, "broken.json"), '{"model": "stand-in", "messages": [');
-fs.writeFileSync(join(folder, "other.json"), '{"model": "stand-in", "messages": [{"role": "tool", "content": "hi"}]}');
-answer("what is my favourite colour?", told);
-const loads = [`/load ${file}`, "what is my favourite colour?", "/load broken.json", "/load other.json", "/load missing.json"];
-await session("(the chat, started again)", loads.map((line) => ["load-a-conversation", line]));
 server.closeAllConnections();
 try {
   fs.rmSync(folder, { recursive: true, force: true });

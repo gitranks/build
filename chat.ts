@@ -24,6 +24,7 @@ const HELP = [
   "/budget [n]      show or change the most tokens of history sent",
   "/save file       save the conversation",
   "/load file       load a saved conversation",
+  "/extract text    read a title, a date and people from the text",
   "/exit            stop the chat",
 ].join("\n");
 
@@ -90,7 +91,7 @@ function failed(error: Error): string {
 
 // Send messages to the model, and give back its answer.
 // The answer comes in pieces as the model writes them, each printed at once.
-async function ask(sent: Message[]): Promise<string> {
+async function ask(sent: Message[], show = true): Promise<string> {
   const response = await post({ ...settings, model, messages: sent, stream: true, stream_options: { include_usage: true } });
   let rest = ""; // the start of a line whose end has not come yet
   let text = "";
@@ -108,7 +109,7 @@ async function ask(sent: Message[]): Promise<string> {
         if (done) continue;
         const chunk = JSON.parse(line.slice(5));
         const words = chunk.choices?.[0]?.delta?.content ?? "";
-        process.stdout.write(shown(words));
+        if (show) process.stdout.write(shown(words));
         text += words;
         reason = chunk.choices?.[0]?.finish_reason ?? reason;
         // The last chunk has no words, only the counts.
@@ -122,7 +123,7 @@ async function ask(sent: Message[]): Promise<string> {
     if ((error as Error).message !== "terminated") throw error; // the connection broke: the answer was cut off
   } finally {
     clearTimeout(timer);
-    console.log(""); // also when it stops half way
+    if (show) console.log(""); // also when it stops half way
   }
   if (!done) throw new Error("the answer was cut off: the stream ended before data: [DONE].");
   if (reason === "length") console.log("chat: the answer was cut short: it reached max_tokens.");
@@ -201,6 +202,17 @@ function shown(text: string): string {
   return text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, code);
 }
 
+// /extract: the model answers in JSON of a shape a program can use, not in words for you. This request is its own,
+// not part of the conversation.
+const SHAPE = '{"title": a short string, "date": "YYYY-MM-DD" or null, "people": a list of names}';
+const EXTRACT = `Read the user's text and answer with JSON only, in this shape: ${SHAPE}`;
+async function extract(text: string): Promise<void> {
+  if (!text) return console.log("chat: give the text, such as /extract lunch with Ada on 2026-12-03");
+  const sent = [{ role: "system", content: EXTRACT }, { role: "user", content: text }];
+  const answer = await ask(sent, false);
+  console.log(`chat: the answer, not checked yet: ${shown(answer)}`);
+}
+
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
 async function line(): Promise<string | undefined> {
   process.stdout.write("you> ");
@@ -239,6 +251,7 @@ for (let said = await line(); said !== undefined; said = await line()) {
   }
   else if (command === "/save") console.log(`chat: ${save(rest)}`);
   else if (command === "/load") console.log(`chat: ${load(rest)}`);
+  else if (command === "/extract") await extract(rest).catch((error) => console.log(`chat: ${shown(failed(error))}`));
   else if (command.startsWith("/")) console.log(`chat: there is no command ${command}. Type /help for the list.`);
   else if (text) await turn(text);
 }
