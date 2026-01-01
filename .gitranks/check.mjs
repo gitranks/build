@@ -140,6 +140,7 @@ add("run-the-code", ["mode compile", "render loop.html d.json", "render typo.htm
 page("trick.html", `<p>Hi "+(${pick([6, 7, 8])}*7)+" there</p>\n`);
 page("quote.html", 'He said "hi" \\o/ in C:\\new\n');
 add("quote-the-text", ["code trick.html", "mode compile", "render trick.html", "render quote.html", "compare quote.html", "mode walk"]);
+add("count-the-work", ["count loop.html d.json", "count home.html d.json", "count tree.html d.json"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
