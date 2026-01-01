@@ -8,6 +8,7 @@ import { createInterface } from "node:readline";
 const HELP = [
   "index <folder>        read the .txt files of a folder",
   "search <word>         the files with the word",
+  "words <text>          the words kept from a text",
   "help                  this list",
   "exit                  stop search",
 ];
@@ -23,6 +24,14 @@ function filesOf(folder: string): string[] {
 
 // The text of each file, by name.
 let texts = new Map<string, string>();
+
+// A word: letters and digits, in any alphabet.
+const WORD = /[\p{L}\p{N}]+/gu;
+
+// The words of a text, in NFC and lower case.
+function tokens(text: string): string[] {
+  return (text.normalize("NFC").match(WORD) ?? []).map((word) => word.toLowerCase());
+}
 
 // The prompt only at a terminal.
 function ask(): void {
@@ -42,9 +51,13 @@ function run(name: string, rest: string): string {
   if (name === "search") {
     if (!rest) return "usage: search <word>";
     if (!texts.size) return "nothing is read yet: index a folder first";
-    // Read every file for the word.
-    const found = [...texts.keys()].filter((file) => texts.get(file)!.includes(rest));
+    const [word] = tokens(rest);
+    const found = [...texts.keys()].filter((file) => tokens(texts.get(file)!).includes(word));
     return found.length ? `${count(found.length, "file")}: ${found.join(", ")}` : `no file holds ${rest}`;
+  }
+  if (name === "words") {
+    const words = tokens(rest);
+    return words.length ? `${count(words.length, "word")}: ${words.join(" ")}` : "no words in that text";
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
