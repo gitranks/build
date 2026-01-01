@@ -216,7 +216,9 @@ write("notes/kitchen.md", files["notes/kitchen.md"].replace("35 minutes", "40 mi
 again.append(("embed-only-what-changed", "kitchen.md changed, then sent: add notes", ["add notes"]))
 run(again)
 other = [("save-the-store", "started with another embedding model", [])]
+other.append(("embed-in-batches", "sent: add notes", ["add notes"]))
 run(other, "stand-in-embed-2")
+said.append(("embed-in-batches", f"the stand-in was sent {texts} texts to embed, in {calls} calls: {most} at most in one call"))
 shutil.rmtree(top, ignore_errors=True)  # the server's thread ends with the check
 
 # What this step adds is printed whole, and every other line goes into one line with a fingerprint (a hash). With

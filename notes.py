@@ -110,6 +110,8 @@ def embed(texts):
     answer = post("/embeddings", {"model": EMBED, "input": texts})
     return [item["embedding"] for item in sorted(answer["data"], key=lambda item: item["index"])]
 
+BATCH = 8  # texts in one call at most
+
 # Read a folder's notes.
 def add(folder):
     global chunks
@@ -129,12 +131,16 @@ def add(folder):
     todo = [c for c in fresh if c["hash"] not in known]
     for c in fresh:
         c["vector"] = known.get(c["hash"], [])
-    for c in todo:
-        c["vector"] = embed([input_of(c)])[0]
+    calls = 0
+    for at in range(0, len(todo), BATCH):
+        vectors = embed([input_of(c) for c in todo[at:at + BATCH]])
+        for i, vector in enumerate(vectors):
+            todo[at + i]["vector"] = vector
+        calls += 1
     chunks = [c for c in chunks if not c["file"].startswith(f"{folder}/")] + fresh
     with open(STORE, "w", encoding="utf-8") as f:
         json.dump({"model": EMBED, "chunks": chunks}, f)
-    done = f"embedded {count(len(todo), 'chunk')}, one call each" if todo else "nothing new to embed"
+    done = f"embedded {count(len(todo), 'chunk')} in {count(calls, 'call')}" if todo else "nothing new to embed"
     kept = len(fresh) - len(todo)
     print(f"notes: {count(len(notes), 'note')}, {count(len(fresh), 'chunk')}: {done}" + (f", {kept} unchanged" if kept else ""))
 
