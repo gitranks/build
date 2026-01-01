@@ -22,6 +22,9 @@ HELP = [
     "exit                  stop search",
 ]
 
+# Words too common to say anything about a file: left out of the index and of every query.
+STOP = {"a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in", "is", "it", "of", "on", "or", "the", "to", "was"}
+
 
 # "no files", "1 file", "2 files": a count and its word.
 def count(n, what):
@@ -47,7 +50,7 @@ WORD = re.compile(r"[^\W_]+")
 # A text's words in NFC and lower case, each with its place.
 def tokens(text):
     words = [word.lower() for word in WORD.findall(unicodedata.normalize("NFC", text))]
-    return [(word, place) for place, word in enumerate(words)]
+    return [(word, place) for place, word in enumerate(words) if word not in STOP]
 
 
 # The index: for each word, its postings (each file that holds it, with the places).
@@ -151,7 +154,7 @@ def run(name, rest):
             return "the index is empty: index a folder first"
         groups = [terms for terms in map(terms_of, re.split(r"\s+OR\s+", rest)) if terms]
         if not groups:
-            return "usage: search <words>"
+            return "usage: search <words>. Stop words such as the are left out."
         words = list(dict.fromkeys(word for terms in groups for term in terms for word, _ in term))
         found = set()
         for terms in groups:
@@ -165,8 +168,9 @@ def run(name, rest):
             lines.append(f"and {count(len(ranked) - 5, 'more file')}")
         return "\n".join([f"{count(len(found), 'file')}, ranked by {rank}:", *lines])
     if name == "words":
-        words = [word for word, _ in tokens(rest)]
-        return f"{count(len(words), 'word')}: {' '.join(words)}" if words else "no words in that text"
+        # Each word with its place: a stop word leaves a gap.
+        words = [f"{word}@{place}" for word, place in tokens(rest)]
+        return f"{count(len(words), 'word')}: {' '.join(words)}" if words else "no words to keep in that text"
     if name == "rank":
         if rest not in ("tf", "tfidf", "bm25"):
             return "usage: rank <tf|tfidf|bm25>"
