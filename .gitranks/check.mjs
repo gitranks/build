@@ -1,0 +1,152 @@
+// The quiet check of a step: it sends the chat lines made from the seed, a stand-in answers in the model's place
+// from a script, and it prints what the chat said. It decides nothing: GitRanks compares the print.
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import * as fs from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const step = process.argv[2] ?? "";
+let n = 1;
+for (const ch of process.argv[3] ?? "1") n = (n * 31 + ch.charCodeAt(0)) % 2147483647;
+const pick = (list) => list[(n = (n * 48271) % 2147483647 || 1) % list.length];
+const said = []; // each line to print, with the step it is about, or "always"
+const CHAT = resolve("chat.ts");
+const folder = fs.mkdtempSync(join(tmpdir(), "chat-check-")); // the chat runs here, so its files land here
+const KEY = `sk-${pick(["owl", "fox", "elk"])}-${n % 100000}`; // a made-up key, never to be printed
+const script = new Map(); // each message's answers, one for each time it is asked; the last one stays
+const answer = (message, ...answers) => script.set(message, answers);
+const notes = []; // what the stand-in saw, as [message, line]
+const asked = new Map(); // how many times each message was asked
+let printed = ""; // what the chat prints
+const heard = (ask) => {
+  const last = ask.messages.at(-1);
+  return `I got messages: ${ask.messages.length}. The last, from ${last.role}, says: ${String(last.content).trim().split("\n").join(" | ")}`;
+};
+const told = (ask) => `I got messages: ${ask.messages.length}. You told me: ${ask.messages.filter((m) => m.role === "user").map((m) => m.content).join(" / ")}`;
+
+// The stand-in for the model server: the script's next answer for the newest message it knows, model "stand-in".
+const server = createServer((request, response) => {
+  let body = "";
+  request.setEncoding("utf8").on("data", (chunk) => (body += chunk));
+  request.on("end", async () => {
+    const ask = JSON.parse(body || "{}");
+    const send = (status, text, headers = {}) => response.writeHead(status, { "Content-Type": "application/json", ...headers }).end(text);
+    if (ask.model !== "stand-in") return send(404, JSON.stringify({ error: { message: `model "${ask.model}" not found, try pulling it first` } }));
+    const users = ask.messages.filter((m) => m.role === "user").map((m) => String(m.content).replaceAll(/<\/?text>/g, "").replaceAll(/<\/?text>/g, ""));
+    const message = users.reverse().find((text) => script.has(text));
+    const answers = script.get(message) ?? [heard];
+    asked.set(message, (asked.get(message) ?? 0) + 1);
+    let reply = answers.length > 1 ? answers.shift() : answers[0];
+    reply = typeof reply === "function" ? reply(ask, request.headers) : reply;
+    reply = typeof reply === "string" ? { text: reply } : reply;
+    if (reply.status) return send(reply.status, reply.text, reply.headers);
+    let text = reply.text ?? "";
+    let finish = "stop";
+    const tokens = (words) => Math.ceil(String(words).length / 4);
+    const usage = { prompt_tokens: ask.messages.reduce((sum, m) => sum + tokens(m.content), 0), completion_tokens: tokens(text) };
+    if (!ask.stream) {
+      return send(200, JSON.stringify({ choices: [{ message: { role: "assistant", content: text }, finish_reason: finish }], usage }));
+    }
+    // Server-sent events: a comment, the words in pieces, why it ended, the tokens if asked, then [DONE].
+    response.writeHead(200, { "Content-Type": "text/event-stream" }).write(": the stand-in is writing\n\n");
+    const event = (data) => response.write(`data: ${JSON.stringify(data)}\n\n`);
+    const pieces = text.split(/(?<= )/);
+    const before = printed.length;
+    for (const [i, piece] of pieces.entries()) {
+      let line = `data: ${JSON.stringify({ choices: [{ delta: { content: piece } }] })}\n\n`;
+      response.write(line);
+    }
+    event({ choices: [{ delta: {}, finish_reason: finish }] });
+    if (ask.stream_options?.include_usage) event({ choices: [], usage });
+    response.end("data: [DONE]\n\n");
+  });
+});
+await new Promise((done) => server.listen(0, "127.0.0.1", done));
+const url = `http://127.0.0.1:${server.address().port}/v1`;
+const spare = createServer(); // a free port, with no server on it
+await new Promise((done) => spare.listen(0, "127.0.0.1", done));
+const nowhere = `http://127.0.0.1:${spare.address().port}/v1`;
+await new Promise((done) => spare.close(done));
+let deadline = Date.now() + 25000; // for all the chats together
+
+// Addresses and the key differ on each computer, so the print names none. A control character shows as its code.
+const clean = (text) => [[url, "the stand-in"], [nowhere, "a closed port"], [KEY, "(the key)"]].reduce((t, [a, b]) => t.split(a).join(b), text)
+  .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, (c) => `<${c.charCodeAt(0).toString(16).padStart(2, "0")}>`);
+const show = (about, text) => {
+  for (const line of text.split("\n")) if (line.trim()) said.push([about, line.trimEnd()]);
+};
+
+// Start the chat with the lines; print each it read ("you> " comes before each) as "> line", then its answer.
+async function session(title, lines, { args = [], key = true } = {}) {
+  const timeout = Math.min(10000, deadline - Date.now());
+  if (timeout < 500) {
+    // out of time, or a chat before did not stop
+    if (deadline) said.push(["always", "the check ran out of time: the chat took too long to answer"]);
+    deadline = 0;
+    return;
+  }
+  printed = "";
+  // The stand-in is on this computer: never reached through a proxy, whatever the machine's proxy settings.
+  const loopback = "127.0.0.1,localhost,::1";
+  const env = { ...process.env, CHAT_API_KEY: key ? KEY : "", NO_PROXY: loopback, no_proxy: loopback };
+  const { err, code } = await new Promise((done) => {
+    const child = spawn(process.execPath, [CHAT, ...args, "--url", url, "--model", "stand-in", "--quick"], { cwd: folder, env });
+    let err = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk) => (printed += chunk));
+    child.stderr.setEncoding("utf8").on("data", (chunk) => (err += chunk));
+    child.stdin.on("error", () => {});
+    child.stdin.end(lines.map(([, line]) => `${line}\n`).join(""));
+    const timer = setTimeout(() => {
+      child.kill();
+      done({ err, code: null });
+    }, timeout);
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      done({ err, code: code ?? 1 });
+    });
+  });
+  if (printed.includes(KEY)) said.push(["always", "the chat printed the key from CHAT_API_KEY: a key must never be printed"]);
+  const parts = clean(printed).split("you> ");
+  if (!title) show("always", parts[0]); // the main chat's first lines are printed at every step
+  const read = Math.min(parts.length - 1, lines.length);
+  for (const [i, [about, line]] of lines.slice(0, read).entries()) {
+    if (about === "hidden") continue;
+    if (title && about !== lines[i - 1]?.[0]) said.push([about, title]);
+    said.push([about, `> ${line}`.trimEnd()]);
+    show(about, parts[i + 1]);
+    for (const [message, note] of notes) if (line === message || line === `/extract ${message}`) said.push([about, note]);
+  }
+  notes.length = 0;
+  if (read < lines.length && code === 0) said.push([lines[read][0], "(the chat stopped there and read no more lines)"]);
+  // A crash's line, as "TypeError: ..." or "[TypeError: ...] {", with each path in it cut to its file's name.
+  const crash = err.split("\n").find((line) => /^\[?[A-Za-z]*Error\b/.test(line))?.replace(/^\[(.*)\] \{$/, "$1");
+  if (crash) said.push(["always", `the chat crashed: ${clean(crash.trim()).replace(/(['"])[^'"]*[\\/]([^\\/'"]*)\1/g, "$1$2$1")}`]);
+  if (code === null) {
+    deadline = 0;
+    said.push(["always", "the chat did not stop when its input ended, so the check stopped there"]);
+  } else if (code) said.push(["always", `the chat stopped with code ${code}`]);
+}
+
+// The main chat: each step's lines in turn, each after a /reset the print leaves out.
+const main = [];
+const group = (about, lines) => main.push(["hidden", "/reset"], ...lines.map((line) => [about, line]));
+await session("", main);
+server.closeAllConnections();
+try {
+  fs.rmSync(folder, { recursive: true, force: true });
+} catch {}
+
+// What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
+// print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
+const every = process.argv[4] === "--all";
+const shown = ([about]) => every || about === "always" || about === step;
+if (every) console.log("all lines, printed with --all: never send this print, send the one without --all");
+for (const line of said) if (shown(line)) console.log(line[1]);
+const rest = said.filter((line) => !shown(line)).map(([, text]) => text);
+if (rest.length) {
+  const digest = createHash("sha256").update(rest.join("\n"), "utf8").digest("hex").slice(0, 8);
+  console.log(`${rest.length} more lines (earlier steps' answers and the logs), fingerprint ${digest}: to see them, add --all at the end of the check command`);
+}
+process.exit(0);
