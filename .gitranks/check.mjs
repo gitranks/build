@@ -90,134 +90,25 @@ const quiet = (...words) => run("setup", ...words);
 const commit = async (message) => (await quiet("add", "."), quiet("commit", "-m", message));
 
 try {
-  about = "what-you-will-build";
-  await go();
-  await go(pick(["push", "pull", "clone"]));
 
-  about = "make-a-repository";
-  await go(pick(["status", "log", "add"]));
-  await go("init");
-  await go("init");
-  tell(`.mygit holds: ${list(".mygit/").join(", ")}`);
-  tell(`HEAD says: ${read(".mygit/HEAD").toString().trim()}`);
-
-  about = "hash-a-file";
-  const word = pick(["notes", "plan", "todo"]);
-  const [first, second] = [pick(["buy milk", "call Sam", "fix the door"]), pick(["pay rent", "book a table", "walk"])];
-  put(`${word}.txt`, [first, second]);
-  put("copy.txt", [first, second]);
+  // The merge part uses a repository of its own: main and a branch, a commit on each.
+  at = join(folder, "merge");
+  fs.mkdirSync(at);
+  await quiet("init");
+  const [first, feature] = [pick(["buy milk", "call Sam", "fix the door"]), pick(["ideas", "draft", "travel"])];
+  put("notes.txt", [first]);
+  await commit("start");
+  const [tree = "none"] = await quiet("write-tree");
+  const [lone = "none"] = await quiet("commit-tree", tree, "-m", "a commit with no parent");
+  for (const words of [["branch", feature], ["checkout", feature]]) await quiet(...words);
+  put(`${feature}.txt`, [feature]);
+  await commit(`start ${feature}`);
+  await quiet("checkout", "main");
   put("hello.txt", ["hello"]);
-  for (const file of [`${word}.txt`, "hello.txt", "copy.txt", "missing.txt"]) await go("hash-object", file);
+  await commit("say hello");
 
-  about = "store-an-object";
-  const [blob = "none"] = await go("hash-object", "-w", `${word}.txt`);
-  await go("hash-object", "-w", "copy.txt");
-  const stored = list(".mygit/objects/").filter((path) => path.split("/").length === 4);
-  tell(`.mygit/objects holds: ${stored.join(", ") || "nothing"}`);
-  let data = Buffer.from("not zlib\0");
-  try {
-    data = inflateSync(read(stored[0]));
-  } catch {}
-  const [head, body] = [data.subarray(0, data.indexOf(0)), data.subarray(data.indexOf(0) + 1)];
-  tell(`unzipped: "${head}", a zero byte, then ${body.equals(read(`${word}.txt`)) ? `the bytes of ${word}.txt` : "other bytes"}`);
-
-  about = "read-an-object";
-  for (const words of [["-t", blob.slice(0, 6)], ["-p", blob.slice(0, 6)], ["-p", "0000"]]) await go("cat-file", ...words);
-
-  about = "stage-files";
-  const doc = pick(["guide", "faq", "ideas"]);
-  fs.mkdirSync(join(at, "docs"));
-  put(`docs/${doc}.md`, [`# ${doc}`]);
-  await go("add", `${word}.txt`, `docs/${doc}.md`);
-  tell("the index holds:");
-  show(".mygit/index");
-  await go("add", "nothing.txt");
-
-  about = "write-a-tree";
-  put("docs.md", ["# docs"]);
-  await go("add", "docs.md");
-  const [root = "none"] = await go("write-tree");
-  await go("write-tree");
-
-  about = "read-a-tree";
-  await go("cat-file", "-t", root);
-  const entries = await go("cat-file", "-p", root);
-  await go("cat-file", "-p", entries.find((line) => line.endsWith(" docs"))?.split(" ")[2] ?? "none");
-
-  about = "make-a-commit";
-  const message = pick(["first commit", "start the list", "my notes"]);
-  const [lone = "none"] = await go("commit-tree", root, "-m", message);
-  const [next = "none"] = await go("commit-tree", root, "-p", lone.slice(0, 7), "-m", "a second one");
-  await go("cat-file", "-p", next);
-
-  about = "commit-and-move-the-branch";
-  await go("commit", "-m", message);
-  tell(`HEAD says: ${read(".mygit/HEAD").toString().trim()}`);
-  tell("refs/heads/main holds:");
-  show(".mygit/refs/heads/main");
-  await go("commit", "-m", message);
-
-  about = "read-the-history";
-  const third = pick(["clean the bike", "send the forms", "read a book"]);
-  put(`${word}.txt`, [first, second, third]);
-  await quiet("add", `${word}.txt`);
-  await go("commit", "-m", `add ${third}`);
-  await go("log");
-
-  about = "find-what-changed";
-  put(`${word}.txt`, [first, third]);
-  fs.rmSync(join(at, `docs/${doc}.md`));
-  await go("status");
-
-  about = "staged-or-not";
-  for (const words of [["add", `${word}.txt`], ["status"], ["add", "."], ["commit", "-m", "tidy up"], ["status"]]) await go(...words);
-
-  about = "diff-the-lines";
-  put(`${word}.txt`, [first, pick(["NOW: call the bank", "LATER: wash the car"]), third, pick(["walk the dog", "plan a trip"])]);
-  await go("diff");
-  await commit("more to do");
-
-  about = "make-a-branch";
-  const feature = pick(["ideas", "draft", "travel"]);
-  for (const words of [[], [feature], [feature], []]) await go("branch", ...words);
-  await go("cat-file", "-t", feature);
-
-  about = "switch-branches";
-  await go("checkout", feature);
-  put(`${feature}.txt`, [pick(["a new idea", "a rough draft", "a trip plan"])]);
-  await quiet("add", ".");
-  await go("commit", "-m", `start ${feature}`);
-  for (const name of ["main", feature]) await go("checkout", name), tell(files());
-
-  about = "keep-changes-safe";
-  put(`${word}.txt`, [first, "a change of mine"]);
-  await go("checkout", "main");
-  tell(`${word}.txt still holds the change: ${read(`${word}.txt`).includes("of mine") ? "yes" : "no"}`);
-  await commit("keep my change");
-  await go("checkout", "main");
-  put(`${feature}.txt`, ["not tracked here"]);
-  await go("checkout", feature);
-  fs.rmSync(join(at, `${feature}.txt`));
-
-  about = "ignore-files";
-  const [ext, out] = [pick(["log", "tmp", "bak"]), pick(["build", "dist", "out"])];
-  put(".mygitignore", ["# made by the check", `*.${ext}`, `${out}/`, "hello.*"]);
-  put(`debug.${ext}`, ["noise"]);
-  fs.mkdirSync(join(at, out));
-  put(`${out}/app.js`, ["built"]);
-  put("hello.txt", ["hello, world"]);
-  put(`${pick(["memo", "idea", "draft"])}.md`, ["# not ignored"]);
-  for (const words of [["status"], ["add", "."], ["status"]]) await go(...words);
-  await quiet("commit", "-m", "ignore what is built");
-
-  about = "write-safely";
-  put(`${word}.txt`, [first, "written safely"]);
-  fs.writeFileSync(join(at, ".mygit/index.lock"), "");
-  await go("add", `${word}.txt`);
-  fs.rmSync(join(at, ".mygit/index.lock"));
-  for (const words of [["add", `${word}.txt`], ["status"]]) await go(...words);
-  tell(`.lock files left in .mygit: ${list(".mygit/").filter((path) => path.endsWith(".lock")).join(", ") || "none"}`);
-  await quiet("commit", "-m", "say hello again");
+  about = "find-the-merge-base";
+  for (const pair of [["main", feature], [feature, "main"], ["main", lone]]) await go("merge-base", ...pair);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

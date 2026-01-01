@@ -201,6 +201,24 @@ function lcs(a: string[], b: string[]): [number, number][] {
   return pairs;
 }
 
+// The merge base: a commit a and b both reach that no other such commit comes after, the first met from b.
+function mergeBase(a: string, b: string): string | undefined {
+  const reach = (...ids: string[]) => {
+    const seen = new Set<string>();
+    for (const todo = ids; todo.length; ) {
+      const next = todo.shift() as string;
+      if (!seen.has(next)) todo.push(...readCommit(next).parents);
+      seen.add(next);
+    }
+    return seen;
+  };
+  const mine = reach(a);
+  const common = [...reach(b)].filter((id) => mine.has(id));
+  // One walk from all their parents finds each common commit that another one comes after.
+  const older = reach(...common.flatMap((id) => readCommit(id).parents));
+  return common.find((id) => !older.has(id));
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -286,5 +304,8 @@ if (command === "init") {
   moveTo(next);
   save(`${DIR}/HEAD`, `ref: refs/heads/${args[0]}\n`);
   console.log(`switched to branch '${args[0]}'`);
+} else if (command === "merge-base") {
+  if (args.length !== 2) die("usage: mygit merge-base <commit> <commit>");
+  console.log(mergeBase(resolve(args[0]), resolve(args[1])) ?? "no common commit");
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");
