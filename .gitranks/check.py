@@ -96,6 +96,7 @@ groups.append(("precedence-and-brackets", ["run 2 + 3 * 4", f"run ({a} + {b}) * 
 huge = pick([70000, 123456, 1000000])
 groups.append(("instructions-as-bytes", [f"bytes {a} + {b}", "bytes 2 + 3 * 4", f"bytes {a} * {a} + {b}", f"bytes {huge}", f"run {huge} + 1"]))
 groups.append(("run-the-bytes", [f"dis {a} + {b}", "dis 2 + 3 * 4", f"dis ({a} - 1) * {b}", f"dis {huge} * 2"]))
+groups.append(("trace-the-stack", [f"trace {a} + {b} * 2", f"trace {x} / ({y} - {y})", "trace 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8", f"asm push {a}; print; {pick(['add', 'print'])}"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

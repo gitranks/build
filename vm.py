@@ -30,6 +30,7 @@ class Program:
         self.code = []  # its bytecode: numbers from 0 to 255
         self.constants = []  # the numbers push puts on the stack
         self.places = {}  # each number's place in constants
+place = ""  # where the machine is, for an error: the offset and the instruction
 
 # A whole number, from its digits.
 def number(text):
@@ -157,7 +158,9 @@ def show(p, name, arg):
     return f"{name} {arg}" if CODES[name] >= WIDE else name
 
 # The machine: it runs the instructions one after another, on a stack of numbers.
-def execute(p, said):
+# watch, when given, sees each instruction and the stack after it.
+def execute(p, said, watch=None):
+    global place
     stack = []
     def pop():
         if not stack:
@@ -166,7 +169,9 @@ def execute(p, said):
 
     pc = 0
     while pc < len(p.code):
+        place = f"at {pc}"
         name, arg, pc = decode(p.code, pc)
+        place += f" {name}"
         if name == "push":
             stack.append(p.constants[arg])
         elif name == "print":
@@ -174,6 +179,8 @@ def execute(p, said):
         else:
             b = pop()
             stack.append(operate(name, pop(), b))
+        if watch:
+            watch(name, arg, stack)
 
 # The bytecode in hexadecimal, two digits a byte.
 def hexes(p):
@@ -190,15 +197,31 @@ def dis(p):
         pc = following
     return ", ".join(lines) or "no instructions"
 
+# The stack after each instruction: the first 12, then how many more.
+def trace(p, said):
+    more = 0
+    def watch(name, arg, stack):
+        nonlocal more
+        if len(said) < 12:
+            said.append(f"{show(p, name, arg)} [{' '.join(map(str, stack))}]")
+        else:
+            more += 1
+            said[12:] = [f"and {more} more"]
+
+    execute(p, [], watch)
+
 COMMANDS = {  # the commands, each given the rest of the line
     "asm": lambda text, said: execute(assemble(text), said),
     "run": lambda text, said: execute(compile(text), said),
     "bytes": lambda text, said: hexes(compile(text)),
     "dis": lambda text, said: dis(compile(text)),
+    "trace": lambda text, said: trace(compile(text), said),
 }
 
 # Answer one line typed at the prompt, with one line.
 def answer(line):
+    global place
+    place = ""
     command = line.split(" ")[0]
     said = []  # what the program printed, or its trace
     try:
@@ -208,7 +231,7 @@ def answer(line):
             raise VmError(f"unknown command {command}, type help")
         return COMMANDS[command](line[len(command) :], said) or ", ".join(said) or "nothing printed"
     except VmError as error:
-        return ", ".join([*said, f"error: {error}"])
+        return ", ".join([*said, f"error: {error}" + (f" ({place})" if place else "")])  # with where the machine was
 
 print("vm: ready. Type help for the commands.")
 while True:
