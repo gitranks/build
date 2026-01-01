@@ -2,6 +2,7 @@
 # Type index docs, then search fox. Start it with: python search.py
 import hashlib
 import json
+import itertools
 import math
 import os
 import sys
@@ -21,6 +22,7 @@ HELP = [
     "words <text>          the words kept from a text",
     "rank <tf|tfidf|bm25>  how results are ordered",
     "stats                 how big the index is",
+    "vocab <start>         the words that start so",
     "help                  this list",
     "exit                  stop search",
 ]
@@ -88,6 +90,8 @@ FILE = "index.json"
 
 # Write a new file, then rename it over the old one: a crash leaves one whole file.
 def save():
+    global sorted_words
+    sorted_words = None
     with open(FILE + ".new", "w", encoding="utf-8") as file:
         file.write(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     os.replace(FILE + ".new", FILE)
@@ -139,6 +143,25 @@ def update(folder, names):
         add(file, text, digest)
     save()
     return f"indexed {folder}: " + ", ".join(f"{n} {what}" for what, n in counts.items() if n)
+
+
+# Every word of the index, sorted, so words that start alike stand together.
+sorted_words = None
+
+
+# A binary search finds the first word with the prefix; the others follow it.
+def starting_with(prefix):
+    global sorted_words
+    if sorted_words is None:
+        sorted_words = sorted(index["words"])
+    low, high = 0, len(sorted_words)
+    while low < high:
+        middle = (low + high) // 2
+        if sorted_words[middle] < prefix:
+            low = middle + 1
+        else:
+            high = middle
+    return list(itertools.takewhile(lambda word: word.startswith(prefix), sorted_words[low:]))
 
 
 # How well a file matches a query.
@@ -255,6 +278,11 @@ def run(name, rest):
         places = sum(len(each) for files in index["words"].values() for each in files.values())
         size = os.path.getsize(FILE) if os.path.exists(FILE) else 0
         return f"files {len(index['files'])}, words {len(index['words'])}, postings {total}, places {places}, index.json {size} bytes"
+    if name == "vocab":
+        found = starting_with(unicodedata.normalize("NFC", rest).lower())
+        if not found:
+            return f"no word of the index starts with {rest}"
+        return f"{count(len(found), 'word')}: {', '.join(found[:20])}{', ...' if len(found) > 20 else ''}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
