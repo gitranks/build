@@ -36,41 +36,54 @@ def read(path):
     with open(path, "rb") as file:
         return file.read().decode("utf-8", "replace")
 
-
-# The text of each file, by name.
-texts = {}
-
 # A word: letters and digits, in any alphabet.
 WORD = re.compile(r"[^\W_]+")
 
 
-# The words of a text, in NFC and lower case.
+# A text's words in NFC and lower case, each with its place.
 def tokens(text):
-    return [word.lower() for word in WORD.findall(unicodedata.normalize("NFC", text))]
+    words = [word.lower() for word in WORD.findall(unicodedata.normalize("NFC", text))]
+    return [(word, place) for place, word in enumerate(words)]
+
+
+# The index: for each word, its postings (each file that holds it, with the places).
+# For each file, its length in words.
+index = {"folder": "", "files": {}, "words": {}}
+
+
+# Put each word of a file in the index, with its places.
+def add(file, text):
+    words = tokens(text)
+    for word, place in words:
+        index["words"].setdefault(word, {}).setdefault(file, []).append(place)
+    index["files"][file] = {"length": len(words)}
 
 
 # Run one command and give back the answer.
 def run(name, rest):
-    global texts
+    global index
     if name == "index":
         if not rest:
             return "usage: index <folder>"
         names = files_of(rest)
         if not names:
             return f"no .txt files found in {rest}"
-        texts = {file: read(os.path.join(rest, file)) for file in names}
-        size = sum(os.path.getsize(os.path.join(rest, file)) for file in names)
-        return f"read {rest}: {count(len(names), 'file')}, {count(size, 'byte')}"
+        index = {"folder": rest, "files": {}, "words": {}}
+        for file in names:
+            add(file, read(os.path.join(rest, file)))
+        words = sum(file["length"] for file in index["files"].values())
+        return f"indexed {rest}: {count(len(names), 'file')}, {count(words, 'word')}"
     if name == "search":
         if not rest:
             return "usage: search <word>"
-        if not texts:
-            return "nothing is read yet: index a folder first"
-        word = next(iter(tokens(rest)), "")
-        found = [file for file in texts if word in tokens(texts[file])]
+        if not index["files"]:
+            return "the index is empty: index a folder first"
+        # No file is read: the index gives the files.
+        word = next((word for word, _ in tokens(rest)), "")
+        found = sorted(index["words"].get(word, {}))
         return f"{count(len(found), 'file')}: {', '.join(found)}" if found else f"no file holds {rest}"
     if name == "words":
-        words = tokens(rest)
+        words = [word for word, _ in tokens(rest)]
         return f"{count(len(words), 'word')}: {' '.join(words)}" if words else "no words in that text"
     if name == "help":
         return "\n".join(HELP)
