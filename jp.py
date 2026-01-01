@@ -9,7 +9,18 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 # A mistake in the JSON jp reads: what is wrong, and where it is in the text.
 class JsonError(Exception):
-    pass
+    def __init__(self, message, pos):
+        super().__init__(message)
+        self.pos = pos
+
+
+# What jp found where it stopped: a character in quotes, the code of one that does not show, or the end.
+def found(text, pos):
+    if pos >= len(text):
+        return "the end"
+    if 32 < ord(text[pos]) < 127:
+        return f"'{text[pos]}'"
+    return f"U+{ord(text[pos]):04X}"
 
 
 LITERALS = [("true", True), ("false", False), ("null", None)]
@@ -24,11 +35,14 @@ class Parser:
     def at(self):
         return self.text[self.pos : self.pos + 1]  # the character at pos, or "" at the end
 
+    def fail(self, expected):
+        raise JsonError(f"expected {expected}, found {found(self.text, self.pos)}", self.pos)
+
     # The whole text is one value, with nothing after it.
     def parse(self):
         value = self.value()
         if self.pos < len(self.text):
-            raise JsonError("expected the end")
+            self.fail("the end")
         return value
 
     def value(self):
@@ -36,7 +50,7 @@ class Parser:
             if self.text.startswith(word, self.pos):
                 self.pos += len(word)
                 return value
-        raise JsonError("expected a value")
+        self.fail("a value")
 
 
 # The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
@@ -46,12 +60,18 @@ def write(value):
     return "true" if value else "false"
 
 
+# Where the error is, and what is wrong there.
+def report(text, error):
+    column = len(text[: error.pos]) + 1  # a column counts characters: an emoji is one
+    print(f"error at column {column}: {error}")
+
+
 # Read a text, and say what value it holds or what is wrong with it.
 def answer(text):
     try:
         print(write(Parser(text).parse()))
     except JsonError as error:
-        print(f"error: {error}")
+        report(text, error)
 
 
 HELP = [

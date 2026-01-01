@@ -84,6 +84,7 @@ session("what-you-will-build", [])
 session("read-lines", ["help", "", pick(["[1, 2]", "true", "hello"]), "exit", "help"])
 session("true-false-and-null", [pick(["true", "false", "null"]), pick(["True", "NULL", "yes"]), pick(["truex", "nulll", "falsey"])])
 session("read-from-a-place", [pick(["truex", "nulll", "falsey"]), pick(["true", "null"]) + " false", pick(["null", "false"])])
+session("say-where-it-is-wrong", [pick(["truex", "nulll"]), pick(["True", "[1]", "hello"]), "true false"])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
