@@ -21,6 +21,7 @@ HELP = [
     "race                  two workers take a job at the same time",
     "every <seconds> <job> add the job again and again, every so many seconds",
     "schedules             list the schedules and when each one runs next",
+    "stop <schedule>       stop a schedule, such as s1",
     "help                  this list",
     "exit                  stop jobs",
 ]
@@ -48,6 +49,7 @@ worked = set()  # the ids of the jobs whose work is done: the work looks here fi
 #   every: the seconds between two runs
 #   next: the time of its next run
 #   last: the id of the job it added last
+#   stopped: a stopped schedule adds nothing more
 schedules = {}  # every schedule by its id
 now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
 
@@ -227,7 +229,7 @@ def tick(seconds):
 def due():
     said = []
     for each in schedules.values():
-        if each["next"] > now:
+        if each.get("stopped") or each["next"] > now:
             continue
         # The runs missed while the clock jumped are skipped: only the latest one that was due is added.
         missed = (now - each["next"]) // each["every"]
@@ -293,8 +295,16 @@ def run(words):
         schedules[each["id"]] = each
         return f"{each['id']}: {each['name']}, every {seconds}s, first at {each['next']}s"
     if name == "schedules":
-        said = [f"{each['id']} every {each['every']}s, next at {each['next']}s: {each['name']}" for each in schedules.values()]
+        said = [f"{each['id']} " + ("stopped" if each.get("stopped") else f"every {each['every']}s, next at {each['next']}s") + f": {each['name']}" for each in schedules.values()]
         return "\n".join(said) or "no schedules"
+    if name == "stop":
+        each = schedules.get(rest[0] if rest else "")
+        if not each:
+            return "usage: stop <schedule>, such as stop s1"
+        if each.get("stopped"):
+            return f"{each['id']} is stopped already"
+        each["stopped"] = True
+        return f"stopped {each['id']}: {each['name']}"
     if name == "race":
         return race()
     if name == "help":
