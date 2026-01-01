@@ -9,6 +9,7 @@ const HELP = [
   "index <folder>        read the .txt files of a folder",
   "search <words>        the files with every word",
   "search <a> OR <b>     the files with either",
+  'search "<words>"      the words side by side',
   "words <text>          the words kept from a text",
   "rank <tf|tfidf|bm25>  how results are ordered",
   "help                  this list",
@@ -76,13 +77,21 @@ function bm25(tf: number, df: number, length: number): number {
 }
 
 // The terms of a group of the query: a file must hold every one.
-function termsOf(group: string): string[] {
-  return tokens(group).map(([word]) => word);
+// A term: a word, or a "phrase", each word with its place in it.
+function termsOf(group: string): [string, number][][] {
+  const terms = group.match(/"[^"]*"|[^\s"]+/g) ?? [];
+  return terms.map(tokens).filter((term) => term.length);
 }
 
-// The files that hold a word.
-function holders(word: string): Set<string> {
-  return new Set(index.words.get(word)?.keys());
+// The files where a term's words stand one after the other. A word is a phrase of one.
+function holders(phrase: [string, number][]): Set<string> {
+  const [first, start] = phrase[0];
+  const found = new Set<string>();
+  for (const [file, places] of index.words.get(first) ?? []) {
+    const there = (at: number) => phrase.every(([word, place]) => index.words.get(word)?.get(file)?.includes(at + place - start));
+    if (places.some(there)) found.add(file);
+  }
+  return found;
 }
 
 // The prompt only at a terminal.
@@ -105,7 +114,7 @@ function run(name: string, rest: string): string {
     if (!index.files.size) return "the index is empty: index a folder first";
     const groups = rest.split(/\s+OR\s+/).map(termsOf).filter((terms) => terms.length);
     if (!groups.length) return "usage: search <words>";
-    const words = [...new Set(groups.flat())];
+    const words = [...new Set(groups.flat(2).map(([word]) => word))];
     const found = new Set<string>();
     for (const terms of groups) {
       const each = terms.map(holders);
