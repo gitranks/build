@@ -32,6 +32,7 @@ HELP = "\n".join([
     "/model [name]    show or change the model",
     "/usage           the tokens used so far",
     "/set name value  send a setting, such as /set temperature 0.2",
+    "/budget [n]      show or change the most tokens of history sent",
     "/exit            stop the chat",
 ])
 # The conversation, sent whole with each new message. First the system prompt: what the model reads first.
@@ -40,6 +41,7 @@ used = {"prompt": 0, "completion": 0}  # the tokens the server counted, read and
 # Settings sent with each request, as /set keeps them.
 SETTINGS = ["temperature", "top_p", "max_tokens", "seed", "stop"]
 settings = {}
+budget = 3000  # the most tokens of history to send
 
 
 # Send a request to the model server, and give back its response.
@@ -124,8 +126,24 @@ def ask(sent):
     return text
 
 
+# The history's size in tokens, guessed at 4 characters a token.
+def size():
+    return sum((len(message["content"]) + 3) // 4 for message in messages)
+
+
+# Drop the oldest turns until the history fits. Never the system prompt, never your newest.
+def trim():
+    dropped = 0
+    while size() > budget and len(messages) > 3:
+        del messages[1:3]
+        dropped += 2
+    if dropped:
+        print(f"chat: the history passed {budget} tokens, so the oldest {dropped} messages were dropped.")
+
+
 def turn(text):
     messages.append({"role": "user", "content": text})
+    trim()
     try:
         messages.append({"role": "assistant", "content": ask(messages)})
     except Exception as error:
@@ -183,6 +201,12 @@ while (said := line()) is not None:
             print("chat: no tokens counted yet.")
     elif command == "/set":
         print("chat: " + setting(rest))
+    elif command == "/budget":
+        if rest.isascii() and rest.isdigit() and rest[0] != "0":
+            budget = int(rest)
+        elif rest:
+            print("chat: give the budget as a whole number of tokens, such as /budget 2000")
+        print(f"chat: the history sent is kept under {budget} tokens.")
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:

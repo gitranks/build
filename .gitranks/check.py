@@ -256,6 +256,10 @@ answer("which settings came?", settings_seen)
 long = pick(["tell me everything", "say a lot"])
 answer(long, "Here is everything I know about the sea and the sky.")
 group("settings-for-each-request", ["/set temperature " + pick(["0.2", "0.7", "1"]), "which settings came?", "/set max_tokens 4", long, "/set max_tokens"])
+talk = [f"the {nth} thing I want to say" for nth in ("first", "second", "third")]
+for line in talk:
+    answer(line, lambda ask, headers: f"I got messages: {len(ask['messages'])}. The first is from {ask['messages'][0]['role']}.")
+group("trim-the-history", ["/budget", f"/budget {pick([40, 45])}", *talk, "/budget 3000"])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 # One message: on Windows each refused try can take a second or two.
