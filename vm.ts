@@ -10,6 +10,7 @@ const CODES: Record<string, number> = {
   add: 1, print: 5, push: 100,
   sub: 2,
   mul: 3, div: 4,
+  load: 101, store: 102,
 };
 const WIDE = 100;
 const NAMES: Record<number, string> = {}; // each opcode back to its name
@@ -91,6 +92,25 @@ function compile(source: string): Program {
     inner();
     depth--;
   }
+  const isName = (token: string): boolean => /^[A-Za-z_][A-Za-z_0-9]*$/.test(token);
+  let names = new Map<string, number>(); // the variables being compiled, each with its slot
+  // Statements, up to the end or a block's }. A ; between two is allowed, not needed.
+  function statements(end: string): void {
+    while (!accept(end)) {
+      if (!accept(";")) statement();
+    }
+  }
+  function statement(): void {
+    if (isName(peek()) && tokens[i + 1] === "=") {
+      const name = take();
+      take();
+      expression();
+      if (!names.has(name)) names.set(name, names.size); // a new variable takes the next slot
+      return emit(p, "store", names.get(name) as number);
+    }
+    expression();
+    emit(p, "print"); // a value on its own is printed
+  }
   // An operand, then each operator of ops and the operand after it, left to right.
   function binary(ops: string[], operand: () => void): void {
     operand();
@@ -109,11 +129,11 @@ function compile(source: string): Program {
       nested(expression);
       expect(")");
     }
+    else if (names.has(token)) emit(p, "load", names.get(token) as number);
+    else if (isName(token)) throw new VmError(`${token} is not defined`);
     else throw new VmError(`expected a value but found ${token}`);
   }
-  expression();
-  if (peek() !== "the end") throw new VmError(`expected the end but found ${peek()}`);
-  emit(p, "print");
+  statements("the end");
   return p;
 }
 
@@ -147,6 +167,7 @@ function execute(p: Program, said: string[], watch?: Watch): void {
     if (!stack.length) throw new VmError("the stack is empty");
     return stack.pop() as number;
   };
+  const locals: Record<number, number> = {}; // the top level's frame: its slots, each 0 until it is stored
   let pc = 0;
   while (pc < p.code.length) {
     place = `at ${pc}`;
@@ -155,6 +176,8 @@ function execute(p: Program, said: string[], watch?: Watch): void {
     pc = next;
     if (name === "push") stack.push(p.constants[arg]);
     else if (name === "print") said.push(String(pop()));
+    else if (name === "load") stack.push(locals[arg] ?? 0);
+    else if (name === "store") locals[arg] = pop();
     else {
       const b = pop();
       stack.push(operate(name, pop(), b));
