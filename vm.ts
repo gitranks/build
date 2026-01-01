@@ -5,7 +5,31 @@ import { createInterface } from "node:readline";
 // A mistake in what was typed or in the program: vm says it and goes on.
 class VmError extends Error {}
 
+// Each instruction's fixed number, its opcode. An opcode from WIDE up has an operand.
+const CODES: Record<string, number> = {
+  add: 1, print: 5, push: 100,
+};
+const WIDE = 100;
+
+// A program for the machine.
+class Program {
+  list: [string, string][] = []; // instructions, each a name and what follows it
+}
+
+// The assembler: text such as push 2; push 3; add, one instruction a line. At the prompt ; ends a line.
+function assemble(text: string): Program {
+  const p = new Program();
+  for (const line of text.split(";")) {
+    const [op, ...rest] = line.replace(/^[ \t]+|[ \t]+$/g, "").split(/[ \t]+/);
+    if (!op) continue;
+    if (!Object.hasOwn(CODES, op)) throw new VmError(`no instruction ${op}`);
+    p.list.push([op, rest.join(" ")]);
+  }
+  return p;
+}
+
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
+  asm: (text) => assemble(text).list.map(([op, rest]) => (rest ? `${op} ${rest}` : op)).join(", ") || "no instructions",
 };
 
 // Answer one line typed at the prompt, with one line.
