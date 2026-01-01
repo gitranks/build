@@ -163,6 +163,13 @@ try:
     about = "what-you-will-build"
     go()
     go(pick(["push", "pull", "clone"]))
+
+    about = "make-a-repository"
+    go(pick(["status", "log", "add"]))
+    go("init")
+    go("init")
+    tell(f".mygit holds: {', '.join(listing('.mygit/'))}")
+    tell(f"HEAD says: {read('.mygit/HEAD').decode().strip()}")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
