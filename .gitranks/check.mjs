@@ -112,6 +112,8 @@ session("every-few-seconds", [`every ${period} ${task}`, `tick ${period}`, "work
 session("skip-missed-runs", [`every ${period} ${task}`, `tick ${period * pick([3, 4, 5]) + 5}`, "schedules", `tick ${period}`, "status"]);
 session("no-overlap", [`every ${period} ${task}`, `tick ${period}`, `tick ${period}`, "work", `tick ${period}`, "status"]);
 session("stop-a-schedule", [`every ${period} ${task}`, `every ${period * 2} ${first}`, "stop s1", "stop s1", `stop ${pick(["s9", "x", "s0"])}`, `tick ${period * 2}`, "schedules"]);
+session("schedules-in-the-log", [`every ${period} ${task}`, `every ${period * 2} ${first}`, "stop s2", `tick ${period}`], "plan.log");
+session("schedules-in-the-log", ["schedules", "work", `tick ${period}`], "plan.log");
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.

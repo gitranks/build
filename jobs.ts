@@ -70,6 +70,7 @@ function load(): void {
     const record = JSON.parse(line);
     if ("time" in record) now = record.time;
     else if ("worked" in record) worked.add(record.worked);
+    else if ("every" in record) schedules.set(record.id, record);
     else jobs.set(record.id, record);
     records += 1;
   }
@@ -216,6 +217,7 @@ function due(): string[] {
     else said.push(`${each.id}: ${add(`${each.name} at ${each.next}s`, 0, false)}${skipped}`);
     if (jobs.has(id)) each.last = id;
     each.next += each.every;
+    save(each);
   }
   return said;
 }
@@ -262,6 +264,7 @@ function run(words: string[]): string {
     if (!(seconds > 0 && seconds <= 3600 && rest[1])) return "usage: every <seconds> <job>, from 1 to 3600";
     const each: Schedule = { id: `s${schedules.size + 1}`, name: rest.slice(1).join(" "), every: seconds, next: now + seconds };
     schedules.set(each.id, each);
+    save(each);
     return `${each.id}: ${each.name}, every ${seconds}s, first at ${each.next}s`;
   }
   if (name === "schedules") {
@@ -273,6 +276,7 @@ function run(words: string[]): string {
     if (!each) return "usage: stop <schedule>, such as stop s1";
     if (each.stopped) return `${each.id} is stopped already`;
     each.stopped = true;
+    save(each);
     return `stopped ${each.id}: ${each.name}`;
   }
   if (name === "urgent") return text ? add(text, 0, true) : "usage: urgent <job>";
