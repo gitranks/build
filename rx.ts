@@ -11,7 +11,7 @@ const HELP = [
   "tree <pattern>           show the tree the pattern is read into",
   "program <pattern>        show the program the machine runs",
   "ways <pattern>           show where the machine's ways wait at the start",
-  "race <pattern> <text>    find with the machine, and count its steps",
+  "race <pattern> <text>    find with backtracking and with the machine",
   "help                     this list",
   "exit                     stop rx",
 ];
@@ -376,11 +376,20 @@ function run(line: string): string {
   }
 }
 
-// The machine finds the pattern in the text, and counts its steps.
+// Both engines find the pattern in the text, each counting its own steps.
 function race(tree: Node): string {
   program(tree);
-  const found = machine();
-  return `machine ${found ? `matched ${span(found)}` : "no match"} after ${steps} steps`;
+  const answers = [];
+  for (const name of ["backtracking", "machine"]) {
+    try {
+      const found = name === "machine" ? machine() : (search(tree, true)?.[0] ?? null);
+      answers.push(`${name} ${found ? `matched ${span(found)}` : "no match"} after ${steps} steps`);
+    } catch (error) {
+      if (!(error instanceof GaveUp)) throw error;
+      answers.push(`${name} ${error.message}`);
+    }
+  }
+  return answers.join("; ");
 }
 
 console.log("rx: ready. Type help for the commands.");
