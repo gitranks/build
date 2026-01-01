@@ -47,3 +47,10 @@ async def _():
 @test("never ends, so it fails after 100 ms", ms=100)
 async def _():
     await asyncio.sleep(3600)
+
+
+@test("a mock records its calls")
+def _():
+    send = mock()
+    send("hi", 2)
+    expect(send.calls).to_equal([["hi", 2]])

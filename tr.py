@@ -53,6 +53,18 @@ def after_each(fn):
     return fn
 
 
+class mock:
+    """A function that records the arguments of each call in calls, and answers what impl answers."""
+
+    def __init__(self, impl=lambda *args: None):
+        self.calls = []
+        self.impl = impl
+
+    def __call__(self, *args, **named):
+        self.calls.append(list(args))
+        return self.impl(*args, **named)
+
+
 # A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
 MISSING = object()
 
@@ -63,6 +75,10 @@ def show(value):
 
 def same(got, want):
     return got == want and isinstance(got, bool) == isinstance(want, bool)  # True is not 1, as in TypeScript
+
+
+def calls(count):
+    return "1 call" if count == 1 else f"{count} calls" if count else "no calls"
 
 
 # Where two values first differ, such as at .tags[1]: expected "b", received "c". Empty when they are equal.
@@ -102,6 +118,7 @@ given = {
     "describe": describe,
     "before_each": before_each,
     "after_each": after_each,
+    "mock": mock,
 }
 
 # The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.

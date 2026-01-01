@@ -188,6 +188,15 @@ put("order", "shuffle-with-a-seed", "17_order_check.py", [
     f'test("reads the name")(lambda: expect(state["user"]).to_be("{team}"))',
     'test("signs out")(lambda: state.update(user=""))',
 ])
+name = pick(["ana", "bo", "cy"])
+put("main", "a-function-that-records", "18_mock_check.py", [
+    'greet = mock(lambda name: f"hi {name}")',
+    f'test("answers like its impl")(lambda: expect(greet("{name}")).to_be("hi {name}"))',
+    f'test("records each call")(lambda: expect(greet.calls).to_equal([["{name}"]]))',
+    "send = mock()",
+    "def sends(): send(1, 2); expect(send.calls).to_equal([[1, 3]])",
+    'test("says which argument differs")(sends)',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")
