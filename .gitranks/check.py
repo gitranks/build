@@ -145,7 +145,11 @@ DB = os.path.join(dir, "data.db")
 lines = open(DB, "rb").read().count(b"\n") if size(DB) else 0
 said.append(("a-checkpoint", f"data.db has {lines or 'no'} lines, data.wal " + (f"{size(WAL)} bytes" if size(WAL) else "is empty")))
 third = [("a-checkpoint", ["SELECT * FROM notes"])]  # sql starts again: it reads data.db back
+before = size(WAL)
+word = pick(["draft", "maybe", "later"])
+third.append(("transactions", ["BEGIN", f"UPDATE notes SET text = '{word}' WHERE id = 1", "ROLLBACK", "SELECT text FROM notes WHERE id = 1", "BEGIN", f"UPDATE notes SET text = '{word}' WHERE id = 2", "COMMIT", "COMMIT"]))
 run(third, dir=dir)
+lines_of("transactions", WAL, before)
 shutil.rmtree(root, ignore_errors=True)
 
 # This step's lines, then the others folded into one line with a fingerprint; --all prints every line.

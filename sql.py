@@ -1,6 +1,7 @@
 # sql: a small SQL database, written from nothing, with no library.
 # You type a statement, such as SELECT * FROM people, and it answers. Start it with: python sql.py
 import json
+import copy
 from functools import cmp_to_key
 import os
 from pathlib import Path
@@ -23,6 +24,7 @@ HELP = [
     "CREATE INDEX ON t (a)",
     "EXPLAIN SELECT ...",
     "CHECKPOINT",
+    "BEGIN, COMMIT, ROLLBACK",
     ".tokens <statement>  .help  .exit",
     ".read people.sql",
 ]
@@ -155,6 +157,7 @@ def index(t, i, put):
 
 # The log: each change goes to the end of data.wal before sql answers.
 pending = []  # the changes not yet in the log
+saved = None  # the tables as they were at BEGIN, while a transaction is open
 def write(change):
     apply(change)
     pending.append(change)
@@ -178,6 +181,8 @@ def replay(file):
             apply(record)
 # Write every table to data.db, then empty the log: data.db holds its changes.
 def checkpoint():
+    if saved is not None:
+        fail("COMMIT or ROLLBACK first")
     records = []
     for name, t in tables.items():
         records.append(["create", name, t["columns"], t["types"]])
@@ -328,9 +333,11 @@ def run(sql):
     global tokens, at
     tokens, at = tokenize(sql), 0
     answer = statement()
-    commit()
+    if saved is None:
+        commit()  # outside a transaction, each statement commits on its own
     return answer
 def statement():
+    global tables, pending, saved
     if take("create"):
         if take("index"):
             return create_index()
@@ -348,10 +355,21 @@ def statement():
         return update()
     if take("delete"):
         return remove()
-    if take("checkpoint"):
-        done()
+    word = take("begin", "commit", "rollback", "checkpoint") or fail(f"unknown statement {shown(peek())}")
+    done()
+    if word == "checkpoint":
         return checkpoint()
-    fail(f"unknown statement {shown(peek())}")
+    if word == "begin":
+        if saved is not None:
+            fail("a transaction is open already")
+        saved = copy.deepcopy(tables)
+        return "began a transaction"
+    if saved is None:
+        fail("no transaction is open")
+    if word == "rollback":
+        tables, pending = saved, []
+    saved = None
+    return "committed" if word == "commit" else "rolled back"
 
 # A line that starts with a dot is a command for sql itself.
 def command(line):
