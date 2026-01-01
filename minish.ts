@@ -1,5 +1,6 @@
 // minish: a small command shell, written from nothing, with no library.
 // You type a command, such as echo hello, and it runs it. Start it with: node minish.ts
+import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
 // The shell's variables. Each one goes to the programs it starts. $NODE is the runtime that runs minish.
@@ -24,6 +25,7 @@ function read(line: string) {
   };
   const end = () => {
     if (!has) return;
+    if (!words.length && !word) throw new Error("a command's name can not be empty");
     words.push(word);
     word = "";
     has = false;
@@ -67,6 +69,24 @@ const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => numbe
   },
 };
 
+// Start one command: a builtin runs inside minish, any other as a program of its own. wait ends with its exit code.
+function start(words: string[]) {
+  const [name, ...args] = words;
+  if (Object.hasOwn(BUILTINS, name)) return { wait: Promise.resolve(BUILTINS[name](args, (text) => process.stdout.write(text), (text) => process.stderr.write(text))) };
+  const child = spawn(name, args, { env: vars, stdio: "inherit" });
+  const wait = new Promise<number>((done) => {
+    child.on("error", (error: NodeJS.ErrnoException) => done(error.code === "ENOENT" ? fail(`${name}: command not found`, 127) : fail(`${name}: cannot run it`, 126)));
+    child.on("close", (code) => done(code ?? 1));
+  });
+  return { wait };
+}
+
+// Run one command and wait for it to end.
+async function run(words: string[]) {
+  if (!words.length) return status;
+  return start(words).wait;
+}
+
 // Read the line's words, then run the command the first word names.
 async function runLine(line: string) {
   let words;
@@ -76,10 +96,7 @@ async function runLine(line: string) {
     status = fail((error as Error).message, 2);
     return;
   }
-  const [name, ...args] = words;
-  if (name === undefined) return;
-  if (Object.hasOwn(BUILTINS, name)) status = BUILTINS[name](args, (text) => process.stdout.write(text), (text) => process.stderr.write(text));
-  else status = fail(`${name}: command not found`, 127);
+  status = await run(words);
 }
 
 // Read a line, run it, and again. The prompt $ shows only when a person types at a terminal.
@@ -87,7 +104,9 @@ const lines = createInterface({ input: process.stdin });
 const prompt = () => process.stdin.isTTY && process.stdout.write("$ ");
 prompt();
 for await (const line of lines) {
+  process.stdin.pause(); // a program minish starts may read what you type, so minish stops reading while it runs
   await runLine(line);
+  process.stdin.resume();
   prompt();
 }
 process.exit(status);

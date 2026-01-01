@@ -64,6 +64,11 @@ line("variables", `export SPACED="${pick(["a   b", "x  y  z"])}"`);
 line("variables", "echo [$SPACED]");
 line("variables", `echo [$NO_SUCH_${pick(["THING", "NAME"])}] cost \\$5 $`);
 line("variables", `export ${pick(["1BAD", "NO-DASH"])}=x`);
+const a = pick([6, 7, 12]);
+line("run-a-program", `$NODE -e "console.log(${a} * ${pick([7, 9, 11])})"`);
+line("run-a-program", `export WHO=${pick(["Ada", "Linus", "Grace"])}`);
+line("run-a-program", `$NODE -e "console.log(process.argv[1] + '|', 'hi', process.env.WHO)" "two  ${w}"`);
+line("run-a-program", `nosuch${pick(["thing", "tool", "program"])}`);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
