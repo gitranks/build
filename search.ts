@@ -48,6 +48,19 @@ function add(file: string, text: string): void {
   index.files.set(file, { length: words.length });
 }
 
+// How well a file matches a query.
+const rank = "tf";
+function score(file: string, words: string[]): number {
+  let total = 0;
+  for (const word of words) {
+    const files = index.words.get(word);
+    const tf = files?.get(file)?.length ?? 0;
+    if (!files || !tf) continue;
+    total += tf;
+  }
+  return total;
+}
+
 // The terms of a group of the query: a file must hold every one.
 function termsOf(group: string): string[] {
   return tokens(group).map(([word]) => word);
@@ -78,13 +91,18 @@ function run(name: string, rest: string): string {
     if (!index.files.size) return "the index is empty: index a folder first";
     const groups = rest.split(/\s+OR\s+/).map(termsOf).filter((terms) => terms.length);
     if (!groups.length) return "usage: search <words>";
+    const words = [...new Set(groups.flat())];
     const found = new Set<string>();
     for (const terms of groups) {
       const each = terms.map(holders);
       for (const file of each[0]) if (each.every((files) => files.has(file))) found.add(file);
     }
     if (!found.size) return `no file holds ${rest}`;
-    return `${count(found.size, "file")}: ${[...found].sort().join(", ")}`;
+    const ranked = [...found].map((file) => ({ file, score: score(file, words) }));
+    ranked.sort((a, b) => b.score - a.score || (a.file < b.file ? -1 : 1));
+    const lines = ranked.slice(0, 5).map(({ file, score }, i) => `${i + 1}. ${file} ${score.toFixed(3)}`);
+    if (ranked.length > 5) lines.push(`and ${count(ranked.length - 5, "more file")}`);
+    return [`${count(found.size, "file")}, ranked by ${rank}:`, ...lines].join("\n");
   }
   if (name === "words") {
     const words = tokens(rest).map(([word]) => word);
