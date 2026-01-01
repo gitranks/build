@@ -1,5 +1,6 @@
 // mygit: a version control system like Git, written from nothing, with no library.
 // Run it in a folder: node mygit.ts <command>
+import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 
 const [command, ...args] = process.argv.slice(2);
@@ -16,6 +17,12 @@ function save(file: string, data: string | Buffer): void {
   fs.writeFileSync(file, data);
 }
 
+// An object is its type, its size, a zero byte and its content. Its id is the SHA-1 of those bytes.
+function hashObject(type: string, content: Buffer): string {
+  const data = Buffer.concat([Buffer.from(`${type} ${content.length}\0`), content]);
+  return createHash("sha1").update(data).digest("hex");
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -25,5 +32,9 @@ if (command === "init") {
     save(`${DIR}/HEAD`, "ref: refs/heads/main\n");
     console.log("Initialized empty mygit repository in .mygit");
   }
+} else if (command === "hash-object") {
+  const file = args[args.length - 1];
+  if (!file || !fs.existsSync(file) || fs.statSync(file).isDirectory()) die(`could not read ${file ?? "a file"}`);
+  console.log(hashObject("blob", fs.readFileSync(file)));
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");

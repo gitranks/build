@@ -100,6 +100,14 @@ try {
   await go("init");
   tell(`.mygit holds: ${list(".mygit/").join(", ")}`);
   tell(`HEAD says: ${read(".mygit/HEAD").toString().trim()}`);
+
+  about = "hash-a-file";
+  const word = pick(["notes", "plan", "todo"]);
+  const [first, second] = [pick(["buy milk", "call Sam", "fix the door"]), pick(["pay rent", "book a table", "walk"])];
+  put(`${word}.txt`, [first, second]);
+  put("copy.txt", [first, second]);
+  put("hello.txt", ["hello"]);
+  for (const file of [`${word}.txt`, "hello.txt", "copy.txt", "missing.txt"]) await go("hash-object", file);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
