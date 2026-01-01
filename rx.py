@@ -9,12 +9,40 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 # The commands rx knows, as help shows them.
 HELP = [
     "match <pattern> <text>   match the pattern at the start of the text",
+    "tree <pattern>           show the tree the pattern is read into",
     "help                     this list",
     "exit                     stop rx",
 ]
 
 # The text. A Python string is a list of code points already: é and 😀 are one character each.
 text = ""
+
+# A pattern read into a tree of dicts, such as {"t": "char", "c": "a"}. The parser reads it from pat[at] on.
+pat, at = "", 0
+
+def parse(pattern):
+    global pat, at
+    pat, at = pattern, 0
+    return parse_seq()
+
+def parse_seq():
+    items = []
+    while at < len(pat):
+        items.append(parse_atom())
+    return items[0] if len(items) == 1 else {"t": "seq", "items": items}
+
+def parse_atom():
+    global at
+    c = pat[at]
+    at += 1
+    return {"t": "char", "c": c}
+
+# The tree as one line, such as seq('a', rep(0, many, 'b')).
+def show(node):
+    t = node["t"]
+    if t == "seq":
+        return "seq(" + ", ".join(map(show, node["items"])) + ")"
+    return f"'{node['c']}'"
 
 def span(s):
     return f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
@@ -32,6 +60,8 @@ def run(line):
         return f"unknown command: {name}. Type help for the list."
     if not pattern:
         return "usage: " + helps[0].split("  ")[0]
+    if name == "tree":
+        return show(parse(pattern))
     text = said
     return f"matched {span([0, len(pattern)])}" if said.startswith(pattern) else "no match"
 
