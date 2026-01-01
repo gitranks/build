@@ -12,6 +12,7 @@ type Expr = { path: string[]; filters: Filter[] };
 type Node =
   | { kind: "text"; text: string }
   | { kind: "var"; e: Expr }
+  | { kind: "if"; e: Expr; yes: Node[]; no: Node[] }
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
@@ -61,8 +62,15 @@ function parse(tokens: Token[]): Node[] {
       if (t.kind === "text") nodes.push({ kind: "text", text: t.text });
       else if (t.kind === "var") nodes.push({ kind: "var", e: expr(t.text) });
       else if (ends.includes(word)) return [nodes, word];
-      else fail(`unknown tag: ${t.text}`);
+      else if (word === "if") {
+        const e = expr(rest.join(" "));
+        const [yes, end] = block(["else", "endif"], t);
+        nodes.push({ kind: "if", e, yes, no: end === "else" ? block(["endif"], t)[0] : [] });
+      } else if (["else", "endif"].includes(word)) {
+        fail(`${word} without ${word === "endfor" ? "for" : "if"}`);
+      } else fail(`unknown tag: ${t.text}`);
     }
+    if (opener) fail(`${opener.text.split(/\s+/)[0]} is never closed with ${ends[ends.length - 1]}`);
     return [nodes, ""];
   }
   return block([])[0];
@@ -130,6 +138,12 @@ const FILTERS: Record<string, (v: Value, arg: string) => Value> = {
   safe: (v) => v,
 };
 
+// In an if: false, null, a missing name, 0, "", [] and {} are false, all else true.
+function truthy(v: Value): boolean {
+  if (v && typeof v === "object") return Object.keys(v).length > 0;
+  return v !== undefined && v !== null && v !== false && v !== 0 && v !== "";
+}
+
 // A missing name skips all filters but default.
 const filter = (name: string, v: Value, arg: string) => (v === undefined && name !== "default" ? v : FILTERS[name](v, arg));
 const evaluate = (e: Expr, data: Data) => e.filters.reduce((v, f) => filter(f.name, v, f.arg), get(data, e.path));
@@ -146,6 +160,7 @@ function render(nodes: Node[], data: Data): string {
   for (const n of nodes) {
     if (n.kind === "text") out += n.text;
     else if (n.kind === "var") out += print(need(evaluate(n.e, data), n.e.path.join(".")), isSafe(n.e));
+    else if (n.kind === "if") out += render(truthy(evaluate(n.e, data)) ? n.yes : n.no, data);
   }
   return out;
 }
@@ -164,7 +179,9 @@ const exprText = (e: Expr) => [e.path.join("."), ...e.filters.map((f) => (f.arg 
 function tree(nodes: Node[], indent = ""): string[] {
   return nodes.flatMap((n): string[] => {
     if (n.kind === "text") return [`${indent}text ${JSON.stringify(n.text)}`];
-    return [`${indent}var ${exprText(n.e)}`];
+    if (n.kind === "var") return [`${indent}var ${exprText(n.e)}`];
+    const no = n.no.length ? [`${indent}else`, ...tree(n.no, `${indent}  `)] : [];
+    return [`${indent}if ${exprText(n.e)}`, ...tree(n.yes, `${indent}  `), ...no];
   });
 }
 
