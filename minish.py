@@ -2,6 +2,7 @@
 # You type a command, such as echo hello, and it runs it. Start it with: python minish.py
 import os
 import re
+import subprocess
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too. Each line goes out as soon as it ends.
@@ -32,6 +33,8 @@ def read(line, i=0):
         nonlocal word, has
         if not has:
             return
+        if not words and not word:
+            raise ValueError("a command's name can not be empty")
         words.append(word)
         word, has = "", False
     while i < len(line):
@@ -87,6 +90,30 @@ def export(args, out, err):
 BUILTINS = {"echo": echo, "exit": exit_, "export": export}
 
 
+# Start one command: a builtin runs inside minish, any other as a program of its own. It gives back the program, or
+# the builtin's exit code.
+def start(words):
+    name, args = words[0], words[1:]
+    if name in BUILTINS:
+        child = BUILTINS[name](args, sys.stdout.write, sys.stderr.write)
+    else:
+        try:
+            child = subprocess.Popen([name, *args], env=VARS)
+        except FileNotFoundError:
+            child = fail(f"{name}: command not found", 127)
+        except OSError:
+            child = fail(f"{name}: cannot run it", 126)
+    return child
+
+
+# Run one command and wait for it to end.
+def run(words):
+    if not words:
+        return status
+    child = start(words)
+    return child if isinstance(child, int) else child.wait()
+
+
 # Read the line's words, then run the command the first word names.
 def run_line(line):
     global status
@@ -95,12 +122,7 @@ def run_line(line):
     except ValueError as error:
         status = fail(str(error), 2)
         return
-    if not words:
-        return
-    if words[0] in BUILTINS:
-        status = BUILTINS[words[0]](words[1:], sys.stdout.write, sys.stderr.write)
-    else:
-        status = fail(f"{words[0]}: command not found", 127)
+    status = run(words)
 
 
 # Read a line, run it, and again. The prompt $ shows only when a person types at a terminal.
