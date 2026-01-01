@@ -96,6 +96,13 @@ line("exit-codes", f'$PY -c "raise SystemExit({code})"; echo $?')
 line("exit-codes", "nosuch; echo $?")
 line("exit-codes", "echo ok; echo $?")
 line("exit-codes", f"exit {pick(['abc', '3x', '-1'])}; echo $?")
+folder_name = pick(["notes", "songs", "boxes"])
+os.makedirs(os.path.join(work, folder_name), exist_ok=True)
+for file in ["b.txt", "a.txt", "ab.txt", "c.md", ".hidden.txt"]:
+    open(os.path.join(work, folder_name, file), "w").close()
+line("cd-and-pwd", f"cd {folder_name}; pwd; cd ..; pwd")
+line("cd-and-pwd", f"cd {pick(['nowhere', 'lost'])}; echo $?")
+line("cd-and-pwd", f"$PY -c \"import os; os.chdir('{folder_name}')\"; pwd")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

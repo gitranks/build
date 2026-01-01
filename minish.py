@@ -97,7 +97,21 @@ def export(args, out, err):
     return 0
 
 
-BUILTINS = {"echo": echo, "exit": exit_, "export": export}
+# cd must be a builtin: a program it started would change its own folder, not minish's.
+def cd(args, out, err):
+    try:
+        os.chdir(args[0] if args else os.path.expanduser("~"))
+        return 0
+    except OSError:
+        return fail(f"cd: no such folder: {args[0] if args else '~'}", 1, err)
+
+
+def pwd(args, out, err):
+    out(os.getcwd() + "\n")
+    return 0
+
+
+BUILTINS = {"echo": echo, "exit": exit_, "export": export, "cd": cd, "pwd": pwd}
 
 
 # Start one command: a builtin runs inside minish, any other as a program of its own. It gives back the program, or
