@@ -11,6 +11,7 @@ const HELP = [
   "tree <pattern>           show the tree the pattern is read into",
   "program <pattern>        show the program the machine runs",
   "ways <pattern>           show where the machine's ways wait at the start",
+  "race <pattern> <text>    find with the machine, and count its steps",
   "help                     this list",
   "exit                     stop rx",
 ];
@@ -307,6 +308,27 @@ function add(list: Thread[], seen: Set<number>, first: Thread, i: number): void 
   }
 }
 
+// All threads move one character at a time, together, a thread that started earlier first. An instruction holds
+// one thread at most, so the steps grow with the text times the program, and never faster.
+function machine(): number[] | null {
+  steps = 0;
+  let threads: Thread[] = [];
+  let seen = new Set<number>();
+  for (let i = 0; i <= text.length; i++) {
+    add(threads, seen, { pc: 0, start: i }, i); // a new way, for a match that starts here
+    const next: Thread[] = [];
+    const nextSeen = new Set<number>();
+    for (const th of threads) {
+      const ins = prog[th.pc];
+      if (ins.op === "match") return [th.start, i]; // the first way to reach the match
+      steps++; // a leaf tried at text[i]: fit, not m, so the backtracker's limits do not apply
+      if (ins.op === "leaf" && fit(ins.node, i, () => true)) add(next, nextSeen, { pc: th.pc + 1, start: th.start }, i + 1);
+    }
+    [threads, seen] = [next, nextSeen];
+  }
+  return null;
+}
+
 const span = ([a, b]: number[]) => (a < 0 ? "none" : `"${text.slice(a, b).join("")}" at ${a} to ${b}`);
 
 // Split off the first word: "find a+ x y" gives "find" and "a+ x y".
@@ -335,6 +357,7 @@ function run(line: string): string {
       add(ways, new Set(), { pc: 0, start: 0 }, 0);
       return ways.map((th) => showIns(prog[th.pc], th.pc)).join(", ");
     }
+    if (name === "race") return race(tree);
     const found = search(tree, name !== "match");
     if (name === "steps") return `${found ? `matched ${span(found[0])}` : "no match"} after ${steps} steps`;
     if (!found) return "no match";
@@ -347,6 +370,13 @@ function run(line: string): string {
     if (error instanceof RangeError) return "too deep for the call stack";
     throw error;
   }
+}
+
+// The machine finds the pattern in the text, and counts its steps.
+function race(tree: Node): string {
+  program(tree);
+  const found = machine();
+  return `machine ${found ? `matched ${span(found)}` : "no match"} after ${steps} steps`;
 }
 
 console.log("rx: ready. Type help for the commands.");
