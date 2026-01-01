@@ -41,8 +41,12 @@ offers = {}
 limit = 10000
 
 
+# What a server sends is someone else's text: control characters show as escapes, and long lines are cut.
 def say(text, log=False):
-    print(text, file=sys.stderr if log else sys.stdout, flush=True)
+    line = re.sub(r"[\x00-\x1f\x7f]", lambda m: f"\\u{ord(m.group()):04x}", text)
+    if len(line) > 200:
+        line = f"{line[:200]}... ({len(line) - 200} more characters)"
+    print(line, file=sys.stderr if log else sys.stdout, flush=True)
 
 
 def first_word(text):
