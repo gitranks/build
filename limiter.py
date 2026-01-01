@@ -9,6 +9,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 # The commands the limiter knows, as help shows them.
 HELP = [
+    "hit <key>             one request from the key: allowed or denied",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "help                  this list",
@@ -33,6 +34,27 @@ def parse_seconds(text):
     return round(float(text) * 1000) if re.fullmatch(r"[0-9]{1,6}(\.[0-9]{1,3})?", text or "") else None
 
 
+# A rule: at most limit hits in a window of so many milliseconds.
+RULE = {"limit": 5, "window": 10000}
+
+
+# Fixed window: count the hits in windows of the rule's length: 0s to 10s, then 10s to 20s, and on.
+# It answers a pair: allowed or not, and what to say.
+windows = {}
+
+
+def fixed(key, rule):
+    start = now - now % rule["window"]
+    w = windows.get("everyone")  # one count, shared by every key
+    if not w or w["start"] != start:
+        w = windows["everyone"] = {"start": start, "count": 0}
+    where = f"in the window {secs(start)} to {secs(start + rule['window'])}"
+    w["count"] += 1
+    if w["count"] > rule["limit"]:
+        return False, f"{w['count']} of {rule['limit']} {where}"
+    return True, f"{w['count']} of {rule['limit']} {where}"
+
+
 # Run one command, its name and then its words, and give back the answer: always one line.
 def run(words):
     global now
@@ -45,6 +67,11 @@ def run(words):
         return f"the clock is at {secs(now)}"
     if name == "time":
         return f"the clock is at {secs(now)}"
+    if name == "hit":
+        if not word:
+            return "usage: hit <key>"
+        ok, said = fixed(word, RULE)
+        return f"{'allowed' if ok else 'denied'}, {said}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
