@@ -9,6 +9,7 @@ const HELP = [
   "status                  the time, what the model is doing and what waits",
   "report                  tokens a second, how busy the model was, how long callers wait",
   "cancel <request>        the caller of a request goes away, such as cancel r2",
+  "fail                    the model step that ends next fails",
   "help                    this list",
   "exit                    stop server",
 ];
@@ -62,6 +63,7 @@ class Server {
   busy = 0; // the ms the model worked, step by step
   paid = 0; // the places of every step: one for each request a step was started for
   used = 0; // the places that wrote a token
+  fails = false; // whether the step that ends next fails
   size: number; // the most requests the model takes at once
 
   constructor(size: number) {
@@ -151,6 +153,7 @@ class Server {
     this.ends = -1;
     this.busy += STEP + EACH * this.places;
     this.paid += this.places;
+    if (this.fails) return this.failed(said);
     const out: string[] = [];
     for (const r of this.batch) {
       r.sent += 1;
@@ -161,6 +164,21 @@ class Server {
     this.used += out.length;
     if (out.length) said.push(`${this.now}ms: ${out.join(", ")}`);
     this.batch = this.batch.filter((r) => r.state === "running");
+  }
+
+  // The step failed, and no request on it got its token. One with no token yet goes back to the front of the queue
+  // to run again: its caller has seen nothing. One whose caller has tokens already fails: a new reply would not
+  // follow on from them. The queue is kept, and the model goes on with the next step.
+  failed(said: string[]): void {
+    this.fails = false;
+    const what: string[] = [];
+    for (const r of this.batch) {
+      r.state = r.sent ? "failed" : "waiting";
+      what.push(r.sent ? `${r.id} fails after ${r.sent} of ${tokensOf(r.tokens)}` : `${r.id} goes back to the front of the queue`);
+    }
+    said.push(`${this.now}ms: the model step failed: ${what.join("; ")}`);
+    this.queue = [...this.batch.filter((r) => r.state === "waiting"), ...this.queue];
+    this.batch = [];
   }
 
   // The numbers of a model server: how much it serves, and later how long callers wait.
@@ -197,6 +215,10 @@ function run(words: string[]): string {
   if (name === "status") return server.status();
   if (name === "report") return server.report();
   if (name === "cancel") return rest.length === 1 ? server.cancel(rest[0]) : "usage: cancel <request>, such as cancel r2";
+  if (name === "fail") {
+    server.fails = true;
+    return "the model step that ends next fails";
+  }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

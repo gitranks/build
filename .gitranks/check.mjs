@@ -85,6 +85,7 @@ const at = pick([130, 170]);
 session("a-caller-who-leaves", [`send ${ana} 3`, `send ${bob} 2`, `tick ${at}`, `send ${cy} 1`, "cancel r3", "cancel r2", `tick ${230 - at}`, "report"]);
 const longest = pick([5, 6]);
 session("callers-who-give-up", [`send ${ana} 4`, `send ${bob} 4`, `send ${cy} 4`, `send ${dan} ${longest}`, "tick 20", `send ${ana} 1`, "tick 300"]);
+session("a-model-step-fails", [`send ${ana} ${pick([3, 4])}`, "tick 140", `send ${bob} 1`, "tick 10", `send ${cy} 1`, "fail", "tick 200"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
