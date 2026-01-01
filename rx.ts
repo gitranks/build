@@ -20,6 +20,7 @@ type Node =
   | { t: "any" }
   | { t: "char"; c: string };
 const MANY = Infinity;
+class PatternError extends Error {}
 
 // The parser reads the pattern one character at a time, from pat[at].
 let pat: string[] = [];
@@ -37,13 +38,14 @@ function parseSeq(): Node {
 function parseRep(): Node {
   const x = parseAtom();
   const c = pat[at];
-  const [min, max] = c === "*" ? [0, MANY] : [-1, -1];
+  const [min, max] = c === "*" ? [0, MANY] : c === "+" ? [1, MANY] : c === "?" ? [0, 1] : [-1, -1];
   if (min < 0) return x;
   at++;
   return { t: "rep", x, min, max };
 }
 function parseAtom(): Node {
   const c = pat[at++];
+  if ("*+?".includes(c)) throw new PatternError(`nothing to repeat at ${at - 1}`);
   if (c === ".") return { t: "any" };
   return { t: "char", c };
 }
@@ -101,11 +103,16 @@ function run(line: string): string {
   const help = HELP.find((each) => cut(each)[0] === name);
   if (!help) return `unknown command: ${name}. Type help for the list.`;
   if (!pattern) return `usage: ${help.split("  ")[0]}`;
-  const tree = parse(pattern);
-  if (name === "tree") return show(tree);
-  text = Array.from(said);
-  const found = search(tree);
-  return found ? `matched ${span(found)}` : "no match";
+  try {
+    const tree = parse(pattern);
+    if (name === "tree") return show(tree);
+    text = Array.from(said);
+    const found = search(tree);
+    return found ? `matched ${span(found)}` : "no match";
+  } catch (error) {
+    if (error instanceof PatternError) return `error: ${error.message}`;
+    throw error;
+  }
 }
 
 console.log("rx: ready. Type help for the commands.");

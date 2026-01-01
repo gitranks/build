@@ -69,6 +69,7 @@ const [x, y] = pick([["a", "b"], ["n", "o"], ["s", "t"]]);
 groups.push(["match-any-character", [`match ${x}.${y} ${x}${y}${y}`, `match ${x}.${y} ${x}😀${y}`, `match ... ${x}${y}`, `tree ${x}.${y}`]]);
 const [a, b] = pick([["a", "b"], ["x", "y"], ["o", "k"]]);
 groups.push(["zero-or-more", [`match ${a}*${b} ${a}${a}${a}${b}`, `match ${a}*${b} ${b}`, `match ${a}*${b} ${a}${a}`, `match .*${b} ${a}${b}${a}${b}${a}`, `tree ${a}${b}*`]]);
+groups.push(["one-or-more-and-maybe", [`match ${a}+${b} ${b}`, `match ${a}+${b} ${a}${a}${b}`, `match colou?r ${pick(["color", "colour"])}`, `tree ${a}+${b}?`, `tree ${pick(["*", "+", "?"])}${a}`, `tree ${a}**`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
