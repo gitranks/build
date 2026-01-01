@@ -106,6 +106,9 @@ session("read-it-back", [`add ${first}`, `add ${second}`, `crash ${worker}`, "ti
 session("read-it-back", ["status", "tick 20", "work", "work"], "again.log");
 session("two-workers-race", [`add ${first}`, `add ${second}`, "race", "status"]);
 session("take-a-job-atomically", [`add ${first}`, `add ${second}`, "race", `add ${third}`, "race"]);
+const period = pick([20, 30, 60]);
+const task = pick(["backup", "report", "cleanup"]);
+session("every-few-seconds", [`every ${period} ${task}`, `tick ${period}`, "work", `tick ${period * 3}`, `every ${pick(["0", "often", "-1"])} ${task}`]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.

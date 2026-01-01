@@ -14,6 +14,7 @@ const HELP = [
   "crash [worker]        a worker takes a job, does it and dies before it says so",
   "urgent <job>          add a job that goes before the others",
   "race                  two workers take a job at the same time",
+  "every <seconds> <job> add the job again and again, every so many seconds",
   "help                  this list",
   "exit                  stop jobs",
 ];
@@ -36,6 +37,15 @@ type Job = {
 };
 const jobs = new Map<string, Job>(); // every job by its id, the oldest first
 const worked = new Set<string>(); // the ids of the jobs whose work is done: the work looks here first
+
+// A schedule: a job it adds again and again, every so many seconds.
+type Schedule = {
+  id: string; // s1, s2 and on
+  name: string; // the job it adds, such as backup
+  every: number; // the seconds between two runs
+  next: number; // the time of its next run
+};
+const schedules = new Map<string, Schedule>(); // every schedule by its id
 let now = 0; // the clock, in seconds. It moves only when you tick, never by itself.
 
 // The log: a file where every change is written down, one line of JSON each. --file picks another file.
@@ -182,7 +192,20 @@ function tick(seconds: number): string {
     save(job);
     said.push(`${job.id} ${last ? "moved to the dead letters" : "came back"}: ${job.error}`);
   }
+  said.push(...due());
   return said.join("\n");
+}
+
+// Each schedule whose time has come adds its job, named with the time it was due, so each run is a job of its own.
+function due(): string[] {
+  const said: string[] = [];
+  for (const each of schedules.values()) {
+    while (each.next <= now) {
+      said.push(`${each.id}: ${add(`${each.name} at ${each.next}s`, 0, false)}`);
+      each.next += each.every;
+    }
+  }
+  return said;
 }
 
 // Every job, the oldest first, and where it is.
@@ -223,6 +246,12 @@ function run(words: string[]): string {
   const seconds = /^[0-9]+$/.test(rest[0] ?? "") ? Number(rest[0]) : 0;
   if (name === "tick") return seconds > 0 && seconds <= 3600 ? tick(seconds) : "usage: tick <seconds>, from 1 to 3600";
   if (name === "later") return seconds > 0 && seconds <= 3600 && rest[1] ? add(rest.slice(1).join(" "), seconds, false) : "usage: later <seconds> <job>, from 1 to 3600";
+  if (name === "every") {
+    if (!(seconds > 0 && seconds <= 3600 && rest[1])) return "usage: every <seconds> <job>, from 1 to 3600";
+    const each: Schedule = { id: `s${schedules.size + 1}`, name: rest.slice(1).join(" "), every: seconds, next: now + seconds };
+    schedules.set(each.id, each);
+    return `${each.id}: ${each.name}, every ${seconds}s, first at ${each.next}s`;
+  }
   if (name === "urgent") return text ? add(text, 0, true) : "usage: urgent <job>";
   if (name === "race") return race();
   if (name === "help") return HELP.join("\n");
