@@ -142,6 +142,7 @@ add("notice-deleted-files", ["index shelf", "search window", "stats"])
 add("sorted-words", ["vocab " + pick(["ca", "s", "th"]), f"vocab {animal.upper()}", "vocab zz"])
 add("search-by-prefix", [f"search {animal[:2]}*", "search " + pick(["mo", "wo", "sn"]) + f"* OR {thing}"])
 add("complete-as-you-type", ["complete t", "complete", "complete zz"])
+add("edit-distance", ["distance " + pick(["kitten sitting", "flaw lawn", "book back"]), f"distance {animal} " + pick(["fix", "bowl", "elf"]), "distance one"])
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
 run()
