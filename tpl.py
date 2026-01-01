@@ -5,6 +5,7 @@ import json
 import math
 import re
 import sys
+from types import SimpleNamespace
 
 # UTF-8 and plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -284,12 +285,28 @@ def gen(nodes, d, pad, depth=0):  # pad: the spaces in front of each line
     return code or f"{pad}pass\n"
 
 
+def compile_(nodes):
+    code = f"def run(d0, h):\n    out = []\n{gen(nodes, 0, '    ')}    return ''.join(out)\n"
+    space = {}
+    try:
+        exec(compile(code, "tpl", "exec"), space)
+    except SyntaxError as e:
+        fail(f"the code tpl wrote does not run: {type(e).__name__}")
+    return space["run"]
+
+
+helpers = SimpleNamespace(get=get, filter_=filter_, need=need, print_=print_, truthy=truthy, scopes=scopes)  # what the code may call
+mode = "walk"
+
+
 HELP = [
     "render <page> [data]   fill the page with a JSON file of data",
     "tokens <page>          the pieces of the page",
     "tree <page>            the tree of the page",
     "strict on|off          a missing name: an error, or nothing",
     "code <page>            the code of the page",
+    "mode walk|compile      how render works",
+    "compare <page> [data]  do both ways render the same?",
     "help                   this list",
     "exit                   stop tpl",
 ]
@@ -322,12 +339,13 @@ def write(text):  # a page, with one line end at its end
 
 
 def command(word, args):
-    global strict
+    global strict, mode
     if word == "help":
         print("\n".join(HELP))
     elif word == "render" and len(args) > 0:
         data = read_data(args[1] if len(args) > 1 else None)
-        write(render(load(args[0]), data))
+        nodes = load(args[0])
+        write(render(nodes, data) if mode == "walk" else compile_(nodes)(data, helpers))
     elif word == "tokens" and len(args) == 1:
         for t in tokenize(args[0], read(args[0])):
             print(f"{t['where']}: {t['kind']} {json.dumps(t['text'], ensure_ascii=False)}")
@@ -338,6 +356,13 @@ def command(word, args):
         print(f"strict: {args[0]}")
     elif word == "code" and len(args) == 1:
         print(gen(load(args[0]), 0, "").rstrip())
+    elif word == "mode" and args[:1] in (["walk"], ["compile"]):
+        mode = args[0]
+        print(f"mode: {mode}")
+    elif word == "compare" and len(args) > 0:
+        data = read_data(args[1] if len(args) > 1 else None)
+        nodes = load(args[0])
+        print("they agree" if render(nodes, data) == compile_(nodes)(data, helpers) else "they differ")
     else:
         usage = [line for line in HELP if line.startswith(word + " ")]
         print(f"usage: {usage[0]}" if usage else f"unknown command: {word}. Type help for the list.")
