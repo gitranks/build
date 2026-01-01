@@ -171,15 +171,24 @@ function compare(bursts: string[]): string {
 
 // A store that servers share, as Redis would be: counts by name, behind a few calls.
 class Store {
-  counts = new Map<string, number>();
-  get(name: string): number { return this.counts.get(name) ?? 0; }
-  set(name: string, value: number): void { this.counts.set(name, value); }
-  held(): number { return this.counts.size; }
+  // Each count with the time it expires, as Redis keeps a time to live: an expired count reads as nothing.
+  counts = new Map<string, [number, number]>();
+  get(name: string): number {
+    const [value, until] = this.counts.get(name) ?? [0, 0];
+    if (now < until) return value;
+    this.counts.delete(name);
+    return 0;
+  }
+  set(name: string, value: number, until: number): void { this.counts.set(name, [value, until]); }
+  held(): number {
+    for (const name of [...this.counts.keys()]) this.get(name); // reading an expired count drops it
+    return this.counts.size;
+  }
   // Check and add in one step: nothing else runs in the store between the two, as with a script in Redis.
-  add(name: string, cost: number, limit: number): number | null {
+  add(name: string, cost: number, limit: number, until: number): number | null {
     const count = this.get(name) + cost;
     if (count > limit) return null;
-    this.set(name, count);
+    this.set(name, count, until);
     return count;
   }
 }
@@ -192,7 +201,7 @@ let server = ""; // the server a hit goes through, or "" for the limiter's own a
 // A hit on a server: one call to the store, which checks and adds at once.
 function hitOn(on: string, key: string, rule: Rule, cost: number): Answer {
   const start = now - (now % rule.window);
-  const count = SERVERS[on].add(`${key} ${start}`, cost, rule.limit);
+  const count = SERVERS[on].add(`${key} ${start}`, cost, rule.limit, start + rule.window); // gone with its window
   if (count === null) return [false, `try again in ${secs(start + rule.window - now)}`];
   return [true, `${count} of ${rule.limit} in the window ${secs(start)} to ${secs(start + rule.window)}`];
 }
