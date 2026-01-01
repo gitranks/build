@@ -208,10 +208,34 @@ function encodeWord(word: number[], upTo = merges.length): number[] {
   return ids;
 }
 
+// The same ids with less work: a heap holds each pair that has a merge, the earliest learned first, then the
+// left one. A merge offers the pairs beside it, and a stale entry is skipped. The work: each entry taken off.
+function encodeByRank(word: number[]): number[] {
+  const rank = new Map(merges.map(([a, b], m) => [`${a} ${b}`, m]));
+  const ids: (number | null)[] = [...word];
+  const [next, prev] = [ids.map((_, i) => i + 1), ids.map((_, i) => i - 1)];
+  const heap: number[][] = [];
+  const pairAt = (i: number) => (i >= 0 && next[i] < ids.length ? rank.get(`${ids[i]} ${ids[next[i]]}`) : undefined);
+  const offer = (i: number) => pairAt(i) !== undefined && push(heap, [-pairAt(i)!, i, 0]);
+  ids.forEach((_, i) => offer(i));
+  while (heap.length) {
+    const [r, i] = pop(heap);
+    looked++;
+    if (ids[i] === null || pairAt(i) !== -r) continue;
+    const j = next[i];
+    [ids[i], ids[j], next[i]] = [256 - r, null, next[j]];
+    if (next[j] < ids.length) prev[next[j]] = i;
+    offer(prev[i]);
+    offer(i);
+  }
+  return ids.filter((id) => id !== null);
+}
+
 // Text to token ids.
 // Each part between special tokens on its own, each word of a part on its own.
 function encode(text: string, upTo = merges.length): number[] {
-  return text.split(END).flatMap((part, i) => [...(i ? [vocab.length] : []), ...split(toBytes(part)).flatMap((word) => encodeWord(word, upTo))]);
+  const each = (word: number[]) => (upTo === merges.length ? encodeByRank(word) : encodeWord(word, upTo));
+  return text.split(END).flatMap((part, i) => [...(i ? [vocab.length] : []), ...split(toBytes(part)).flatMap(each)]);
 }
 // Token ids to text: the bytes of each token joined, then read as text.
 const decode = (ids: number[]) => toText(ids.flatMap(piece));
@@ -227,7 +251,10 @@ function race(text: string, count: number): string {
   looked = 0;
   const ids = wordsOf(text).flatMap(([word]) => encodeWord(word));
   const encoded = `Encode each different word: looked at ${looked} pairs`;
-  return `${many(merges.length, "merge")}, ${same}. ${plain}, ${fast}. ${encoded}, ${ids.length} tokens`;
+  looked = 0;
+  const byRank = wordsOf(text).flatMap(([word]) => encodeByRank(word));
+  const sameIds = ids.join(" ") === byRank.join(" ") ? "the same ids" : "NOT the same ids";
+  return `${many(merges.length, "merge")}, ${same}. ${plain}, ${fast}. ${encoded}, by rank ${looked}, ${sameIds}`;
 }
 
 // Answer one command with one line. The first word is the command, the rest its text.
