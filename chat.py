@@ -1,4 +1,5 @@
 # chat: a chat client for a model, written from nothing. Start it: python3 chat.py (py chat.py on Windows)
+import http.client
 import json
 import os
 import sys
@@ -60,16 +61,38 @@ def failed(error):
 
 
 # Send messages to the model, and give back its answer.
+# The answer comes in pieces as the model writes them, each printed at once.
 def ask(sent):
-    with post({"model": model, "messages": sent}) as response:
-        return json.load(response)["choices"][0]["message"]["content"]
+    body = {"model": model, "messages": sent, "stream": True}
+    text, done = "", False
+    with post(body) as response:
+        try:
+            # Server-sent events: lines of "data: " and JSON, then "data: [DONE]".
+            for raw in response:
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:") or done:
+                    continue
+                done = line[5:].strip() == "[DONE]"
+                if done:
+                    continue
+                chunk = json.loads(line[5:])
+                choice = (chunk.get("choices") or [{}])[0]
+                words = (choice.get("delta") or {}).get("content") or ""
+                print(words, end="", flush=True)
+                text += words
+        except (http.client.IncompleteRead, ConnectionError):
+            pass  # the connection broke: the answer was cut off
+        finally:
+            print()  # also when it stops half way
+    if not done:
+        raise RuntimeError("the answer was cut off: the stream ended before data: [DONE].")
+    return text
 
 
 def turn(text):
     messages.append({"role": "user", "content": text})
     try:
         messages.append({"role": "assistant", "content": ask(messages)})
-        print(messages[-1]["content"])
     except Exception as error:
         messages.pop()  # no answer, so your message leaves the conversation
         print("chat: " + failed(error))

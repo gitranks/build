@@ -80,6 +80,8 @@ class StandIn(http.server.BaseHTTPRequestHandler):
         text, finish = reply.get("text", ""), "stop"
         usage = {"prompt_tokens": sum((len(str(m.get("content"))) + 3) // 4 for m in ask["messages"]), "completion_tokens": (len(text) + 3) // 4}
         if not ask.get("stream"):
+            if reply.get("watch"):
+                notes.append((message, "the stand-in: the request did not ask for a stream"))
             return self.send(200, json.dumps({"choices": [{"message": {"role": "assistant", "content": text}, "finish_reason": finish}], "usage": usage}))
         # Server-sent events: a comment, the words in pieces, why it ended, the tokens if asked, then [DONE].
         self.send(200, ": the stand-in is writing\n\n", {"Content-Type": "text/event-stream"})
@@ -88,7 +90,20 @@ class StandIn(http.server.BaseHTTPRequestHandler):
         before = len(printed())
         for i, piece in enumerate(pieces):
             line = f'data: {json.dumps({"choices": [{"delta": {"content": piece}}]})}\n\n'.encode()
+            if i == 1 and reply.get("watch"):
+                # Half of this line now, the rest once the first piece is on the screen, or after 2 seconds.
+                self.wfile.write(line[:20])
+                line = line[20:]
+                seen = False
+                for _ in range(200):
+                    seen = pieces[0].strip().encode() in printed()[before:]
+                    if seen:
+                        break
+                    time.sleep(0.01)
+                notes.append((message, f"the stand-in sent {len(pieces)} pieces. The first was on the screen before the rest was sent: {'yes' if seen else 'no'}"))
             self.wfile.write(line)
+        if reply.get("cut"):
+            return  # the connection closes: no reason and no [DONE]
         event({"choices": [{"delta": {}, "finish_reason": finish}]})
         if (ask.get("stream_options") or {}).get("include_usage"):
             event({"choices": [], "usage": usage})
@@ -211,6 +226,11 @@ def key_seen(ask, headers):
 
 answer("do you see my key?", key_seen)
 group("an-api-key", ["do you see my key?"])
+story, opening = pick([("tell me a story", "Lanterns"), ("tell me about the night", "Fireflies"), ("describe the sky", "Stars")])
+answer(story, {"text": f"{opening} glow in the dark, one by one, until the whole street is bright.", "watch": True})
+cut = pick(["explain the stars", "explain the tides"])
+answer(cut, {"text": "This answer stops in the mid", "cut": True})
+group("stream-the-answer", [story, cut, "are you still there?"])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 # One message: on Windows each refused try can take a second or two.
