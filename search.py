@@ -12,7 +12,8 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 # The commands, as help lists them.
 HELP = [
     "index <folder>        read the .txt files of a folder",
-    "search <word>         the files with the word",
+    "search <words>        the files with every word",
+    "search <a> OR <b>     the files with either",
     "words <text>          the words kept from a text",
     "help                  this list",
     "exit                  stop search",
@@ -59,6 +60,16 @@ def add(file, text):
     index["files"][file] = {"length": len(words)}
 
 
+# The terms of a group of the query: a file must hold every one.
+def terms_of(group):
+    return [word for word, _ in tokens(group)]
+
+
+# The files that hold a word.
+def holders(word):
+    return set(index["words"].get(word, {}))
+
+
 # Run one command and give back the answer.
 def run(name, rest):
     global index
@@ -74,14 +85,18 @@ def run(name, rest):
         words = sum(file["length"] for file in index["files"].values())
         return f"indexed {rest}: {count(len(names), 'file')}, {count(words, 'word')}"
     if name == "search":
-        if not rest:
-            return "usage: search <word>"
         if not index["files"]:
             return "the index is empty: index a folder first"
-        # No file is read: the index gives the files.
-        word = next((word for word, _ in tokens(rest)), "")
-        found = sorted(index["words"].get(word, {}))
-        return f"{count(len(found), 'file')}: {', '.join(found)}" if found else f"no file holds {rest}"
+        groups = [terms for terms in map(terms_of, re.split(r"\s+OR\s+", rest)) if terms]
+        if not groups:
+            return "usage: search <words>"
+        found = set()
+        for terms in groups:
+            each = [holders(term) for term in terms]
+            found |= set.intersection(*each)
+        if not found:
+            return f"no file holds {rest}"
+        return f"{count(len(found), 'file')}: {', '.join(sorted(found))}"
     if name == "words":
         words = [word for word, _ in tokens(rest)]
         return f"{count(len(words), 'word')}: {' '.join(words)}" if words else "no words in that text"

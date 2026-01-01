@@ -116,6 +116,7 @@ add("scan-for-a-word", [f"search {animal}", f"search {pet}", f"search {Pet}", "s
 sentence = pick(["The CAFÉ, the Cafe\u0301 and the café!", "Don't STOP: it's 9AM, Zoë.", "Ünïcödé, ÜNÏCÖDÉ and übung-42"])
 add("split-into-words", [f"words {sentence}", f"search {pet}", f"search {Pet}s", "search café"])
 add("an-inverted-index", ["index docs", f"search {animal}", "search " + pick(["Mouse", "SNOW", "woods"]), "search " + pick(["zebra", "moon", "piano"])])
+add("and-or-queries", [f"search {animal} mouse", f"search {animal} OR {pet}", f"search {pet} black OR {animal} snow", "search OR"])
 run()
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
