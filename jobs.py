@@ -32,6 +32,7 @@ LEASE = 30  # the seconds a worker has to say how it went before its job comes b
 #   until: the time by which that worker must say how it went
 #   error: why it failed last
 jobs = {}  # every job by its id, the oldest first
+worked = set()  # the ids of the jobs whose work is done: the work looks here first
 now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
 
 
@@ -86,7 +87,12 @@ def backoff(job):
 # The worker does the job, then says how it went.
 # A worker that dies says nothing, and the job stays with it.
 def finish(job, dies):
+    if job["id"] in worked:
+        job["state"] = "done"
+        return "its work was done before, so it is only marked done"
     error = perform(job)
+    if not error:
+        worked.add(job["id"])
     if dies:
         return (f"failed ({error})" if error else "did the work") + ", then the worker died before it said so"
     job["error"] = error

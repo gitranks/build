@@ -143,6 +143,7 @@ worker = pick(["w2", "w4", "w8"])
 session("a-worker-dies", [f"add {first}", f"add {second}", f"crash {worker}", "work", "status", "tick 60", "work"])
 early = pick([20, 25])
 session("a-visibility-timeout", [f"add {first}", f"crash {worker}", f"tick {early}", "status", f"tick {30 - early}", "crash", "tick 30", "crash", "tick 30"])
+session("idempotent-work", [f"add {second}", f"crash {worker}", "tick 30", "work", f"add broken {thing}", "crash", "tick 30", "work"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
