@@ -126,6 +126,8 @@ groups.append(("weigh-each-request", ["reset", "use fixed", f"hit {k15} 3", f"hi
 groups.append(("compare-the-algorithms", ["reset", "wait 3", "compare", "compare " + pick(["5@9 3@14 5@19.5", "10@0 10@5", "3@2.5 3@12.5"]), "compare " + pick(["5@2 5@1", "x", "10@-1"]), "keys", "time"]))
 s1 = pick(["sara", "seth", "sol"])
 groups.append(("two-servers", ["reset", f"on a hits {s1} 5", f"on b hits {s1} 5", f"on a hit {s1}", f"on b hit {s1}", f"hits {s1} 5", "on " + pick(["c", "A", "ab"]) + f" hit {s1}", "on a " + pick(["use log", "wait 1", "keys"])]))
+s2 = pick(["tara", "ted", "tess"])
+groups.append(("one-shared-store", ["reset", "store", f"on a hits {s2} 3", f"on b hits {s2} 3", "store", f"on b hit {s2}2", "store", f"on a hit {s2}2"]))
 
 # One run for every group, then each command beside its answer.
 sent = [line for _, items in groups for item in items for line in ([item] if isinstance(item, str) else item["loop"] * item["times"])]

@@ -16,6 +16,7 @@ HELP = [
     "keys                  count the keys the limiter keeps",
     "compare [bursts]      the same bursts through every algorithm",
     "on <server> hit ...   send hit or hits through server a or b",
+    "store                 count what the shared store holds",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "reset                 set the clock back to 0s and forget every key",
@@ -205,8 +206,24 @@ def compare(bursts):
     return "allowed in each burst: " + "; ".join(said)
 
 
+# A store that servers share, as Redis would be: counts by name, behind a few calls.
+class Store:
+    def __init__(self):
+        self.counts = {}
+
+    def get(self, name):
+        return self.counts.get(name, 0)
+
+    def set(self, name, value):
+        self.counts[name] = value
+
+    def held(self):
+        return len(self.counts)
+
+
 # Two servers behind a load balancer, counting with a fixed window. One program plays both, so we choose the order.
-SERVERS = {"a": {}, "b": {}}  # each counts in its own memory
+shared = Store()
+SERVERS = {"a": shared, "b": shared}  # one store for both
 server = ""  # the server a hit goes through, or "" for the limiter's own algorithms
 
 
@@ -214,10 +231,10 @@ server = ""  # the server a hit goes through, or "" for the limiter's own algori
 def hit_on(on, key, rule, cost):
     start = now - now % rule["window"]
     name = f"{key} {start}"  # a space, so no key typed at the prompt can make the same name
-    count = SERVERS[on].get(name, 0) + cost
+    count = SERVERS[on].get(name) + cost
     if count > rule["limit"]:
         return False, f"try again in {secs(start + rule['window'] - now)}"
-    SERVERS[on][name] = count
+    SERVERS[on].set(name, count)
     return True, f"{count} of {rule['limit']} in the window {secs(start)} to {secs(start + rule['window'])}"
 
 
@@ -244,8 +261,7 @@ def run(words):
         buckets.clear()
         queues.clear()
         plans.clear()
-        for memory in SERVERS.values():
-            memory.clear()
+        shared.counts.clear()
         return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
         cost = 1 if more is None else int(more) if re.fullmatch(r"[0-9]{1,4}", more) else 0
@@ -282,6 +298,9 @@ def run(words):
         answer = run(words[2:])
         server = ""
         return f"{word}: {answer}"
+    if name == "store":
+        held = shared.held()
+        return f"the store holds {held} {'count' if held == 1 else 'counts'}" if held else "the store holds no counts"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
