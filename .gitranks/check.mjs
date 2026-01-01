@@ -144,6 +144,9 @@ answer(standup, 'Sure! Here is what I found: {"title": "Standup"');
 const call = pick(["Call Sam about the trip.", "A call with Sam."]);
 answer(call, '```\n{"title": "Call", "date": null, "people": ["Sam"]}\n```');
 group("read-the-json", [`/extract ${standup}`, `/extract ${call}`]);
+const review = pick(["Review with Noor next Friday in room 4B.", "Next Friday, a review with Noor in room 4B."]);
+answer(review, '{"title": "", "date": "next Friday", "people": "Noor", "room": "4B"}');
+group("check-the-shape", [`/extract ${review}`]);
 await session("", main);
 server.closeAllConnections();
 try {

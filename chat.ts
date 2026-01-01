@@ -217,13 +217,33 @@ function parse(answer: string): any {
     return undefined;
   }
 }
+
+// What is wrong with an answer, by the shape, checked by hand: a field missing, of the wrong type, or one too many.
+// biome-ignore lint/suspicious/noExplicitAny: an answer can be anything until it is checked
+function problems(found: any): string[] {
+  if (typeof found !== "object" || found === null || Array.isArray(found)) return ["it is not a JSON object"];
+  const wrong = Object.keys(found).filter((key) => !["title", "date", "people"].includes(key)).map((key) => `${key} is not in the shape`);
+  if (typeof found.title !== "string" || !found.title.trim()) wrong.push("title is not a string with words");
+  const date = found.date;
+  if (date !== null && !(typeof date === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))) wrong.push("date is not YYYY-MM-DD or null");
+  if (!Array.isArray(found.people) || !found.people.every((one: unknown) => typeof one === "string")) wrong.push("people is not a list of names");
+  return wrong;
+}
 async function extract(text: string): Promise<void> {
   if (!text) return console.log("chat: give the text, such as /extract lunch with Ada on 2026-12-03");
   const sent = [{ role: "system", content: EXTRACT }, { role: "user", content: text }];
   const answer = await ask(sent, false);
   const found = parse(answer);
   if (found === undefined) return console.log("chat: the answer is not JSON, so it is not used.");
-  console.log(`chat: read as JSON: ${shown(JSON.stringify(found))}`);
+  const wrong = problems(found);
+  if (wrong.length) return console.log(`chat: the answer does not fit the shape (${wrong.join("; ")}), so it is not used.`);
+  show(found);
+}
+
+// An answer that fits the shape, shown field by field. Its words are still the model's: data, shown as text.
+function show(found: { title: string; date: string | null; people: string[] }): void {
+  const people = found.people.length ? found.people.join(", ") : "nobody";
+  console.log(shown(`chat: title ${found.title}; date ${found.date ?? "none"}; people ${people}`));
 }
 
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
