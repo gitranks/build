@@ -25,6 +25,9 @@ const END = "<|end|>";
 // The tokens tok knows, by id: the bytes of each. Ids 0 to 255 are the 256 bytes.
 let vocab: number[][] = Array.from({ length: 256 }, (_, id) => [id]);
 let merges: number[][] = []; // the merges learned, in order: merge 0 made token 256, merge 1 made 257, and so on
+// The work: pairs counted, and pairs looked at to find the top one or to encode.
+let counted = 0;
+let looked = 0;
 
 // "1 token", "2 tokens": a count and its word.
 const many = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -83,6 +86,7 @@ function countPairs(words: [number[], number][]): Map<string, number> {
     for (let i = 0; i + 1 < ids.length; i++) {
       const key = `${ids[i]} ${ids[i + 1]}`;
       counts.set(key, (counts.get(key) ?? 0) + n);
+      counted++;
     }
   }
   return counts;
@@ -90,6 +94,7 @@ function countPairs(words: [number[], number][]): Map<string, number> {
 
 // The pairs as [first id, second id, count], the most frequent first.
 function ranked(counts: Map<string, number>): number[][] {
+  looked += counts.size;
   // On a tie, the pair with the smaller first id comes first, then the smaller second id: never the order counted.
   return [...counts].map(([key, n]) => [...key.split(" ").map(Number), n]).sort((x, y) => y[2] - x[2] || x[0] - y[0] || x[1] - y[1]);
 }
@@ -112,6 +117,7 @@ const tokens = (words: [number[], number][]) => words.reduce((sum, [ids, n]) => 
 function train(text: string, count: number): string {
   merges = [];
   vocab = vocab.slice(0, 256);
+  counted = looked = 0;
   const words = wordsOf(text);
   const before = tokens(words);
   let seen = 0;
@@ -127,13 +133,15 @@ function train(text: string, count: number): string {
   const [x, y] = merges[merges.length - 1];
   const last = `${vocab.length - 1} ${show(vocab[vocab.length - 1])} = ${show(vocab[x])} + ${show(vocab[y])}, seen ${seen} times`;
   const early = merges.length < count ? ", then no pair came twice" : "";
-  return `learned ${many(merges.length, "merge")}${early}, ${before} tokens became ${tokens(words)}. The last: ${last}`;
+  const work = `counted ${counted} pairs, looked at ${looked}`;
+  return `learned ${many(merges.length, "merge")}${early}, ${before} tokens became ${tokens(words)}. The last: ${last}. Work: ${work}`;
 }
 
 // One word to ids: each merge in the order learned. upTo uses only the first merges.
 function encodeWord(word: number[], upTo = merges.length): number[] {
   let ids = word;
   for (let m = 0; m < upTo; m++) {
+    looked += ids.length;
     ids = merge(ids, merges[m], 256 + m);
   }
   return ids;
