@@ -11,6 +11,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "hit <key>             one request from the key: allowed or denied",
     "hits <key> <count>    many requests from the key, all at the same moment",
+    "use <algorithm>       count with another algorithm, such as use log",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "reset                 set the clock back to 0s and forget every key",
@@ -57,14 +58,36 @@ def fixed(key, rule):
     return True, f"{w['count']} of {rule['limit']} {where}"
 
 
+# Sliding window log: note when each hit came, and count the ones of the last 10s, wherever that window starts.
+logs = {}
+
+
+def log(key, rule):
+    times = logs[key] = [time for time in logs.get(key, []) if time > now - rule["window"]]
+    where = f"in the last {secs(rule['window'])}"
+    times.append(now)
+    if len(times) > rule["limit"]:
+        return False, f"{len(times)} of {rule['limit']} {where}"
+    return True, f"{len(times)} of {rule['limit']} {where}"
+
+
+# The algorithms by name, each with what it is called, and the one in use.
+ALGORITHMS = {
+    "fixed": ("the fixed window", fixed),
+    "log": ("the sliding window log", log),
+}
+using = "fixed"
+
+
 # One hit from a key: what the limiter answers.
 def take(key):
-    return fixed(key, RULE)
+    return ALGORITHMS[using][1](key, RULE)
 
 
 # Run one command, its name and then its words, and give back the answer: always one line.
 def run(words):
     global now
+    global using
     name, word, more = (words + [None, None])[:3]
     if name == "wait":
         ms = parse_seconds(word)
@@ -77,6 +100,7 @@ def run(words):
     if name == "reset":
         now = 0
         windows.clear()
+        logs.clear()
         return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
         if not word:
@@ -89,6 +113,11 @@ def run(words):
             return "usage: hits <key> <count>, a count from 1 to 1000"
         allowed = sum(1 for _ in range(count) if take(word)[0])
         return f"{word}: {allowed or 'none'} allowed, {count - allowed or 'none'} denied"
+    if name == "use":
+        if word not in ALGORITHMS:
+            return "usage: use <algorithm>, one of " + ", ".join(ALGORITHMS)
+        using = word
+        return f"using {ALGORITHMS[word][0]}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
