@@ -5,6 +5,7 @@
 const HELP = [
   "encode <text>          text to token ids, and each token's bytes",
   "decode <ids>           token ids back to text",
+  "pairs <text>           the most frequent pairs side by side",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -33,6 +34,27 @@ function readIds(text: string): number[] | null {
   return words.map(Number);
 }
 
+// The words of a text, each with how often it appears.
+// For now the whole text is one word.
+const wordsOf = (text: string): [number[], number][] => [[toBytes(text), 1]];
+
+// How often each pair sits side by side, a word counted as often as it appears.
+function countPairs(words: [number[], number][]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const [ids, n] of words) {
+    for (let i = 0; i + 1 < ids.length; i++) {
+      const key = `${ids[i]} ${ids[i + 1]}`;
+      counts.set(key, (counts.get(key) ?? 0) + n);
+    }
+  }
+  return counts;
+}
+
+// The pairs as [first id, second id, count], the most frequent first.
+function ranked(counts: Map<string, number>): number[][] {
+  return [...counts].map(([key, n]) => [...key.split(" ").map(Number), n]).sort((x, y) => y[2] - x[2]);
+}
+
 // Text to token ids.
 const encode = (text: string) => toBytes(text);
 // Token ids to text: the bytes of each token joined, then read as text.
@@ -52,6 +74,11 @@ function run(line: string): string {
     const ids = readIds(rest);
     if (!ids || ids.some((id) => id >= vocab.length)) return `usage: decode <ids>, each a number from 0 to ${vocab.length - 1}`;
     return quote(decode(ids));
+  }
+  if (name === "pairs") {
+    const top = ranked(countPairs(wordsOf(rest)));
+    if (!top.length) return "usage: pairs <text>, a text of 2 bytes at least";
+    return top.slice(0, 5).map(([a, b, n]) => `${show([a])}${show([b])} ${n}`).join(", ");
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
