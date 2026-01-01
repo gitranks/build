@@ -17,6 +17,7 @@ HELP = [
     "CREATE TABLE t (a INT, b TEXT)",
     "INSERT INTO t VALUES (1, 'x')",
     "SELECT a, b FROM t",
+    "  ... t JOIN u ON t.a = u.b",
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
     "  ... ORDER BY a DESC LIMIT 5",
     "UPDATE t SET b = 'z' WHERE ...",
@@ -289,6 +290,10 @@ def query():
             items.append(name())
     expect("from")
     q = {"items": items, "from": name(), "where": None, "order": None, "desc": False, "limit": None}
+    if take("join"):
+        other = name()
+        expect("on")
+        q["join"] = {"table": other, "on": compare(), "left": False}
     if take("where"):
         q["where"] = or_()
     if take("order"):
@@ -320,9 +325,20 @@ def usable(e, t):
 # A row with each column's name twice: name, and table.name.
 def named(n, values):
     return {k: v for c, v in zip(table(n)["columns"], values) for k in (c, f"{n}.{c}")}
+# Join each row with each row of the other table that ON matches: a loop inside a loop.
+def join(q, rows):
+    t = table(q["join"]["table"])
+    every = [named(q["join"]["table"], values) for values in t["rows"].values()]
+    out = []
+    for row in rows:
+        found = [other for other in every if truth(q["join"]["on"], {**other, **row})]
+        out += [{**other, **row} for other in found]
+    return out
 def select(q):
     t = table(q["from"])
     rows = [named(q["from"], t["rows"][i]) for i in plan(q)[1]]
+    if q.get("join"):
+        rows = join(q, rows)
     if q["where"]:
         rows = [row for row in rows if truth(q["where"], row)]
     key = q["order"]
@@ -331,6 +347,8 @@ def select(q):
     if q["limit"] is not None:
         rows = rows[: q["limit"]]
     labels = t["columns"]
+    if q.get("join"):
+        labels = [f"{n}.{c}" for n in (q["from"], q["join"]["table"]) for c in table(n)["columns"]]
     labels = q["items"] or labels
     return grid(labels, [[lookup(row, label) for label in labels] for row in rows])
 # A value is a number, a text, or None for NULL: no value at all.
