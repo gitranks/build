@@ -128,6 +128,9 @@ def add(about, lines):
     cases.append((about, lines))
 
 
+
+# exit stops tpl, so its case runs alone; the long run ends with its input.
+run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
 run(cases)
 shutil.rmtree(folder, ignore_errors=True)
 

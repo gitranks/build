@@ -6,4 +6,33 @@ import sys
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
-print("tpl: started. It does nothing yet.")
+
+HELP = [
+    "help                   this list",
+    "exit                   stop tpl",
+]
+
+
+def command(word, args):
+    if word == "help":
+        print("\n".join(HELP))
+    else:
+        usage = [line for line in HELP if line.startswith(word + " ")]
+        print(f"usage: {usage[0]}" if usage else f"unknown command: {word}. Type help for the list.")
+
+
+# The prompt: read a line, answer it, again, until exit or the end of the input.
+def repl():
+    while True:
+        try:
+            line = input("tpl> " if sys.stdin.isatty() else "")  # a prompt only for a person at a terminal
+        except EOFError:  # the input has ended
+            break
+        word, *args = line.split() or [""]
+        if word == "exit":
+            break
+        if word:
+            command(word, args)
+
+
+repl()
