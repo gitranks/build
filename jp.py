@@ -182,12 +182,15 @@ class Parser:
         self.commas("]", lambda: items.append(self.value()))
         return items
 
-    # A key and its :.
-    def key(self):
+    # A key and its :. A key that is there already is refused: parsers differ on which one wins.
+    def key(self, members):
         self.space()
         if self.at() != '"':
             self.fail("a key in double quotes")
+        start = self.pos
         key = self.string()
+        if key in members:
+            raise JsonError(f"duplicate key {write_string(key)}", start)
         self.space()
         if self.at() != ":":
             self.fail(": after the key")
@@ -198,7 +201,7 @@ class Parser:
         members = {}  # a dict keeps its keys in the order they came
 
         def member():
-            key = self.key()
+            key = self.key(members)
             members[key] = self.value()
 
         self.commas("}", member)
