@@ -53,6 +53,10 @@ line("single-quotes", `echo '${w}    ${w2}'`);
 line("single-quotes", "echo 'a\\b' '' c");
 line("single-quotes", `echo '${pick(["don", "can", "won"])}'\\''t'`);
 line("single-quotes", `echo '${pick(["not closed", "half"])}`);
+line("double-quotes", `echo "${w}   ${w2}" "it's"`);
+line("double-quotes", `echo "say \\"${pick(["hi", "yes", "no"])}\\"" "a\\b"`);
+line("double-quotes", `echo "'"'"'`);
+line("double-quotes", `echo "${pick(["half", "open"])}`);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

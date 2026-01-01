@@ -29,8 +29,9 @@ function read(line: string) {
     const c = line[i];
     if (c === quote) quote = "";
     else if (quote === "'") add(c);
-    else if (c === "\\") add(line[++i] ?? "\\");
-    else if (c === "'") {
+    else if (c === "\\" && (!quote || '"\\$'.includes(line[i + 1]))) add(line[++i] ?? "\\");
+    else if (quote) add(c);
+    else if (c === "'" || c === '"') {
       quote = c;
       has = true;
     } else if (c === " " || c === "\t") end();
