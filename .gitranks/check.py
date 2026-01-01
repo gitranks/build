@@ -109,6 +109,10 @@ k8 = pick(["jay", "jo", "kim"])
 at = pick([1500, 3000, 7250])
 groups.append(("when-to-try-again", ["reset", "use fixed", f"wait {secs(at)}", f"hits {k8} 5", f"hit {k8}", f"wait {secs(10000 - at)}", f"hit {k8}"]))
 groups.append(("when-to-try-again", ["use log", f"hit {k8}2", "wait 2", f"hits {k8}2 4", f"hit {k8}2", "wait " + pick(["7.999", "8"]), f"hit {k8}2"]))
+k9 = pick(["lee", "liv", "mo"])
+half = pick([5000, 7500, 9000])
+groups.append(("a-sliding-counter", ["reset", "use sliding", f"wait {secs(half)}", f"hits {k9} 4", f"wait {secs(12000 - half)}", f"hit {k9}", f"hits {k9} 2", f"hit {k9}", "wait " + pick(["3", "6.5", "9"]), f"hit {k9}"]))
+groups.append(("a-sliding-counter", [f"hits {k9}2 5", f"hit {k9}2", "wait " + pick(["25", "30", "41"]), f"hit {k9}2"]))
 
 # One run for every group, then each command beside its answer.
 sent = [line for _, items in groups for item in items for line in ([item] if isinstance(item, str) else item["loop"] * item["times"])]

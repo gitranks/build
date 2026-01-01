@@ -72,10 +72,34 @@ def log(key, rule):
     return True, f"{len(times)} of {rule['limit']} {where}"
 
 
+# Sliding window counter: two counts for each key, this window's and the one before. The one before counts only for
+# the part of it still inside the last 10s. Two numbers in place of a log: close to it, but not exact.
+pairs = {}
+
+
+def sliding(key, rule):
+    cost = 1  # what one hit costs
+    size = rule["window"]
+    start = now - now % size
+    p = pairs.get(key, {"start": start, "before": 0, "count": 0})
+    if p["start"] != start:
+        p = {"start": start, "before": p["count"] if p["start"] == start - size else 0, "count": 0}
+    pairs[key] = p
+    # The hits of the last 10s times the window's size, so the sum is a whole number: nothing to round.
+    used = p["before"] * (size - (now - start)) + p["count"] * size
+    if used + cost * size > rule["limit"] * size:
+        # There is room later in this window, as the one before weighs less, or else in the next window.
+        before, count, at = (p["before"], p["count"], start) if p["count"] + cost <= rule["limit"] else (p["count"], 0, start + size)
+        return False, f"try again in {secs(at + size - (rule['limit'] - count - cost) * size // before - now)}"
+    p["count"] += cost
+    return True, f"about {num((used + cost * size) * 1000 // size)} of {rule['limit']} in the last {secs(size)}"
+
+
 # The algorithms by name, each with what it is called, and the one in use.
 ALGORITHMS = {
     "fixed": ("the fixed window", fixed),
     "log": ("the sliding window log", log),
+    "sliding": ("the sliding window counter", sliding),
 }
 using = "fixed"
 
@@ -102,6 +126,7 @@ def run(words):
         now = 0
         windows.clear()
         logs.clear()
+        pairs.clear()
         return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
         if not word:
