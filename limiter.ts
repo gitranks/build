@@ -75,11 +75,29 @@ function sliding(key: string, rule: Rule): Answer {
   return [true, `about ${Math.floor(((used + cost * size) * 1000) / size) / 1000} of ${rule.limit} in the last ${secs(size)}`];
 }
 
+// Token bucket: each key has a bucket of 5 tokens that refills at 5 tokens each 10s, one every 2s. A hit takes a
+// token, and an empty bucket says no. A token is counted as 10000 units, so the sums stay whole numbers.
+const buckets = new Map<string, { units: number; at: number }>();
+function bucket(key: string, rule: Rule): Answer {
+  const cost = 1; // what one hit costs
+  const full = rule.limit * rule.window;
+  const b = buckets.get(key) ?? { units: full, at: now };
+  b.units = Math.min(full, b.units + (now - b.at) * rule.limit);
+  b.at = now;
+  buckets.set(key, b);
+  const need = cost * rule.window;
+  if (b.units < need) return [false, `try again in ${secs(Math.ceil((need - b.units) / rule.limit))}`];
+  b.units -= need;
+  const left = Math.floor((b.units * 1000) / rule.window);
+  return [true, left ? `${left / 1000} of ${rule.limit} tokens left` : "the bucket is empty now"];
+}
+
 // The algorithms by name, each with what it is called, and the one in use.
 const ALGORITHMS: Record<string, [string, (key: string, rule: Rule) => Answer]> = {
   fixed: ["the fixed window", fixed],
   log: ["the sliding window log", log],
   sliding: ["the sliding window counter", sliding],
+  bucket: ["the token bucket", bucket],
 };
 let using = "fixed";
 
@@ -106,6 +124,7 @@ function run(words: string[]): string {
     windows.clear();
     logs.clear();
     pairs.clear();
+    buckets.clear();
     return "the clock is at 0s, and every key is forgotten";
   }
   if (name === "hit") {
