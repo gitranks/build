@@ -206,11 +206,30 @@ def compile(source):
 
     # An operand, then each operator of ops and the operand after it, left to right.
     def binary(ops, operand):
+        start = len(p.code)
         operand()
         while peek() in ops:
             op = SYMBOLS[take()]
+            mid = len(p.code)
             operand()
+            if fold(start, mid, op):
+                continue
             emit(p, op)
+
+    # Constant folding: two known numbers are worked out once, at compile time.
+    def fold(start, mid, op):
+        end = len(p.code)
+        if not faster or mid - start != 3 or end - mid != 3:
+            return False
+        if p.code[start] != CODES["push"] or p.code[mid] != CODES["push"]:
+            return False
+        try:
+            value = operate(op, p.constants[decode(p.code, start)[1]], p.constants[decode(p.code, mid)[1]])
+        except VmError:
+            return False  # such as 1 / 0: left for the machine to say
+        del p.code[start:]
+        emit(p, "push", constant(p, value))
+        return True
     def expression():
         binary(["<", "<=", ">", ">=", "==", "!="], sum_)
     def sum_():

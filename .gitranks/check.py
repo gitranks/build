@@ -114,6 +114,7 @@ groups.append(("count-the-instructions", [f"stats {a} + {b} * 2", f"stats i = 0;
 loop = f"i = 0; s = 0; while i < {top * 2} {{ if i < {top} {{ s = s + i }} else {{ s = s + 2 * {b} }} i = i + 1 }} s"
 down = "fn down(n) { if n == 0 { return 0 } return down(n - 1) }"
 groups.append(("count-both-ways", [f"compare {a} + {b} * 2", f"compare {loop}", f"compare {a} / 0", f"compare {down} down({pick([5, 8])})"]))
+groups.append(("fold-constants", [f"dis {a} + {b} * 2", f"compare {v} = 60 * 60 * {pick([24, 12])}; {v}", f"dis {a} / 0", f"dis {v} = 1; {v} * (2 + {b})", "bytes 1 + 2"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
