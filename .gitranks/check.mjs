@@ -154,6 +154,13 @@ answer(demo, '{"title": "Demo", "date": "3 March 2027", "people": ["Kim"]}', (as
   return '{"title": "Demo", "date": "2027-03-03", "people": ["Kim"]}';
 });
 group("try-once-more", [`/extract ${demo}`]);
+const party = pick(["Party at Omar's on 2026-12-31.", "On 2026-12-31, a party at Omar's."]);
+answer(party, (ask) => {
+  const mode = ask.response_format?.type === "json_object";
+  notes.push([party, `the stand-in: the request asked for JSON mode: ${mode ? "yes" : "no"}`]);
+  return `${mode ? "" : "Of course! "}{"title": "Party", "date": "2026-12-31", "people": ["Omar"]}`;
+});
+group("json-mode", [`/extract ${party}`]);
 await session("", main);
 server.closeAllConnections();
 try {

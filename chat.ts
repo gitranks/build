@@ -91,8 +91,9 @@ function failed(error: Error): string {
 
 // Send messages to the model, and give back its answer.
 // The answer comes in pieces as the model writes them, each printed at once.
-async function ask(sent: Message[], show = true): Promise<string> {
-  const response = await post({ ...settings, model, messages: sent, stream: true, stream_options: { include_usage: true } });
+async function ask(sent: Message[], show = true, more: object = {}): Promise<string> {
+  const body = { ...settings, ...more, model, messages: sent, stream: true, stream_options: { include_usage: true } };
+  const response = await post(body);
   let rest = ""; // the start of a line whose end has not come yet
   let text = "";
   let done = false;
@@ -234,7 +235,8 @@ async function extract(text: string): Promise<void> {
   const sent = [{ role: "system", content: EXTRACT }, { role: "user", content: text }];
   // A wrong answer is sent back with what is wrong, once. One still wrong is not used: a program must not trust it.
   for (let tries = 1; ; tries++) {
-    const answer = await ask(sent, false);
+    // JSON mode: the server makes the model write JSON. Not always of the right shape, so it is still checked.
+    const answer = await ask(sent, false, { response_format: { type: "json_object" } });
     const found = parse(answer);
     const wrong = found === undefined ? ["it is not JSON"] : problems(found);
     if (!wrong.length) return show(found);
