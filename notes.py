@@ -53,7 +53,10 @@ def read_notes(folder):
     names = sorted(name for name in os.listdir(folder) if name.endswith(".md"))
     return [{"file": f"{folder}/{name}", "text": Path(folder, name).read_text(encoding="utf-8-sig")} for name in names]
 
-# Cut a note into chunks: one for each heading's section.
+# Cut a note into chunks: one for each heading's section, and a long section into pieces that overlap.
+SIZE = 40  # words in a chunk at most
+OVERLAP = 10  # words a piece shares with the one before
+
 def split(file, text):
     found = []
     # Each section starts at a heading line, such as "## Watering".
@@ -62,8 +65,13 @@ def split(file, text):
         title = re.match(r"#{1,6}\s+(.*)", first)
         heading = title.group(1).strip() if title else ""
         words = " ".join(rest if title else [first, *rest]).split()
-        if words:
-            found.append({"file": file, "heading": heading, "text": " ".join(words), "vector": []})
+        start, part = 0, 1
+        while start < len(words):
+            name = f"{heading} (part {part})" if len(words) > SIZE else heading
+            found.append({"file": file, "heading": name, "text": " ".join(words[start:start + SIZE]), "vector": []})
+            if start + SIZE >= len(words):
+                break
+            start, part = start + SIZE - OVERLAP, part + 1
     return found
 
 # Send a request to the model server, and give back its answer.
