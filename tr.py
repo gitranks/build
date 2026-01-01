@@ -106,6 +106,7 @@ args = sys.argv[1:]
 
 
 wanted = " ".join(arg for arg in args if not arg.startswith("--"))
+bail = "--bail" in args
 
 # Every file under this folder whose name ends in _check.py, with / between folders, sorted: the same order on every
 # machine. Folders whose names start with a dot or with __, such as __pycache__, are skipped.
@@ -144,6 +145,8 @@ skipped = 0
 
 # Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for path in files:
+    if bail and failed:
+        break
     tests.clear()
     groups[:] = [{"name": "", "before": [], "after": []}]
     with open(path, encoding="utf-8") as source:
@@ -156,6 +159,8 @@ for path in files:
         continue
     only = any(t["mode"] == "only" for t in tests)
     for t in tests:
+        if bail and failed:
+            break
         if wanted not in t["name"]:
             continue
         if t["mode"] == "skip" or (only and t["mode"] != "only"):
@@ -182,6 +187,8 @@ for path in files:
         else:
             passed += 1
         say(path, f"fail {t['name']}: {failure}" if failure else f"pass {t['name']}")
+if bail and failed:
+    print("stopped at the first failure (--bail)")
 
 # The counts that are not zero, then an exit code a script or CI can read: 1 when a test failed or none ran.
 counts = [count for count in [f"{passed} passed", f"{failed} failed", f"{skipped} skipped"] if not count.startswith("0 ")]

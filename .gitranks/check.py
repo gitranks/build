@@ -157,12 +157,17 @@ put("green", "pick-tests-by-name", "13_pick_check.py", [
     f'with describe("{fruit}"):',
     '    test("in a group")(lambda: None)',
 ])
+stone = pick(["ruby", "opal", "jade"])
+for box in ["main", "bail"]:
+    put(box, "stop-at-the-first-failure", "14_bail_check.py", ['test("passes")(lambda: None)', 'test("fails")(lambda: expect(2).to_be(3))', 'test("comes after the failure")(lambda: None)'])
+    put(box, "stop-at-the-first-failure", f"14_{stone}_check.py", ['test("is in a later file")(lambda: None)'])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")
 run("a-summary-and-an-exit-code", "green", [], "tr in a folder where every test passes:")
 words = pick([[fruit], [fruit, "two"], ["in", "a", "group"]])
 run("pick-tests-by-name", "green", words, f"tr {' '.join(words)}:")
+run("stop-at-the-first-failure", "bail", ["--bail"], "tr --bail:")
 shutil.rmtree(folder, ignore_errors=True)
 
 # This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
