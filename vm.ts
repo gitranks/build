@@ -152,8 +152,15 @@ function compile(source: string): Program {
       const outer: [Map<string, number>, boolean] = [names, inside]; // a function inside a function works too
       [names, inside] = [new Map(), true];
       expect("(");
-      expect(")");
-      fns.set(name, [p.code.length, 0]);
+      while (!accept(")")) {
+        if (names.size) expect(",");
+        const param = take();
+        if (!isName(param) || names.has(param)) throw new VmError(`expected a new name but found ${param}`);
+        names.set(param, names.size);
+      }
+      fns.set(name, [p.code.length, names.size]);
+      // the arguments, last on top, off the stack into their slots
+      for (let slot = names.size - 1; slot >= 0; slot--) emit(p, "store", slot);
       block();
       emit(p, "push", constant(p, 0)); // a function that ends with no return gives 0
       emit(p, "ret");
@@ -196,7 +203,12 @@ function compile(source: string): Program {
     }
     else if (fns.has(token) && accept("(")) {
       const [at, params] = fns.get(token) as [number, number];
-      expect(")");
+      let count = 0;
+      for (; !accept(")"); count++) {
+        if (count) expect(",");
+        nested(expression);
+      }
+      if (count !== params) throw new VmError(`wrong number of arguments for ${token}`);
       emit(p, "call", at);
     }
     else if (names.has(token)) emit(p, "load", names.get(token) as number);
