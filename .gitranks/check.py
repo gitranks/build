@@ -176,6 +176,8 @@ def group(about, lines):
     main.extend([("hidden", "/reset"), *((about, line) for line in lines)])
 
 
+group("read-messages", ["/help", "", pick(["hello", "hi there"]), pick(["/weather", "/joke", "/undo"])])
+main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 done.set()
 server.shutdown()
