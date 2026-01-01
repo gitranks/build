@@ -190,6 +190,10 @@ try:
         data = zlib.decompress(read(stored[0]))
     head, body = data[: data.index(b"\0")], data[data.index(b"\0") + 1 :]
     tell(f'unzipped: "{head.decode()}", a zero byte, then {f"the bytes of {word}.txt" if body == read(f"{word}.txt") else "other bytes"}')
+
+    about = "read-an-object"
+    for words in [["-t", blob[:6]], ["-p", blob[:6]], ["-p", "0000"]]:
+        go("cat-file", *words)
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

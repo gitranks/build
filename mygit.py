@@ -2,6 +2,7 @@
 # Run it in a folder: python mygit.py <command>
 import hashlib
 import os
+import re
 import sys
 import zlib
 
@@ -31,6 +32,23 @@ def hash_object(kind, content, write):
     return oid
 
 
+# Read an object: unzip it and split the header from the content.
+def read_object(oid):
+    with open(f"{DIR}/objects/{oid[:2]}/{oid[2:]}", "rb") as file:
+        data = zlib.decompress(file.read())
+    return data[: data.index(b" ")].decode(), data[data.index(b"\0") + 1 :]
+
+
+# A name for an object: its id, or the first 4 or more characters of it.
+def resolve(name):
+    folder = f"{DIR}/objects/{name[:2]}"
+    ok = re.fullmatch(r"[0-9a-f]{4,40}", name) and os.path.exists(folder)
+    found = [f for f in os.listdir(folder) if len(f) == 38 and (name[:2] + f).startswith(name)] if ok else []
+    if len(found) != 1:
+        die(f"short id {name} is ambiguous" if found else f"not a valid object name: {name}")
+    return name[:2] + found[0]
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -47,6 +65,15 @@ elif command == "hash-object":
         die(f"could not read {file or 'a file'}")
     with open(file, "rb") as f:
         print(hash_object("blob", f.read(), args[0] == "-w"))
+elif command == "cat-file":
+    if args[:1] not in (["-t"], ["-p"]) or len(args) < 2:
+        die("usage: mygit cat-file (-t | -p) <object>")
+    oid = resolve(args[1])
+    kind, content = read_object(oid)
+    if args[0] == "-t":
+        print(kind)
+    else:
+        sys.stdout.buffer.write(content)
 elif command:
     die(f"'{command}' is not a mygit command")
 else:
