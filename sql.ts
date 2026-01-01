@@ -9,6 +9,7 @@ const HELP = [
   "INSERT INTO t VALUES (1, 'x')",
   "SELECT a, b FROM t",
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
+  "  ... ORDER BY a DESC LIMIT 5",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -104,6 +105,8 @@ function truth(e: Expr, row: Row): boolean {
   const y = b[0] === "column" ? lookup(row, b[1]) : b[1];
   return op === "=" ? x === y : op === "!=" ? x !== y : op === "<" ? x < y : op === "<=" ? x <= y : op === ">" ? x > y : x >= y;
 }
+// Whether x sorts before y (-1), with it (0) or after it (1). NULL sorts first.
+const order = (x: Value, y: Value) => (x === y ? 0 : x === null || (y !== null && x < y) ? -1 : 1);
 function rowOf(t: Table, values: Value[]): Row {
   return new Map(t.columns.map((name, i) => [name, values[i]]));
 }
@@ -161,13 +164,25 @@ type Query = {
   items: string[];
   from: string;
   where?: Expr;
+  order?: string;
+  desc: boolean;
+  limit?: number;
 };
 function query(): Query {
   const items: string[] = [];
   if (!take("*")) do items.push(name()); while (take(","));
   expect("from");
-  const q: Query = { items, from: name() };
+  const q: Query = { items, from: name(), desc: false };
   if (take("where")) q.where = or();
+  if (take("order")) {
+    expect("by");
+    q.order = name();
+    q.desc = take("desc", "asc") === "desc";
+  }
+  if (take("limit")) {
+    const n = literal();
+    q.limit = typeof n === "number" && n >= 0 ? n : fail(`LIMIT needs a whole number, not ${show(n)}`);
+  }
   done();
   return q;
 }
@@ -175,6 +190,9 @@ function select(q: Query): string {
   const t = table(q.from);
   let rows = [...t.rows.values()].map((values) => rowOf(t, values));
   if (q.where) rows = rows.filter((row) => truth(q.where, row));
+  const key = q.order;
+  if (key) rows.sort((a, b) => order(lookup(a, key), lookup(b, key)) * (q.desc ? -1 : 1));
+  if (q.limit !== undefined) rows = rows.slice(0, q.limit);
   let labels = t.columns;
   if (q.items.length) labels = q.items;
   return grid(labels, rows.map((row) => labels.map((label) => lookup(row, label))));
