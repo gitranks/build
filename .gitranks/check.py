@@ -150,6 +150,9 @@ page("join.html", '{{ tags | join(" / ") }} {{ tags | join }} {{ tags | join(", 
 page("skip.html", "{{ nick | upper }}\n")
 add("filter-arguments", ["render args.html d.json", "render join.html d.json", "render skip.html d.json"])
 page("safe.html", "{{ bio | safe }} / {{ bio }} / {{ bio | upper | safe }}\n")
+page("tree.html", 'Hi {{ name | upper }}!\n{{ tags | join(", ") }}\n')
+page("early.html", f"{{{{ nobody }}}} and {{% {pick(['shout', 'raw', 'block'])} %}}\n")
+add("a-tree-of-nodes", ["render tree.html d.json", "render early.html d.json", "render empty.html"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
