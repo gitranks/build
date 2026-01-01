@@ -280,6 +280,8 @@ def search(tree, anywhere):
 prog = []
 
 def emit(ins):
+    if len(prog) >= 5000:
+        raise PatternError("the program is too long for the machine")
     prog.append(ins)
     return ins
 
@@ -292,6 +294,19 @@ def compile_node(node):
         compile_node(node["x"])  # the machine finds where a match is, not its groups
     elif t == "alt":
         either(node["options"])
+    elif t == "rep":
+        for _ in range(node["min"]):
+            compile_node(node["x"])
+        # x* loops back to one split; x{2,4} has a split before each of its optional copies.
+        loop = len(prog)
+        splits = []
+        for _ in range(node["min"], node["min"] + 1 if node["max"] == MANY else node["max"]):
+            splits.append(emit({"op": "split", "x": len(prog) + 1, "y": 0}))
+            compile_node(node["x"])
+        if node["max"] == MANY:
+            emit({"op": "jmp", "x": loop})
+        for split in splits:
+            split["x"], split["y"] = (len(prog), split["x"]) if node["lazy"] else (split["x"], len(prog))
     else:
         emit({"op": "leaf", "node": node})
 
