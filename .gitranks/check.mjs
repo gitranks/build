@@ -26,6 +26,7 @@ const [a, b] = pick([[2, 3], [40, 2], [-7, 12]]);
 add("call-a-tool", `call add {"a": ${a}, "b": ${b}}`, 'call add {"a": 1,', "call", `request ping ${pick(["[1, 2]", "7", "null"])}`);
 add("pictures-and-links", `call draw {"shape": "${pick(["star", "moon", "cat"])}"}`);
 add("when-a-tool-fails", `call add {"a": "${pick(["two", "2", "x"])}", "b": 2}`, `call ${pick(["subtract", "ad", "Add"])} {}`);
+add("a-time-limit", "timeout 0.2", "call sleep", `timeout ${pick(["5", "10", "20"])}`, "call heard", `timeout ${pick(["soon", "0", "-1"])}`);
 add("read-commands", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
