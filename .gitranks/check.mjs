@@ -209,6 +209,15 @@ try {
   put(`${pick(["memo", "idea", "draft"])}.md`, ["# not ignored"]);
   for (const words of [["status"], ["add", "."], ["status"]]) await go(...words);
   await quiet("commit", "-m", "ignore what is built");
+
+  about = "write-safely";
+  put(`${word}.txt`, [first, "written safely"]);
+  fs.writeFileSync(join(at, ".mygit/index.lock"), "");
+  await go("add", `${word}.txt`);
+  fs.rmSync(join(at, ".mygit/index.lock"));
+  for (const words of [["add", `${word}.txt`], ["status"]]) await go(...words);
+  tell(`.lock files left in .mygit: ${list(".mygit/").filter((path) => path.endsWith(".lock")).join(", ") || "none"}`);
+  await quiet("commit", "-m", "say hello again");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

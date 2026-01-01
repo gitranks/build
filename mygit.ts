@@ -13,9 +13,17 @@ function die(message: string): never {
   process.exit(1);
 }
 
-// Write a file of the repository.
+// Write a file whole or not at all: into a .lock file, then a rename puts it in place.
 function save(file: string, data: string | Buffer): void {
-  fs.writeFileSync(file, data);
+  let fd = 0;
+  try {
+    fd = fs.openSync(`${file}.lock`, "wx");
+  } catch {
+    die(`${file}.lock exists: is another mygit running? If not, delete it`);
+  }
+  fs.writeSync(fd, data);
+  fs.closeSync(fd);
+  fs.renameSync(`${file}.lock`, file);
 }
 
 // An object is its type, its size, a zero byte and its content. Its id is the SHA-1 of those bytes.
@@ -265,8 +273,10 @@ if (command === "init") {
   }
 } else if (command === "branch") {
   const name = args[0];
-  if (!name) for (const each of fs.readdirSync(`${DIR}/refs/heads`).sort()) console.log(`${each === branch() ? "*" : " "} ${each}`);
-  else if (!/^\w[\w.-]*$/.test(name)) die(`'${name}' is not a good branch name`);
+  // A name that ends in .lock would clash with the lock files.
+  const names = fs.readdirSync(`${DIR}/refs/heads`).filter((each) => !each.endsWith(".lock"));
+  if (!name) for (const each of names.sort()) console.log(`${each === branch() ? "*" : " "} ${each}`);
+  else if (!/^\w[\w.-]*$/.test(name) || name.endsWith(".lock")) die(`'${name}' is not a good branch name`);
   else if (tip(name)) die(`a branch named '${name}' already exists`);
   else save(`${DIR}/refs/heads/${name}`, `${resolve("HEAD")}\n`);
 } else if (command === "checkout") {
