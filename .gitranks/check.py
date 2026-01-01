@@ -75,6 +75,7 @@ def run(folder, groups, head="read-commands"):
 groups = []  # each step's commands, all sent to one sheet, in order
 groups.append(("set-and-get", ["set a1 hello", f"set {pick(['B2', 'C7', 'D4'])} {pick(['one  two', 'Ada', '42 cats'])}", "get A1", "get Q9", "set B9", "get"]))
 groups.append(("cell-addresses", [f"get {pick(['AA10', 'AB3', 'ZZ1'])}", f"set {pick(['A0', '1A', 'ABCD1'])} x", f"get {pick(['A01', 'b'])}", "get"]))
+groups.append(("numbers-and-text", [f"set C1 {pick(['007', '2.50', '-0'])}", f"set C2 {pick(['0.123456', '1.99996', '-3.14159'])}", f"set C3 {pick(['12abc', '1,000', '1e5'])}", f"set C4 {pick(['0001234567890123456', '9007199254740993'])}"]))
 groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
 run("main", groups)
 shutil.rmtree(root, ignore_errors=True)

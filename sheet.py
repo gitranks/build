@@ -1,5 +1,6 @@
 # sheet: a spreadsheet engine, written from nothing, with no library.
 # You type a command, such as set B1 =A1*2, and it answers. Start it with: python sheet.py
+import math
 import re
 import sys
 
@@ -38,17 +39,37 @@ def cell_of(word=None):
         raise Refused(f"{word or 'nothing'} is not a cell, such as A1 or AA10")
     return word.upper().replace("$", "")
 
+# 7 or -2.5 is a number (15 digits at most before the point); any other input is text.
+def value_of(text):
+    return float(text) if re.fullmatch(r"-?[0-9]{1,15}(\.[0-9]+)?", text) else text
+
+# A value as shown: a whole number as it is, any other at 4 decimals, a half rounded away from zero.
+def show(value):
+    if isinstance(value, str):
+        return str(value)
+    whole = math.floor(abs(value))
+    part = math.floor((abs(value) - whole) * 10000 + 0.5)  # the 4 decimals, as a whole number
+    if part == 10000:
+        whole, part = whole + 1, 0
+    sign = "-" if value < 0 and whole + part > 0 else ""
+    return sign + str(whole) + ("." + str(part).rjust(4, "0").rstrip("0") if part else "")
+
+# A cell's value, or None when it is empty.
+def value(key):
+    cell = cells.get(key)
+    return cell["value"] if cell else None
+
 # A cell as get says it.
 def line(key):
     cell = cells.get(key)
     column, row = place(key)
     if not cell:
         return f"{key} is empty: column {column}, row {row}"
-    return f"{key} = {cell['input']}"
+    return f"{key} = {show(value(key))}"
 
 # Put an input in a cell, and say what it holds now. A bad formula is refused first.
 def put(key, text):
-    cells[key] = {"input": text}
+    cells[key] = {"input": text, "value": value_of(text)}
     return line(key)
 
 # Run one command and give back the answer.
