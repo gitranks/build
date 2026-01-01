@@ -46,6 +46,20 @@ function session(sections) {
   } else if (run.status !== 0) said.push(["always", `search stopped with code ${run.status}`]);
 }
 
+// The files to search. notes.txt writes café as e and an accent mark (NFD).
+const animal = pick(["fox", "wolf", "bear"]);
+const pet = pick(["cat", "hen", "pig"]);
+const color = pick(["red", "grey", "brown"]);
+const place = pick(["farm", "field", "lake"]);
+const trap = { cat: "Each cat is in our catalog.", hen: "Then a hen laid an egg.", pig: "A pigeon sat on a pig." }[pet];
+const Pet = pet[0].toUpperCase() + pet.slice(1);
+write(`docs/${animal}.txt`, `The ${color} ${animal} hunts at night. A ${animal} can hear a mouse under the snow, and then the ${animal} jumps.\n`);
+write(`docs/${place}.txt`, `Life on the ${place} starts early, and the farmer feeds the goats. Last week a ${animal} came to the barn. The dog saw the ${animal} and barked, and the ${animal} ran into the woods. The farmer fixed the fence that same day, and since then no ${animal} has come back to the ${place}, but the dog still watches the woods every night.\n`);
+write(`docs/${pet}s.txt`, `${Pet}s sleep for most of the day. Our black ${pet} sat by the window and watched the birds. ${trap}\n`);
+write("docs/notes.txt", `Notes: the cafe\u0301 opens at seven. A ${pet} sat on the black mat by the door.\n`);
+write("docs/garden.txt", `A small mouse lives in the garden. It runs under the leaves and hides when the ${animal} or the ${pet} comes running.\n`);
+write("empty/readme.md", "No text here.\n");
+
 // The next run's sections, one step's commands each.
 let sections = [];
 const add = (about, commands) => sections.push([about, commands]);
@@ -54,6 +68,7 @@ const run = () => {
   sections = [];
 };
 add(["what-you-will-build", "save-the-index"], []);
+add("read-a-folder", ["index docs", `index ${pick(["notes", "nowhere", "papers"])}`, "index empty", "index"]);
 run();
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
