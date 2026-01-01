@@ -26,7 +26,6 @@ type Cell = { input: string; value?: Value; tree?: Tree; reads: string[] };
 const cells = new Map<string, Cell>();
 // The dependency graph: for each cell, the formula cells that read it.
 const readBy = new Map<string, Set<string>>();
-let computed = 0; // how many formulas were worked out for one answer
 const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
 // A cell's place, [column, row], from its address. Letters count like digits: Z is 26, AA is 27.
@@ -145,13 +144,31 @@ function link(key: string, on: boolean): void {
   }
 }
 
+// Recalculate the cells a change reaches, each after the cells it reads: Kahn's topological order.
+function recalculate(start: string[]): string[] {
+  const reach = new Set(start);
+  for (const key of reach) for (const by of readBy.get(key) ?? []) reach.add(by);
+  const waiting = new Map<string, number>(); // for each cell, how many of the cells it reads are not worked out yet
+  for (const key of reach) waiting.set(key, (cells.get(key)?.reads ?? []).filter((read) => reach.has(read)).length);
+  const ready = inOrder([...reach].filter((key) => waiting.get(key) === 0));
+  const done: string[] = [];
+  for (const key of ready) {
+    const cell = cells.get(key);
+    if (cell?.tree) cell.value = compute(cell.tree);
+    if (cell?.tree) done.push(key);
+    for (const by of inOrder([...(readBy.get(key) ?? [])])) {
+      waiting.set(by, waiting.get(by)! - 1);
+      if (waiting.get(by) === 0) ready.push(by);
+    }
+  }
+  const lines = done.length ? [`recalculated ${count(done.length, "cell")}: ${done.join(" ")}`] : [];
+  return lines;
+}
+
 // A cell's value, or undefined when it is empty.
 function value(key: string): Value | undefined {
   const cell = cells.get(key);
-  if (cell?.tree && cell.value === undefined) {
-    computed += 1;
-    cell.value = compute(cell.tree); // kept, until a change clears it
-  }
+  if (cell?.tree && cell.value === undefined) cell.value = compute(cell.tree);
   return cell?.value;
 }
 
@@ -163,17 +180,21 @@ function line(key: string): string {
   return `${key} = ${show(value(key)!)}${cell.tree ? `, from ${cell.input}` : ""}`;
 }
 
-// Put an input in a cell, and say what it holds now. A bad formula is refused first.
+// Put an input in a cell, and say what the cell holds now.
 function put(key: string, input: string): string {
+  store(key, input);
+  const lines = recalculate([key]);
+  return [line(key), ...lines].join("\n");
+}
+// Keep an input in a cell, its tree and its reads. A bad formula is refused first.
+function store(key: string, input: string): void {
   const tokens = input.startsWith("=") ? tokenize(input.slice(1)) : undefined;
   if (tokens) input = "=" + tokens.join(""); // written the one way sheet keeps it: =A1*2
   const tree = tokens && parse(tokens);
-  for (const cell of cells.values()) if (cell.tree) cell.value = undefined; // any change may change any formula
   const reads = tree ? readsOf(tree) : [];
   link(key, false);
   cells.set(key, { input, value: tree ? undefined : valueOf(input), tree, reads });
   link(key, true);
-  return line(key);
 }
 
 // The letters of a column: 1 is A, 26 is Z, 27 is AA.
@@ -213,11 +234,7 @@ function run(words: string[]): string {
   const [name, first, ...rest] = words;
   if (name === "set" && !rest.length) return "usage: set <cell> <input>, such as set A1 5";
   if (name === "set") return put(cellOf(first), rest.join(" "));
-  if (name === "get") {
-    computed = 0;
-    const answer = line(cellOf(first));
-    return computed ? `${answer}\nworked out ${count(computed, "formula")} for this answer` : answer;
-  }
+  if (name === "get") return line(cellOf(first));
   if (name === "show") return grid();
   const formula = [first, ...rest].join(" ").replace(/^=/, ""); // the formula after the command, with no =
   if (name === "tokens" && !first) return "usage: tokens <formula>, such as tokens =1+2*3";
