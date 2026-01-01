@@ -53,8 +53,26 @@ function alone(about, lines) {
   for (const line of printed.slice(0, 10)) said.push([about, line]);
 }
 
+// The other steps share one run: each command answers one line, shown beside it, a long one cut short.
+const groups = [];
+const short = (line) => (line.length > 110 ? `${line.slice(0, 80)}... (${line.length} characters)` : line);
+
 alone("what-you-will-build", []);
 alone("read-commands", ["help", `${pick(["fly", "jump", "go"])} away`, "exit", "help"]);
+const [a, b] = pick([[12, 30], [7, 5], [40, 2], [9, 13]]);
+groups.push(["read-instructions", [`asm push ${a}; push ${b}; add; print`, `asm ${pick(["fly", "mov", "jmp"])} 2`, `asm  push   ${b} ;; add ${a}`, "asm"]]);
+
+// Send every group's commands in one run, then match each command with the line it was answered with.
+const sent = groups.flatMap(([, lines]) => lines);
+const printed = start(sent);
+if (printed) {
+  const answers = printed.filter((line) => line !== "vm: ready. Type help for the commands.");
+  let i = 0;
+  for (const [about, lines] of groups) for (const line of lines) said.push([about, `${short(line)} -> ${answers[i++] ?? "(no answer)"}`]);
+  if (answers.length > sent.length) {
+    said.push(["always", `vm printed ${answers.length - sent.length} lines more than the commands it was sent: each answer is one line`]);
+  }
+}
 
 // This step's lines are printed whole, and the others folded into one line with a fingerprint. --all prints all.
 const every = process.argv[4] === "--all";
