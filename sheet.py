@@ -1,5 +1,6 @@
 # sheet: a spreadsheet engine, written from nothing, with no library.
 # You type a command, such as set B1 =A1*2, and it answers. Start it with: python sheet.py
+import re
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
@@ -14,14 +15,35 @@ HELP = [
     "exit                stop sheet",
 ]
 
+# An input sheet does not take: it says why and goes on.
+class Refused(Exception):
+    pass
+
 # Every cell that holds something, under its address: a dict of its input and more.
 cells = {}
+
+# A cell's place, [column, row], from its address. Letters count like digits: Z is 26, AA is 27.
+def place(address):
+    m = re.fullmatch(r"\$?([A-Z]{1,3})\$?([1-9][0-9]{0,5})", address)
+    if not m:
+        return None
+    column = 0
+    for letter in m[1]:
+        column = column * 26 + ord(letter) - 64
+    return [column, int(m[2])]
+
+# A cell as typed, in capitals and with no $: a1 and $A$1 are A1.
+def cell_of(word=None):
+    if not place((word or "").upper()):
+        raise Refused(f"{word or 'nothing'} is not a cell, such as A1 or AA10")
+    return word.upper().replace("$", "")
 
 # A cell as get says it.
 def line(key):
     cell = cells.get(key)
+    column, row = place(key)
     if not cell:
-        return f"{key} is empty"
+        return f"{key} is empty: column {column}, row {row}"
     return f"{key} = {cell['input']}"
 
 # Put an input in a cell, and say what it holds now. A bad formula is refused first.
@@ -35,11 +57,9 @@ def run(words):
     if name == "set" and not rest:
         return "usage: set <cell> <input>, such as set A1 5"
     if name == "set":
-        return put(first.upper(), " ".join(rest))
-    if name == "get" and not first:
-        return "usage: get <cell>, such as get A1"
+        return put(cell_of(first), " ".join(rest))
     if name == "get":
-        return line(first.upper())
+        return line(cell_of(first))
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
@@ -54,5 +74,8 @@ while True:
     words = typed.split()
     if words[:1] == ["exit"]:
         break
-    if words:
-        print(run(words))
+    try:
+        if words:
+            print(run(words))
+    except Refused as error:
+        print(f"error: {error}")
