@@ -74,6 +74,7 @@ Object.assign(globalThis, {
 // The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.
 const args = process.argv.slice(2);
 const wanted = args.filter((arg) => !arg.startsWith("--")).join(" ");
+const bail = args.includes("--bail");
 
 // Every file under this folder whose name ends in .check.ts, with / between folders, sorted: the same order on every
 // machine. Folders whose names start with a dot, and node_modules, are skipped.
@@ -111,6 +112,7 @@ let skipped = 0;
 
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
+  if (bail && failed) break;
   tests.length = 0;
   groups = [{ name: "", before: [], after: [] }];
   try {
@@ -122,6 +124,7 @@ for (const path of files) {
   }
   const only = tests.some((t) => t.mode === "only");
   for (const t of tests) {
+    if (bail && failed) break;
     if (!t.name.includes(wanted)) continue;
     if (t.mode === "skip" || (only && t.mode !== "only")) {
       skipped++;
@@ -150,6 +153,7 @@ for (const path of files) {
     say(path, failure ? `fail ${t.name}: ${failure}` : `pass ${t.name}`);
   }
 }
+if (bail && failed) console.log("stopped at the first failure (--bail)");
 
 // The counts that are not zero, then an exit code a script or CI can read: 1 when a test failed or none ran.
 const counts = [`${passed} passed`, `${failed} failed`, `${skipped} skipped`].filter((count) => !count.startsWith("0 "));

@@ -120,12 +120,18 @@ put("green", "pick-tests-by-name", "13-pick.check.ts", [
   'test("has another name", () => {});',
   `describe("${fruit}", () => test("in a group", () => {}));`,
 ]);
+const stone = pick(["ruby", "opal", "jade"]);
+for (const box of ["main", "bail"]) {
+  put(box, "stop-at-the-first-failure", "14-bail.check.ts", ['test("passes", () => {});', 'test("fails", () => expect(2).toBe(3));', 'test("comes after the failure", () => {});']);
+  put(box, "stop-at-the-first-failure", `14-${stone}.check.ts`, ['test("is in a later file", () => {});']);
+}
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");
 run("a-summary-and-an-exit-code", "green", [], "tr in a folder where every test passes:");
 const words = pick([[fruit], [fruit, "two"], ["in", "a", "group"]]);
 run("pick-tests-by-name", "green", words, `tr ${words.join(" ")}:`);
+run("stop-at-the-first-failure", "bail", ["--bail"], "tr --bail:");
 fs.rmSync(folder, { recursive: true, force: true });
 
 // This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
