@@ -1,2 +1,4 @@
 .gitranks/build.json
 data.wal
+data.db
+data.db.new

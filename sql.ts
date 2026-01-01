@@ -14,6 +14,7 @@ const HELP = [
   "DELETE FROM t WHERE ...",
   "CREATE INDEX ON t (a)",
   "EXPLAIN SELECT ...",
+  "CHECKPOINT",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -156,8 +157,13 @@ function write(change: any[]): void {
   apply(change);
   pending.push(change);
 }
+function save(file: string, records: any[][], flag: string): void {
+  const fd = fs.openSync(file, flag);
+  fs.writeSync(fd, records.map((record) => JSON.stringify(record) + "\n").join(""));
+  fs.closeSync(fd);
+}
 function commit(): void {
-  if (pending.length) fs.appendFileSync("data.wal", [...pending, ["commit"]].map((record) => JSON.stringify(record) + "\n").join(""));
+  if (pending.length) save("data.wal", [...pending, ["commit"]], "a");
   pending = [];
 }
 // Read a log back: apply each of its changes in turn. A commit record ends a statement's changes.
@@ -170,6 +176,19 @@ function replay(file: string): void {
     start = end + 1;
     if (record[0] !== "commit") apply(record);
   }
+}
+// Write every table to data.db, then empty the log: data.db holds its changes.
+function checkpoint(): string {
+  const records: any[][] = [];
+  for (const [name, t] of tables) {
+    records.push(["create", name, t.columns, t.types]);
+    for (const [id, values] of t.rows) records.push(["insert", name, id, values]);
+    for (const column of t.indexes.keys()) records.push(["index", name, column]);
+  }
+  save("data.db.new", [...records, ["commit"]], "w");
+  fs.renameSync("data.db.new", "data.db"); // a rename is all or nothing, even in a crash
+  save("data.wal", [], "w");
+  return `wrote ${count(records.length, "record")} to data.db, and emptied data.wal`;
 }
 
 function createTable(): string {
@@ -330,6 +349,7 @@ function statement(): string {
   }
   if (take("update")) return update();
   if (take("delete")) return remove();
+  if (take("checkpoint")) return (done(), checkpoint());
   fail(`unknown statement ${shown(tokens[at])}`);
 }
 // A line that starts with a dot is a command for sql itself.
@@ -342,6 +362,7 @@ function command(line: string): string {
   fail(`unknown command ${line.split(" ")[0]}`);
 }
 
+replay("data.db");
 replay("data.wal");
 console.log(`sql: ready, ${count(tables.size, "table")}. Type .help for the commands.`);
 const ask = () => process.stdin.isTTY && process.stdout.write("sql> "); // the prompt shows only at a terminal

@@ -86,7 +86,12 @@ const note = pick(["buy milk", "call Ada", "fix bug"]);
 one("a-log-on-disk", ["CREATE TABLE notes (id INT, text TEXT)", `INSERT INTO notes VALUES (1, '${note}')`], { dir, quiet: true });
 linesOf("a-log-on-disk", WAL);
 const second = [["a-log-on-disk", ["SELECT * FROM notes"]]]; // sql starts again: it reads the log back
+second.push(["a-checkpoint", [`INSERT INTO notes VALUES (2, '${pick(["walk", "rest"])}')`, "CHECKPOINT"]]);
 run(second, { dir, head: "a-log-on-disk" });
+const lines = size(join(dir, "data.db")) ? fs.readFileSync(join(dir, "data.db"), "utf8").split("\n").length - 1 : 0;
+said.push(["a-checkpoint", `data.db has ${lines || "no"} lines, data.wal ${size(WAL) ? `${size(WAL)} bytes` : "is empty"}`]);
+const third = [["a-checkpoint", ["SELECT * FROM notes"]]]; // sql starts again: it reads data.db back
+run(third, { dir });
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
