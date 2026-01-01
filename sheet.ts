@@ -7,6 +7,7 @@ const HELP = [
   "set <cell> <input>  a number, a text or a =formula",
   "get <cell>          what the cell holds",
   "show                the grid",
+  "tokens <formula>    the tokens of a formula",
   "help                this list",
   "exit                stop sheet",
 ];
@@ -47,6 +48,18 @@ function show(value: Value): string {
   return sign + whole + (part ? "." + String(part).padStart(4, "0").replace(/0+$/, "") : "");
 }
 
+// The tokenizer: numbers, cells such as $B$2, names such as SUM, and symbols.
+function tokenize(formula: string): string[] {
+  const tokens: string[] = [];
+  const pieces = /([0-9]{1,15}(?:\.[0-9]+)?|\$?[A-Z]+\$?[0-9]+|[A-Z]+|#REF|<=|>=|<>|[-+*/(),:=<>])|(\S)/gu;
+  for (const [, token, other] of formula.toUpperCase().matchAll(pieces)) {
+    if (other) throw new Refused(`a formula can not hold ${other}`);
+    tokens.push(token);
+  }
+  if (tokens.length > 200) throw new Refused("a formula holds 200 tokens at most");
+  return tokens;
+}
+
 // A cell's value, or undefined when it is empty.
 function value(key: string): Value | undefined {
   const cell = cells.get(key);
@@ -63,6 +76,8 @@ function line(key: string): string {
 
 // Put an input in a cell, and say what it holds now. A bad formula is refused first.
 function put(key: string, input: string): string {
+  const tokens = input.startsWith("=") ? tokenize(input.slice(1)) : undefined;
+  if (tokens) input = "=" + tokens.join(""); // written the one way sheet keeps it: =A1*2
   cells.set(key, { input, value: valueOf(input) });
   return line(key);
 }
@@ -106,6 +121,9 @@ function run(words: string[]): string {
   if (name === "set") return put(cellOf(first), rest.join(" "));
   if (name === "get") return line(cellOf(first));
   if (name === "show") return grid();
+  const formula = [first, ...rest].join(" ").replace(/^=/, ""); // the formula after the command, with no =
+  if (name === "tokens" && !first) return "usage: tokens <formula>, such as tokens =1+2*3";
+  if (name === "tokens") return tokenize(formula).map((token) => `[${token}]`).join(" ");
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

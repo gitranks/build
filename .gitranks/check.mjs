@@ -45,6 +45,8 @@ add("set-and-get", "set a1 hello", `set ${pick(["B2", "C7", "D4"])} ${pick(["one
 add("cell-addresses", `get ${pick(["AA10", "AB3", "ZZ1"])}`, `set ${pick(["A0", "1A", "ABCD1"])} x`, `get ${pick(["A01", "b"])}`, "get");
 add("numbers-and-text", `set C1 ${pick(["007", "2.50", "-0"])}`, `set C2 ${pick(["0.123456", "1.99996", "-3.14159"])}`, `set C3 ${pick(["12abc", "1,000", "1e5"])}`, `set C4 ${pick(["0001234567890123456", "9007199254740993"])}`);
 add("show-the-grid", `set AA${pick([1, 2])} ${pick(["far", "right"])}`, "show");
+const tokens = [`tokens =${pick(["a1*(2+$B$3)", "SUM(A1:B2)/-4.5", "IF(A1>=2,1,0)"])}`, `tokens ${pick(["1 + 2 # 3", "=A1 & B1", "=5%"])}`];
+add("cut-into-tokens", ...tokens, "tokens", `set D1 =${pick(["1 + 2*3", "7 - 2 / 4"])}`);
 add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
 run("main", groups);
 try {
