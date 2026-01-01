@@ -154,6 +154,9 @@ session("read-it-back", [f"add {first}", f"add {second}", f"crash {worker}", "ti
 session("read-it-back", ["status", "tick 20", "work", "work"], "again.log")
 session("two-workers-race", [f"add {first}", f"add {second}", "race", "status"])
 session("take-a-job-atomically", [f"add {first}", f"add {second}", "race", f"add {third}", "race"])
+period = pick([20, 30, 60])
+task = pick(["backup", "report", "cleanup"])
+session("every-few-seconds", [f"every {period} {task}", f"tick {period}", "work", f"tick {period * 3}", "every " + pick(["0", "often", "-1"]) + f" {task}"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

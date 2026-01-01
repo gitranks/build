@@ -19,6 +19,7 @@ HELP = [
     "crash [worker]        a worker takes a job, does it and dies before it says so",
     "urgent <job>          add a job that goes before the others",
     "race                  two workers take a job at the same time",
+    "every <seconds> <job> add the job again and again, every so many seconds",
     "help                  this list",
     "exit                  stop jobs",
 ]
@@ -39,6 +40,13 @@ LIMIT = 5  # the most jobs to do at once: one more is refused
 #   error: why it failed last
 jobs = {}  # every job by its id, the oldest first
 worked = set()  # the ids of the jobs whose work is done: the work looks here first
+
+# A schedule, a job it adds again and again, every so many seconds: a dict with
+#   id: s1, s2 and on
+#   name: the job it adds, such as backup
+#   every: the seconds between two runs
+#   next: the time of its next run
+schedules = {}  # every schedule by its id
 now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
 
 # The log: a file where every change is written down, one line of JSON each. --file picks another file.
@@ -209,7 +217,18 @@ def tick(seconds):
         job.update(state="dead" if last else "ready", error=f"{job['worker']} said nothing for {LEASE}s")
         save(job)
         said.append(f"{job['id']} " + ("moved to the dead letters" if last else "came back") + f": {job['error']}")
+    said += due()
     return "\n".join(said)
+
+
+# Each schedule whose time has come adds its job, named with the time it was due, so each run is a job of its own.
+def due():
+    said = []
+    for each in schedules.values():
+        while each["next"] <= now:
+            said.append(f"{each['id']}: " + add(f"{each['name']} at {each['next']}s", 0, False))
+            each["next"] += each["every"]
+    return said
 
 
 # Every job, the oldest first, and where it is.
@@ -252,6 +271,12 @@ def run(words):
         return add(" ".join(rest[1:]), seconds, False) if 0 < seconds <= 3600 and rest[1:] else "usage: later <seconds> <job>, from 1 to 3600"
     if name == "urgent":
         return add(text, 0, True) if text else "usage: urgent <job>"
+    if name == "every":
+        if not (0 < seconds <= 3600 and rest[1:]):
+            return "usage: every <seconds> <job>, from 1 to 3600"
+        each = {"id": f"s{len(schedules) + 1}", "name": " ".join(rest[1:]), "every": seconds, "next": now + seconds}
+        schedules[each["id"]] = each
+        return f"{each['id']}: {each['name']}, every {seconds}s, first at {each['next']}s"
     if name == "race":
         return race()
     if name == "help":
