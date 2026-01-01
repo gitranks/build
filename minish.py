@@ -22,13 +22,14 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
-OPS = [";"]
+OPS = ["&&", "||", ";"]
 
 
-# Read one command from the line, from position i, up to a ; or the end.
+# Read one command from the line, from position i, up to ; && || or the end.
 # Variables are read now, so $? is the code of the command just before.
 def read(line, i=0):
-    words, word, has, quote = [], "", False, ""
+    command = {"words": []}
+    word, has, quote = "", False, ""
     def add(text):
         nonlocal word, has
         word += text
@@ -37,9 +38,9 @@ def read(line, i=0):
         nonlocal word, has
         if not has:
             return
-        if not words and not word:
+        if not command["words"] and not word:
             raise ValueError("a command's name can not be empty")
-        words.append(word)
+        command["words"].append(word)
         word, has = "", False
     while i < len(line):
         c = line[i]
@@ -66,14 +67,14 @@ def read(line, i=0):
             end()
         elif op:
             end()
-            return words, op, i + len(op)
+            return command, op, i + len(op)
         else:
             add(c)
         i += 1
     if quote:
         raise ValueError("a quote is not closed")
     end()
-    return words, "", len(line)
+    return command, "", len(line)
 
 
 # The commands minish runs itself. They write through out and err: the screen, for now.
@@ -116,8 +117,8 @@ BUILTINS = {"echo": echo, "exit": exit_, "export": export, "cd": cd, "pwd": pwd}
 
 # Start one command: a builtin runs inside minish, any other as a program of its own. It gives back the program, or
 # the builtin's exit code.
-def start(words):
-    name, args = words[0], words[1:]
+def start(command):
+    name, args = command["words"][0], command["words"][1:]
     if name in BUILTINS:
         child = BUILTINS[name](args, sys.stdout.write, sys.stderr.write)
     else:
@@ -131,24 +132,27 @@ def start(words):
 
 
 # Run one command and wait for it to end.
-def run(words):
-    if not words:
+def run(command):
+    if not command["words"]:
         return status
-    child = start(words)
+    child = start(command)
     return child if isinstance(child, int) else child.wait()
 
 
-# Run a line: each command in turn, up to the end of the line.
+# Run a line: each pipeline in turn. After && the next one runs only if the last code was 0, after || only if not.
 def run_line(line):
     global status
-    i = 0
+    op, i = ";", 0
     while i < len(line):
         try:
-            words, _, i = read(line, i)
+            command, next_op, i = read(line, i)
         except ValueError as error:
             status = fail(str(error), 2)
             return
-        status = run(words)
+        skip = (op == "&&" and status != 0) or (op == "||" and status == 0)
+        if not skip:
+            status = run(command)
+        op = next_op
 
 
 # Read a line, run it, and again. The prompt $ shows only when a person types at a terminal.
