@@ -369,12 +369,26 @@ def trace(p, said):
 
     execute(p, [], watch)
 
+# The instructions a run takes, by name, the most used first.
+def stats(p):
+    counts = {}
+    def watch(name, arg, stack):
+        counts[name] = counts.get(name, 0) + 1
+
+    execute(p, [], watch)
+    total = sum(counts.values())
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    if not total:
+        return "nothing ran"
+    return f"instructions run {total}: " + ", ".join(f"{name} {n}" for name, n in ranked)
+
 COMMANDS = {  # the commands, each given the rest of the line
     "asm": lambda text, said: execute(assemble(text), said),
     "run": lambda text, said: execute(compile(text), said),
     "bytes": lambda text, said: hexes(compile(text)),
     "dis": lambda text, said: dis(compile(text)),
     "trace": lambda text, said: trace(compile(text), said),
+    "stats": lambda text, said: stats(compile(text)),
 }
 
 # Answer one line typed at the prompt, with one line.
