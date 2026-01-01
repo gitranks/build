@@ -62,13 +62,23 @@ function perform(job: Job): string {
   return "";
 }
 
+// How long a failed job waits: 5s, then twice as long each try, and a random part on top, up to as long again,
+// so jobs that failed together do not all come back at once. The random part comes from the job's id and try,
+// mixed as a random number generator does it: the same on every run, but spread out.
+function backoff(job: Job): number {
+  const wait = 5 * 2 ** (job.tries - 1);
+  let n = Number(job.id.slice(1)) * 31 + job.tries;
+  for (let i = 0; i < 3; i++) n = (n * 48271) % 2147483647;
+  return wait + Math.floor((n * wait) / 2147483647);
+}
+
 // The worker does the job, then says how it went.
 function finish(job: Job): string {
   const error = perform(job);
   job.error = error;
   if (!error) job.state = "done";
   else if (job.tries >= TRIES) job.state = "dead";
-  else Object.assign(job, { state: "ready", at: now + 10 });
+  else Object.assign(job, { state: "ready", at: now + backoff(job) });
   if (!error) return "did the work, done";
   if (job.state === "dead") return `failed (${error}), try ${job.tries} of ${TRIES}: moved to the dead letters`;
   return `failed (${error}), try ${job.tries} of ${TRIES}: again at ${job.at}s`;
