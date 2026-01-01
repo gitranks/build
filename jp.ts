@@ -3,7 +3,7 @@
 import { createInterface } from "node:readline";
 
 // A value jp reads: each kind of JSON value is one type of the language.
-type Json = null | boolean | bigint; // an integer is a bigint: exact, however long
+type Json = null | boolean | bigint | number; // a number with . or e is a float
 
 // A mistake in the JSON jp reads: what is wrong, and where it is in the text.
 class JsonError extends Error {
@@ -67,7 +67,7 @@ class Parser {
     while (isDigit(this.text[this.pos])) this.pos++;
   }
 
-  // -? (0 | 1-9 digits*)
+  // -? (0 | 1-9 digits*) (. digits)?
   number(): Json {
     const start = this.pos;
     if (this.text[this.pos] === "-") this.pos++;
@@ -75,13 +75,37 @@ class Parser {
       this.pos++;
       if (isDigit(this.text[this.pos])) throw new JsonError("a number can not start with 0 and another digit", this.pos);
     } else this.digits();
+    let float = false;
+    if (this.text[this.pos] === ".") {
+      this.pos++;
+      this.digits();
+      float = true;
+    }
     const text = this.text.slice(start, this.pos);
-    return BigInt(text);
+    return float ? Number(text) : BigInt(text);
   }
+}
+
+// A float written the same way in both languages: the shortest digits that read back as the same float, with .0
+// on a whole one, and an exponent when it is under 0.0001 or has more than 16 digits before the point.
+function writeFloat(x: number): string {
+  if (x === 0) return Object.is(x, -0) ? "-0.0" : "0.0";
+  const [mantissa, e] = x.toExponential().split("e"); // 1234.5 is 1.2345e+3
+  const exp = Number(e);
+  const sign = x < 0 ? "-" : "";
+  const digits = mantissa.replace(/[-.]/g, "");
+  if (exp < -4 || exp >= 16) {
+    const point = digits.length > 1 ? `${digits[0]}.${digits.slice(1)}` : digits;
+    return `${sign}${point}e${exp < 0 ? "-" : "+"}${String(Math.abs(exp)).padStart(2, "0")}`;
+  }
+  if (exp < 0) return `${sign}0.${"0".repeat(-exp - 1)}${digits}`;
+  const whole = digits.padEnd(exp + 1, "0");
+  return `${sign}${whole.slice(0, exp + 1)}.${whole.slice(exp + 1) || "0"}`;
 }
 
 // The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
 function write(value: Json): string {
+  if (typeof value === "number") return writeFloat(value);
   return String(value); // null, true, false or an integer's digits
 }
 
