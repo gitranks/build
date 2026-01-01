@@ -155,7 +155,9 @@ fs.writeFileSync(join(top, "notes/kitchen.md"), files["notes/kitchen.md"].replac
 again.push(["embed-only-what-changed", "kitchen.md changed, then sent: add notes", ["add notes"]]);
 await run(again);
 const other = [["save-the-store", "started with another embedding model", []]];
+other.push(["embed-in-batches", "sent: add notes", ["add notes"]]);
 await run(other, "stand-in-embed-2");
+said.push(["embed-in-batches", `the stand-in was sent ${texts} texts to embed, in ${calls} calls: ${most} at most in one call`]);
 server.close();
 try {
   fs.rmSync(top, { recursive: true, force: true });

@@ -88,6 +88,7 @@ async function embed(texts: string[]): Promise<number[][]> {
   const answer = await post("/embeddings", { model: EMBED, input: texts });
   return answer.data.sort((a: any, b: any) => a.index - b.index).map((item: any) => item.embedding);
 }
+const BATCH = 8; // texts in one call at most
 
 // Read a folder's notes.
 async function add(folder: string) {
@@ -102,10 +103,14 @@ async function add(folder: string) {
   const known = new Map(chunks.map((c) => [c.hash, c.vector]));
   const todo = fresh.filter((c) => !known.has(c.hash));
   for (const c of fresh) c.vector = known.get(c.hash) ?? [];
-  for (const c of todo) [c.vector] = await embed([input(c)]);
+  let calls = 0;
+  for (let at = 0; at < todo.length; at += BATCH, calls++) {
+    const vectors = await embed(todo.slice(at, at + BATCH).map(input));
+    vectors.forEach((vector, i) => (todo[at + i].vector = vector));
+  }
   chunks = [...chunks.filter((c) => !c.file.startsWith(`${folder}/`)), ...fresh];
   fs.writeFileSync(STORE, JSON.stringify({ model: EMBED, chunks }));
-  const done = todo.length ? `embedded ${count(todo.length, "chunk")}, one call each` : "nothing new to embed";
+  const done = todo.length ? `embedded ${count(todo.length, "chunk")} in ${count(calls, "call")}` : "nothing new to embed";
   const kept = fresh.length - todo.length;
   console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}: ${done}${kept ? `, ${kept} unchanged` : ""}`);
 }
