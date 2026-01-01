@@ -100,6 +100,7 @@ key = pick(["a", "id", "name"])
 session("refuse-duplicate-keys", [f'{{"{key}": 1, "{key}": 2}}', f'{{"x": {{"{key}": 1}}, "y": {{"{key}": 2}}}}', '{"é": 1, "\\u00' + pick(["e9", "E9"]) + '": 2}'])
 session("pretty-print", [f'pretty {{"name": "{word}", "langs": ["en", "' + pick(["fr", "uk", "ja"]) + '"], "x": {}}', "pretty " + pick(["[]", "42", '"one"'])])
 session("values-over-many-lines", ["[1,", f"  {a}]", '{"a":', "  1,", '  "b" ' + pick(["2", "true"]) + "}", "[", "", pick(["true", "null"])])
+session("point-at-the-error", [f"[1, 2,, {a}]", '{"text": "' + "abcdefghij" * pick([4, 5, 6]) + '", "n": 1 2}', f'{{"emoji": "😀", "{word}" {a}}}'])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False

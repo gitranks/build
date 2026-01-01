@@ -264,6 +264,11 @@ def report(text, error):
     line = before.count("\n") + 1
     column = len(before) - (before.rfind("\n") + 1) + 1  # a column counts characters: an emoji is one
     print(f"error at line {line}, column {column}: {error}")
+    # The line itself, cut to 30 characters on each side of the error, and a ^ under the place.
+    chars = "".join(" " if ch < " " else ch for ch in text.split("\n")[line - 1])
+    start = max(0, column - 31)
+    print("  " + chars[start : column + 30])
+    print("  " + " " * (column - 1 - start) + "^")
 
 
 # Read a text, and say what value it holds or what is wrong with it. Returns False when an array or object is
