@@ -17,8 +17,8 @@ class TplError(Exception):
     pass
 
 
-def fail(message):
-    raise TplError(message)
+def fail(message, where=""):
+    raise TplError(f"{where}: {message}" if where else message)
 
 
 MISSING = object()  # a name the data does not have
@@ -45,22 +45,22 @@ def tokenize(file, src):
         close = "}}" if src[start + 1] == "{" else "%}"
         end = src.find(close, start + 2)
         if end < 0:
-            fail(f"{src[start : start + 2]} is never closed with {close}")
+            fail(f"{src[start : start + 2]} is never closed with {close}", where(start))
         tokens.append({"kind": "var" if close == "}}" else "tag", "text": src[start + 2 : end].strip(), "where": where(start)})
         at = end + 2
     return tokens
 
 
 # A name, such as user.name or items.0, then filters, such as | upper or | default("you").
-def expr(text):
+def expr(text, where):
     m = re.fullmatch(r"""([A-Za-z_]\w*(?:\.\w+)*)((?: *\| *\w+(?:\( *(?:"[^"]*"|'[^']*') *\))?)*)""", text, re.A)
     if not m:
-        fail(f'expected a name such as user.name, found "{text}"')
+        fail(f'expected a name such as user.name, found "{text}"', where)
     filters = re.findall(r"""\| *(\w+)(?:\( *(?:"([^"]*)"|'([^']*)') *\))?""", m[2], re.A)
     for name, _, _ in filters:
         if name not in FILTERS:
-            fail(f"unknown filter: {name}")
-    return {"path": m[1].split("."), "filters": [(name, a or b) for name, a, b in filters]}
+            fail(f"unknown filter: {name}", where)
+    return {"path": m[1].split("."), "filters": [(name, a or b) for name, a, b in filters], "where": where}
 
 
 # Turn the tokens into a tree: an if or a for holds the nodes up to its end tag.
@@ -75,23 +75,23 @@ def parse(tokens):
             if t["kind"] == "text":
                 nodes.append(t)
             elif t["kind"] == "var":
-                nodes.append({"kind": "var", "e": expr(t["text"])})
+                nodes.append({"kind": "var", "e": expr(t["text"], t["where"])})
             elif word in ends:
                 return nodes, word
             elif word == "if":
-                e = expr(" ".join(rest))
+                e = expr(" ".join(rest), t["where"])
                 yes, end = block(["else", "endif"], t)
                 no = block(["endif"], t)[0] if end == "else" else []
                 nodes.append({"kind": "if", "e": e, "yes": yes, "no": no})
             elif word == "for" and re.fullmatch(r"[A-Za-z_]\w*", rest[0] if rest else "", re.A) and rest[1:2] == ["in"]:
-                e = expr(" ".join(rest[2:]))
+                e = expr(" ".join(rest[2:]), t["where"])
                 nodes.append({"kind": "for", "name": rest[0], "e": e, "body": block(["endfor"], t)[0]})
             elif word in ("else", "endif", "endfor"):
-                fail(f"{word} without {'for' if word == 'endfor' else 'if'}")
+                fail(f"{word} without {'for' if word == 'endfor' else 'if'}", t["where"])
             else:
-                fail(f"unknown tag: {t['text']}")
+                fail(f"unknown tag: {t['text']}", t["where"])
         if opener:
-            fail(f"{opener['text'].split()[0]} is never closed with {ends[-1]}")
+            fail(f"{opener['text'].split()[0]} is never closed with {ends[-1]}", opener["where"])
         return nodes, ""
 
     return block([])[0]
@@ -192,9 +192,9 @@ def evaluate(e, data):
     return v
 
 
-def need(v, name):
+def need(v, name, where):
     if v is MISSING and strict:
-        fail(f"no value for {name}")
+        fail(f"no value for {name}", where)
     return v
 
 
@@ -211,7 +211,7 @@ def scopes(items, name, data, where):
     if items is None or items is MISSING:
         return []
     if not isinstance(items, list):
-        fail("for needs a list")
+        fail("for needs a list", where)
     n = len(items)
     return [{**data, name: x, "loop": {"index": k + 1, "first": k == 0, "last": k == n - 1}} for k, x in enumerate(items)]
 
@@ -223,12 +223,12 @@ def render(nodes, data):
         if n["kind"] == "text":
             out += n["text"]
         elif n["kind"] == "var":
-            out += print_(need(evaluate(n["e"], data), ".".join(n["e"]["path"])), is_safe(n["e"]))
+            out += print_(need(evaluate(n["e"], data), ".".join(n["e"]["path"]), n["e"]["where"]), is_safe(n["e"]))
         elif n["kind"] == "if":
             out += render(n["yes"] if truthy(evaluate(n["e"], data)) else n["no"], data)
         elif n["kind"] == "for":
-            items = need(evaluate(n["e"], data), ".".join(n["e"]["path"]))
-            for scope in scopes(items, n["name"], data, ""):
+            items = need(evaluate(n["e"], data), ".".join(n["e"]["path"]), n["e"]["where"])
+            for scope in scopes(items, n["name"], data, n["e"]["where"]):
                 out += render(n["body"], scope)
     return out
 
