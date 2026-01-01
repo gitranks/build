@@ -53,4 +53,4 @@ async def _():
 def _():
     send = mock()
     send("hi", 2)
-    expect(send.calls).to_equal([["hi", 2]])
+    expect(send).to_have_been_called_with("hi", 2)

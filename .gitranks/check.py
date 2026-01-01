@@ -197,6 +197,17 @@ put("main", "a-function-that-records", "18_mock_check.py", [
     "def sends(): send(1, 2); expect(send.calls).to_equal([[1, 3]])",
     'test("says which argument differs")(sends)',
 ])
+times = pick([1, 3, 4])
+put("main", "expect-the-calls", "19_calls_check.py", [
+    "ping = mock()",
+    'def twice(): ping("a"); ping("b"); expect(ping).to_have_been_called_times(2)',
+    'test("is called twice")(twice)',
+    'test("is called with b")(lambda: expect(ping).to_have_been_called_with("b"))',
+    'test("is called with c")(lambda: expect(ping).to_have_been_called_with("c"))',
+    f'test("counts its calls")(lambda: expect(ping).to_have_been_called_times({times}))',
+    "quiet = mock()",
+    'test("is called at all")(lambda: expect(quiet).to_have_been_called_with(1))',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

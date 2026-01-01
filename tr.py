@@ -110,6 +110,15 @@ class expect:
         if difference:
             raise Failure(difference)
 
+    def to_have_been_called_times(self, times):
+        if len(self.got.calls) != times:
+            raise Failure(f"expected {calls(times)}, received {calls(len(self.got.calls))}")
+
+    def to_have_been_called_with(self, *args):
+        if any(not differ(call, list(args)) for call in self.got.calls):
+            return
+        raise Failure(f"expected a call with {show(list(args))}, received {show(self.got.calls) if self.got.calls else 'no calls'}")
+
 
 # What a test file can use with no import. Each file runs with its own copy of these names.
 given = {
