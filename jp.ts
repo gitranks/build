@@ -30,6 +30,7 @@ const isHex = (ch: string | undefined) => ch !== undefined && /^[0-9a-fA-F]$/.te
 // Reads one JSON text by recursive descent: one method for each kind of value, and value() picks which.
 class Parser {
   pos = 0; // where the parser is in the text
+  depth = 0; // the arrays and objects open around pos
   text: string;
   constructor(text: string) {
     this.text = text;
@@ -157,6 +158,7 @@ class Parser {
 
   // The items of an array or the members of an object: read one, then a comma and another, up to the close.
   commas(close: string, read: () => void): void {
+    this.depth++;
     this.pos++; // the [ or {
     this.space();
     if (this.text[this.pos] !== close) {
@@ -169,6 +171,7 @@ class Parser {
       }
     }
     this.pos++;
+    this.depth--;
   }
 
   array(): Json[] {
@@ -245,19 +248,25 @@ function pretty(value: Json, indent = ""): string {
 
 // Where the error is, and what is wrong there.
 function report(text: string, error: JsonError): void {
-  const column = [...text.slice(0, error.pos)].length + 1; // a column counts characters: an emoji is one
-  console.log(`error at column ${column}: ${error.message}`);
+  const before = text.slice(0, error.pos);
+  const line = before.split("\n").length;
+  const column = [...before.slice(before.lastIndexOf("\n") + 1)].length + 1; // a column counts characters: an emoji is one
+  console.log(`error at line ${line}, column ${column}: ${error.message}`);
 }
 
-// Read a text, and say what value it holds or what is wrong with it.
-function answer(text: string, how: string): void {
+// Read a text, and say what value it holds or what is wrong with it. Returns false when an array or object is
+// still open at the end of the text, and more lines may end it.
+function answer(text: string, how: string, more: boolean): boolean {
+  const parser = new Parser(text);
   try {
-    const value = new Parser(text).parse();
+    const value = parser.parse();
     console.log(how === "pretty" ? pretty(value) : write(value));
   } catch (error) {
     if (!(error instanceof JsonError)) throw error;
+    if (more && parser.depth > 0 && error.pos === text.length) return false;
     report(text, error);
   }
+  return true;
 }
 
 const HELP = [
@@ -275,15 +284,21 @@ function command(word: string, rest: string): boolean {
 }
 
 // The prompt: read a line, answer it, and again, until exit or the end of the input.
+// A line that leaves an array or object open waits for more lines, and an empty line ends it.
 function repl(): void {
-  const ask = () => process.stdin.isTTY && process.stdout.write("jp> ");
-  ask();
+  const ask = (more: boolean) => process.stdin.isTTY && process.stdout.write(more ? "...> " : "jp> ");
+  let pending = ""; // the lines of a value not ended yet
+  let how = "show";
+  ask(false);
   createInterface({ input: process.stdin }).on("line", (line) => {
     const [word] = line.trim().split(/\s+/);
     const rest = line.trim().slice(word.length).trim();
-    if (word === "exit") process.exit(0);
-    if (word && !command(word, rest)) answer(word === "pretty" ? rest : line, word === "pretty" ? "pretty" : "show");
-    ask();
+    if (!pending && word === "exit") process.exit(0);
+    if (!pending && (!word || command(word, rest))) return ask(false);
+    if (!pending) how = word === "pretty" ? "pretty" : "show";
+    const text = pending ? `${pending}\n${line}` : how === "show" ? line : rest;
+    pending = answer(text, how, line.trim() !== "") ? "" : text;
+    ask(pending !== "");
   });
 }
 
