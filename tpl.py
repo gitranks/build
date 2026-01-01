@@ -46,11 +46,16 @@ def tokenize(src):
     return tokens
 
 
-# A name, such as user.name or items.0: words joined by dots.
+# A name, such as user.name or items.0, then filters, such as | upper or | default("you").
 def expr(text):
-    if not re.fullmatch(r"[A-Za-z_]\w*(\.\w+)*", text, re.A):
+    m = re.fullmatch(r"([A-Za-z_]\w*(?:\.\w+)*)((?: *\| *\w+)*)", text, re.A)
+    if not m:
         fail(f'expected a name such as user.name, found "{text}"')
-    return {"path": text.split(".")}
+    filters = [(name, "", "") for name in re.findall(r"\| *(\w+)", m[2], re.A)]
+    for name, _, _ in filters:
+        if name not in FILTERS:
+            fail(f"unknown filter: {name}")
+    return {"path": m[1].split("."), "filters": [(name, a or b) for name, a, b in filters]}
 
 
 def read(file):
@@ -109,6 +114,24 @@ def show(v):
     return "" if v is None or v is MISSING else "[object]"
 
 
+FILTERS = {
+    "upper": lambda v, arg: show(v).upper(),
+    "lower": lambda v, arg: show(v).lower(),
+    "length": lambda v, arg: len(v) if isinstance(v, list) else len(show(v)),
+}
+
+
+def filter_(name, v, arg):
+    return FILTERS[name](v, arg)
+
+
+def evaluate(e, data):
+    v = get(data, e["path"])
+    for name, arg in e["filters"]:
+        v = filter_(name, v, arg)
+    return v
+
+
 def need(v, name):
     if v is MISSING and strict:
         fail(f"no value for {name}")
@@ -125,7 +148,7 @@ def render(nodes, data):
             fail(f"unknown tag: {n['text']}")
         else:
             e = expr(n["text"])
-            out += show(need(get(data, e["path"]), ".".join(e["path"])))
+            out += show(need(evaluate(e, data), ".".join(e["path"])))
     return out
 
 
