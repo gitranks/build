@@ -105,6 +105,7 @@ groups.append(("match-any-character", [f"match {x}.{y} {x}{y}{y}", f"match {x}.{
 a, b = pick([["a", "b"], ["x", "y"], ["o", "k"]])
 groups.append(("zero-or-more", [f"match {a}*{b} {a}{a}{a}{b}", f"match {a}*{b} {b}", f"match {a}*{b} {a}{a}", f"match .*{b} {a}{b}{a}{b}{a}", f"tree {a}{b}*"]))
 groups.append(("one-or-more-and-maybe", [f"match {a}+{b} {b}", f"match {a}+{b} {a}{a}{b}", "match colou?r " + pick(["color", "colour"]), f"tree {a}+{b}?", "tree " + pick(["*", "+", "?"]) + a, f"tree {a}**"]))
+groups.append(("find-anywhere", ["find o+ " + pick(["foo bar", "a book", "hello moon"]), "match o+ " + pick(["foo", "too"]), f"find {w} con{w}", f"find z+ {w}", f"find {a}* {b}{b}"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

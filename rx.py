@@ -9,6 +9,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 # The commands rx knows, as help shows them.
 HELP = [
     "match <pattern> <text>   match the pattern at the start of the text",
+    "find <pattern> <text>    find the first match anywhere in the text",
     "tree <pattern>           show the tree the pattern is read into",
     "help                     this list",
     "exit                     stop rx",
@@ -95,10 +96,13 @@ def rep(node, count, i, k):
         return k(j) if j == i and count >= node["min"] else rep(node, count + 1, j, k)
     return (count < node["max"] and m(node["x"], i, again)) or (count >= node["min"] and k(i))
 
-# Match the tree at the start of the text: where it matched, or None.
-def search(tree):
-    ends = []  # k notes where the match ended, and says yes
-    return [0, ends[0]] if m(tree, 0, lambda j: ends.append(j) or True) else None
+# Try the tree at each start in turn: the first start where it matches wins. match tries only the start of the text.
+def search(tree, anywhere):
+    for start in range(len(text) + 1 if anywhere else 1):
+        ends = []
+        if m(tree, start, lambda j: ends.append(j) or True):
+            return [start, ends[0]]
+    return None
 
 def span(s):
     return f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
@@ -121,7 +125,7 @@ def run(line):
         if name == "tree":
             return show(tree)
         text = said
-        found = search(tree)
+        found = search(tree, name != "match")
         return f"matched {span(found)}" if found else "no match"
     except PatternError as error:
         return f"error: {error}"
