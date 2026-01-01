@@ -220,6 +220,13 @@ try:
     lone = (go("commit-tree", root, "-m", message) or ["none"])[0]
     after = (go("commit-tree", root, "-p", lone[:7], "-m", "a second one") or ["none"])[0]
     go("cat-file", "-p", after)
+
+    about = "commit-and-move-the-branch"
+    go("commit", "-m", message)
+    tell(f"HEAD says: {read('.mygit/HEAD').decode().strip()}")
+    tell("refs/heads/main holds:")
+    show(".mygit/refs/heads/main")
+    go("commit", "-m", message)
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

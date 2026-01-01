@@ -40,6 +40,20 @@ def read_object(oid):
     return data[: data.index(b" ")].decode(), data[data.index(b"\0") + 1 :]
 
 
+# HEAD names the branch you are on. A branch is a file that holds the id of its newest commit.
+def branch():
+    with open(f"{DIR}/HEAD") as file:
+        return file.read().strip()[16:]
+
+
+def tip(name):
+    file = f"{DIR}/refs/heads/{name}"
+    if not re.fullmatch(r"\w[\w.-]*", name, re.ASCII) or not os.path.exists(file):
+        return None
+    with open(file) as f:
+        return f.read().strip()
+
+
 # A name for an object: its id, or the first 4 or more characters of it.
 def resolve(name):
     folder = f"{DIR}/objects/{name[:2]}"
@@ -94,6 +108,12 @@ def commit_tree(tree, parents, message):
     return hash_object("commit", "\n".join(text).encode(), True)
 
 
+def read_commit(oid):
+    text = read_object(oid)[1].decode()
+    parents = re.findall(r"^parent (\w+)$", text, re.M)
+    return {"tree": text[5:45], "parents": parents, "message": text[text.index("\n\n") + 2 :].strip()}
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -142,6 +162,16 @@ elif command == "commit-tree":
     if not args or at < 0 or at + 1 >= len(args) or not args[at + 1]:
         die("usage: mygit commit-tree <tree> [-p <parent>] -m <message>")
     print(commit_tree(resolve(args[0]), parents, args[at + 1]))
+elif command == "commit":
+    if args[:1] != ["-m"] or len(args) < 2 or not args[1]:
+        die("usage: mygit commit -m <message>")
+    index, parent = read_index(), tip(branch())
+    tree = write_tree(index)
+    if parent and read_commit(parent)["tree"] == tree:
+        die("nothing to commit, working tree clean")
+    oid = commit_tree(tree, [parent] if parent else [], args[1])
+    save(f"{DIR}/refs/heads/{branch()}", f"{oid}\n")
+    print(f"[{branch()} {oid[:7]}] {args[1]}")
 elif command:
     die(f"'{command}' is not a mygit command")
 else:
