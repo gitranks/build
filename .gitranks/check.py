@@ -208,6 +208,14 @@ put("main", "expect-the-calls", "19_calls_check.py", [
     "quiet = mock()",
     'test("is called at all")(lambda: expect(quiet).to_have_been_called_with(1))',
 ])
+price, other = pick([[5, 9], [12, 3], [7, 8]])
+put("main", "fake-answers", "20_answers_check.py", [
+    f"price = mock().returns({price})",
+    f'test("answers what it was told")(lambda: expect(price("pear")).to_be({price}))',
+    f'broken = mock().throws(TypeError("{pick(["out of stock", "no such item", "the shop is shut"])}"))',
+    'test("throws what it was told")(lambda: broken())',
+    f'test("can change its answer")(lambda: expect(price.returns({other})("pear")).to_be({other}))',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

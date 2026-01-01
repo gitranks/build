@@ -54,3 +54,9 @@ def _():
     send = mock()
     send("hi", 2)
     expect(send).to_have_been_called_with("hi", 2)
+
+
+@test("a mock answers what you tell it to")
+def _():
+    price = mock().returns(5)
+    expect(price("pear")).to_be(5)

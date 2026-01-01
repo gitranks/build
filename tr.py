@@ -64,6 +64,17 @@ class mock:
         self.calls.append(list(args))
         return self.impl(*args, **named)
 
+    def returns(self, value):
+        self.impl = lambda *args: value
+        return self
+
+    def throws(self, error):
+        def throw(*args):
+            raise error
+
+        self.impl = throw
+        return self
+
 
 # A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
 MISSING = object()
