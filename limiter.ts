@@ -11,7 +11,8 @@ const HELP = [
   "keys                  count the keys the limiter keeps",
   "compare [bursts]      the same bursts through every algorithm",
   "on <server> hit ...   send hit or hits through server a or b",
-  "store                 count what the shared store holds",
+  "store [down|up]       count what the shared store holds, or take it down or up",
+  "fail open|closed      what a server does when the store is down",
   "race <key>            two servers take a hit from the key at the same moment",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
@@ -191,16 +192,19 @@ class Store {
     this.set(name, count, until);
     return count;
   }
+  down = false;
 }
 
 // Two servers behind a load balancer, counting with a fixed window. One program plays both, so we choose the order.
 const shared = new Store();
 const SERVERS: Record<string, Store> = { a: shared, b: shared }; // one store for both
 let server = ""; // the server a hit goes through, or "" for the limiter's own algorithms
+let failOpen = true; // what a server does with a hit when it can not reach the store
 
 // A hit on a server: one call to the store, which checks and adds at once.
 function hitOn(on: string, key: string, rule: Rule, cost: number): Answer {
   const start = now - (now % rule.window);
+  if (SERVERS[on].down) return [failOpen, `the store is down, so ${on} fails ${failOpen ? "open" : "closed"}`];
   const count = SERVERS[on].add(`${key} ${start}`, cost, rule.limit, start + rule.window); // gone with its window
   if (count === null) return [false, `try again in ${secs(start + rule.window - now)}`];
   return [true, `${count} of ${rule.limit} in the window ${secs(start)} to ${secs(start + rule.window)}`];
@@ -280,10 +284,18 @@ function run(words: string[]): string {
     return `${word}: ${answer}`;
   }
   if (name === "store") {
+    if (word === "down" || word === "up") shared.down = word === "down";
+    else if (word) return "usage: store, store down or store up";
+    if (shared.down) return "the store is down";
     const held = shared.held();
     return held ? `the store holds ${held} ${held === 1 ? "count" : "counts"}` : "the store holds no counts";
   }
   if (name === "race") return word ? race(word) : "usage: race <key>";
+  if (name === "fail") {
+    if (word !== "open" && word !== "closed") return "usage: fail open or fail closed";
+    failOpen = word === "open";
+    return `when the store is down, the servers fail ${word}`;
+  }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
