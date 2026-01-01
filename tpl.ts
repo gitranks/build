@@ -153,10 +153,20 @@ function render(nodes: Node[], data: Data): string {
 const HELP = [
   "render <page> [data]   fill the page with a JSON file of data",
   "tokens <page>          the pieces of the page",
+  "tree <page>            the tree of the page",
   "strict on|off          a missing name: an error, or nothing",
   "help                   this list",
   "exit                   stop tpl",
 ];
+
+// The tree, a node a line, what an if or a for holds moved two spaces in.
+const exprText = (e: Expr) => [e.path.join("."), ...e.filters.map((f) => (f.arg ? `${f.name}("${f.arg}")` : f.name))].join(" | ");
+function tree(nodes: Node[], indent = ""): string[] {
+  return nodes.flatMap((n): string[] => {
+    if (n.kind === "text") return [`${indent}text ${JSON.stringify(n.text)}`];
+    return [`${indent}var ${exprText(n.e)}`];
+  });
+}
 
 // A page, with one line end at its end.
 const write = (text: string) => process.stdout.write(text.endsWith("\n") ? text : `${text}\n`);
@@ -168,6 +178,7 @@ function command(word: string, args: string[]): void {
     write(render(load(args[0]), data));
   }
   else if (word === "tokens" && args.length === 1) for (const t of tokenize(read(args[0]))) console.log(t.kind, JSON.stringify(t.text));
+  else if (word === "tree" && args.length === 1) console.log(tree(load(args[0])).join("\n") || "an empty page");
   else if (word === "strict" && (args[0] === "on" || args[0] === "off")) {
     strict = args[0] === "on";
     console.log(`strict: ${args[0]}`);
