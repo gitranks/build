@@ -52,7 +52,8 @@ function countPairs(words: [number[], number][]): Map<string, number> {
 
 // The pairs as [first id, second id, count], the most frequent first.
 function ranked(counts: Map<string, number>): number[][] {
-  return [...counts].map(([key, n]) => [...key.split(" ").map(Number), n]).sort((x, y) => y[2] - x[2]);
+  // On a tie, the pair with the smaller first id comes first, then the smaller second id: never the order counted.
+  return [...counts].map(([key, n]) => [...key.split(" ").map(Number), n]).sort((x, y) => y[2] - x[2] || x[0] - y[0] || x[1] - y[1]);
 }
 
 // Text to token ids.
