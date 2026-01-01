@@ -8,6 +8,7 @@ const HELP = [
   "hits <key> <count>    many requests from the key, all at the same moment",
   "use <algorithm>       count with another algorithm, such as use log",
   "plan <key> <plan>     put the key on a plan: free or pro",
+  "keys                  count the keys the limiter keeps",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "reset                 set the clock back to 0s and forget every key",
@@ -123,6 +124,18 @@ let using = "fixed";
 // One hit from a key: what the limiter answers.
 const take = (key: string): Answer => ALGORITHMS[using][1](key, ruleOf(key));
 
+// Forget each key that is back to where a new key starts: keeping it would only use memory.
+function forget(): void {
+  for (const [key, w] of windows) if (now >= w.start + ruleOf(key).window) windows.delete(key);
+  for (const [key, times] of logs) if (times.every((time) => time <= now - ruleOf(key).window)) logs.delete(key);
+  for (const [key, p] of pairs) if (now >= p.start + 2 * ruleOf(key).window) pairs.delete(key);
+  for (const [key, b] of buckets) {
+    const rule = ruleOf(key);
+    if (b.units + (now - b.at) * rule.limit >= rule.limit * rule.window) buckets.delete(key);
+  }
+  for (const [key, out] of queues) if (out <= now) queues.delete(key);
+}
+
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("limiter> ");
@@ -135,6 +148,7 @@ function run(words: string[]): string {
     const ms = parseSeconds(word);
     if (ms === null) return "usage: wait <seconds>, such as wait 2.5";
     now += ms;
+    forget();
     return `the clock is at ${secs(now)}`;
   }
   if (name === "time") return `the clock is at ${secs(now)}`;
@@ -171,6 +185,11 @@ function run(words: string[]): string {
     if (!word || !more || !Object.hasOwn(PLANS, more)) return "usage: plan <key> <plan>, a plan being free or pro";
     plans.set(word, more);
     return `${word} is on ${more}: ${PLANS[more].limit} hits each ${secs(PLANS[more].window)}`;
+  }
+  if (name === "keys") {
+    const kept = { fixed: windows, log: logs, sliding: pairs, bucket: buckets, leaky: queues };
+    const held = Object.entries(kept).filter(([, map]) => map.size).map(([what, map]) => `${what} ${map.size}`);
+    return held.length ? `keys kept: ${held.join(", ")}` : "no keys kept";
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
