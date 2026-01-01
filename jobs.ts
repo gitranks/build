@@ -4,9 +4,35 @@ import { createInterface } from "node:readline";
 
 // The commands jobs knows, as help shows them.
 const HELP = [
+  "add <job>             add a job at the end of the queue",
+  "status                list every job and where it is",
   "help                  this list",
   "exit                  stop jobs",
 ];
+
+// A job, as the queue keeps it.
+type Job = {
+  id: string; // j1, j2 and on, in the order the jobs came
+  name: string; // what to do, such as send email
+  state: string; // where it is now, such as ready or done
+};
+const jobs = new Map<string, Job>(); // every job by its id, the oldest first
+
+// Add a job at the end of the queue, with the next id.
+function add(name: string): string {
+  const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready" };
+  jobs.set(job.id, job);
+  return `added ${job.id}: ${name}`;
+}
+
+// Every job, the oldest first, and where it is.
+function status(): string {
+  const said: string[] = [];
+  for (const job of jobs.values()) {
+    said.push(`${job.id} ${job.state}: ${job.name}`);
+  }
+  return said.join("\n") || "no jobs yet";
+}
 
 // The prompt jobs> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
@@ -15,7 +41,10 @@ function ask(): void {
 
 // Run one command, its name and then its words, and give back the answer.
 function run(words: string[]): string {
-  const [name] = words;
+  const [name, ...rest] = words;
+  const text = rest.join(" ");
+  if (name === "add") return text ? add(text) : "usage: add <job>";
+  if (name === "status") return status();
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

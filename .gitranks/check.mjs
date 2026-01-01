@@ -76,6 +76,9 @@ async function runAll() {
 
 session("what-you-will-build", []);
 session("read-commands", ["help", "", pick(["fly", "hello", "remember"]) + " away", "exit", "help"]);
+const first = pick(["send email", "resize photo", "make report"]);
+const second = pick(["backup files", "ping site", "clean cache"]);
+session("add-a-job", ["status", `add ${first}`, `add ${second}`, "add", "status"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
