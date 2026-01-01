@@ -103,6 +103,7 @@ add("complete-as-you-type", ["complete t", "complete", "complete zz"]);
 add("edit-distance", [`distance ${pick(["kitten sitting", "flaw lawn", "book back"])}`, `distance ${animal} ${pick(["fix", "bowl", "elf"])}`, "distance one"]);
 const typo = { fox: "foks", wolf: "wolv", bear: "beer" }[animal];
 add("did-you-mean", [`search ${animal} OR ${typo}`, `search ${typo}`, `search ${pick(["mouce", "gardn", "wods"])}`, `search ${typo} ${pick(["snoww", "nigth"])} than`, "search mousezzz"]);
+add("search-with-typos", [`search ${typo}~`, `search ${pick(["gardn", "farmerr", "watchs"])}~`]);
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
 run();
