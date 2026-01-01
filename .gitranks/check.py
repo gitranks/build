@@ -157,6 +157,9 @@ with open(WAL, "ab") as f:
 said.append(("survive-a-crash", "the check added to data.wal what a crash in a COMMIT leaves: a change, part of another, no commit"))
 one("survive-a-crash", ["SELECT * FROM notes", f"INSERT INTO notes VALUES (4, '{note}')"], dir=dir, quiet=True)
 lines_of("survive-a-crash", WAL, whole)
+J = "FROM people JOIN pets ON people.id = pets.owner"
+joins = [("name-the-table", [f"SELECT people.name, age FROM people WHERE people.id {pick(['< 3', '> 3', '= 2'])}", "SELECT people.name, pets.name FROM people"])]
+run(joins, setup=[".read people.sql", ".read pets.sql"], files=["people.sql", "pets.sql"])
 shutil.rmtree(root, ignore_errors=True)
 
 # This step's lines, then the others folded into one line with a fingerprint; --all prints every line.

@@ -317,9 +317,12 @@ def usable(e, t):
     if isinstance(e[2][1], int) == (t["types"][t["columns"].index(e[1][1])] == "INT"):
         return e[1][1], e[2][1]
     return None  # a value of another type: WHERE says why
+# A row with each column's name twice: name, and table.name.
+def named(n, values):
+    return {k: v for c, v in zip(table(n)["columns"], values) for k in (c, f"{n}.{c}")}
 def select(q):
     t = table(q["from"])
-    rows = [row_of(t, t["rows"][i]) for i in plan(q)[1]]
+    rows = [named(q["from"], t["rows"][i]) for i in plan(q)[1]]
     if q["where"]:
         rows = [row for row in rows if truth(q["where"], row)]
     key = q["order"]
