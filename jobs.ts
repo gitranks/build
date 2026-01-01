@@ -1,5 +1,6 @@
 // jobs: a job queue, written from nothing, with no library.
 // You add jobs, and workers take them and do them, one at a time. Start it with: node jobs.ts
+import * as fs from "node:fs";
 import { createInterface } from "node:readline";
 
 // The commands jobs knows, as help shows them.
@@ -36,6 +37,15 @@ const jobs = new Map<string, Job>(); // every job by its id, the oldest first
 const worked = new Set<string>(); // the ids of the jobs whose work is done: the work looks here first
 let now = 0; // the clock, in seconds. It moves only when you tick, never by itself.
 
+// The log: a file where every change is written down, one line of JSON each. --file picks another file.
+const where = process.argv.indexOf("--file");
+const FILE = where > 0 && process.argv[where + 1] ? process.argv[where + 1] : "jobs.log";
+
+// Write one record at the end of the log: a job as it is now, the clock, or a job whose work is done.
+function save(record: object): void {
+  fs.appendFileSync(FILE, JSON.stringify(record) + "\n");
+}
+
 // A job still to do: ready, waiting for its time, or held by a worker.
 const open = (job: Job) => job.state === "ready" || job.state === "running";
 
@@ -45,6 +55,7 @@ function add(name: string, wait: number, urgent: boolean): string {
   if ([...jobs.values()].filter(open).length >= LIMIT) return `the queue is full, ${LIMIT} jobs to do: try again later`;
   const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready", tries: 0, at: now + wait, urgent };
   jobs.set(job.id, job);
+  save(job);
   return `added ${job.id}: ${name}${wait ? `, ready at ${job.at}s` : ""}${urgent ? ", urgent" : ""}`;
 }
 
@@ -61,6 +72,7 @@ function look(): Job | undefined {
 // A worker claims a job: it is running from now on.
 function claim(job: Job, worker: string): void {
   Object.assign(job, { state: "running", worker, until: now + LEASE, tries: job.tries + 1 });
+  save(job);
 }
 
 // What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
@@ -92,17 +104,20 @@ function backoff(job: Job): number {
 function finish(job: Job, dies: boolean): string {
   if (worked.has(job.id)) {
     job.state = "done";
+    save(job);
     return "its work was done before, so it is only marked done";
   }
   const error = perform(job);
   if (!error) {
     worked.add(job.id);
+    save({ worked: job.id });
   }
   if (dies) return `${error ? `failed (${error})` : "did the work"}, then the worker died before it said so`;
   job.error = error;
   if (!error) job.state = "done";
   else if (job.tries >= TRIES) job.state = "dead";
   else Object.assign(job, { state: "ready", at: now + backoff(job) });
+  save(job);
   if (!error) return "did the work, done";
   if (job.state === "dead") return `failed (${error}), try ${job.tries} of ${TRIES}: moved to the dead letters`;
   return `failed (${error}), try ${job.tries} of ${TRIES}: again at ${job.at}s`;
@@ -113,11 +128,13 @@ function finish(job: Job, dies: boolean): string {
 // last try: a job that kills every worker that takes it goes to the dead letters.
 function tick(seconds: number): string {
   now += seconds;
+  save({ time: now });
   const said = [`time ${now}s`];
   for (const job of jobs.values()) {
     if (job.state !== "running" || (job.until ?? 0) > now) continue;
     const last = job.tries >= TRIES;
     Object.assign(job, { state: last ? "dead" : "ready", error: `${job.worker} said nothing for ${LEASE}s` });
+    save(job);
     said.push(`${job.id} ${last ? "moved to the dead letters" : "came back"}: ${job.error}`);
   }
   return said.join("\n");

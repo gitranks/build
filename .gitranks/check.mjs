@@ -100,6 +100,8 @@ session("no-duplicate-jobs", [`add ${first}`, `add ${first}`, `add ${second}`, "
 session("urgent-jobs", [`add ${first}`, `add ${second}`, `urgent ${third}`, "status", "work", "work", "work", "urgent"]);
 const kind = pick(["mail", "text", "call"]);
 session("a-full-queue", [1, 2, 3, 4, 5, 6].map((i) => `add ${kind} ${i}`).concat(["work", `add ${kind} 6`]));
+session("write-it-down", [`add ${first}`, "work", `later ${later} ${second}`, "tick 10"], "kept.log");
+runs.push({ about: "write-it-down", read: join(folder, "kept.log") });
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
