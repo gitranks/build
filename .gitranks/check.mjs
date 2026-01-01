@@ -189,6 +189,16 @@ put("main", "spy-on-a-method", "21-spy.check.ts", [
   'const wrong = () => { const spy = spyOn(shop, "total"); shop.total(1, 1); expect(spy).toHaveBeenCalledWith(1, 2); };',
   'test("says which calls it saw", wrong);',
 ]);
+const fake = pick([5, 60, 1234]);
+put("main", "replace-a-method", "22-replace.check.ts", [
+  "// a clock to replace",
+  "const clock = { now: () => 1000 };",
+  'const tidy = () => { const spy = spyOn(clock, "now").returns(5); spy.restore(); expect(clock.now()).toBe(1000); };',
+  'test("puts the real one back by hand", tidy);',
+  `const fake = () => { spyOn(clock, "now").returns(${fake}); expect(clock.now()).toBe(${fake}); };`,
+  'test("reads a fake time", fake);',
+  'test("reads the real time", () => expect(clock.now()).toBe(1000));',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

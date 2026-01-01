@@ -54,6 +54,9 @@ function spyOn(object: Record<string, any>, name: string) {
     return real.apply(this, args);
   });
   object[name] = spy;
+  spy.restore = () => {
+    object[name] = real;
+  };
   return spy;
 }
 
