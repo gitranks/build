@@ -104,6 +104,7 @@ one("survive-a-crash", ["SELECT * FROM notes", `INSERT INTO notes VALUES (4, '${
 linesOf("survive-a-crash", WAL, whole);
 const J = "FROM people JOIN pets ON people.id = pets.owner";
 const joins = [["name-the-table", [`SELECT people.name, age FROM people WHERE people.id ${pick(["< 3", "> 3", "= 2"])}`, "SELECT people.name, pets.name FROM people"]]];
+joins.push(["join-two-tables", [`SELECT people.name, pets.name ${J}`, `SELECT * FROM pets JOIN people ON owner = id WHERE ${pick(["owner > 1", "pets.name != 'Rex'", "id = 1"])}`]]);
 run(joins, { setup: [".read people.sql", ".read pets.sql"], files: ["people.sql", "pets.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });

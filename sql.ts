@@ -8,6 +8,7 @@ const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
   "INSERT INTO t VALUES (1, 'x')",
   "SELECT a, b FROM t",
+  "  ... t JOIN u ON t.a = u.b",
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
   "  ... ORDER BY a DESC LIMIT 5",
   "UPDATE t SET b = 'z' WHERE ...",
@@ -284,9 +285,11 @@ function createIndex(): string {
 }
 
 // A SELECT, read into its parts.
+type Join = { table: string; on: Expr; left: boolean };
 type Query = {
   items: string[];
   from: string;
+  join?: Join;
   where?: Expr;
   order?: string;
   desc: boolean;
@@ -297,6 +300,11 @@ function query(): Query {
   if (!take("*")) do items.push(name()); while (take(","));
   expect("from");
   const q: Query = { items, from: name(), desc: false };
+  if (take("join")) {
+    const other = name();
+    expect("on");
+    q.join = { table: other, on: compare(), left: false };
+  }
   if (take("where")) q.where = or();
   if (take("order")) {
     expect("by");
@@ -328,14 +336,25 @@ function usable(e: Expr, t: Table): [string, Value] | undefined {
 function named(n: string, values: Value[]): Row {
   return new Map(table(n).columns.flatMap((c, i) => [[c, values[i]], [`${n}.${c}`, values[i]]]));
 }
+// Join each row with each row of the other table that ON matches: a loop inside a loop.
+function join(q: Query, rows: Row[]): Row[] {
+  const t = table(q.join!.table);
+  const all = [...t.rows.values()].map((values) => named(q.join!.table, values));
+  return rows.flatMap((row) => {
+    const found = all.filter((other) => truth(q.join!.on, new Map([...other, ...row])));
+    return found.map((other) => new Map([...other, ...row]));
+  });
+}
 function select(q: Query): string {
   const t = table(q.from);
   let rows = plan(q).ids.map((id) => named(q.from, t.rows.get(id)!));
+  if (q.join) rows = join(q, rows);
   if (q.where) rows = rows.filter((row) => truth(q.where, row));
   const key = q.order;
   if (key) rows.sort((a, b) => order(lookup(a, key), lookup(b, key)) * (q.desc ? -1 : 1));
   if (q.limit !== undefined) rows = rows.slice(0, q.limit);
   let labels = t.columns;
+  if (q.join) labels = [q.from, q.join.table].flatMap((n) => table(n).columns.map((c) => `${n}.${c}`));
   if (q.items.length) labels = q.items;
   return grid(labels, rows.map((row) => labels.map((label) => lookup(row, label))));
 }
