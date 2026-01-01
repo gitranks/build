@@ -1,16 +1,39 @@
 // notes: search over your own notes, and answers from them, written from nothing, with no library.
 // Start it: node notes.ts. Then type add notes, and ask a question.
+import * as fs from "node:fs";
 import { createInterface } from "node:readline";
 
 // The commands you can type, as help shows them.
 const HELP = [
   "help             this list",
+  "add <folder>     read the notes of a folder",
   "exit             stop notes",
 ].join("\n");
+const count = (n: number, word: string) => `${n || "no"} ${word}${n === 1 ? "" : "s"}`;
+
+// A file's text, less the mark some editors put first, with every line end as \n.
+const read = (path: string) => fs.readFileSync(path, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+
+// Every Markdown note of a folder, in the order of their names.
+function readNotes(folder: string) {
+  const names = fs.readdirSync(folder).filter((name) => name.endsWith(".md")).sort();
+  return names.map((name) => ({ file: `${folder}/${name}`, text: read(`${folder}/${name}`) }));
+}
+
+// Read a folder's notes.
+async function add(folder: string) {
+  folder = folder.replace(/[\\/]+$/, "");
+  if (!folder) return console.log("notes: add which folder? Such as: add notes");
+  if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) return console.log(`notes: there is no folder ${folder}`);
+  const notes = readNotes(folder);
+  if (!notes.length) return console.log(`notes: ${folder} has no .md notes`);
+  for (const note of notes) console.log(`${note.file}: ${count(note.text.split(/\s+/).filter(Boolean).length, "word")}`);
+}
 
 // Do one command you typed.
 async function run(command: string, arg: string) {
   if (command === "help") console.log(HELP);
+  else if (command === "add") await add(arg);
   else console.log(`notes: unknown command ${command}. Type help for the commands.`);
 }
 

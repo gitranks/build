@@ -132,6 +132,7 @@ const cases = [];
 const session = (about, lines, label = "") => cases.push([about, label, lines]);
 session("what-you-will-build", []);
 session("read-commands", ["help", "", pick(["hello", "find", "list"])]);
+session("read-the-notes", ["add", `add ${pick(["nothing", "my-notes", "docs"])}`, "add notes"]);
 session("read-commands", ["exit", "help"]);
 await run(cases);
 server.close();
