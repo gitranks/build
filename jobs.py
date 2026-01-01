@@ -78,6 +78,8 @@ def load():
                 now = record["time"]
             elif "worked" in record:
                 worked.add(record["worked"])
+            elif "every" in record:
+                schedules[record["id"]] = record
             else:
                 jobs[record["id"]] = record
             records += 1
@@ -245,6 +247,7 @@ def due():
         if new in jobs:
             each["last"] = new
         each["next"] += each["every"]
+        save(each)
     return said
 
 
@@ -293,6 +296,7 @@ def run(words):
             return "usage: every <seconds> <job>, from 1 to 3600"
         each = {"id": f"s{len(schedules) + 1}", "name": " ".join(rest[1:]), "every": seconds, "next": now + seconds}
         schedules[each["id"]] = each
+        save(each)
         return f"{each['id']}: {each['name']}, every {seconds}s, first at {each['next']}s"
     if name == "schedules":
         said = [f"{each['id']} " + ("stopped" if each.get("stopped") else f"every {each['every']}s, next at {each['next']}s") + f": {each['name']}" for each in schedules.values()]
@@ -304,6 +308,7 @@ def run(words):
         if each.get("stopped"):
             return f"{each['id']} is stopped already"
         each["stopped"] = True
+        save(each)
         return f"stopped {each['id']}: {each['name']}"
     if name == "race":
         return race()

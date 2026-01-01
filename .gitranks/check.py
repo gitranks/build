@@ -160,6 +160,8 @@ session("every-few-seconds", [f"every {period} {task}", f"tick {period}", "work"
 session("skip-missed-runs", [f"every {period} {task}", "tick " + str(period * pick([3, 4, 5]) + 5), "schedules", f"tick {period}", "status"])
 session("no-overlap", [f"every {period} {task}", f"tick {period}", f"tick {period}", "work", f"tick {period}", "status"])
 session("stop-a-schedule", [f"every {period} {task}", f"every {period * 2} {first}", "stop s1", "stop s1", "stop " + pick(["s9", "x", "s0"]), f"tick {period * 2}", "schedules"])
+session("schedules-in-the-log", [f"every {period} {task}", f"every {period * 2} {first}", "stop s2", f"tick {period}"], "plan.log")
+session("schedules-in-the-log", ["schedules", "work", f"tick {period}"], "plan.log")
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
