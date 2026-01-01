@@ -81,6 +81,13 @@ const above = pick([1, 2, 4]);
 const inner = pick(["deep", "nested", "sub"]);
 put("main", "where-it-failed", "07-where.check.ts", [...Array(above).fill("// a line before the test"), 'test("points at its line", () => expect(1).toBe(2));']);
 put("main", "where-it-failed", `07-where/${inner}.check.ts`, ["", 'test("points into a folder", () => expect("a").toBe("b"));']);
+const [who, tag] = pick([["ana", "admin"], ["bo", "guest"], ["cy", "owner"]]);
+put("main", "equal-all-the-way-down", "08-equal.check.ts", [
+  'test("same lists", () => expect([1, 2, { "three": 3 }]).toEqual([1, 2, { "three": 3 }]));',
+  `test("differs deep inside", () => expect({ "name": "${who}", "tags": ["a", "b"] }).toEqual({ "name": "${who}", "tags": ["a", "${tag}"] }));`,
+  'test("is one short", () => expect([1, 2]).toEqual([1, 2, 3]));',
+  'test("two lists with toBe", () => expect([1]).toBe([1]));',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

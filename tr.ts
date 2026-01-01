@@ -19,11 +19,29 @@ function test(name: string, fn: Fn) {
 // A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
 const show = (value: unknown) => (value === undefined ? "nothing" : (JSON.stringify(value) ?? String(value)));
 
+// Where two values first differ, such as at .tags[1]: expected "b", received "c". Empty when they are equal.
+function differ(got: any, want: any, at = ""): string {
+  if (Object.is(got, want)) return "";
+  const both = [got, want].every((value) => value && typeof value === "object");
+  if (both && Array.isArray(got) === Array.isArray(want)) {
+    for (const key of new Set([...Object.keys(got), ...Object.keys(want)])) {
+      const difference = differ(got[key], want[key], Array.isArray(got) ? `${at}[${key}]` : `${at}.${key}`);
+      if (difference) return difference;
+    }
+    return "";
+  }
+  return `${at ? `at ${at}: ` : ""}expected ${show(want)}, received ${show(got)}`;
+}
+
 // expect(got).toBe(want) throws a Failure that says what was expected and what came.
 function expect(got: any) {
   return {
     toBe(want: unknown) {
       if (!Object.is(got, want)) throw new Failure(`expected ${show(want)}, received ${show(got)}`);
+    },
+    toEqual(want: unknown) {
+      const difference = differ(got, want);
+      if (difference) throw new Failure(difference);
     },
   };
 }
