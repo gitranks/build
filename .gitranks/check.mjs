@@ -112,6 +112,11 @@ page("filters.html", "{{ name | upper }} {{name|lower}} {{ tags | length }} {{ c
 page("unknown.html", `{{ name | ${pick(["shout", "bold", "trim"])} }}\n`);
 page("nofilter.html", "{{ name | }}\n");
 add("filters", ["render filters.html d.json", "render unknown.html d.json", "render nofilter.html d.json"]);
+const friend = pick(["friend", "guest", "you"]);
+page("args.html", `{{ nick | default("${friend}") }} {{ none | default('none') }} {{ empty | default("blank") }} {{ name | default("x") }}\n`);
+page("join.html", '{{ tags | join(" / ") }} {{ tags | join }} {{ tags | join(", ") | upper }}\n');
+page("skip.html", "{{ nick | upper }}\n");
+add("filter-arguments", ["render args.html d.json", "render join.html d.json", "render skip.html d.json"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);

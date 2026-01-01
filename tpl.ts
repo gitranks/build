@@ -40,11 +40,11 @@ function tokenize(src: string): Token[] {
 
 // A name, such as user.name or items.0, then filters, such as | upper or | default("you").
 function expr(text: string): Expr {
-  const m = /^([A-Za-z_]\w*(?:\.\w+)*)((?: *\| *\w+)*)$/.exec(text);
+  const m = /^([A-Za-z_]\w*(?:\.\w+)*)((?: *\| *\w+(?:\( *(?:"[^"]*"|'[^']*') *\))?)*)$/.exec(text);
   if (!m) return fail(`expected a name such as user.name, found "${text}"`);
-  const filters = [...m[2].matchAll(/\| *(\w+)/g)];
+  const filters = [...m[2].matchAll(/\| *(\w+)(?:\( *(?:"([^"]*)"|'([^']*)') *\))?/g)];
   for (const f of filters) if (!Object.hasOwn(FILTERS, f[1])) fail(`unknown filter: ${f[1]}`);
-  return { path: m[1].split("."), filters: filters.map((f) => ({ name: f[1], arg: "" })) };
+  return { path: m[1].split("."), filters: filters.map((f) => ({ name: f[1], arg: f[2] ?? f[3] ?? "" })) };
 }
 
 function read(file: string): string {
@@ -99,9 +99,12 @@ const FILTERS: Record<string, (v: Value, arg: string) => Value> = {
   upper: (v) => show(v).toUpperCase(),
   lower: (v) => show(v).toLowerCase(),
   length: (v) => (Array.isArray(v) ? v.length : [...show(v)].length),
+  default: (v, arg) => (v == null || v === "" ? arg : v),
+  join: (v, arg) => (Array.isArray(v) ? v.map(show).join(arg) : show(v)),
 };
 
-const filter = (name: string, v: Value, arg: string) => FILTERS[name](v, arg);
+// A missing name skips all filters but default.
+const filter = (name: string, v: Value, arg: string) => (v === undefined && name !== "default" ? v : FILTERS[name](v, arg));
 const evaluate = (e: Expr, data: Data) => e.filters.reduce((v, f) => filter(f.name, v, f.arg), get(data, e.path));
 function need(v: Value, name: string): Value {
   if (v === undefined && strict) fail(`no value for ${name}`);
