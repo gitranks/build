@@ -19,6 +19,7 @@ let text: string[] = [];
 type Node =
   | { t: "seq"; items: Node[] }
   | { t: "rep"; x: Node; min: number; max: number }
+  | { t: "group"; x: Node; n: number }
   | { t: "start" }
   | { t: "end" }
   | { t: "any" }
@@ -29,13 +30,16 @@ class PatternError extends Error {}
 // The parser reads the pattern one character at a time, from pat[at].
 let pat: string[] = [];
 let at = 0;
+let groupCount = 0;
 function parse(pattern: string): Node {
-  [pat, at] = [Array.from(pattern), 0];
-  return parseSeq();
+  [pat, at, groupCount] = [Array.from(pattern), 0, 0];
+  const node = parseSeq();
+  if (at < pat.length) throw new PatternError(`unmatched ) at ${at}`);
+  return node;
 }
 function parseSeq(): Node {
   const items: Node[] = [];
-  while (at < pat.length) items.push(parseRep());
+  while (at < pat.length && pat[at] !== ")") items.push(parseRep());
   return items.length === 1 ? items[0] : { t: "seq", items };
 }
 // x* lets x come any number of times, none too: from min to max times.
@@ -53,6 +57,12 @@ function parseAtom(): Node {
   if (c === ".") return { t: "any" };
   if (c === "^") return { t: "start" };
   if (c === "$") return { t: "end" };
+  if (c === "(") {
+    const n = ++groupCount;
+    const x = parseSeq();
+    if (pat[at++] !== ")") throw new PatternError(`missing ) at ${at - 1}`);
+    return { t: "group", x, n };
+  }
   return { t: "char", c };
 }
 
@@ -63,6 +73,7 @@ function show(node: Node): string {
     const max = node.max === MANY ? "many" : node.max;
     return `rep(${node.min}, ${max}, ${show(node.x)})`;
   }
+  if (node.t === "group") return `group(${node.n}, ${show(node.x)})`;
   if (node.t === "char") return `'${node.c}'`;
   return node.t;
 }
@@ -77,6 +88,7 @@ function m(node: Node, i: number, k: (j: number) => boolean): boolean {
   if (node.t === "start") return i === 0 && k(i);
   if (node.t === "end") return i === text.length && k(i);
   if (node.t === "rep") return rep(node, 0, i, k);
+  if (node.t === "group") return m(node.x, i, k);
   return seq(node.items, 0, i, k);
 }
 // A sequence: the first item, then the rest of the sequence, then k.

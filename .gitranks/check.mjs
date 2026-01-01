@@ -73,6 +73,8 @@ groups.push(["one-or-more-and-maybe", [`match ${a}+${b} ${b}`, `match ${a}+${b} 
 groups.push(["find-anywhere", [`find o+ ${pick(["foo bar", "a book", "hello moon"])}`, `match o+ ${pick(["foo", "too"])}`, `find ${w} con${w}`, `find z+ ${w}`, `find ${a}* ${b}${b}`]]);
 groups.push(["anchor-the-ends", [`find ^${b} ${a}${b}`, `find ^${a} ${a}${b}`, `find ${b}$ ${a}${b}${b}`, `find ${a}$ ${a}${b}`, `tree ^${a}.*$`]]);
 groups.push(["count-the-steps", [`steps ${w} ${w}`, `steps ${w} the ${w}`, `steps ${a}*${b} ${a.repeat(pick([3, 5, 8]))}${b}`, `steps z ${w}`]]);
+const g = pick(["ab", "no", "la"]);
+groups.push(["group-with-parentheses", [`tree (${g})+`, `find (${g})+ x${g}${g}${g[0]}`, `match (${a}.)*c ${a}1${a}2c`, `tree (${g}`, `tree ${g})`, `find (${a}*)* ${b}`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
