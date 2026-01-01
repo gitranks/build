@@ -14,6 +14,7 @@ const HELP = [
   "copy <from> <to>    copy a cell: its references move",
   "save <file>         write the cells to a file",
   "load <file>         read them back",
+  "insert row <n>      a new row n: the rows below move",
   "help                this list",
   "exit                stop sheet",
 ];
@@ -365,6 +366,19 @@ function fill(inputs: Map<string, string>): string[] {
   return recalculate([...cells.keys()]);
 }
 
+// Insert (by 1) or delete (by -1) row or column n (axis 1 or 0): the cells after it move, and references too.
+function move(axis: number, n: number, by: number): string {
+  const lines = [`inserted row ${n}`];
+  const inputs = new Map<string, string>();
+  for (const key of inOrder([...cells.keys()])) {
+    const p = place(key)!;
+    if (p[axis] >= n) p[axis] += by;
+    const to = cellOf(letters(p[0]) + p[1]); // refused when it would go past the sheet's last row
+    inputs.set(to, cells.get(key)!.input);
+  }
+  return [...lines, ...fill(inputs)].join("\n");
+}
+
 // The prompt sheet> shows only at a terminal, not when a program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("sheet> ");
@@ -391,6 +405,11 @@ function run(words: string[]): string {
   if (name === "save") return save(first);
   if (name === "load" && !first) return "usage: load <file>, such as load book.sheet";
   if (name === "load") return load(first);
+  if (name === "insert" && first === "row") {
+    const at = rest.length === 1 && /^[0-9]+$/.test(rest[0]) ? place(`A${rest[0]}`) : undefined;
+    if (!at) return `usage: ${name} row <n>, such as ${name} row 2`;
+    return move(1, at[1], name === "insert" ? 1 : -1);
+  }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
