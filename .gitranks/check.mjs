@@ -70,6 +70,9 @@ later.push(["update-rows", [`UPDATE people SET age = ${pick([50, 60, 70])} WHERE
 later.push(["delete-rows", [`DELETE FROM people WHERE age > ${pick([55, 65, 80])}`, "SELECT name, age FROM people", "DELETE people"]]);
 later.push(["check-the-types", ["INSERT INTO people VALUES ('six', 'Eve', 'Oslo', 30)", "INSERT INTO people VALUES (6, 'Eve', 'Oslo', '30')", "UPDATE people SET name = 7", `${W} age > '${age}'`, "CREATE TABLE t (a FLOAT)"]]);
 later.push(["an-index", ["CREATE INDEX ON people (city)", "CREATE INDEX ON people (town)", "CREATE INDEX ON folks (city)", `${W} city = '${place}'`]]);
+const E = "EXPLAIN SELECT * FROM people WHERE";
+const changes = [`INSERT INTO people VALUES (6, 'Eve', '${place}', 30)`, `UPDATE people SET city = '${place}' WHERE id = 1`, "DELETE FROM people WHERE id = 5"];
+later.push(["use-the-index", [`${E} city = '${place}'`, `${E} age = ${age} AND city = '${place}'`, `${E} age = ${age}`, ...changes, `SELECT id, name FROM people WHERE city = '${place}'`]]);
 run(later, { files: ["people.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });

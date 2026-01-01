@@ -13,6 +13,7 @@ const HELP = [
   "UPDATE t SET b = 'z' WHERE ...",
   "DELETE FROM t WHERE ...",
   "CREATE INDEX ON t (a)",
+  "EXPLAIN SELECT ...",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -257,9 +258,23 @@ function query(): Query {
   done();
   return q;
 }
+// The plan: which rows to read. An index gives them when WHERE asks for one value of its column.
+function plan(q: Query): { how: string; ids: number[] } {
+  const t = table(q.from);
+  const use = q.where && usable(q.where, t);
+  if (!use) return { how: `SCAN ${q.from}`, ids: [...t.rows.keys()] };
+  const ids = [...(t.indexes.get(use[0])!.get(use[1]) ?? [])].toSorted((a, b) => a - b);
+  return { how: `SEARCH ${q.from} USING INDEX ON ${use[0]} (${use[0]} = ${show(use[1])})`, ids };
+}
+// An indexed column = a value of its type, at the top of WHERE or inside an AND.
+function usable(e: Expr, t: Table): [string, Value] | undefined {
+  if (e[0] === "and") return usable(e[1], t) ?? usable(e[2], t);
+  if (e[0] !== "=" || e[1][0] !== "column" || e[2][0] !== "value" || !t.indexes.has(e[1][1])) return;
+  if ((typeof e[2][1] === "number") === (t.types[t.columns.indexOf(e[1][1])] === "INT")) return [e[1][1], e[2][1]]; // else WHERE says why
+}
 function select(q: Query): string {
   const t = table(q.from);
-  let rows = [...t.rows.values()].map((values) => rowOf(t, values));
+  let rows = plan(q).ids.map((id) => rowOf(t, t.rows.get(id)!));
   if (q.where) rows = rows.filter((row) => truth(q.where, row));
   const key = q.order;
   if (key) rows.sort((a, b) => order(lookup(a, key), lookup(b, key)) * (q.desc ? -1 : 1));
@@ -287,6 +302,11 @@ function statement(): string {
   if (take("create")) return take("index") ? createIndex() : (expect("table"), createTable());
   if (take("insert")) return insert();
   if (take("select")) return select(query());
+  if (take("explain")) {
+    expect("select");
+    const { how, ids } = plan(query());
+    return `${how}: reads ${count(ids.length, "row")}`;
+  }
   if (take("update")) return update();
   if (take("delete")) return remove();
   fail(`unknown statement ${shown(tokens[at])}`);
