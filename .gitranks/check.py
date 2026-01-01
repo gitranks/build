@@ -93,7 +93,10 @@ def one(about, lines, **options):
 
 one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT)", "DROP TABLE t"]), ".exit", "SELECT 1"])
 commands = [".help", pick(["select * from t", "Drop table t"]), "", pick([".quit", ".show"]), ".exit", ".help"]
-one("read-commands", commands)
+early = []
+early.append(("split-into-tokens", [f".tokens SELECT name FROM t WHERE age >= {pick([-7, -30])} AND name != 'it''s';", ".tokens SELECT 'Ada", ".tokens a " + pick(["#", "@", "?"]) + " b", "hello world"]))
+early.append(("read-commands", commands))  # last: its .exit stops sql
+run(early)
 shutil.rmtree(root, ignore_errors=True)
 
 # This step's lines, then the others folded into one line with a fingerprint; --all prints every line.

@@ -1,5 +1,6 @@
 # sql: a small SQL database, written from nothing, with no library.
 # You type a statement, such as SELECT * FROM people, and it answers. Start it with: python sql.py
+import re
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
@@ -8,7 +9,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 # What sql knows, as .help shows it.
 HELP = [
-    ".help  .exit",
+    ".tokens <statement>  .help  .exit",
 ]
 
 # An error in what was typed: sql says it and goes on. Any other error is a bug, and it stops sql.
@@ -16,15 +17,42 @@ class SqlError(Exception):
     pass
 def fail(message):
     raise SqlError(message)
+# The tokenizer cuts a statement into numbers, 'texts', words and symbols: (kind, value) each.
+TOKEN = re.compile(r"(-?[0-9]+)|'((?:[^']|'')*)'|([A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|[=<>(),*;])|(\S)")
+KINDS = (None, "number", "text", "word", "symbol", "other")  # the kind of each group of TOKEN
+def tokenize(sql):
+    tokens = []
+    for m in TOKEN.finditer(sql):
+        kind, value = KINDS[m.lastindex], m[m.lastindex]  # lastindex: the group that matched
+        if kind == "other" and value == "'":
+            fail(f"the text at character {m.start() + 1} has no closing '")
+        if kind == "other":
+            fail(f"unexpected character {value} at character {m.start() + 1}")
+        if kind == "number" and abs(int(value)) > 2**53 - 1:
+            fail(f"the number at character {m.start() + 1} is too big")
+        tokens.append((kind, int(value) if kind == "number" else value.replace("''", "'") if kind == "text" else value.lower() if kind == "word" else value))
+    return tokens
+def shown(t):
+    return "the end" if t is None else f"'{t[1]}'" if t[0] == "text" else str(t[1])
+
+# The parser reads the tokens from left to right. at is the next one.
+tokens = []
+at = 0
+def peek():
+    return tokens[at] if at < len(tokens) else None
 
 # Run one statement, and give back the answer.
 def run(sql):
-    fail(f"unknown statement {sql.split()[0].lower()}")
+    global tokens, at
+    tokens, at = tokenize(sql), 0
+    fail(f"unknown statement {shown(peek())}")
 
 # A line that starts with a dot is a command for sql itself.
 def command(line):
     if line == ".help":
         return "\n".join(HELP)
+    if line.startswith(".tokens "):
+        return " | ".join(f"{kind} {shown((kind, v))}" for kind, v in tokenize(line[8:]))
     fail(f"unknown command {line.split(' ')[0]}")
 
 print("sql: ready. Type .help for the commands.")
