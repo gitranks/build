@@ -30,8 +30,9 @@ let nextId = 1;
 let offers: Record<string, unknown> = {};
 let limit = 10000;
 
-function say(text: string): void {
-  console.log(text);
+function say(text: string, log = false): void {
+  if (log) console.error(text);
+  else console.log(text);
 }
 
 function firstWord(text: string): [string, string] {
@@ -116,7 +117,7 @@ async function connect(command: string): Promise<void> {
   await disconnect();
   // node is the Node that runs this client, so the same command works on every system.
   const program = words[0] === "node" ? process.execPath : words[0];
-  const child = spawn(program, words.slice(1), { stdio: ["pipe", "pipe", "ignore"] });
+  const child = spawn(program, words.slice(1));
   child.stdin.on("error", () => {}); // a server that stopped can not read: its end says why
   try {
     await new Promise((started, failed) => child.once("spawn", started).once("error", failed));
@@ -130,6 +131,7 @@ async function connect(command: string): Promise<void> {
     if (line.trim()) mine.push(line);
     wake();
   });
+  createInterface({ input: child.stderr }).on("line", (line) => say(`server log: ${line}`, true));
   child.on("close", (code) => {
     if (server === child) [server, stopped] = [undefined, `the server stopped with code ${code}`];
     mine.push(null);
