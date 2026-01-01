@@ -235,7 +235,21 @@ function compile(source: string): Program {
     else throw new VmError(`expected a value but found ${token}`);
   }
   statements("the end");
+  if (faster) shortenJumps(p);
   return p;
+}
+
+// A jump to a jump goes straight to where that one goes.
+function shortenJumps(p: Program): void {
+  for (let pc = 0; pc < p.code.length; ) {
+    const [name, arg, next] = decode(p.code, pc);
+    if (name === "jump" || name === "jump_if_false") {
+      let to = arg;
+      for (let hops = 0; hops < 10 && p.code[to] === CODES.jump; hops++) to = decode(p.code, to)[1];
+      p.code.splice(pc + 1, 2, ...two(to));
+    }
+    pc = next;
+  }
 }
 
 // One operator on two numbers: a was under b on the stack.
