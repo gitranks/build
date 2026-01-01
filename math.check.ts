@@ -36,3 +36,8 @@ test("a mock answers what you tell it to", () => {
   const price = mock().returns(5);
   expect(price("pear")).toBe(5);
 });
+test("a spy records Math.floor and still calls it", () => {
+  const floor = spyOn(Math, "floor");
+  expect(Math.floor(2.7)).toBe(2);
+  expect(floor).toHaveBeenCalledWith(2.7);
+});

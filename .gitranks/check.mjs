@@ -180,6 +180,15 @@ put("main", "fake-answers", "20-answers.check.ts", [
   'test("throws what it was told", () => broken());',
   `test("can change its answer", () => expect(price.returns(${other})("pear")).toBe(${other}));`,
 ]);
+const [x, y] = pick([[2, 3], [10, 5], [4, 4]]);
+put("main", "spy-on-a-method", "21-spy.check.ts", [
+  "// a shop to spy on",
+  "const shop = { total: (a, b) => a + b };",
+  `const adds = () => { const spy = spyOn(shop, "total"); expect(shop.total(${x}, ${y})).toBe(${x + y}); expect(spy).toHaveBeenCalledWith(${x}, ${y}); };`,
+  'test("calls the real method and records it", adds);',
+  'const wrong = () => { const spy = spyOn(shop, "total"); shop.total(1, 1); expect(spy).toHaveBeenCalledWith(1, 2); };',
+  'test("says which calls it saw", wrong);',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

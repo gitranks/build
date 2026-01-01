@@ -47,6 +47,16 @@ function mock(impl: (...args: unknown[]) => unknown = () => undefined) {
   return Object.assign(fake, answers);
 }
 
+// A spy: the object's method becomes a mock that calls the real method, so each call is recorded.
+function spyOn(object: Record<string, any>, name: string) {
+  const real = object[name];
+  const spy = mock(function (this: unknown, ...args: unknown[]) {
+    return real.apply(this, args);
+  });
+  object[name] = spy;
+  return spy;
+}
+
 // A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
 const show = (value: unknown) => (value === undefined ? "nothing" : (JSON.stringify(value) ?? String(value)));
 const calls = (count: number) => (count === 1 ? "1 call" : count ? `${count} calls` : "no calls");
@@ -91,6 +101,7 @@ Object.assign(globalThis, {
   beforeEach,
   afterEach,
   mock,
+  spyOn,
 });
 
 // The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.
