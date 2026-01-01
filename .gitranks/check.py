@@ -114,11 +114,19 @@ def add(about, lines):
     cases.append((about, lines))
 
 
+def lenient(lines):  # a case from before strict: from missing-names on, strict off around it
+    return lines
+
+
 page("plain.html", f"<h1>{word} & co</h1>\n<p>{{ not a name }} and < > stay</p>\n")
 add("render-a-page", ["render plain.html", f"render {pick(['gone', 'nope'])}.html", "render"])
 add("read-the-data", ["render plain.html", "render plain.html d.json", "render plain.html bad.json", "render plain.html list.json", f"render plain.html {pick(['no', 'none'])}.json"])
 page("tok.html", f"Hi {{{{ {pick(['name', 'city'])} }}}}!{{%  if yes  %}} ok {{{{x}}}}\n")
 add("split-into-tokens", ["tokens tok.html", f"tokens {pick(['open', 'opentag'])}.html", "tokens"])
+page("hello.html", "Hello, {{ name }}! {{name}} lives in {{  city  }}, {{ n }} years.\n")
+page("proto.html", "[{{ constructor }}] [{{ toString }}] [{{ keys }}]\n")
+page("tagged.html", f"a {{% {pick(['shout', 'raw', 'block'])} %}} b\n")
+add("fill-in-a-name", lenient(["render hello.html d.json", "render hello.html", "render proto.html d.json", "render tagged.html d.json"]))
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])

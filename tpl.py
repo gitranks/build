@@ -20,6 +20,9 @@ def fail(message):
     raise TplError(message)
 
 
+MISSING = object()  # a name the data does not have
+
+
 # Split a page into text, {{ }} and {% %}.
 def tokenize(src):
     tokens = []
@@ -63,6 +66,29 @@ def read_data(file):
     return data
 
 
+# The value of a name. A key the data does not really have is missing.
+def get(data, name):
+    return data[name] if name in data else MISSING
+
+
+# A value as text: a string as it is. Numbers, lists and the rest get rules of their own in the next step.
+def show(v):
+    return v if isinstance(v, str) else "" if v is MISSING else json.dumps(v)
+
+
+# Fill the page: each piece of text as it is, each {{ }} with its value.
+def render(nodes, data):
+    out = ""
+    for n in nodes:
+        if n["kind"] == "text":
+            out += n["text"]
+        elif n["kind"] == "tag":
+            fail(f"unknown tag: {n['text']}")
+        else:
+            out += show(get(data, n["text"]))
+    return out
+
+
 HELP = [
     "render <page> [data]   fill the page with a JSON file of data",
     "tokens <page>          the pieces of the page",
@@ -80,7 +106,7 @@ def command(word, args):
         print("\n".join(HELP))
     elif word == "render" and len(args) > 0:
         data = read_data(args[1] if len(args) > 1 else None)
-        write(read(args[0]))  # the data is read and checked, and used from the step after next
+        write(render(tokenize(read(args[0])), data))
     elif word == "tokens" and len(args) == 1:
         for t in tokenize(read(args[0])):
             print(t["kind"], json.dumps(t["text"], ensure_ascii=False))
