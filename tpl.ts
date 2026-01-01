@@ -9,6 +9,9 @@ type Value = Json | undefined; // undefined: a name the data does not have
 type Token = { kind: "text" | "var" | "tag"; text: string };
 type Filter = { name: string; arg: string };
 type Expr = { path: string[]; filters: Filter[] };
+type Node =
+  | { kind: "text"; text: string }
+  | { kind: "var"; e: Expr }
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
@@ -47,6 +50,24 @@ function expr(text: string): Expr {
   return { path: m[1].split("."), filters: filters.map((f) => ({ name: f[1], arg: f[2] ?? f[3] ?? "" })) };
 }
 
+// Turn the tokens into a tree: an if or a for holds the nodes up to its end tag.
+function parse(tokens: Token[]): Node[] {
+  let i = 0;
+  function block(ends: string[], opener?: Token): [Node[], string] {
+    const nodes: Node[] = [];
+    while (i < tokens.length) {
+      const t = tokens[i++];
+      const [word = "", ...rest] = t.text.split(/\s+/);
+      if (t.kind === "text") nodes.push({ kind: "text", text: t.text });
+      else if (t.kind === "var") nodes.push({ kind: "var", e: expr(t.text) });
+      else if (ends.includes(word)) return [nodes, word];
+      else fail(`unknown tag: ${t.text}`);
+    }
+    return [nodes, ""];
+  }
+  return block([])[0];
+}
+
 function read(file: string): string {
   try {
     return readFileSync(file, "utf8");
@@ -54,6 +75,7 @@ function read(file: string): string {
     return fail(`no file ${file}`);
   }
 }
+const load = (file: string) => parse(tokenize(read(file)));
 
 // The data: a JSON file of one object, or none.
 function readData(file: string | undefined): Data {
@@ -118,16 +140,12 @@ function need(v: Value, name: string): Value {
 const print = (v: Value, safe: boolean) => (safe ? show(v) : escape(show(v)));
 const isSafe = (e: Expr) => e.filters.some((f) => f.name === "safe");
 
-// Fill the page: each piece of text as it is, each {{ }} with its value.
-function render(nodes: Token[], data: Data): string {
+// The tree walker: do what each node says.
+function render(nodes: Node[], data: Data): string {
   let out = "";
   for (const n of nodes) {
     if (n.kind === "text") out += n.text;
-    else if (n.kind === "tag") fail(`unknown tag: ${n.text}`);
-    else {
-      const e = expr(n.text);
-      out += print(need(evaluate(e, data), e.path.join(".")), isSafe(e));
-    }
+    else if (n.kind === "var") out += print(need(evaluate(n.e, data), n.e.path.join(".")), isSafe(n.e));
   }
   return out;
 }
@@ -147,7 +165,7 @@ function command(word: string, args: string[]): void {
   if (word === "help") console.log(HELP.join("\n"));
   else if (word === "render" && args.length > 0) {
     const data = readData(args[1]);
-    write(render(tokenize(read(args[0])), data));
+    write(render(load(args[0]), data));
   }
   else if (word === "tokens" && args.length === 1) for (const t of tokenize(read(args[0]))) console.log(t.kind, JSON.stringify(t.text));
   else if (word === "strict" && (args[0] === "on" || args[0] === "off")) {
