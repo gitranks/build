@@ -15,6 +15,7 @@ CODES = {
     "add": 1, "print": 5, "push": 100,
     "sub": 2,
     "mul": 3, "div": 4,
+    "load": 101, "store": 102,
 }
 WIDE = 100
 NAMES = {code: name for name, code in CODES.items()}  # each opcode back to its name
@@ -104,6 +105,25 @@ def compile(source):
             raise VmError("too deeply nested")
         inner()
         depth -= 1
+    def is_name(token):
+        return re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", token) is not None
+
+    names = {}  # the variables being compiled, each with its slot
+
+    # Statements, up to the end or a block's }. A ; between two is allowed, not needed.
+    def statements(end):
+        while not accept(end):
+            if not accept(";"):
+                statement()
+    def statement():
+        if is_name(peek()) and tokens[i + 1] == "=":
+            name = take()
+            take()
+            expression()
+            names.setdefault(name, len(names))  # a new variable takes the next slot
+            return emit(p, "store", names[name])
+        expression()
+        emit(p, "print")  # a value on its own is printed
 
     # An operand, then each operator of ops and the operand after it, left to right.
     def binary(ops, operand):
@@ -123,13 +143,14 @@ def compile(source):
         elif token == "(":
             nested(expression)
             expect(")")
+        elif token in names:
+            emit(p, "load", names[token])
+        elif is_name(token):
+            raise VmError(f"{token} is not defined")
         else:
             raise VmError(f"expected a value but found {token}")
 
-    expression()
-    if peek() != "the end":
-        raise VmError(f"expected the end but found {peek()}")
-    emit(p, "print")
+    statements("the end")
     return p
 
 # One operator on two numbers: a was under b on the stack.
@@ -167,6 +188,7 @@ def execute(p, said, watch=None):
             raise VmError("the stack is empty")
         return stack.pop()
 
+    local = {}  # the top level's frame: its slots, each 0 until it is stored
     pc = 0
     while pc < len(p.code):
         place = f"at {pc}"
@@ -176,6 +198,10 @@ def execute(p, said, watch=None):
             stack.append(p.constants[arg])
         elif name == "print":
             said.append(str(pop()))
+        elif name == "load":
+            stack.append(local.get(arg, 0))
+        elif name == "store":
+            local[arg] = pop()
         else:
             b = pop()
             stack.append(operate(name, pop(), b))
