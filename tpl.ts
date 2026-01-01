@@ -5,6 +5,7 @@ import { createInterface } from "node:readline";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Data = { [key: string]: Json };
+type Value = Json | undefined; // undefined: a name the data does not have
 type Token = { kind: "text" | "var" | "tag"; text: string };
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
@@ -54,6 +55,25 @@ function readData(file: string | undefined): Data {
   return data;
 }
 
+// The value of a name. Only a key the data really has, never one every object has, such as constructor.
+function get(data: Data, name: string): Value {
+  return Object.hasOwn(data, name) ? data[name] : undefined;
+}
+
+// A value as text: a string as it is. Numbers, lists and the rest get rules of their own in the next step.
+const show = (v: Value) => (typeof v === "string" ? v : v === undefined ? "" : JSON.stringify(v));
+
+// Fill the page: each piece of text as it is, each {{ }} with its value.
+function render(nodes: Token[], data: Data): string {
+  let out = "";
+  for (const n of nodes) {
+    if (n.kind === "text") out += n.text;
+    else if (n.kind === "tag") fail(`unknown tag: ${n.text}`);
+    else out += show(get(data, n.text));
+  }
+  return out;
+}
+
 const HELP = [
   "render <page> [data]   fill the page with a JSON file of data",
   "tokens <page>          the pieces of the page",
@@ -68,7 +88,7 @@ function command(word: string, args: string[]): void {
   if (word === "help") console.log(HELP.join("\n"));
   else if (word === "render" && args.length > 0) {
     const data = readData(args[1]);
-    write(read(args[0])); // the data is read and checked, and used from the step after next
+    write(render(tokenize(read(args[0])), data));
   }
   else if (word === "tokens" && args.length === 1) for (const t of tokenize(read(args[0]))) console.log(t.kind, JSON.stringify(t.text));
   else {
