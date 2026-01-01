@@ -17,6 +17,7 @@ CODES = {
     "mul": 3, "div": 4,
 }
 WIDE = 100
+NAMES = {code: name for name, code in CODES.items()}  # each opcode back to its name
 SYMBOLS = {  # each operator and its instruction
     "+": "add", "-": "sub",
     "*": "mul", "/": "div",
@@ -26,7 +27,6 @@ LIMIT = 2**53 - 1  # the largest whole number a JavaScript number holds exactly
 # A program for the machine.
 class Program:
     def __init__(self):
-        self.list = []  # instructions, each a name and an operand
         self.code = []  # its bytecode: numbers from 0 to 255
         self.constants = []  # the numbers push puts on the stack
         self.places = {}  # each number's place in constants
@@ -52,7 +52,6 @@ def constant(p, value):
 
 # Add one instruction to the program.
 def emit(p, op, arg=0):
-    p.list.append((op, arg))
     p.code.append(CODES[op])
     if CODES[op] >= WIDE:
         p.code += two(arg)
@@ -144,6 +143,19 @@ def operate(name, a, b):
         raise VmError("division by zero")
     return a // b  # rounded down: 7 / 2 is 3, and -7 / 2 is -4
 
+# The instruction at offset pc: its name, its operand, and the next offset.
+def decode(code, pc):
+    name = NAMES.get(code[pc])
+    if CODES[name] < WIDE:
+        return name, 0, pc + 1
+    return name, code[pc + 1] * 256 + code[pc + 2], pc + 3
+
+# An instruction as text, as the assembler reads it.
+def show(p, name, arg):
+    if name == "push":
+        return f"push {p.constants[arg]}"
+    return f"{name} {arg}" if CODES[name] >= WIDE else name
+
 # The machine: it runs the instructions one after another, on a stack of numbers.
 def execute(p, said):
     stack = []
@@ -152,7 +164,9 @@ def execute(p, said):
             raise VmError("the stack is empty")
         return stack.pop()
 
-    for name, arg in p.list:
+    pc = 0
+    while pc < len(p.code):
+        name, arg, pc = decode(p.code, pc)
         if name == "push":
             stack.append(p.constants[arg])
         elif name == "print":
@@ -166,10 +180,21 @@ def hexes(p):
     hex_ = " ".join(f"{byte:02x}" for byte in p.code) or "none"
     return f"constants {' '.join(map(str, p.constants)) or 'none'}, code {hex_}"
 
+# The disassembler: the bytes back as instructions, each after its offset.
+def dis(p):
+    lines = []
+    pc = 0
+    while pc < len(p.code):
+        name, arg, following = decode(p.code, pc)
+        lines.append(f"{pc} {show(p, name, arg)}")
+        pc = following
+    return ", ".join(lines) or "no instructions"
+
 COMMANDS = {  # the commands, each given the rest of the line
     "asm": lambda text, said: execute(assemble(text), said),
     "run": lambda text, said: execute(compile(text), said),
     "bytes": lambda text, said: hexes(compile(text)),
+    "dis": lambda text, said: dis(compile(text)),
 }
 
 # Answer one line typed at the prompt, with one line.
