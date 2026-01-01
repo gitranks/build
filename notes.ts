@@ -150,10 +150,17 @@ async function chat(messages: object[]): Promise<string> {
   return answer.choices[0].message.content ?? "";
 }
 
-// Send the question to the model, and print its answer.
+// What the model reads first: how to answer.
+const SYSTEM = "Answer the question from the notes.";
+
+// Answer a question from the closest chunks.
 async function ask(question: string) {
   if (!ready("ask", question)) return;
-  console.log(await chat([{ role: "user", content: question }]));
+  const found = await closest(question);
+  const blocks = found.map(({ c }, i) => `<note id="${i + 1}" source="${source(c)}">\n${c.text}\n</note>`);
+  const user = `${blocks.join("\n")}\n\nQuestion: ${question}`;
+  const answer = await chat([{ role: "system", content: SYSTEM }, { role: "user", content: user }]);
+  console.log(answer);
 }
 
 // Do one command you typed.
