@@ -12,7 +12,7 @@ HELP = [
     "send <caller> <tokens>  a caller asks for a reply of so many tokens",
     "tick <ms>               move the clock on",
     "status                  the time, what the model is doing and what waits",
-    "report                  tokens a second, and how busy the model was",
+    "report                  tokens a second, how busy the model was, how long callers wait",
     "help                    this list",
     "exit                    stop server",
 ]
@@ -32,6 +32,7 @@ class Request:
     at: int  # the time it came, in ms
     sent: int = 0  # how many of its tokens went back to the caller so far
     first: int | None = None  # the time its first token went back
+    done: int | None = None  # the time its last token went back
 
 
 # A number of tokens, as a person says it: 1 token, 2 tokens.
@@ -42,6 +43,17 @@ def tokens_of(n):
 # a / b rounded to a whole number, a half up. Only whole numbers go in, so every language rounds the same way.
 def round_(a, b):
     return (2 * a + b) // (2 * b)
+
+
+# The average and the worst of some waits, in ms.
+def spread(waits):
+    return f"{round_(sum(waits), len(waits))}ms on average, {max(waits)}ms at worst"
+
+
+# The tokens a second one caller gets after its first token, over replies that are done. 0 when none had a second.
+def after_first(done):
+    ms = sum(r.done - r.first for r in done)
+    return round_(sum(r.tokens - 1 for r in done) * 1000, ms) if ms else 0
 
 
 # The server: the requests and the queue they wait in.
@@ -104,6 +116,7 @@ class Server:
                 r.first = self.now
             if r.sent == r.tokens:
                 r.state = "done"
+                r.done = self.now
             out.append(f"{r.id} {r.sent}/{r.tokens}" + (" done" if r.state == "done" else ""))
         said.append(f"{self.now}ms: " + ", ".join(out))
         self.batch = [r for r in self.batch if r.state == "running"]
@@ -120,6 +133,13 @@ class Server:
         said.append(f"tokens a second: {round_(sent * 1000, self.now)} in all, from {tokens_of(sent)} sent in {self.now}ms")
         busy = f"the model was busy {self.busy}ms of {self.now}ms: {round_(self.busy * 100, self.now)}%"
         said.append(busy)
+        done = [r for r in self.requests if r.state == "done"]
+        if not done:
+            return "\n".join(said)
+        speed = after_first(done)
+        after = f"; after it, {speed} tokens a second for one caller" if speed else ""
+        said.append(f"first token: {spread([r.first - r.at for r in done])}{after}")
+        said.append(f"whole reply: {spread([r.done - r.at for r in done])}")
         return "\n".join(said)
 
 
