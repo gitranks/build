@@ -97,6 +97,7 @@ const early = pick([20, 25]);
 session("a-visibility-timeout", [`add ${first}`, `crash ${worker}`, `tick ${early}`, "status", `tick ${30 - early}`, "crash", "tick 30", "crash", "tick 30"]);
 session("idempotent-work", [`add ${second}`, `crash ${worker}`, "tick 30", "work", `add broken ${thing}`, "crash", "tick 30", "work"]);
 session("no-duplicate-jobs", [`add ${first}`, `add ${first}`, `add ${second}`, "work", `add ${first}`, "status"]);
+session("urgent-jobs", [`add ${first}`, `add ${second}`, `urgent ${third}`, "status", "work", "work", "work", "urgent"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.

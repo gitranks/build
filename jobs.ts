@@ -11,6 +11,7 @@ const HELP = [
   "tick <seconds>        move the clock on",
   "later <seconds> <job> add a job that waits before it is ready",
   "crash [worker]        a worker takes a job, does it and dies before it says so",
+  "urgent <job>          add a job that goes before the others",
   "help                  this list",
   "exit                  stop jobs",
 ];
@@ -25,6 +26,7 @@ type Job = {
   state: string; // where it is now, such as ready or done
   tries: number; // how many times a worker took it
   at: number; // the time from which it may run
+  urgent: boolean; // an urgent job goes before the others
   worker?: string; // the worker that took it last
   until?: number; // the time by which that worker must say how it went
   error?: string; // why it failed last
@@ -37,19 +39,21 @@ let now = 0; // the clock, in seconds. It moves only when you tick, never by its
 const open = (job: Job) => job.state === "ready" || job.state === "running";
 
 // Add a job at the end of the queue, with the next id.
-function add(name: string, wait: number): string {
+function add(name: string, wait: number, urgent: boolean): string {
   for (const job of jobs.values()) if (open(job) && job.name === name) return `already in the queue as ${job.id}: ${name}`;
-  const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready", tries: 0, at: now + wait };
+  const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready", tries: 0, at: now + wait, urgent };
   jobs.set(job.id, job);
-  return `added ${job.id}: ${name}${wait ? `, ready at ${job.at}s` : ""}`;
+  return `added ${job.id}: ${name}${wait ? `, ready at ${job.at}s` : ""}${urgent ? ", urgent" : ""}`;
 }
 
 // The next job a worker should take: the oldest that is ready.
-// Its time must have come.
+// Its time must have come, and an urgent job goes first.
 function look(): Job | undefined {
+  let next: Job | undefined;
   for (const job of jobs.values()) {
-    if (job.state === "ready" && job.at <= now) return job;
+    if (job.state === "ready" && job.at <= now && (!next || (job.urgent && !next.urgent))) next = job;
   }
+  return next;
 }
 
 // A worker claims a job: it is running from now on.
@@ -123,6 +127,7 @@ function status(): string {
   for (const job of jobs.values()) {
     let state = job.state;
     if (state === "ready" && job.at > now) state = `waits until ${job.at}s`;
+    else if (state === "ready" && job.urgent) state = "ready, urgent";
     else if (state === "running") state = `running on ${job.worker} until ${job.until}s`;
     said.push(`${job.id} ${state}: ${job.name}`);
   }
@@ -138,7 +143,7 @@ function ask(): void {
 function run(words: string[]): string {
   const [name, ...rest] = words;
   const text = rest.join(" ");
-  if (name === "add") return text ? add(text, 0) : "usage: add <job>";
+  if (name === "add") return text ? add(text, 0, false) : "usage: add <job>";
   if (name === "status") return status();
   if (name === "work" || name === "crash") {
     const job = look();
@@ -153,7 +158,8 @@ function run(words: string[]): string {
   }
   const seconds = /^[0-9]+$/.test(rest[0] ?? "") ? Number(rest[0]) : 0;
   if (name === "tick") return seconds > 0 && seconds <= 3600 ? tick(seconds) : "usage: tick <seconds>, from 1 to 3600";
-  if (name === "later") return seconds > 0 && seconds <= 3600 && rest[1] ? add(rest.slice(1).join(" "), seconds) : "usage: later <seconds> <job>, from 1 to 3600";
+  if (name === "later") return seconds > 0 && seconds <= 3600 && rest[1] ? add(rest.slice(1).join(" "), seconds, false) : "usage: later <seconds> <job>, from 1 to 3600";
+  if (name === "urgent") return text ? add(text, 0, true) : "usage: urgent <job>";
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
