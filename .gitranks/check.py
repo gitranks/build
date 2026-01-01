@@ -76,17 +76,35 @@ def start(lines):
     return [line.rstrip() for line in stdout.split("\n") if line.strip()]
 
 
-# A run whose every printed line is shown as it is, after the lines it was sent.
-def alone(about, lines):
-    printed = start(lines)
+# One run for every step: each command answers one line, shown beside it. Then exit, and a help that must get
+# no answer.
+# An answer is cut at 300 characters.
+def clip(text):
+    return text[:300] + "..." if len(text) > 300 else text
+
+
+def session(groups):
+    sent = [line for _, lines in groups for line in lines]
+    printed = start(sent + ["exit", "help"])
     if printed is None:
         return
-    said.append((about, "sent: " + (" | ".join(lines) or "nothing")))
-    for line in printed[:12]:
-        said.append((about, line))
+    answers = [line for line in printed if line != "tok: ready. Type help for the commands."]
+    i = 0
+    for about, lines in groups:
+        for line in lines:
+            said.append((about, f"{line} -> " + clip(answers[i] if i < len(answers) else "(no answer)")))
+            i += 1
+    if len(answers) > len(sent):
+        said.append(("always", f"tok printed {len(answers) - len(sent)} lines more than the commands it was sent: each answer is one line"))
 
 
-alone("read-commands", ["help", "", pick(["fly", "split", "count"]) + " away", "exit", "help"])
+w = pick(["hello", "banana", "rattle"])
+u = pick(["héllo", "naïve", "café"])
+e = pick(["hi 😀", "ok 👍", "go 🚀"])
+m = pick([20, 30, 40])
+main = [("read-commands", [pick(["fly", "split", "count"]) + " away"])]
+main.append(("text-to-bytes", [f"encode {w}", f"encode {u}", f"encode {e}", "encode"]))
+session(main)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 # print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
