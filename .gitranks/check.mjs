@@ -138,6 +138,7 @@ session("embed-the-chunks", ["add notes", "chunks"]);
 session("measure-closeness", ["search", `search ${pick(["how often should I water the tomatoes?", "when do I sow the seeds?", "what does the dough need?"])}`]);
 session("the-closest-chunks", [`search ${pick(["how do I look after my bike?", "what goes in the soup?", "when is the birthday?"])}`]);
 session("split-long-sections", ["add notes", "search how long should the sauce cook?"]);
+session("embed-only-what-changed", ["add notes"]);
 session("read-commands", ["exit", "help"]);
 
 // No model server: notes says what went wrong, and goes on.
@@ -150,6 +151,8 @@ await run(cases);
 
 // Start again: the vectors come back from store.json. Then a note changes, and notes reads the folder again.
 const again = [["save-the-store", "started again, sent: search tyres", ["search tyres"]]];
+fs.writeFileSync(join(top, "notes/kitchen.md"), files["notes/kitchen.md"].replace("35 minutes", "40 minutes"));
+again.push(["embed-only-what-changed", "kitchen.md changed, then sent: add notes", ["add notes"]]);
 await run(again);
 const other = [["save-the-store", "started with another embedding model", []]];
 await run(other, "stand-in-embed-2");

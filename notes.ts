@@ -1,5 +1,6 @@
 // notes: search over your own notes, and answers from them, written from nothing, with no library.
 // Start it: node notes.ts. Then type add notes, and ask a question.
+import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import { createInterface } from "node:readline";
 
@@ -23,7 +24,7 @@ const HELP = [
 const count = (n: number, word: string) => `${n || "no"} ${word}${n === 1 ? "" : "s"}`;
 
 // A chunk: a piece of a note, and where it is.
-type Chunk = { file: string; heading: string; text: string; vector: number[] };
+type Chunk = { file: string; heading: string; text: string; hash: string; vector: number[] };
 let chunks: Chunk[] = [];
 const NONE = "notes: no notes yet. Add a folder first, such as: add notes";
 const source = (c: Chunk) => (c.heading ? `${c.file} > ${c.heading}` : c.file);
@@ -54,7 +55,7 @@ function split(file: string, text: string): Chunk[] {
     const words = (title ? rest : [first, ...rest]).join(" ").split(/\s+/).filter(Boolean);
     for (let start = 0, part = 1; start < words.length; start += SIZE - OVERLAP, part++) {
       const name = words.length > SIZE ? `${heading} (part ${part})` : heading;
-      found.push({ file, heading: name, text: words.slice(start, start + SIZE).join(" "), vector: [] });
+      found.push({ file, heading: name, text: words.slice(start, start + SIZE).join(" "), hash: "", vector: [] });
       if (start + SIZE >= words.length) break;
     }
   }
@@ -96,10 +97,17 @@ async function add(folder: string) {
   const notes = readNotes(folder);
   if (!notes.length) return console.log(`notes: ${folder} has no .md notes`);
   const fresh = notes.flatMap((note) => split(note.file, note.text));
-  for (const c of fresh) [c.vector] = await embed([input(c)]);
+  // A chunk whose text is as before keeps its vector: the hash of what is embedded says when.
+  for (const c of fresh) c.hash = createHash("sha256").update(input(c)).digest("hex");
+  const known = new Map(chunks.map((c) => [c.hash, c.vector]));
+  const todo = fresh.filter((c) => !known.has(c.hash));
+  for (const c of fresh) c.vector = known.get(c.hash) ?? [];
+  for (const c of todo) [c.vector] = await embed([input(c)]);
   chunks = [...chunks.filter((c) => !c.file.startsWith(`${folder}/`)), ...fresh];
   fs.writeFileSync(STORE, JSON.stringify({ model: EMBED, chunks }));
-  console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}: embedded ${count(fresh.length, "chunk")}, one call each`);
+  const done = todo.length ? `embedded ${count(todo.length, "chunk")}, one call each` : "nothing new to embed";
+  const kept = fresh.length - todo.length;
+  console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}: ${done}${kept ? `, ${kept} unchanged` : ""}`);
 }
 
 // A question and notes to search, or a line that says which is missing.
