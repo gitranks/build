@@ -15,6 +15,7 @@ const HELP = [
   "save <file>         write the cells to a file",
   "load <file>         read them back",
   "insert row <n>      a new row n: the rows below move",
+  "delete row <n>      the rows below move up",
   "help                this list",
   "exit                stop sheet",
 ];
@@ -370,15 +371,17 @@ function fill(inputs: Map<string, string>): string[] {
 function move(axis: number, n: number, by: number): string {
   const end = (a: string) => {
     const p = place(a)!;
-    if (p[axis] >= n) p[axis] += by;
+    if (by < 0 && p[axis] === n) return "#REF"; // the cell it read is deleted
+    if (p[axis] > n || (by > 0 && p[axis] === n)) p[axis] += by;
     return moved(a, p[0], p[1]);
   };
   const change = (a: string, b: string) => both(end(a), end(b));
-  const lines = [`inserted row ${n}`];
+  const lines = [`${by > 0 ? "inserted" : "deleted"} row ${n}`];
   const inputs = new Map<string, string>();
   for (const key of inOrder([...cells.keys()])) {
     const p = place(key)!;
-    if (p[axis] >= n) p[axis] += by;
+    if (by < 0 && p[axis] === n) continue; // a cell of the deleted row goes
+    if (p[axis] > n || (by > 0 && p[axis] === n)) p[axis] += by;
     const to = cellOf(letters(p[0]) + p[1]); // refused when it would go past the sheet's last row
     const input = rewrite(cells.get(key)!.input, change);
     if (input !== cells.get(key)!.input) lines.push(`${key} ${cells.get(key)!.input} is now ${to} ${input}`);
@@ -413,7 +416,7 @@ function run(words: string[]): string {
   if (name === "save") return save(first);
   if (name === "load" && !first) return "usage: load <file>, such as load book.sheet";
   if (name === "load") return load(first);
-  if (name === "insert" && first === "row") {
+  if ((name === "insert" || name === "delete") && first === "row") {
     const at = rest.length === 1 && /^[0-9]+$/.test(rest[0]) ? place(`A${rest[0]}`) : undefined;
     if (!at) return `usage: ${name} row <n>, such as ${name} row 2`;
     return move(1, at[1], name === "insert" ? 1 : -1);
