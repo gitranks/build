@@ -128,9 +128,13 @@ async function list(what: string): Promise<any[]> {
   return items;
 }
 
-// A piece of content: text is printed line by line.
+// A piece of content: text is printed line by line, and anything else is named.
 function show(block: any): void {
   if (typeof block?.text === "string") for (const line of block.text.split(/\r?\n/)) say(line);
+  else if (block?.data) {
+    const bytes = Buffer.from(String(block.data), "base64").length;
+    say(`[${block.type} ${block.mimeType ?? "?"}, ${bytes} bytes]`);
+  } else say(`[${block?.type} ${block?.uri ?? ""}]`);
 }
 
 async function run(word: string, rest: string): Promise<void> {
