@@ -10,6 +10,7 @@ const HELP = [
   "report                  tokens a second, how busy the model was, how long callers wait",
   "cancel <request>        the caller of a request goes away, such as cancel r2",
   "fail                    the model step that ends next fails",
+  "compare [ms]            one load with batches of 1, 2, 4 and 8, a request every so many ms",
   "help                    this list",
   "exit                    stop server",
 ];
@@ -210,6 +211,29 @@ class Server {
   }
 }
 
+// The load compare sends: eight requests of different lengths, from three callers in turn.
+const LOAD = [6, 2, 9, 4, 3, 8, 5, 1];
+
+// The same load on four servers, with batches of 1, 2, 4 and 8, a request every `gap` ms. A line for each: how many
+// were served, the tokens a second in all until the last reply ended, the tokens a second for one caller after its
+// first token, and the average wait for the first token. A refused or timed out request is not served.
+function compare(gap: number): string {
+  const said: string[] = [];
+  for (const size of [1, 2, 4, 8]) {
+    const server = new Server(size);
+    LOAD.forEach((tokens, i) => {
+      server.advance(i * gap);
+      server.send(["ana", "bob", "cy"][i % 3], tokens);
+    });
+    server.advance(60000);
+    const done = server.requests.filter((r) => r.state === "done");
+    const inAll = round(sum(done.map((r) => r.tokens)) * 1000, Math.max(...done.map((r) => r.done as number)));
+    const first = round(sum(done.map((r) => (r.first as number) - r.at)), done.length);
+    said.push(`batch of ${size}: ${done.length} of ${LOAD.length} served, ${inAll} tokens a second in all, ${afterFirst(done)} for one caller, first token after ${first}ms`);
+  }
+  return said.join("\n");
+}
+
 // The prompt server> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("server> ");
@@ -229,6 +253,7 @@ function run(words: string[]): string {
     server.fails = true;
     return "the model step that ends next fails";
   }
+  if (name === "compare") return rest.length === 0 ? compare(20) : ms >= 0 && ms <= 1000 ? compare(ms) : "usage: compare [ms], from 0 to 1000";
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

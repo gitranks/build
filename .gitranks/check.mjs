@@ -87,6 +87,7 @@ const longest = pick([5, 6]);
 session("callers-who-give-up", [`send ${ana} 4`, `send ${bob} 4`, `send ${cy} 4`, `send ${dan} ${longest}`, "tick 20", `send ${ana} 1`, "tick 300"]);
 session("a-model-step-fails", [`send ${ana} ${pick([3, 4])}`, "tick 140", `send ${bob} 1`, "tick 10", `send ${cy} 1`, "fail", "tick 200"]);
 session("a-fair-share-for-each-caller", [`send ${bob} 1`, `send ${cy} 3`, `send ${cy} 3`, `send ${cy} 1`, `send ${bob} 1`, `send ${bob} 1`, "tick 400"]);
+session("choose-a-batch-size", ["compare", `compare ${pick([0, 50, 100, 300])}`, `compare ${pick(["1001", "-1"])}`, "compare fast"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
