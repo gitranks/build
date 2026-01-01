@@ -26,7 +26,7 @@ strict = True  # a missing name is an error; with strict off it prints nothing
 MAX_DEPTH = 10  # includes inside includes
 
 
-# Split a page into text, {{ }} and {% %}.
+# Split a page into text, {{ }} and {% %}. A - inside the braces takes the white space beside it away.
 def tokenize(file, src):
     tokens = []
 
@@ -35,10 +35,17 @@ def tokenize(file, src):
         return f"{file}, line {len(lines)}, column {len(lines[-1]) + 1}"
 
     at = 0
+    trim = False
     while at < len(src):
         found = re.compile(r"\{\{|\{%").search(src, at)
         start = found.start() if found else len(src)
         text = src[at:start]
+        if trim:
+            kept = re.sub(r"^[ \t\r\n]+", "", text)
+            at += len(text) - len(kept)  # the text starts after it
+            text = kept
+        if src[start + 2 : start + 3] == "-":
+            text = re.sub(r"[ \t\r\n]+\Z", "", text)
         if text:
             tokens.append({"kind": "text", "text": text, "where": where(at)})
         if start == len(src):
@@ -47,7 +54,9 @@ def tokenize(file, src):
         end = src.find(close, start + 2)
         if end < 0:
             fail(f"{src[start : start + 2]} is never closed with {close}", where(start))
-        tokens.append({"kind": "var" if close == "}}" else "tag", "text": src[start + 2 : end].strip(), "where": where(start)})
+        inner = src[start + 2 : end]
+        trim = inner.endswith("-")
+        tokens.append({"kind": "var" if close == "}}" else "tag", "text": re.sub(r"^-|-\Z", "", inner).strip(), "where": where(start)})
         at = end + 2
     return tokens
 
