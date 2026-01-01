@@ -16,7 +16,7 @@ HELP = [
     "search <words>        the files with every word",
     "search <a> OR <b>     the files with either",
     "words <text>          the words kept from a text",
-    "rank <tf|tfidf>       how results are ordered",
+    "rank <tf|tfidf|bm25>  how results are ordered",
     "help                  this list",
     "exit                  stop search",
 ]
@@ -64,7 +64,9 @@ def add(file, text):
 
 # How well a file matches a query.
 # tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
-rank = "tfidf"
+# bm25: each repeat adds less, and a long file needs more of a word.
+rank = "bm25"
+K1, B = 1.2, 0.75
 
 
 def score(file, words):
@@ -78,7 +80,17 @@ def score(file, words):
             total += tf
         if rank == "tfidf":
             total += tf * math.log(len(index["files"]) / len(files))
+        if rank == "bm25":
+            total += bm25(tf, len(files), index["files"][file]["length"])
     return total
+
+
+# One word's bm25 part: tf times in a file of this length, in df files.
+def bm25(tf, df, length):
+    n = len(index["files"])
+    average = sum(each["length"] for each in index["files"].values()) / n
+    idf = math.log(1 + (n - df + 0.5) / (df + 0.5))
+    return idf * (tf * (K1 + 1)) / (tf + K1 * (1 - B + B * (length / average)))
 
 
 # The terms of a group of the query: a file must hold every one.
@@ -128,8 +140,8 @@ def run(name, rest):
         words = [word for word, _ in tokens(rest)]
         return f"{count(len(words), 'word')}: {' '.join(words)}" if words else "no words in that text"
     if name == "rank":
-        if rest not in ("tf", "tfidf"):
-            return "usage: rank <tf|tfidf>"
+        if rest not in ("tf", "tfidf", "bm25"):
+            return "usage: rank <tf|tfidf|bm25>"
         rank = rest
         return f"results are ranked by {rank} now"
     if name == "help":
