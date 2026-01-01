@@ -123,6 +123,8 @@ add("write-the-code", ["code tree.html", "code empty.html", "code plain.html"]);
 page("code2.html", "{% for b in books %}{% for t in two %}{% if loop.first %}{{ b.title }}{% endif %}{% endfor %}{% endfor %}");
 page("inc.html", '{% include "item.html" %}');
 add("code-for-if-and-for", ["code code2.html", "code inc.html"]);
+add("run-the-code", ["mode compile", "render loop.html d.json", "render typo.html d.json", ...["loops", "home", "xss", "args", "if", "ws"].map((p) => `compare ${p}.html d.json`),
+  `mode ${pick(["fast", "jit"])}`, "mode walk"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);

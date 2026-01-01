@@ -219,6 +219,17 @@ function gen(nodes: Node[], d: number, depth = 0): string {
   }
   return code;
 }
+type Compiled = (data: Data, h: typeof helpers) => string;
+function compile(nodes: Node[]): Compiled {
+  const code = `let out = "";\n${gen(nodes, 0)}return out;`;
+  try {
+    return new Function("d0", "h", code) as Compiled;
+  } catch (e) {
+    return fail(`the code tpl wrote does not run: ${(e as Error).name}`);
+  }
+}
+const helpers = { get, filter, need, print, truthy, scopes }; // what the code may call
+let mode = "walk";
 
 const HELP = [
   "render <page> [data]   fill the page with a JSON file of data",
@@ -226,6 +237,8 @@ const HELP = [
   "tree <page>            the tree of the page",
   "strict on|off          a missing name: an error, or nothing",
   "code <page>            the code of the page",
+  "mode walk|compile      how render works",
+  "compare <page> [data]  do both ways render the same?",
   "help                   this list",
   "exit                   stop tpl",
 ];
@@ -250,7 +263,8 @@ function command(word: string, args: string[]): void {
   if (word === "help") console.log(HELP.join("\n"));
   else if (word === "render" && args.length > 0) {
     const data = readData(args[1]);
-    write(render(load(args[0]), data));
+    const nodes = load(args[0]);
+    write(mode === "walk" ? render(nodes, data) : compile(nodes)(data, helpers));
   }
   else if (word === "tokens" && args.length === 1) {
     for (const t of tokenize(args[0], read(args[0]))) console.log(`${t.where}: ${t.kind} ${JSON.stringify(t.text)}`);
@@ -261,6 +275,12 @@ function command(word: string, args: string[]): void {
     console.log(`strict: ${args[0]}`);
   }
   else if (word === "code" && args.length === 1) console.log(gen(load(args[0]), 0).trimEnd() || "no code: an empty page");
+  else if (word === "mode" && (args[0] === "walk" || args[0] === "compile")) console.log(`mode: ${(mode = args[0])}`);
+  else if (word === "compare" && args.length > 0) {
+    const data = readData(args[1]);
+    const nodes = load(args[0]);
+    console.log(render(nodes, data) === compile(nodes)(data, helpers) ? "they agree" : "they differ");
+  }
   else {
     const usage = HELP.find((line) => line.startsWith(`${word} `));
     console.log(usage ? `usage: ${usage}` : `unknown command: ${word}. Type help for the list.`);
