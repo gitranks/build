@@ -2,6 +2,9 @@
 // You type a command, such as echo hello, and it runs it. Start it with: node minish.ts
 import { createInterface } from "node:readline";
 
+// The shell's variables. Each one goes to the programs it starts. $NODE is the runtime that runs minish.
+const vars: Record<string, string | undefined> = { ...process.env, NODE: process.execPath };
+
 let status = 0; // the exit code of the last command
 type Write = (text: string) => void;
 
@@ -30,7 +33,12 @@ function read(line: string) {
     if (c === quote) quote = "";
     else if (quote === "'") add(c);
     else if (c === "\\" && (!quote || '"\\$'.includes(line[i + 1]))) add(line[++i] ?? "\\");
-    else if (quote) add(c);
+    else if (c === "$") {
+      const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(line.slice(i + 1))?.[0];
+      const value = name ? (vars[name] ?? "") : "$";
+      if (value) add(value);
+      i += name?.length ?? 0;
+    } else if (quote) add(c);
     else if (c === "'" || c === '"') {
       quote = c;
       has = true;
@@ -49,6 +57,14 @@ const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => numbe
     return 0;
   },
   exit: () => process.exit(status),
+  export: (args, out, err) => {
+    for (const arg of args) {
+      const [, name, value] = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s.exec(arg) ?? [];
+      if (name === undefined) return fail(`export: not NAME=value: ${arg}`, 2, err);
+      vars[name] = value;
+    }
+    return 0;
+  },
 };
 
 // Read the line's words, then run the command the first word names.

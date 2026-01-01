@@ -57,6 +57,13 @@ line("double-quotes", `echo "${w}   ${w2}" "it's"`);
 line("double-quotes", `echo "say \\"${pick(["hi", "yes", "no"])}\\"" "a\\b"`);
 line("double-quotes", `echo "'"'"'`);
 line("double-quotes", `echo "${pick(["half", "open"])}`);
+const name = pick(["GREETING", "COLOR", "CITY"]);
+line("variables", `export ${name}=${pick(["hello", "teal", "Kyiv"])}`);
+line("variables", `echo $${name} "$${name}" '$${name}'`);
+line("variables", `export SPACED="${pick(["a   b", "x  y  z"])}"`);
+line("variables", "echo [$SPACED]");
+line("variables", `echo [$NO_SUCH_${pick(["THING", "NAME"])}] cost \\$5 $`);
+line("variables", `export ${pick(["1BAD", "NO-DASH"])}=x`);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
