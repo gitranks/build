@@ -1,6 +1,7 @@
 # notes: search over your own notes, and answers from them, written from nothing, with no library.
 # Start it: python3 notes.py on macOS and Linux, python notes.py or py notes.py on Windows. Then type add notes.
 import json
+import math
 import os
 import re
 import sys
@@ -26,6 +27,7 @@ HELP = "\n".join([
     "help             this list",
     "add <folder>     read the notes of a folder",
     "chunks           list the chunks of the notes",
+    "search <words>   the chunks closest to the words",
     "exit             stop notes",
 ])
 
@@ -41,6 +43,10 @@ def source(c):
 
 def input_of(c):  # what is embedded: the chunk's text
     return c["text"]
+
+# A score with 3 digits, by one rule that TypeScript and Python share.
+def fmt(x):
+    return f"{math.floor(x * 1000 + 0.5) / 1000:.3f}"
 
 # Every Markdown note of a folder, in the order of their names.
 def read_notes(folder):
@@ -110,6 +116,25 @@ def add(folder):
     chunks = [c for c in chunks if not c["file"].startswith(f"{folder}/")] + fresh
     print(f"notes: {count(len(notes), 'note')}, {count(len(fresh), 'chunk')}: embedded {count(len(fresh), 'chunk')}, one call each")
 
+# A question and notes to search, or a line that says which is missing.
+def ready(command, arg, example="how do I water tomatoes?"):
+    if not arg or not chunks:
+        print(NONE if arg else f"notes: {command} what? Such as: {command} {example}")
+    return bool(arg and chunks)
+
+# How close two embeddings are: the cosine of their angle, 1 for the same direction.
+def cosine(a, b):
+    dot, aa, bb = sum(x * y for x, y in zip(a, b)), sum(x * x for x in a), sum(y * y for y in b)
+    return dot / math.sqrt(aa * bb) if aa and bb else 0
+
+# Print how close each chunk is to the words.
+def search(question):
+    if not ready("search", question):
+        return
+    vector = embed([question])[0]
+    for c in chunks:
+        print(f"{fmt(cosine(vector, c['vector']))}  {source(c)}")
+
 # Do one command you typed.
 def run(command, arg):
     if command == "help":
@@ -118,6 +143,8 @@ def run(command, arg):
         add(arg)
     elif command == "chunks":
         print("\n".join(f"{source(c)}: {count(len(c['text'].split(' ')), 'word')}, {count(len(c['vector']), 'number')}" for c in chunks) or NONE)
+    elif command == "search":
+        search(arg)
     else:
         print(f"notes: unknown command {command}. Type help for the commands.")
 
