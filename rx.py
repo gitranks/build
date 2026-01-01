@@ -367,18 +367,21 @@ def machine():
     global steps
     steps = 0
     threads, seen = [], set()
+    found = None
     for i in range(len(text) + 1):
-        add(threads, seen, (0, i), i)  # a new way, for a match that starts here
+        if found is None:
+            add(threads, seen, (0, i), i)  # a new way, for a match that starts here
         after, after_seen = [], set()
         for pc, start in threads:
             ins = prog[pc]
             if ins["op"] == "match":
-                return [start, i]  # the first way to reach the match
+                found = [start, i]  # the ways after this one are less preferred, so they stop here
+                break
             steps += 1  # a leaf tried at text[i]: fit, not m, so the backtracker's limits do not apply
             if ins["op"] == "leaf" and fit(ins["node"], i, lambda j: True):
                 add(after, after_seen, (pc + 1, start), i + 1)
         threads, seen = after, after_seen
-    return None
+    return found
 
 def span(s):
     return "none" if s[0] < 0 else f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
