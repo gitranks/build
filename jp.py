@@ -2,6 +2,7 @@
 # Type a line of JSON, such as [1, "two", true], and jp writes back the value it read. Start it with: python jp.py
 import re
 import sys
+from types import SimpleNamespace as Open  # an array or object being read: Open(value=[], close="]")
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8")
@@ -275,9 +276,20 @@ def parse_with_stack(parser):
     stack = []  # the arrays and objects open, the innermost last
     while True:
         parser.space()
-        if parser.at() in ("[", "{"):
-            raise JsonError("the stack parser reads no arrays or objects yet", parser.pos)
-        value = parser.scalar()
+        if parser.at() == "{":
+            raise JsonError("the stack parser reads no objects yet", parser.pos)
+        if parser.at() == "[":
+            top = Open(value=[], close="]")
+            parser.pos += 1
+            parser.space()
+            if parser.at() != top.close:
+                stack.append(top)
+                parser.depth = len(stack)
+                continue
+            parser.pos += 1
+            value = top.value
+        else:
+            value = parser.scalar()
         # A value is read: it goes into the array or object on top of the stack, and each one that ends there is closed.
         while True:
             if not stack:
@@ -285,6 +297,18 @@ def parse_with_stack(parser):
                 if parser.pos < len(parser.text):
                     parser.fail("the end")
                 return value
+            top = stack[-1]
+            top.value.append(value)
+            parser.space()
+            if parser.at() == ",":
+                parser.pos += 1
+                break
+            if parser.at() != top.close:
+                parser.fail(", or " + top.close)
+            parser.pos += 1
+            stack.pop()
+            parser.depth = len(stack)
+            value = top.value
 
 
 # Where the error is, and what is wrong there.
