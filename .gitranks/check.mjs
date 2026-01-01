@@ -1,0 +1,105 @@
+// The quiet check: what tpl prints for pages and data made from the seed. GitRanks compares it with what it expects.
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import * as fs from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const step = process.argv[2] ?? "";
+let n = 1;
+for (const ch of process.argv[3] ?? "1") n = (n * 31 + ch.charCodeAt(0)) % 2147483647;
+const pick = (list) => list[(n = (n * 48271) % 2147483647 || 1) % list.length];
+const said = []; // each line to print, with its step or "always"
+const program = join(process.cwd(), "tpl.ts");
+const folder = fs.mkdtempSync(join(tmpdir(), "tpl-check-"));
+
+// A line as printed: spaces at its end as dots, a sign that does not show as its code, a long line cut.
+function shown(line) {
+  const chars = [...line.replace(/[ \t]+$/, (end) => "·".repeat(end.length))];
+  const text = chars.map((ch) => (ch < " " ? `<U+${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}>` : ch));
+  return text.length > 100 ? `${text.slice(0, 90).join("")}... (${text.length} characters)` : text.join("") || "(empty line)";
+}
+
+// What the check sent, as many lines as it takes: whole commands, never one cut in two.
+function sentLines(lines) {
+  if (!lines.join(" | ")) return ["sent: nothing"];
+  const out = [];
+  for (const line of lines) {
+    if (out.length && [...`${out.at(-1)} | ${line}`].length <= 100) out[out.length - 1] += ` | ${line}`;
+    else out.push(`sent: ${line}`);
+  }
+  return out;
+}
+
+// One run of tpl with the cases' lines, ~next between two cases. All runs together get 20 seconds.
+const deadline = Date.now() + 20000;
+let stopped = false;
+function run(cases) {
+  if (stopped || !cases.length) return;
+  const timeout = Math.min(10000, deadline - Date.now());
+  if (timeout < 500) {
+    stopped = true;
+    return said.push(["always", "the check ran out of time: tpl took too long to answer"]);
+  }
+  const input = cases.map(([, lines]) => lines.map((line) => `${line}\n`).join("")).join("~next\n");
+  const r = spawnSync(process.execPath, [program], { cwd: folder, input, encoding: "utf8", timeout, maxBuffer: 1 << 26 });
+  const parts = cases.map(([, lines]) => sentLines(lines).map(shown));
+  const heads = parts.map((lines) => lines.length);
+  let at = 0;
+  for (const line of (r.stdout ?? "").replace(/\n$/, "").split("\n")) {
+    if (line.includes("~next")) at = Math.min(at + 1, cases.length - 1);
+    else parts[at].push(shown(line));
+  }
+  cases.forEach(([about], i) => {
+    const more = parts[i].length > heads[i] + 11 ? parts[i].splice(heads[i] + 10).length : 0;
+    for (const line of parts[i]) said.push([about, line]);
+    if (more) said.push([about, `and ${more} more lines`]);
+  });
+  // How tpl ended, in one line: a hang, a crash (paths cut to file names) or an exit code.
+  const crash = (r.stderr ?? "").split("\n").find((line) => /^[A-Za-z]*Error\b/.test(line));
+  const cut = (line) => line.replace(/(['"])[^'"]*[\\/]([^\\/'"]*)\1/g, "$1$2$1").replace(/(?:[A-Za-z]:)?[\\/]\S*[\\/]([^\\/\s]+)/g, "$1");
+  if (r.status === null) said.push(["always", "tpl did not stop when its input ended, so the check stopped there"]);
+  else if (crash) said.push(["always", `tpl crashed: ${shown(cut(crash.trim()))}`]);
+  else if (r.status !== 0) said.push(["always", `tpl stopped with code ${r.status}`]);
+  stopped ||= r.status === null;
+}
+
+// The data and the pages, made from the seed.
+const page = (name, text) => fs.writeFileSync(join(folder, name), text);
+const name = pick(["Ada", "Grace", "Alan"]);
+const city = pick(["London", "Paris", "Kyiv"]);
+const word = pick(["fox", "owl", "cat"]);
+const admin = pick(["true", "false"]);
+const price = pick(["0.125", "2.5", "1234.5678", "-0.005"]);
+page("d.json", `{"name": "${name}", "city": "${city}", "n": ${pick([3, 12, 40])}, "price": ${price}, "half": 0.125, "whole": 7.0,
+ "huge": 1e300, "yes": true, "no": false, "none": null, "zero": 0, "empty": "", "text0": "0", "emptylist": [],
+ "emptyobj": {}, "obj": {"a": 1}, "tags": ["${word}", "owl", "bee"], "one": ["${word}"], "two": ["${word}", "owl"],
+ "mixed": ["a", 2, true, null],
+ "user": {"name": "${name} King", "admin": ${admin}, "address": {"city": "${city}"}},
+ "comment": "<script>alert('${word}')</script> & <b>", "title": "x\\" onclick=\\"alert(1)",
+ "bio": "<em>${name}</em> & co", "books": [{"title": "Notes"}, {"title": "Letters"}]}\n`);
+page("bad.json", '{"name": }\n');
+page("list.json", "[1, 2]\n");
+page("empty.html", "");
+page("open.html", "Hi {{ name\n");
+page("opentag.html", "a {% if yes\n");
+
+// The cases of the long run, a step's lines each; in the part, the base's cases make way for compare.
+const cases = [["what-you-will-build", []]];
+const add = (about, lines) => cases.push([about, lines]);
+run(cases);
+try {
+  fs.rmSync(folder, { recursive: true, force: true });
+} catch {}
+
+// A crash or hang first, this step's lines, the rest folded into a line with a fingerprint. --all prints all.
+const every = process.argv[4] === "--all";
+const show = ([about]) => every || about === "always" || about === step;
+if (every) console.log("all lines, printed with --all: never send this print, send the one without --all");
+said.sort(([a], [b]) => (b === "always") - (a === "always"));
+for (const line of said) if (show(line)) console.log(line[1]);
+const other = said.filter((line) => !show(line)).map(([, text]) => text);
+if (other.length) {
+  const digest = createHash("sha256").update(other.join("\n"), "utf8").digest("hex").slice(0, 8);
+  console.log(`${other.length} more lines (earlier steps' answers and the logs), fingerprint ${digest}: to see them, add --all at the end of the check command`);
+}
