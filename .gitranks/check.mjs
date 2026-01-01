@@ -97,6 +97,9 @@ page("hello.html", "Hello, {{ name }}! {{name}} lives in {{  city  }}, {{ n }} y
 page("proto.html", "[{{ constructor }}] [{{ toString }}] [{{ keys }}]\n");
 page("tagged.html", `a {% ${pick(["shout", "raw", "block"])} %} b\n`);
 add("fill-in-a-name", lenient(["render hello.html d.json", "render hello.html", "render proto.html d.json", "render tagged.html d.json"]));
+page("values.html", "{{ price }} | {{ half }} | {{ whole }} | {{ n }} | {{ yes }} | {{ no }} | [{{ none }}] | {{ mixed }} | {{ obj }}\n");
+page("huge.html", "{{ huge }}\n");
+add("print-every-value", ["render values.html d.json", "render huge.html d.json"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
