@@ -91,6 +91,8 @@ session("wait-before-a-retry", [`add flaky ${thing}`, "work", "work", "tick 10",
 const before = ["mail ada", "mail bob"].slice(0, pick([0, 1, 2]));
 const works = [...before, "", ""].map(() => "work");
 session("back-off-with-jitter", [...before.map((job) => `add ${job}`), `add flaky ${thing}`, `add broken ${third}`, ...works, "tick 40", "work", "work"]);
+const worker = pick(["w2", "w4", "w8"]);
+session("a-worker-dies", [`add ${first}`, `add ${second}`, `crash ${worker}`, "work", "status", "tick 60", "work"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.

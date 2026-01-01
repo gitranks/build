@@ -10,6 +10,7 @@ const HELP = [
   "dead                  list the jobs that failed too often",
   "tick <seconds>        move the clock on",
   "later <seconds> <job> add a job that waits before it is ready",
+  "crash [worker]        a worker takes a job, does it and dies before it says so",
   "help                  this list",
   "exit                  stop jobs",
 ];
@@ -23,6 +24,7 @@ type Job = {
   state: string; // where it is now, such as ready or done
   tries: number; // how many times a worker took it
   at: number; // the time from which it may run
+  worker?: string; // the worker that took it last
   error?: string; // why it failed last
 };
 const jobs = new Map<string, Job>(); // every job by its id, the oldest first
@@ -44,8 +46,8 @@ function look(): Job | undefined {
 }
 
 // A worker claims a job: it is running from now on.
-function claim(job: Job): void {
-  Object.assign(job, { state: "running", tries: job.tries + 1 });
+function claim(job: Job, worker: string): void {
+  Object.assign(job, { state: "running", worker, tries: job.tries + 1 });
 }
 
 // What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
@@ -73,8 +75,10 @@ function backoff(job: Job): number {
 }
 
 // The worker does the job, then says how it went.
-function finish(job: Job): string {
+// A worker that dies says nothing, and the job stays with it.
+function finish(job: Job, dies: boolean): string {
   const error = perform(job);
+  if (dies) return `${error ? `failed (${error})` : "did the work"}, then the worker died before it said so`;
   job.error = error;
   if (!error) job.state = "done";
   else if (job.tries >= TRIES) job.state = "dead";
@@ -96,6 +100,7 @@ function status(): string {
   for (const job of jobs.values()) {
     let state = job.state;
     if (state === "ready" && job.at > now) state = `waits until ${job.at}s`;
+    else if (state === "running") state = `running on ${job.worker}`;
     said.push(`${job.id} ${state}: ${job.name}`);
   }
   return said.length > 1 ? said.join("\n") : `time ${now}s, no jobs yet`;
@@ -112,12 +117,12 @@ function run(words: string[]): string {
   const text = rest.join(" ");
   if (name === "add") return text ? add(text, 0) : "usage: add <job>";
   if (name === "status") return status();
-  if (name === "work") {
+  if (name === "work" || name === "crash") {
     const job = look();
     if (!job) return idle();
     const worker = rest[0] ?? "w1";
-    claim(job);
-    return `${worker} took ${job.id} (${job.name}): ${finish(job)}`;
+    claim(job, worker);
+    return `${worker} took ${job.id} (${job.name}): ${finish(job, name === "crash")}`;
   }
   if (name === "dead") {
     const dead = [...jobs.values()].filter((job) => job.state === "dead");
