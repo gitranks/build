@@ -16,6 +16,9 @@ const HELP = [
   "exit                  stop search",
 ];
 
+// Words too common to say anything about a file: left out of the index and of every query.
+const STOP = new Set(["a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in", "is", "it", "of", "on", "or", "the", "to", "was"]);
+
 // "no files", "1 file", "2 files": a count and its word.
 const count = (n: number, what: string) => `${n || "no"} ${what}${n === 1 ? "" : "s"}`;
 
@@ -31,7 +34,7 @@ const WORD = /[\p{L}\p{N}]+/gu;
 // A text's words in NFC and lower case, each with its place.
 function tokens(text: string): [string, number][] {
   const words = (text.normalize("NFC").match(WORD) ?? []).map((word) => word.toLowerCase());
-  return words.map((word, place): [string, number] => [word, place]);
+  return words.flatMap((word, place): [string, number][] => (STOP.has(word) ? [] : [[word, place]]));
 }
 
 // The index: for each word, its postings (each file that holds it, with the places).
@@ -130,7 +133,7 @@ function run(name: string, rest: string): string {
   if (name === "search") {
     if (!index.files.size) return "the index is empty: index a folder first";
     const groups = rest.split(/\s+OR\s+/).map(termsOf).filter((terms) => terms.length);
-    if (!groups.length) return "usage: search <words>";
+    if (!groups.length) return "usage: search <words>. Stop words such as the are left out.";
     const words = [...new Set(groups.flat(2).map(([word]) => word))];
     const found = new Set<string>();
     for (const terms of groups) {
@@ -145,8 +148,9 @@ function run(name: string, rest: string): string {
     return [`${count(found.size, "file")}, ranked by ${rank}:`, ...lines].join("\n");
   }
   if (name === "words") {
-    const words = tokens(rest).map(([word]) => word);
-    return words.length ? `${count(words.length, "word")}: ${words.join(" ")}` : "no words in that text";
+    // Each word with its place: a stop word leaves a gap.
+    const words = tokens(rest).map(([word, place]) => `${word}@${place}`);
+    return words.length ? `${count(words.length, "word")}: ${words.join(" ")}` : "no words to keep in that text";
   }
   if (name === "rank") {
     if (!["tf", "tfidf", "bm25"].includes(rest)) return "usage: rank <tf|tfidf|bm25>";
