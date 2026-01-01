@@ -7,6 +7,7 @@ const HELP = [
   "send <caller> <tokens>  a caller asks for a reply of so many tokens",
   "tick <ms>               move the clock on",
   "status                  the time, what the model is doing and what waits",
+  "report                  tokens a second, and how busy the model was",
   "help                    this list",
   "exit                    stop server",
 ];
@@ -29,6 +30,9 @@ type Request = {
 // A number of tokens, as a person says it: 1 token, 2 tokens.
 const tokensOf = (n: number) => `${n} ${n === 1 ? "token" : "tokens"}`;
 
+// a / b rounded to a whole number, a half up. Only whole numbers go in, so every language rounds the same way.
+const round = (a: number, b: number) => Math.floor((2 * a + b) / (2 * b));
+
 // The server: the requests and the queue they wait in.
 class Server {
   requests: Request[] = []; // every request, in the order it came
@@ -36,6 +40,7 @@ class Server {
   now = 0; // the clock, in ms. It moves only when you tick, never by itself.
   batch: Request[] = []; // the requests on the model
   ends = -1; // the time the model's step ends, or -1 while the model is idle
+  busy = 0; // the ms the model worked, step by step
 
   // A caller sends a request. It waits in the queue for the model.
   send(caller: string, tokens: number): string {
@@ -81,6 +86,7 @@ class Server {
   // tokens is done.
   end(said: string[]): void {
     this.ends = -1;
+    this.busy += STEP + EACH * this.batch.length;
     const out: string[] = [];
     for (const r of this.batch) {
       r.sent += 1;
@@ -90,6 +96,19 @@ class Server {
     }
     said.push(`${this.now}ms: ${out.join(", ")}`);
     this.batch = this.batch.filter((r) => r.state === "running");
+  }
+
+  // The numbers of a model server: how much it serves, and later how long callers wait.
+  report(): string {
+    const counts = new Map<string, number>();
+    for (const r of this.requests) counts.set(r.state, (counts.get(r.state) ?? 0) + 1);
+    const said = [`time ${this.now}ms: ${[...counts].map(([state, n]) => `${n} ${state}`).join(", ") || "no requests yet"}`];
+    if (!this.now) return said.join("\n");
+    const sent = this.requests.reduce((sum, r) => sum + r.sent, 0);
+    said.push(`tokens a second: ${round(sent * 1000, this.now)} in all, from ${tokensOf(sent)} sent in ${this.now}ms`);
+    const busy = `the model was busy ${this.busy}ms of ${this.now}ms: ${round(this.busy * 100, this.now)}%`;
+    said.push(busy);
+    return said.join("\n");
   }
 }
 
@@ -106,6 +125,7 @@ function run(words: string[]): string {
   const ms = /^[0-9]+$/.test(rest[0] ?? "") ? Number(rest[0]) : -1;
   if (name === "tick") return ms >= 1 && ms <= 60000 ? [...server.advance(server.now + ms), `time ${server.now}ms`].join("\n") : "usage: tick <ms>, from 1 to 60000";
   if (name === "status") return server.status();
+  if (name === "report") return server.report();
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
