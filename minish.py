@@ -13,7 +13,7 @@ sys.stderr.reconfigure(encoding="utf-8", newline="\n")
 # The shell's variables. Each one goes to the programs it starts. $PY is the runtime that runs minish.
 VARS = {**os.environ, "PY": sys.executable}
 
-status = 0  # the exit code of the last command
+status = 0  # the exit code of the last command: $?
 
 
 # Write a message on the error stream and give back the exit code that goes with it.
@@ -26,6 +26,7 @@ OPS = [";"]
 
 
 # Read one command from the line, from position i, up to a ; or the end.
+# Variables are read now, so $? is the code of the command just before.
 def read(line, i=0):
     words, word, has, quote = [], "", False, ""
     def add(text):
@@ -51,9 +52,9 @@ def read(line, i=0):
             i += 1
             add(line[i : i + 1] or "\\")
         elif c == "$":
-            found = re.match(r"[A-Za-z_][A-Za-z0-9_]*", line[i + 1 :])
+            found = re.match(r"\?|[A-Za-z_][A-Za-z0-9_]*", line[i + 1 :])
             name = found.group() if found else ""
-            value = VARS.get(name, "") if name else "$"
+            value = str(status) if name == "?" else VARS.get(name, "") if name else "$"
             if value:
                 add(value)
             i += len(name)
@@ -82,7 +83,9 @@ def echo(args, out, err):
 
 
 def exit_(args, out, err):
-    sys.exit(status)
+    if args and not re.fullmatch(r"[0-9]+", args[0]):
+        return fail(f"exit: not a number: {args[0]}", 2, err)
+    sys.exit(int(args[0]) % 256 if args else status)
 
 
 def export(args, out, err):

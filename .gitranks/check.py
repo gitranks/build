@@ -54,7 +54,6 @@ def line(about, text, files=()):
 
 
 MARK = "echo check-mark-4417"  # the line after each case: what it prints says the case's answer ended
-exits += [{"about": "read-a-line", "text": "exit"}, {"about": "read-a-line", "text": "echo after"}]
 line("read-a-line", f"{pick(['fly', 'jump', 'sing'])}-now {pick(['away', 'high', 'fast'])}")
 line("read-a-line", "   ")
 line("read-a-line", f"   {pick(['hello', 'stop', 'list'])}-there   ")
@@ -91,6 +90,12 @@ line("several-commands", f"echo one; echo two;echo {pick(['three', 'more'])}")
 line("several-commands", "echo \"a;b\" c\\;d 'e;f'")
 line("several-commands", "$PY -c \"print('first')\"; echo then")
 line("several-commands", f"echo {w};;echo {w2};")
+code = pick([3, 5, 42])
+exits += [{"about": "exit-codes", "text": f"exit {pick([3, 7, 42])}"}, {"about": "exit-codes", "text": "echo after"}]
+line("exit-codes", f'$PY -c "raise SystemExit({code})"; echo $?')
+line("exit-codes", "nosuch; echo $?")
+line("exit-codes", "echo ok; echo $?")
+line("exit-codes", f"exit {pick(['abc', '3x', '-1'])}; echo $?")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
