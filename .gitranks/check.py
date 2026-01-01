@@ -139,6 +139,7 @@ add("index-only-changes", ["index docs", f"search {home}", f"search {thing}", f"
 shutil.copytree(os.path.join(folder, "docs"), os.path.join(folder, "shelf"))
 os.remove(os.path.join(folder, f"shelf/{pet}s.txt"))
 add("notice-deleted-files", ["index shelf", "search window", "stats"])
+add("sorted-words", ["vocab " + pick(["ca", "s", "th"]), f"vocab {animal.upper()}", "vocab zz"])
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
 run()
