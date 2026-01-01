@@ -104,6 +104,7 @@ e = pick(["hi 😀", "ok 👍", "go 🚀"])
 m = pick([20, 30, 40])
 main = [("read-commands", [pick(["fly", "split", "count"]) + " away"])]
 main.append(("text-to-bytes", [f"encode {w}", f"encode {u}", f"encode {e}", "encode"]))
+main.append(("bytes-back-to-text", ["decode " + " ".join(map(str, u.encode())), "decode " + " ".join(map(str, e.encode()[:-1])), "decode 72 300", f"decode {w}"]))
 session(main)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the

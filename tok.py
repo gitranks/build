@@ -9,6 +9,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 # The commands tok knows, as help shows them.
 HELP = [
     "encode <text>          text to token ids, and each token's bytes",
+    "decode <ids>           token ids back to text",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -33,9 +34,28 @@ def show(data):
 def piece(token):
     return vocab[token]
 
+# Bytes back to text. Bytes that are not a whole character become �.
+def to_text(data):
+    return bytes(data).decode("utf-8", "replace")
+
+# Text in quotes: a backslash doubled, and a control character, such as a line end, as \x and two hex digits.
+def quote(text):
+    return '"' + "".join("\\\\" if c == "\\" else f"\\x{ord(c):02x}" if c < " " or c == "\x7f" else c for c in text) + '"'
+
+# The ids of a line such as 104 105, or None when a word is not a whole number from 0 to 9999999.
+def read_ids(text):
+    words = [word for word in text.split(" ") if word]
+    if not words or not all(len(word) <= 7 and c in "0123456789" for word in words for c in word):
+        return None
+    return [int(word) for word in words]
+
 # Text to token ids.
 def encode(text):
     return to_bytes(text)
+
+# Token ids to text: the bytes of each token joined, then read as text.
+def decode(ids):
+    return to_text([b for token in ids for b in piece(token)])
 
 # Answer one command with one line. The first word is the command, the rest its text.
 def run(line):
@@ -47,6 +67,11 @@ def run(line):
             return "usage: encode <text>"
         ids = encode(rest)
         return f"{many(len(ids), 'token')}: {' '.join(map(str, ids))} | " + "".join(show(piece(token)) for token in ids)
+    if name == "decode":
+        ids = read_ids(rest)
+        if ids is None or any(token >= len(vocab) for token in ids):
+            return f"usage: decode <ids>, each a number from 0 to {len(vocab) - 1}"
+        return quote(decode(ids))
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
