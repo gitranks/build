@@ -90,6 +90,8 @@ const add = (about, lines) => cases.push([about, lines]);
 page("plain.html", `<h1>${word} & co</h1>\n<p>{ not a name } and < > stay</p>\n`);
 add("render-a-page", ["render plain.html", `render ${pick(["gone", "nope"])}.html`, "render"]);
 add("read-the-data", ["render plain.html", "render plain.html d.json", "render plain.html bad.json", "render plain.html list.json", `render plain.html ${pick(["no", "none"])}.json`]);
+page("tok.html", `Hi {{ ${pick(["name", "city"])} }}!{%  if yes  %} ok {{x}}\n`);
+add("split-into-tokens", ["tokens tok.html", `tokens ${pick(["open", "opentag"])}.html`, "tokens"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);

@@ -5,11 +5,32 @@ import { createInterface } from "node:readline";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Data = { [key: string]: Json };
+type Token = { kind: "text" | "var" | "tag"; text: string };
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
 function fail(message: string): never {
   throw new TplError(message);
+}
+
+// Split a page into text, {{ }} and {% %}.
+function tokenize(src: string): Token[] {
+  const tokens: Token[] = [];
+  let at = 0;
+  while (at < src.length) {
+    const open = /\{\{|\{%/g;
+    open.lastIndex = at;
+    const start = open.exec(src)?.index ?? src.length;
+    const text = src.slice(at, start);
+    if (text) tokens.push({ kind: "text", text });
+    if (start === src.length) break;
+    const close = src[start + 1] === "{" ? "}}" : "%}";
+    const end = src.indexOf(close, start + 2);
+    if (end < 0) fail(`${src.slice(start, start + 2)} is never closed with ${close}`);
+    tokens.push({ kind: close === "}}" ? "var" : "tag", text: src.slice(start + 2, end).trim() });
+    at = end + 2;
+  }
+  return tokens;
 }
 
 function read(file: string): string {
@@ -35,6 +56,7 @@ function readData(file: string | undefined): Data {
 
 const HELP = [
   "render <page> [data]   fill the page with a JSON file of data",
+  "tokens <page>          the pieces of the page",
   "help                   this list",
   "exit                   stop tpl",
 ];
@@ -48,6 +70,7 @@ function command(word: string, args: string[]): void {
     const data = readData(args[1]);
     write(read(args[0])); // the data is read and checked, and used from the step after next
   }
+  else if (word === "tokens" && args.length === 1) for (const t of tokenize(read(args[0]))) console.log(t.kind, JSON.stringify(t.text));
   else {
     const usage = HELP.find((line) => line.startsWith(`${word} `));
     console.log(usage ? `usage: ${usage}` : `unknown command: ${word}. Type help for the list.`);
