@@ -285,6 +285,16 @@ try:
     for words in [["status"], ["add", "."], ["status"]]:
         go(*words)
     quiet("commit", "-m", "ignore what is built")
+
+    about = "write-safely"
+    put(f"{word}.txt", [first, "written safely"])
+    open(os.path.join(at, ".mygit/index.lock"), "w").close()
+    go("add", f"{word}.txt")
+    os.remove(os.path.join(at, ".mygit/index.lock"))
+    for words in [["add", f"{word}.txt"], ["status"]]:
+        go(*words)
+    tell(f".lock files left in .mygit: {', '.join(p for p in listing('.mygit/') if p.endswith('.lock')) or 'none'}")
+    quiet("commit", "-m", "say hello again")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

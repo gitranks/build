@@ -16,10 +16,15 @@ def die(message):
     sys.exit(f"fatal: {message}")
 
 
-# Write a file of the repository.
+# Write a file whole or not at all: into a .lock file, then a rename puts it in place.
 def save(file, data):
-    with open(file, "wb") as out:
-        out.write(data if isinstance(data, bytes) else data.encode())
+    try:
+        fd = os.open(f"{file}.lock", os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0))
+    except FileExistsError:
+        die(f"{file}.lock exists: is another mygit running? If not, delete it")
+    os.write(fd, data if isinstance(data, bytes) else data.encode())
+    os.close(fd)
+    os.replace(f"{file}.lock", file)
 
 
 # An object is its type, its size, a zero byte and its content. Its id is the SHA-1 of those bytes.
@@ -297,10 +302,11 @@ elif command == "diff":
         print("\n".join(out))
 elif command == "branch":
     name = args[0] if args else ""
+    # A name that ends in .lock would clash with the lock files.
     if not name:
-        for each in sorted(os.listdir(f"{DIR}/refs/heads")):
+        for each in sorted(each for each in os.listdir(f"{DIR}/refs/heads") if not each.endswith(".lock")):
             print(f"{'*' if each == branch() else ' '} {each}")
-    elif not re.fullmatch(r"\w[\w.-]*", name, re.ASCII):
+    elif not re.fullmatch(r"\w[\w.-]*", name, re.ASCII) or name.endswith(".lock"):
         die(f"'{name}' is not a good branch name")
     elif tip(name):
         die(f"a branch named '{name}' already exists")
