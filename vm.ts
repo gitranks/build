@@ -9,10 +9,12 @@ class VmError extends Error {}
 const CODES: Record<string, number> = {
   add: 1, print: 5, push: 100,
   sub: 2,
+  mul: 3, div: 4,
 };
 const WIDE = 100;
 const SYMBOLS: Record<string, string> = { // each operator and its instruction
   "+": "add", "-": "sub",
+  "*": "mul", "/": "div",
 };
 const LIMIT = 2 ** 53 - 1; // the largest whole number a JavaScript number holds exactly
 
@@ -61,6 +63,16 @@ function compile(source: string): Program {
   let i = 0;
   const peek = (): string => tokens[i];
   const take = (): string => tokens[i++];
+  const accept = (token: string): boolean => peek() === token && take() === token;
+  function expect(token: string): void {
+    if (!accept(token)) throw new VmError(`expected ${token} but found ${peek()}`);
+  }
+  let depth = 0;
+  function nested(inner: () => void): void {
+    if (++depth > 40) throw new VmError("too deeply nested");
+    inner();
+    depth--;
+  }
   // An operand, then each operator of ops and the operand after it, left to right.
   function binary(ops: string[], operand: () => void): void {
     operand();
@@ -70,10 +82,15 @@ function compile(source: string): Program {
       emit(p, op);
     }
   }
-  const expression = (): void => binary(["+", "-"], primary);
+  const expression = (): void => binary(["+", "-"], product);
+  const product = (): void => binary(["*", "/"], primary);
   function primary(): void {
     const token = take();
     if (/^[0-9]/.test(token)) emit(p, "push", number(token));
+    else if (token === "(") {
+      nested(expression);
+      expect(")");
+    }
     else throw new VmError(`expected a value but found ${token}`);
   }
   expression();
@@ -86,6 +103,9 @@ function compile(source: string): Program {
 function operate(name: string, a: number, b: number): number {
   if (name === "add") return checked(a + b);
   if (name === "sub") return checked(a - b);
+  if (name === "mul") return checked(a * b);
+  if (b === 0) throw new VmError("division by zero");
+  return Math.floor(a / b); // rounded down, as in Python: 7 / 2 is 3, and -7 / 2 is -4
 }
 
 // The machine: it runs the instructions one after another, on a stack of numbers.
