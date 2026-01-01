@@ -116,6 +116,7 @@ add("split-into-words", [f"words {sentence}", f"search {pet}", f"search {Pet}s",
 add("an-inverted-index", ["index docs", f"search {animal}", "search " + pick(["Mouse", "SNOW", "woods"]), "search " + pick(["zebra", "moon", "piano"])])
 add("and-or-queries", [f"search {animal} mouse", f"search {animal} OR {pet}", f"search {pet} black OR {animal} snow", "search OR"])
 add("rank-by-count", [f"search the {animal}", "search " + pick(["black", "mouse", "dog"])])
+add("rank-by-rarity", [f"search the {animal}", "rank tf", f"search the {animal}", "rank " + pick(["best", "bm25", "idf"])])
 run()
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])

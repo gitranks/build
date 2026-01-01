@@ -1,5 +1,6 @@
 # search: a search engine over a folder of text files, with no library.
 # Type index docs, then search fox. Start it with: python search.py
+import math
 import os
 import sys
 import re
@@ -15,6 +16,7 @@ HELP = [
     "search <words>        the files with every word",
     "search <a> OR <b>     the files with either",
     "words <text>          the words kept from a text",
+    "rank <tf|tfidf>       how results are ordered",
     "help                  this list",
     "exit                  stop search",
 ]
@@ -61,7 +63,8 @@ def add(file, text):
 
 
 # How well a file matches a query.
-rank = "tf"
+# tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
+rank = "tfidf"
 
 
 def score(file, words):
@@ -71,7 +74,10 @@ def score(file, words):
         tf = len(files.get(file, []))
         if not tf:
             continue
-        total += tf
+        if rank == "tf":
+            total += tf
+        if rank == "tfidf":
+            total += tf * math.log(len(index["files"]) / len(files))
     return total
 
 
@@ -88,6 +94,7 @@ def holders(word):
 # Run one command and give back the answer.
 def run(name, rest):
     global index
+    global rank
     if name == "index":
         if not rest:
             return "usage: index <folder>"
@@ -120,6 +127,11 @@ def run(name, rest):
     if name == "words":
         words = [word for word, _ in tokens(rest)]
         return f"{count(len(words), 'word')}: {' '.join(words)}" if words else "no words in that text"
+    if name == "rank":
+        if rest not in ("tf", "tfidf"):
+            return "usage: rank <tf|tfidf>"
+        rank = rest
+        return f"results are ranked by {rank} now"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
