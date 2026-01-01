@@ -244,6 +244,17 @@ def write(value):
         return "{" + ",".join(write_string(key) + ":" + write(item) for key, item in value.items()) + "}"
 
 
+# The same, over many lines: each array item and each key on a line of its own, two spaces in for each level.
+def pretty(value, indent=""):
+    inner = indent + "  "
+    if isinstance(value, list) and value:
+        return "[\n" + ",\n".join(inner + pretty(item, inner) for item in value) + "\n" + indent + "]"
+    if isinstance(value, dict) and value:
+        lines = [f"{inner}{write_string(key)}: {pretty(item, inner)}" for key, item in value.items()]
+        return "{\n" + ",\n".join(lines) + "\n" + indent + "}"
+    return write(value)
+
+
 # Where the error is, and what is wrong there.
 def report(text, error):
     column = len(text[: error.pos]) + 1  # a column counts characters: an emoji is one
@@ -251,15 +262,17 @@ def report(text, error):
 
 
 # Read a text, and say what value it holds or what is wrong with it.
-def answer(text):
+def answer(text, how):
     try:
-        print(write(Parser(text).parse()))
+        value = Parser(text).parse()
+        print(pretty(value) if how == "pretty" else write(value))
     except JsonError as error:
         report(text, error)
 
 
 HELP = [
     "<json>                read a JSON value and write it back on one line",
+    "pretty <json>         write it back over many lines",
     "help                  this list",
     "exit                  stop jp",
 ]
@@ -282,10 +295,11 @@ def repl():
         except EOFError:  # the input has ended
             break
         word = line.split()[0] if line.split() else ""
+        rest = line.strip()[len(word) :].strip()
         if word == "exit":
             break
-        if word and not command(word, line.strip()[len(word) :].strip()):
-            answer(line)
+        if word and not command(word, rest):
+            answer(rest if word == "pretty" else line, "pretty" if word == "pretty" else "show")
 
 
 repl()

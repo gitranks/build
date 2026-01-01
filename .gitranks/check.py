@@ -98,6 +98,7 @@ session("arrays", [f'[{a}, "{word}", true]', "[ ]", "[[1, 2], [" + pick(["3", "[
 session("objects", [f'{{"name": "{word}", "age": {a}}}', "{}", '{"b": 1, "' + pick(["2", "a", "10"]) + '": [true]}', "{" + pick(["name", "'name'", "1"]) + ": 1}", '{"a" 1}', '{"a": 1,}'])
 key = pick(["a", "id", "name"])
 session("refuse-duplicate-keys", [f'{{"{key}": 1, "{key}": 2}}', f'{{"x": {{"{key}": 1}}, "y": {{"{key}": 2}}}}', '{"é": 1, "\\u00' + pick(["e9", "E9"]) + '": 2}'])
+session("pretty-print", [f'pretty {{"name": "{word}", "langs": ["en", "' + pick(["fr", "uk", "ja"]) + '"], "x": {}}', "pretty " + pick(["[]", "42", '"one"'])])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
