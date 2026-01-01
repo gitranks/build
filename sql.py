@@ -18,7 +18,7 @@ HELP = [
     "INSERT INTO t VALUES (1, 'x')",
     "SELECT a, COUNT(*), SUM(a), MIN(a), MAX(a) FROM t",
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
-    "  ... GROUP BY b",
+    "  ... GROUP BY b HAVING COUNT(*) > 1",
     "  ... ORDER BY a DESC LIMIT 5",
     "UPDATE t SET b = 'z' WHERE ...",
     "DELETE FROM t WHERE ...",
@@ -105,7 +105,7 @@ def compare():
     op = take("=", "!=", "<", "<=", ">", ">=") or fail(f"expected =, !=, <, <=, > or >= but found {shown(peek())}")
     return (op, left, operand())
 def operand():
-    return ("column", name()) if peek() and peek()[0] == "word" else ("value", literal())
+    return ("column", item()["label"]) if peek() and peek()[0] == "word" else ("value", literal())
 # A row as a query sees it is a dict: each column's name and its value.
 def lookup(row, name):
     return row[name] if name in row else fail(f"no such column: {name}")
@@ -296,6 +296,8 @@ def query():
         expect("by")
         while not q["group"] or take(","):
             q["group"].append(name())
+    if take("having"):
+        q["having"] = or_()
     if take("order"):
         expect("by")
         while not q["order"] or take(","):
@@ -339,6 +341,8 @@ def select(q):
         rows = [row for row in rows if truth(q["where"], row)]
     if q["group"] or any(i["agg"] for i in q["items"]):
         rows = group(q, rows)
+    if q["having"]:
+        rows = [row for row in rows if truth(q["having"], row)]
     for key, desc in q["order"] if rows else []:
         lookup(rows[0], key)  # a column that is not there is an error
     # Sort by the first column; where two rows are equal there, by the next, and on.
