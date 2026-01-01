@@ -69,6 +69,13 @@ put("main", "run-each-test", "04-run.check.ts", [
   `test("throws", () => boom("${oops}"));`,
   'test("still runs after a failure", () => {});',
 ]);
+const [a, b] = pick([[2, 3], [7, 5], [40, 2]]);
+const word = pick(["tr", "kiwi", "node"]);
+put("main", "expect-a-value", "05-expect.check.ts", [
+  `test("adds", () => expect(${a} + ${b}).toBe(${a + b}));`,
+  `test("is off by one", () => expect(${a} + ${b}).toBe(${a + b + 1}));`,
+  `test("shouts", () => expect("${word}".toUpperCase()).toBe("${word}"));`,
+]);
 
 run(tail, "main", []);
 fs.rmSync(folder, { recursive: true, force: true });

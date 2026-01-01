@@ -8,12 +8,28 @@ type Fn = () => unknown;
 type Test = { name: string; fn: Fn };
 const tests: Test[] = [];
 
+// A failure the runner reports itself, such as expect's: it is shown as its message alone.
+class Failure extends Error {}
+
 // test(name, fn) adds a test to the list. It is a global, so a test file needs no import.
 function test(name: string, fn: Fn) {
   tests.push({ name, fn });
 }
+
+// A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
+const show = (value: unknown) => (value === undefined ? "nothing" : (JSON.stringify(value) ?? String(value)));
+
+// expect(got).toBe(want) throws a Failure that says what was expected and what came.
+function expect(got: any) {
+  return {
+    toBe(want: unknown) {
+      if (!Object.is(got, want)) throw new Failure(`expected ${show(want)}, received ${show(got)}`);
+    },
+  };
+}
 Object.assign(globalThis, {
   test,
+  expect,
 });
 
 // Every file under this folder whose name ends in .check.ts, with / between folders, sorted: the same order on every
@@ -33,7 +49,10 @@ function say(path: string, line: string) {
 }
 
 // Why a test failed, in one line.
-const why = (error: unknown) => (error instanceof Error ? `${error.name}: ${error.message}` : String(error));
+function why(error: unknown) {
+  if (error instanceof Failure) return error.message;
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+}
 
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
