@@ -128,9 +128,9 @@ function numberIn(key: string): number {
 // A cell's value, or undefined when it is empty.
 function value(key: string): Value | undefined {
   const cell = cells.get(key);
-  if (cell?.tree) {
+  if (cell?.tree && cell.value === undefined) {
     computed += 1;
-    return compute(cell.tree); // worked out each time it is asked for
+    cell.value = compute(cell.tree); // kept, until a change clears it
   }
   return cell?.value;
 }
@@ -149,6 +149,7 @@ function put(key: string, input: string): string {
   if (tokens) input = "=" + tokens.join(""); // written the one way sheet keeps it: =A1*2
   const tree = tokens && parse(tokens);
   cells.set(key, { input, value: tree ? undefined : valueOf(input), tree });
+  for (const cell of cells.values()) if (cell.tree) cell.value = undefined; // any change may change any formula
   return line(key);
 }
 
