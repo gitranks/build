@@ -283,6 +283,14 @@ halfway = pick(["tell me a long story", "count to a hundred"])
 answer(halfway, {"text": "Once upon a time, far away, there lived a fox.", "stall": True})
 session("(another chat, started with --timeout 0.5)", [("a-time-limit", awake), ("a-time-limit", halfway)], ["--timeout", "0.5"])
 said.append(("a-time-limit", "the stand-in got the first message " + ("once" if asked.get(awake) == 1 else f"{asked.get(awake)} times")))
+# The chat started again, to load what it saved, and two files that are not a saved conversation.
+with open(os.path.join(folder, "broken.json"), "w") as f:
+    f.write('{"model": "stand-in", "messages": [')
+with open(os.path.join(folder, "other.json"), "w") as f:
+    f.write('{"model": "stand-in", "messages": [{"role": "tool", "content": "hi"}]}')
+answer("what is my favourite colour?", told)
+loads = [f"/load {file}", "what is my favourite colour?", "/load broken.json", "/load other.json", "/load missing.json"]
+session("(the chat, started again)", [("load-a-conversation", line) for line in loads])
 done.set()
 server.shutdown()
 shutil.rmtree(folder, ignore_errors=True)

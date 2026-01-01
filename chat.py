@@ -34,6 +34,7 @@ HELP = "\n".join([
     "/set name value  send a setting, such as /set temperature 0.2",
     "/budget [n]      show or change the most tokens of history sent",
     "/save file       save the conversation",
+    "/load file       load a saved conversation",
     "/exit            stop the chat",
 ])
 # The conversation, sent whole with each new message. First the system prompt: what the model reads first.
@@ -179,6 +180,25 @@ def save(file):
     return f"saved to {file}, messages: {len(messages)}."
 
 
+# Load a conversation, only if shaped as /save writes it: a file can hold anything.
+def load(file):
+    global model, messages
+    try:
+        with open(file, encoding="utf-8") as f:
+            saved = json.load(f)
+    except (OSError, ValueError):
+        return f"could not read {file} as JSON."
+    roles = ("system", "user", "assistant")
+    listed = saved.get("messages") if isinstance(saved, dict) else None
+    fits = isinstance(listed, list) and bool(listed) and isinstance(saved.get("model"), str) and all(
+        isinstance(m, dict) and m.get("role") in roles and isinstance(m.get("content"), str) for m in listed)
+    if not fits or listed[0]["role"] != "system":
+        return f"{file} is not a conversation saved by /save."
+    model = saved["model"]
+    messages = [{"role": m["role"], "content": m["content"]} for m in listed]
+    return f"loaded {file}, model {model}, messages: {len(messages)}."
+
+
 def line():
     print("you> ", end="", flush=True)
     return sys.stdin.readline() or None
@@ -221,6 +241,8 @@ while (said := line()) is not None:
         print(f"chat: the history sent is kept under {budget} tokens.")
     elif command == "/save":
         print("chat: " + save(rest))
+    elif command == "/load":
+        print("chat: " + load(rest))
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:
