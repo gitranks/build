@@ -13,7 +13,18 @@ const WIDE = 100;
 
 // A program for the machine.
 class Program {
-  list: [string, string][] = []; // instructions, each a name and what follows it
+  list: [string, number][] = []; // instructions, each a name and an operand
+}
+
+// A whole number, from its digits.
+function number(text: string): number {
+  if (!/^-?[0-9]{1,15}$/.test(text)) throw new VmError(`${text} is not a whole number of 15 digits at most`);
+  return Number(text);
+}
+
+// Add one instruction to the program.
+function emit(p: Program, op: string, arg = 0): void {
+  p.list.push([op, arg]);
 }
 
 // The assembler: text such as push 2; push 3; add, one instruction a line. At the prompt ; ends a line.
@@ -23,13 +34,15 @@ function assemble(text: string): Program {
     const [op, ...rest] = line.replace(/^[ \t]+|[ \t]+$/g, "").split(/[ \t]+/);
     if (!op) continue;
     if (!Object.hasOwn(CODES, op)) throw new VmError(`no instruction ${op}`);
-    p.list.push([op, rest.join(" ")]);
+    const wide = CODES[op] >= WIDE;
+    if (rest.length !== (wide ? 1 : 0)) throw new VmError(`${op} takes ${wide ? "one number" : "nothing"} after it`);
+    emit(p, op, wide ? number(rest[0]) : 0);
   }
   return p;
 }
 
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
-  asm: (text) => assemble(text).list.map(([op, rest]) => (rest ? `${op} ${rest}` : op)).join(", ") || "no instructions",
+  asm: (text) => assemble(text).list.map(([op, arg]) => (CODES[op] >= WIDE ? `${op} ${arg}` : op)).join(", ") || "no instructions",
 };
 
 // Answer one line typed at the prompt, with one line.

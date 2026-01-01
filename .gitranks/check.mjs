@@ -61,6 +61,7 @@ alone("what-you-will-build", []);
 alone("read-commands", ["help", `${pick(["fly", "jump", "go"])} away`, "exit", "help"]);
 const [a, b] = pick([[12, 30], [7, 5], [40, 2], [9, 13]]);
 groups.push(["read-instructions", [`asm push ${a}; push ${b}; add; print`, `asm ${pick(["fly", "mov", "jmp"])} 2`, `asm  push   ${b} ;; add ${a}`, "asm"]]);
+groups.push(["check-the-operands", [`asm push ${a}; push ${b}; add; print`, "asm push", `asm add ${b}`, `asm push ${pick(["x", "1.5", "2 3"])}`, "asm push 1234567890123456"]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
