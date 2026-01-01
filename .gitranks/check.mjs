@@ -36,11 +36,14 @@ function clean(line) {
 const cases = [];
 const exits = [];
 const line = (about, text, files = []) => cases.push({ about, text, files });
-const MARK = "check-mark-4417"; // minish answers a line it does not know, and the answer names it
+const MARK = "echo check-mark-4417"; // the line after each case: what it prints says the case's answer ended
 exits.push({ about: "read-a-line", text: "exit" }, { about: "read-a-line", text: "echo after" });
 line("read-a-line", `${pick(["fly", "jump", "sing"])}-now ${pick(["away", "high", "fast"])}`);
 line("read-a-line", "   ");
 line("read-a-line", `   ${pick(["hello", "stop", "list"])}-there   `);
+line("echo-and-exit", `echo ${pick(["hello world", "one   two    three", "a b   c"])}`);
+line("echo-and-exit", `echo-all ${pick(["hi", "loud"])}`);
+line("echo-and-exit", `  echo   ${pick(["spaces", "gaps"])}   at   the   ends  `);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

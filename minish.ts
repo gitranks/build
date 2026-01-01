@@ -3,14 +3,29 @@
 import { createInterface } from "node:readline";
 
 let status = 0; // the exit code of the last command
+type Write = (text: string) => void;
 
-// Split the line into words and run the command the first word names. minish knows no command but exit yet.
+// Write a message on the error stream and give back the exit code that goes with it.
+function fail(message: string, code: number, err: Write = (text) => process.stderr.write(text)) {
+  err(`minish: ${message}\n`);
+  return code;
+}
+
+// The commands minish runs itself. They write through out and err: the screen, for now.
+const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => number> = {
+  echo: (args, out) => {
+    out(args.join(" ") + "\n");
+    return 0;
+  },
+  exit: () => process.exit(status),
+};
+
+// Split the line into words and run the command the first word names.
 async function runLine(line: string) {
-  const [name] = line.split(/[ \t]+/).filter((word) => word);
+  const [name, ...args] = line.split(/[ \t]+/).filter((word) => word);
   if (name === undefined) return;
-  if (name === "exit") process.exit(status);
-  process.stderr.write(`minish: ${name}: command not found\n`);
-  status = 127;
+  if (Object.hasOwn(BUILTINS, name)) status = BUILTINS[name](args, (text) => process.stdout.write(text), (text) => process.stderr.write(text));
+  else status = fail(`${name}: command not found`, 127);
 }
 
 // Read a line, run it, and again. The prompt $ shows only when a person types at a terminal.
