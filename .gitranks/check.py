@@ -108,7 +108,7 @@ main.append(("bytes-back-to-text", ["decode " + " ".join(map(str, u.encode())), 
 main.append(("count-the-pairs", [f"pairs {w} {w}", "pairs " + pick(["abab", "xyxyx", "lala"]), "pairs a"]))
 main.append(("break-ties-by-a-rule", ["pairs " + pick(["dcba", "zyxw", "onml"]), "pairs " + pick(["the cat", "a rat", "big ox"]), "pairs baba"]))
 main.append(("merge-the-top-pair", [f"merge {w} {w}", "merge " + pick(["aaaa", "abab", "lalala"]), "merge abc"]))
-main.append(("train-on-a-file", ["train", "train " + pick(["notes", "story", "book"]) + ".txt", "train text.txt"]))
+main.append(("learn-many-merges", ["train text.txt 1000", "train text.txt 0", "train text.txt 1001", "train " + pick(["notes", "story", "book"]) + ".txt 5", f"train text.txt {m}"]))
 session(main)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the

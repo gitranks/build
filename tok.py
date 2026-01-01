@@ -12,7 +12,7 @@ HELP = [
     "decode <ids>           token ids back to text",
     "pairs <text>           the most frequent pairs side by side",
     "merge <text>           merge the top pair into a new token",
-    "train <file>           learn one merge from a file",
+    "train <file> <merges>  learn up to this many merges from a file",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -87,20 +87,28 @@ def merge(ids, pair, new):
 def tokens(words):
     return sum(len(ids) * n for ids, n in words)
 
-# Learn one merge: count the pairs, and make the top one a new token.
-def train(text):
+# Learn merges: count the pairs, make the top one a new token, and again, until count merges or no pair repeats.
+def train(text, count):
     global merges, vocab
     merges, vocab = [], vocab[:256]
     words = words_of(text)
     before = tokens(words)
-    a, b, n = (ranked(count_pairs(words)) or [(0, 0, 0)])[0]
-    if n < 2:
+    seen = 0
+    while len(merges) < count:
+        a, b, n = (ranked(count_pairs(words)) or [(0, 0, 0)])[0]
+        if n < 2:
+            break
+        merges.append([a, b])
+        vocab.append(vocab[a] + vocab[b])
+        for word in words:
+            word[0] = merge(word[0], (a, b), len(vocab) - 1)
+        seen = n
+    if not merges:
         return "nothing learned: no pair comes twice"
-    merges.append([a, b])
-    vocab.append(vocab[a] + vocab[b])
-    for word in words:
-        word[0] = merge(word[0], (a, b), 256)
-    return f"learned 1 merge, {before} tokens became {tokens(words)}: 256 {show(vocab[256])} = {show(vocab[a])} + {show(vocab[b])}, seen {n} times"
+    x, y = merges[-1]
+    last = f"{len(vocab) - 1} {show(vocab[-1])} = {show(vocab[x])} + {show(vocab[y])}, seen {seen} times"
+    early = ", then no pair came twice" if len(merges) < count else ""
+    return f"learned {many(len(merges), 'merge')}{early}, {before} tokens became {tokens(words)}. The last: {last}"
 
 # Text to token ids.
 def encode(text):
@@ -138,14 +146,16 @@ def run(line):
         pieces = "".join(show([a, b] if token == 256 else [token]) for token in ids)
         return f"{show([a])} + {show([b])} = 256, seen {n} times: {' '.join(map(str, ids))} | {pieces}"
     words = [word for word in rest.split(" ") if word]
+    count = (read_ids(words[1] if len(words) > 1 else "") or [0])[0]
     if name == "train":
-        if len(words) != 1:
-            return "usage: train <file>"
+        if len(words) != 2 or not 1 <= count <= 1000:
+            return f"usage: {name} <file> <merges>, merges from 1 to 1000"
         try:
             with open(words[0], encoding="utf-8", errors="replace", newline="") as file:
-                return train(file.read())
+                text = file.read()
         except (OSError, ValueError):
             return f"can not read the file {words[0]}"
+        return train(text, count)
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
