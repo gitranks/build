@@ -14,6 +14,7 @@ HELP = [
     "CREATE TABLE t (a INT, b TEXT)",
     "INSERT INTO t VALUES (1, 'x')",
     "SELECT a, b FROM t",
+    "  ... WHERE a > 1",
     ".tokens <statement>  .help  .exit",
     ".read people.sql",
 ]
@@ -74,9 +75,22 @@ def done():
         fail(f"unexpected {shown(peek())} after the statement")
 def table(name):
     return tables[name] if name in tables else fail(f"no such table: {name}")
+
+# A condition is a tree: ("<", left, right), where each side is ("column", name) or ("value", v).
+def compare():
+    left = operand()
+    op = take("=", "!=", "<", "<=", ">", ">=") or fail(f"expected =, !=, <, <=, > or >= but found {shown(peek())}")
+    return (op, left, operand())
+def operand():
+    return ("column", name()) if peek() and peek()[0] == "word" else ("value", literal())
 # A row as a query sees it is a dict: each column's name and its value.
 def lookup(row, name):
     return row[name] if name in row else fail(f"no such column: {name}")
+def truth(e, row):
+    op, a, b = e
+    x = lookup(row, a[1]) if a[0] == "column" else a[1]
+    y = lookup(row, b[1]) if b[0] == "column" else b[1]
+    return x == y if op == "=" else x != y if op == "!=" else x < y if op == "<" else x <= y if op == "<=" else x > y if op == ">" else x >= y
 def row_of(t, values):
     return dict(zip(t["columns"], values))
 
@@ -132,12 +146,16 @@ def query():
         while not items or take(","):
             items.append(name())
     expect("from")
-    q = {"items": items, "from": name()}
+    q = {"items": items, "from": name(), "where": None}
+    if take("where"):
+        q["where"] = compare()
     done()
     return q
 def select(q):
     t = table(q["from"])
     rows = [row_of(t, values) for values in t["rows"].values()]
+    if q["where"]:
+        rows = [row for row in rows if truth(q["where"], row)]
     labels = t["columns"]
     labels = q["items"] or labels
     return grid(labels, [[lookup(row, label) for label in labels] for row in rows])

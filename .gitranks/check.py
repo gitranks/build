@@ -107,6 +107,9 @@ early.append(("read-commands", commands))  # last: its .exit stops sql
 run(early)
 later = []
 later.append(("pick-the-columns", [".read people.sql", f"SELECT {pick(['name, age', 'city, name', 'age, id, name'])} FROM people", ".read " + pick(["missing.sql", "peeple.sql"]), "SELECT phone FROM people"]))
+W = "SELECT name FROM people WHERE"
+age, place, id = pick([30, 40, 50]), pick(["London", "Kyiv", "Helsinki"]), pick([2, 3, 4])
+later.append(("filter-with-where", [f"{W} age > {age}", f"SELECT name, age FROM people WHERE city = '{place}'", f"{W} age 30"]))
 run(later, files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 
