@@ -250,6 +250,28 @@ function pretty(value: Json, indent = ""): string {
   return write(value);
 }
 
+// The stack parser: the same grammar with no recursion. Each array or object being read waits on a stack of our
+// own, so how deep a text may go is not set by the size of the language's call stack.
+let mode = "recursive"; // which parser reads the text: recursive or stack
+
+function parseWithStack(parser: Parser): Json {
+  const stack: Json[] = []; // the arrays and objects open, the innermost last
+  for (;;) {
+    parser.space();
+    if (parser.text[parser.pos] === "[" || parser.text[parser.pos] === "{") throw new JsonError("the stack parser reads no arrays or objects yet", parser.pos);
+    let value = parser.scalar();
+    // A value is read: it goes into the array or object on top of the stack, and each one that ends there is closed.
+    for (;;) {
+      const top = stack.at(-1);
+      if (!top) {
+        parser.space();
+        if (parser.pos < parser.text.length) parser.fail("the end");
+        return value;
+      }
+    }
+  }
+}
+
 // Where the error is, and what is wrong there.
 function report(text: string, error: JsonError): void {
   const before = text.slice(0, error.pos);
@@ -268,7 +290,7 @@ function report(text: string, error: JsonError): void {
 function answer(text: string, how: string, more: boolean): boolean {
   const parser = new Parser(text);
   try {
-    const value = parser.parse();
+    const value = mode === "stack" ? parseWithStack(parser) : parser.parse();
     console.log(how === "pretty" ? pretty(value) : write(value));
   } catch (error) {
     if (!(error instanceof JsonError)) throw error;
@@ -283,7 +305,8 @@ function deep(rest: string): void {
   if (!/^[1-9][0-9]{0,6}$/.test(rest) || Number(rest) > 1000000) return console.log("usage: deep <n>, with n from 1 to 1000000");
   const parser = new Parser("[".repeat(Number(rest)) + "]".repeat(Number(rest)));
   try {
-    parser.parse();
+    if (mode === "stack") parseWithStack(parser);
+    else parser.parse();
     console.log(`read ${rest} arrays inside each other`);
   } catch (error) {
     if (!(error instanceof JsonError)) throw error;
@@ -295,6 +318,7 @@ const HELP = [
   "<json>                read a JSON value and write it back on one line",
   "pretty <json>         write it back over many lines",
   "deep <n>              read n arrays inside each other",
+  "mode stack|recursive  which parser reads: with a stack, or by recursion",
   "help                  this list",
   "exit                  stop jp",
 ];
@@ -303,6 +327,10 @@ const HELP = [
 function command(word: string, rest: string): boolean {
   if (word === "help") for (const line of HELP) console.log(line);
   else if (word === "deep") deep(rest);
+  else if (word === "mode") {
+    if (rest === "stack" || rest === "recursive") mode = rest;
+    console.log(`mode: ${mode}`);
+  }
   else return false;
   return true;
 }
