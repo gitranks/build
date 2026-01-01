@@ -1,5 +1,6 @@
 # search: a search engine over a folder of text files, with no library.
 # Type index docs, then search fox. Start it with: python search.py
+import hashlib
 import json
 import math
 import os
@@ -101,11 +102,33 @@ def load():
 
 
 # Put each word of a file in the index, with its places.
-def add(file, text):
+def add(file, text, digest):
     words = tokens(text)
     for word, place in words:
         index["words"].setdefault(word, {}).setdefault(file, []).append(place)
-    index["files"][file] = {"length": len(words)}
+    index["files"][file] = {"hash": digest, "length": len(words)}
+
+
+# Bring the index up to date: only a new or changed file is read in again.
+def update(folder, names):
+    index["folder"] = folder
+    counts = {"new": 0, "changed": 0, "unchanged": 0}
+    for file in names:
+        text = read(os.path.join(folder, file))
+        digest = hashlib.sha256(text.encode()).hexdigest()[:16]
+        was = index["files"].get(file)
+        what = "new" if not was else "unchanged" if was.get("hash") == digest else "changed"
+        counts[what] += 1
+        if what == "unchanged":
+            continue
+        if was:
+            # A changed file's old places go first, and a word no file holds goes too.
+            for word, files in list(index["words"].items()):
+                if files.pop(file, None) is not None and not files:
+                    del index["words"][word]
+        add(file, text, digest)
+    save()
+    return f"indexed {folder}: " + ", ".join(f"{n} {what}" for what, n in counts.items() if n)
 
 
 # How well a file matches a query.
@@ -178,7 +201,6 @@ def snippet(file, words):
 
 # Run one command and give back the answer.
 def run(name, rest):
-    global index
     global rank
     if name == "index":
         if not rest:
@@ -186,12 +208,7 @@ def run(name, rest):
         names = files_of(rest)
         if not names:
             return f"no .txt files found in {rest}"
-        index = {"folder": rest, "files": {}, "words": {}}
-        for file in names:
-            add(file, read(os.path.join(rest, file)))
-        save()
-        words = sum(file["length"] for file in index["files"].values())
-        return f"indexed {rest}: {count(len(names), 'file')}, {count(words, 'word')}"
+        return update(rest, names)
     if name == "search":
         if not index["files"]:
             return "the index is empty: index a folder first"
