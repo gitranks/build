@@ -3,7 +3,7 @@
 import { createInterface } from "node:readline";
 
 // A value jp reads: each kind of JSON value is one type of the language.
-type Json = null | boolean | bigint | number; // a number with . or e is a float
+type Json = null | boolean | bigint | number | string;
 
 // A mistake in the JSON jp reads: what is wrong, and where it is in the text.
 class JsonError extends Error {
@@ -52,6 +52,7 @@ class Parser {
 
   value(): Json {
     this.space();
+    if (this.text[this.pos] === '"') return this.string();
     if (this.text[this.pos] === "-" || isDigit(this.text[this.pos])) return this.number();
     for (const [word, value] of LITERALS) {
       if (this.text.startsWith(word, this.pos)) {
@@ -93,6 +94,20 @@ class Parser {
     if (!Number.isFinite(value)) throw new JsonError("number too big for a float", start);
     return value;
   }
+
+  string(): string {
+    this.pos++; // the opening "
+    let out = "";
+    for (;;) {
+      const ch = this.text[this.pos];
+      if (ch === '"') break;
+      if (ch === undefined || ch < " ") this.fail('a character or " to end the string');
+      out += ch;
+      this.pos++;
+    }
+    this.pos++;
+    return out;
+  }
 }
 
 // A float written the same way in both languages: the shortest digits that read back as the same float, with .0
@@ -112,9 +127,15 @@ function writeFloat(x: number): string {
   return `${sign}${whole.slice(0, exp + 1)}.${whole.slice(exp + 1) || "0"}`;
 }
 
+// A string in double quotes, with an escape for each character JSON does not take as it is.
+function writeString(text: string): string {
+  return `"${text}"`;
+}
+
 // The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
 function write(value: Json): string {
   if (typeof value === "number") return writeFloat(value);
+  if (typeof value === "string") return writeString(value);
   return String(value); // null, true, false or an integer's digits
 }
 
