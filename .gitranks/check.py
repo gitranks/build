@@ -35,6 +35,9 @@ S = f"python .gitranks/server.py --seed {seed}"
 add("read-commands", "help", "", f"{pick(['fly', 'hello', 'list'])} away")
 add("start-a-server", f"connect {pick(['nothing-here', 'no-such-server'])}", "connect", f"connect {S}")
 add("send-a-request", "request ping", "request tools/list", f"request {pick(['tools/lst', 'hello', 'Ping'])}")
+# A server that writes a line that is not JSON, then a line to its log, and stops.
+BROKEN = f"python -c \"import sys; print('{pick(['hello', 'ready', 'started'])}'); print('example: broken', file=sys.stderr); sys.exit(3)\""
+add("when-the-server-breaks", f"connect {BROKEN}", "request ping")
 add("read-commands", "exit", "help")
 
 
