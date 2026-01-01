@@ -92,6 +92,7 @@ groups.append(("push-add-and-print", [f"asm push {a}; push {b}; add; print", f"a
 x, y = pick([[7, 2], [9, 4], [17, 5], [29, 4]])
 groups.append(("compile-a-number", [f"run {a}", f"run 00{b}", f"run {a} {b}", f"run {pick(['x', '+', '('])}", "run"]))
 groups.append(("compile-a-sum", [f"run {a} + {b} - 1", f"run {x}-{y}+{a}", f"run {y} - {x} - {a}", f"run {a} +", f"run {a} {pick(['@', '?', '&'])} {b}"]))
+groups.append(("precedence-and-brackets", ["run 2 + 3 * 4", f"run ({a} + {b}) * 2", f"run {a} - {x} / {y}", f"run (0 - {x}) / {y}", f"run {a} / ({b} - {b})", "run 999999999 * 999999999 * 99", f"run ({a} + 1", "run " + "(" * 41 + " 1 " + ")" * 41]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
@@ -106,6 +107,9 @@ if printed is not None:
             i += 1
     if len(answers) > len(sent):
         said.append(("always", f"vm printed {len(answers) - len(sent)} lines more than the commands it was sent: each answer is one line"))
+# Ten or more of one character in a row, such as (((( or 9999, is shown as the character, × and how many: a long run
+# is easy to miscount when the print is copied.
+said = [(about, re.sub(r"(\S)\1{9,}", lambda run: f"{run.group(1)}×{len(run.group(0))}", line)) for about, line in said]
 
 # This step's lines are printed whole, and the others folded into one line with a fingerprint. --all prints all.
 every = sys.argv[3:4] == ["--all"]
