@@ -116,6 +116,7 @@ def add(about, lines):
 
 page("plain.html", f"<h1>{word} & co</h1>\n<p>{{ not a name }} and < > stay</p>\n")
 add("render-a-page", ["render plain.html", f"render {pick(['gone', 'nope'])}.html", "render"])
+add("read-the-data", ["render plain.html", "render plain.html d.json", "render plain.html bad.json", "render plain.html list.json", f"render plain.html {pick(['no', 'none'])}.json"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
