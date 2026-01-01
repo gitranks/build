@@ -3,7 +3,7 @@
 import { createInterface } from "node:readline";
 
 // A value jp reads: each kind of JSON value is one type of the language.
-type Json = null | boolean | bigint | number | string;
+type Json = null | boolean | bigint | number | string | Json[];
 
 // A mistake in the JSON jp reads: what is wrong, and where it is in the text.
 class JsonError extends Error {
@@ -54,6 +54,12 @@ class Parser {
 
   value(): Json {
     this.space();
+    if (this.text[this.pos] === "[") return this.array();
+    return this.scalar();
+  }
+
+  // A value that holds no other value: a string, a number, true, false or null.
+  scalar(): Json {
     if (this.text[this.pos] === '"') return this.string();
     if (this.text[this.pos] === "-" || isDigit(this.text[this.pos])) return this.number();
     for (const [word, value] of LITERALS) {
@@ -147,6 +153,28 @@ class Parser {
     if (low < 0xdc00 || low > 0xdfff) throw new JsonError(`expected a low surrogate after ${name}`, this.pos - 6);
     return String.fromCodePoint(0x10000 + (code - 0xd800) * 0x400 + (low - 0xdc00));
   }
+
+  // The items of an array or the members of an object: read one, then a comma and another, up to the close.
+  commas(close: string, read: () => void): void {
+    this.pos++; // the [ or {
+    this.space();
+    if (this.text[this.pos] !== close) {
+      for (;;) {
+        read();
+        this.space();
+        if (this.text[this.pos] === close) break;
+        if (this.text[this.pos] !== ",") this.fail(`, or ${close}`);
+        this.pos++;
+      }
+    }
+    this.pos++;
+  }
+
+  array(): Json[] {
+    const items: Json[] = [];
+    this.commas("]", () => items.push(this.value()));
+    return items;
+  }
 }
 
 // A float written the same way in both languages: the shortest digits that read back as the same float, with .0
@@ -179,6 +207,7 @@ function writeString(text: string): string {
 function write(value: Json): string {
   if (typeof value === "number") return writeFloat(value);
   if (typeof value === "string") return writeString(value);
+  if (Array.isArray(value)) return `[${value.map(write).join(",")}]`;
   return String(value); // null, true, false or an integer's digits
 }
 
