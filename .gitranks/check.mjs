@@ -1,0 +1,117 @@
+// The quiet check of a step: it starts minish in a folder of its own, sends it one line for each case, and prints
+// each line after a $ with what came back, as a terminal shows them. It decides nothing: GitRanks compares the print.
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import * as fs from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const step = process.argv[2] ?? "";
+let n = 1;
+for (const ch of process.argv[3] ?? "1") n = (n * 31 + ch.charCodeAt(0)) % 2147483647;
+const pick = (list) => list[(n = (n * 48271) % 2147483647 || 1) % list.length];
+const said = []; // each line to print, with the step it is about, or "always"
+const MINISH = resolve("minish.ts");
+if (!fs.existsSync(MINISH)) {
+  console.log("minish.ts is not in this folder: run the check in the build's folder");
+  process.exit(0);
+}
+const folder = fs.mkdtempSync(join(tmpdir(), "minish-check-"));
+const work = join(folder, "work"); // the folder minish runs in
+fs.mkdirSync(work);
+
+// A line as the print shows it: the check's folder as <folder>, the runtime as <node>, and / between folders.
+const swaps = [...new Set([fs.realpathSync.native(work), fs.realpathSync(work), work])]
+  .sort((a, b) => b.length - a.length)
+  .map((place) => [place, "<folder>"])
+  .concat([[process.execPath, "<node>"]])
+  .map(([place, name]) => [new RegExp(place.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), process.platform === "win32" ? "gi" : "g"), name]);
+function clean(line) {
+  let out = line;
+  for (const [place, name] of swaps) out = out.replace(place, name);
+  return out === line ? line : out.replace(/\\/g, "/");
+}
+
+// The cases: each one line for minish, with the step it is about and the files to show after it.
+const cases = [];
+const exits = [];
+const line = (about, text, files = []) => cases.push({ about, text, files });
+const MARK = "check-mark-4417";
+
+// Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
+// on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
+// runs together get 22 seconds.
+const deadline = Date.now() + 22000;
+function session(lines) {
+  fs.writeFileSync(join(folder, "in.txt"), lines.map((text) => text + "\n").join(""));
+  const input = fs.openSync(join(folder, "in.txt"), "r");
+  const output = fs.openSync(join(folder, "out.txt"), "w");
+  // --no-warnings: a warning of Node's own, such as one about a package.json in a folder above, names a path.
+  const run = spawnSync(process.execPath, ["--no-warnings", MINISH], { cwd: work, stdio: [input, output, output], timeout: Math.max(1000, deadline - Date.now()) });
+  fs.closeSync(input);
+  fs.closeSync(output);
+  const text = fs.readFileSync(join(folder, "out.txt"), "utf8").replace(/\n$/, "");
+  return { code: run.status, lines: text ? text.split("\n").map((line) => line.replace(/\s+$/, "")) : [] };
+}
+
+// A file a case wrote, as it is after the run.
+function shownFile(about, file) {
+  const path = join(work, file);
+  const text = fs.existsSync(path) ? fs.readFileSync(path, "utf8").replace(/\r/g, "") : null;
+  const lines = text === null ? ["(no such file)"] : text ? text.replace(/\n$/, "").split("\n") : ["(empty)"];
+  return lines.map((line) => [about, `${file}: ${clean(line)}`]);
+}
+
+// Print a run: each case's line after a $, then what minish printed for it, up to the mark that follows the case.
+// A crash's lines are cut, and its error kept with each path cut to its file's name: minish's own when minish
+// stopped there, or else a program's that minish ran.
+function show(run, list, first, end) {
+  const chunks = [[]];
+  for (const line of run.lines) {
+    if (line.includes("check-mark-4417")) chunks.push([]);
+    else chunks[chunks.length - 1].push(line);
+  }
+  const crashes = chunks.map((chunk, k) => {
+    const at = chunk.findIndex((line) => /^(file:\/\/\/|node:\w|\[eval\]|Traceback \(most recent call last\)|([A-Za-z]:)?[\\/].*:\d+$)/.test(line));
+    if (at < 0) return null;
+    const error = chunk.slice(at).find((line) => /^[\w.]*(Error|Exception)\b/.test(line)) ?? chunk[at];
+    chunks[k] = chunk.slice(0, at);
+    return clean(error.replace(/(['"])[^'"]*[\\/]([^\\/'"]*)\1/g, "$1$2$1"));
+  });
+  const own = run.code !== 0 && run.code !== null && crashes[chunks.length - 1];
+  const after = (k, about) => crashes[k] && !(own && k === chunks.length - 1) && said.push([about, `a program it ran crashed: ${crashes[k]}`]);
+  if (first) {
+    for (const line of chunks[0]) said.push([first, clean(line)]);
+    after(0, first);
+  }
+  list.forEach((one, k) => {
+    const at = k + (first ? 1 : 0);
+    if (at >= chunks.length) return;
+    said.push([one.about, `$ ${one.text}`.trimEnd()]);
+    for (const text of chunks[at]) said.push([one.about, clean(text)]);
+    after(at, one.about);
+    for (const file of one.files ?? []) said.push(...shownFile(one.about, file));
+  });
+  if (own) said.push(["always", `minish crashed: ${own}`]);
+  if (run.code === null) said.push(["always", "minish did not stop when its input ended, so the check stopped there"]);
+  else if (end) said.push([end, `minish stopped with code ${run.code}`]);
+}
+
+const main = session([MARK, ...cases.flatMap((one) => [one.text, MARK])]);
+show(main, cases, "what-you-will-build");
+if (exits.length && main.code !== null) show(session(exits.flatMap((one) => [one.text, MARK])), exits, null, exits[0].about);
+try {
+  fs.rmSync(folder, { recursive: true, force: true });
+} catch {}
+
+// What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
+// print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
+const every = process.argv[4] === "--all";
+const shown = ([about]) => every || about === "always" || about === step;
+if (every) console.log("all lines, printed with --all: never send this print, send the one without --all");
+for (const line of said) if (shown(line)) console.log(line[1]);
+const other = said.filter((line) => !shown(line)).map(([, text]) => text);
+if (other.length) {
+  const digest = createHash("sha256").update(other.join("\n"), "utf8").digest("hex").slice(0, 8);
+  console.log(`${other.length} more lines (earlier steps' answers and the logs), fingerprint ${digest}: to see them, add --all at the end of the check command`);
+}
