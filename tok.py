@@ -14,6 +14,7 @@ HELP = [
     "merge <text>           merge the top pair into a new token",
     "train <file> <merges>  learn up to this many merges from a file",
     "vocab                  the tokens tok knows",
+    "roundtrip <text>       encode, decode, and compare",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -168,6 +169,15 @@ def run(line):
         first = ", ".join(f"{256 + m} {show(vocab[256 + m])}" for m in range(min(10, len(merges))))
         learned = f"{many(len(merges), 'merge')}. The first: {first}" if merges else "no merges yet: train to learn some"
         return f"{many(len(vocab), 'token')}: 256 bytes and {learned}"
+    if name == "roundtrip":
+        if not rest:
+            return "usage: roundtrip <text>"
+        ids = encode(rest)
+        back = decode(ids)
+        # A token is part of a character when its bytes, made text and back, are not the same bytes.
+        parts = sum(1 for token in ids if to_bytes(to_text(piece(token))) != piece(token))
+        cut = f", {parts} of them only part of a character" if parts else ""
+        return ("the same text" if back == rest else "NOT the same text") + f": {quote(back)}, from {many(len(ids), 'token')}{cut}"
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
