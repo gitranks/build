@@ -86,7 +86,13 @@ let failed = 0;
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
   tests.length = 0;
-  await import(pathToFileURL(resolve(path)).href);
+  try {
+    await import(pathToFileURL(resolve(path)).href);
+  } catch (error) {
+    failed++;
+    say(path, `fail could not load: ${why(error, path)}`);
+    continue;
+  }
   for (const t of tests) {
     let failure = "";
     try {

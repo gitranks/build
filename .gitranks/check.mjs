@@ -88,6 +88,8 @@ put("main", "equal-all-the-way-down", "08-equal.check.ts", [
   'test("is one short", () => expect([1, 2]).toEqual([1, 2, 3]));',
   'test("two lists with toBe", () => expect([1]).toBe([1]));',
 ]);
+put("main", "a-file-that-breaks", "09-broken.check.ts", ['test("never runs", () => {});', `throw new TypeError("${pick(["no config", "the database is down", "a missing file"])}");`]);
+put("main", "a-file-that-breaks", "09-next.check.ts", ['test("runs after a broken file", () => {});']);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");
