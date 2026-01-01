@@ -117,6 +117,7 @@ groups.append(("count-both-ways", [f"compare {a} + {b} * 2", f"compare {loop}", 
 groups.append(("fold-constants", [f"dis {a} + {b} * 2", f"compare {v} = 60 * 60 * {pick([24, 12])}; {v}", f"dis {a} / 0", f"dis {v} = 1; {v} * (2 + {b})", "bytes 1 + 2"]))
 groups.append(("jumps-to-jumps", [f"dis x = {w}; while x {{ if x {{ x = 0 }} }}", f"compare {loop}", f"compare i = 0; while i < {top * 2} {{ i = i + 1; if i == 2 {{ i = i + 1 }} }} i"]))
 groups.append(("a-superinstruction", [f"dis {v} = 1; {v} + {a}", f"dis {v} = 1; {a} + {v}", f"compare i = 0; while i < {top} {{ i = i + 1 }} i", f"trace {v} = {b}; {v} + 1", f"run {v} = 9007199254740; {v} * 999 + 999999999999999"]))
+groups.append(("tail-calls", [f"run {down} down({pick([150, 200, 500])})", f"compare {down} down({pick([20, 50])})", f"run fn sum(n, s) {{ if n == 0 {{ return s }} return sum(n - 1, s + n) }} sum({pick([300, 400])}, 0)", "dis fn f(n) { return f(n) } 1", f"run fn deep(n) {{ return 1 + deep(n + 1) }} deep({a})", "run fn f(n, s) { if s { t = 7 } if n == 0 { return t } return f(n - 1, 0) } f(1, 1)"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

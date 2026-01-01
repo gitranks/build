@@ -21,6 +21,7 @@ CODES = {
     "ret": 13, "call": 105,
     "pop": 6,
     "add_const": 106,
+    "tail_call": 107,
 }
 WIDE = 100
 NAMES = {code: name for name, code in CODES.items()}  # each opcode back to its name
@@ -39,6 +40,7 @@ class Program:
         self.code = []  # its bytecode: numbers from 0 to 255
         self.constants = []  # the numbers push puts on the stack
         self.places = {}  # each number's place in constants
+        self.last = 0  # the offset of the last instruction written
 
 # A call's frame: its return address and its own slots.
 class Frame:
@@ -70,6 +72,7 @@ def constant(p, value):
 
 # Add one instruction to the program.
 def emit(p, op, arg=0):
+    p.last = len(p.code)
     p.code.append(CODES[op])
     if CODES[op] >= WIDE:
         p.code += two(arg)
@@ -195,6 +198,9 @@ def compile(source):
             if not inside:
                 raise VmError("return is only for inside a function")
             expression()
+            # A tail call: the last thing the function does, so it can take over this frame.
+            if faster and p.code[p.last] == CODES["call"]:
+                p.code[p.last] = CODES["tail_call"]
             return emit(p, "ret")
         if is_name(peek()) and tokens[i + 1] == "=":
             name = take()
@@ -381,6 +387,9 @@ def execute(p, said, watch=None):
             pop()
         elif name == "add_const":
             stack.append(operate("add", pop(), pooled(arg)))
+        elif name == "tail_call":
+            frame.locals = {}  # the same frame, new slots
+            pc = arg
         else:
             b = pop()
             stack.append(operate(name, pop(), b))
