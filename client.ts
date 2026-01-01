@@ -87,7 +87,22 @@ async function request(method: string, params: object = {}): Promise<any> {
       if (msg.error) throw new Error(`error ${msg.error.code}: ${msg.error.message}`);
       return msg.result ?? {};
     }
+    if (msg?.method !== undefined) heard(msg);
   }
+}
+
+// A message the server sent on its own while we waited: a notification, or a request to answer.
+function heard(msg: any): void {
+  if ("id" in msg) {
+    const error = { code: -32601, message: `Method not found: ${msg.method}` };
+    return send({ id: msg.id, ...(msg.method === "ping" ? { result: {} } : { error }) });
+  }
+  const { level, logger, data } = msg.params ?? {};
+  if (msg.method === "notifications/message") {
+    say(`log ${level}${logger ? ` from ${logger}` : ""}: ${typeof data === "string" ? data : JSON.stringify(data)}`);
+  } else if (String(msg.method).endsWith("/list_changed")) {
+    say(`the server's ${String(msg.method).split("/")[1]} changed: list them again to see`);
+  } else say(`the server sent ${msg.method}`);
 }
 
 async function connect(command: string): Promise<void> {
