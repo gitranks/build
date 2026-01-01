@@ -1,0 +1,131 @@
+# The quiet check: what tpl prints for pages and data made from the seed.
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+step = sys.argv[1] if len(sys.argv) > 1 else ""
+n = 1
+for ch in sys.argv[2] if len(sys.argv) > 2 else "1":
+    n = (n * 31 + ord(ch)) % 2147483647
+
+
+def pick(options):
+    global n
+    n = (n * 48271) % 2147483647 or 1
+    return options[n % len(options)]
+
+
+said = []  # each line to print, with its step or "always"
+program = os.path.join(os.getcwd(), "tpl.py")
+folder = tempfile.mkdtemp(prefix="tpl-check-")
+
+
+# A line as printed: spaces at its end as dots, a sign that does not show as its code, a long line cut.
+def shown(line):
+    line = re.sub(r"[ \t]+$", lambda m: "·" * len(m[0]), line)
+    text = [f"<U+{ord(ch):04X}>" if ord(ch) < 32 else ch for ch in line]
+    return f"{''.join(text[:90])}... ({len(text)} characters)" if len(text) > 100 else "".join(text) or "(empty line)"
+
+
+# One run of tpl with the cases' lines, ~next between two cases. All runs together get 20 seconds.
+deadline = time.monotonic() + 20
+stopped = False
+
+
+def run(cases):
+    global stopped
+    if stopped or not cases:
+        return
+    timeout = min(10, deadline - time.monotonic())
+    if timeout < 0.5:
+        stopped = True
+        said.append(("always", "the check ran out of time: tpl took too long to answer"))
+        return
+    sent = "~next\n".join("".join(line + "\n" for line in lines) for _, lines in cases).encode()
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    # Files, not pipes: a program tpl left running can not keep the check waiting.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        try:
+            code = subprocess.run([sys.executable, program], cwd=folder, input=sent, stdout=out, stderr=err, timeout=timeout, env=env).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+        out.seek(0)
+        err.seek(0)
+        stdout, stderr = out.read(1 << 20).decode("utf-8", "replace"), err.read(1 << 20).decode("utf-8", "replace")
+    parts = [[shown("sent: " + (" | ".join(lines) or "nothing"))] for _, lines in cases]
+    at = 0
+    for line in re.sub(r"\n\Z", "", stdout).split("\n"):
+        if "~next" in line:
+            at = min(at + 1, len(cases) - 1)
+        else:
+            parts[at].append(shown(line))
+    for (about, _), lines in zip(cases, parts):
+        more = len(lines) - 11 if len(lines) > 12 else 0
+        said.extend((about, line) for line in lines[: len(lines) - more])
+        if more:
+            said.append((about, f"and {more} more lines"))
+    # How tpl ended, in one line: a hang, a crash (paths cut to file names) or an exit code.
+    crash = [line for line in stderr.splitlines() if re.match(r"[A-Za-z]*Error\b", line)]
+    if code is None:
+        said.append(("always", "tpl did not stop when its input ended, so the check stopped there"))
+        stopped = True
+    elif crash:
+        line = re.sub(r"""(['"])[^'"]*[\\/]([^\\/'"]*)\1""", r"\1\2\1", crash[-1].strip())
+        said.append(("always", "tpl crashed: " + shown(re.sub(r"(?:[A-Za-z]:)?[\\/]\S*[\\/]([^\\/\s]+)", r"\1", line))))
+    elif code != 0:
+        said.append(("always", f"tpl stopped with code {code}"))
+
+
+# The data and the pages, made from the seed.
+def page(name, text):
+    with open(os.path.join(folder, name), "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
+name = pick(["Ada", "Grace", "Alan"])
+city = pick(["London", "Paris", "Kyiv"])
+word = pick(["fox", "owl", "cat"])
+admin = pick(["true", "false"])
+price = pick(["0.125", "2.5", "1234.5678", "-0.005"])
+page("d.json", f"""{{"name": "{name}", "city": "{city}", "n": {pick([3, 12, 40])}, "price": {price}, "half": 0.125, "whole": 7.0,
+ "huge": 1e300, "yes": true, "no": false, "none": null, "zero": 0, "empty": "", "text0": "0", "emptylist": [],
+ "emptyobj": {{}}, "obj": {{"a": 1}}, "tags": ["{word}", "owl", "bee"], "one": ["{word}"], "two": ["{word}", "owl"],
+ "mixed": ["a", 2, true, null],
+ "user": {{"name": "{name} King", "admin": {admin}, "address": {{"city": "{city}"}}}},
+ "comment": "<script>alert('{word}')</script> & <b>", "title": "x\\" onclick=\\"alert(1)",
+ "bio": "<em>{name}</em> & co", "books": [{{"title": "Notes"}}, {{"title": "Letters"}}]}}\n""")
+page("bad.json", '{"name": }\n')
+page("list.json", "[1, 2]\n")
+page("empty.html", "")
+page("open.html", "Hi {{ name\n")
+page("opentag.html", "a {% if yes\n")
+
+# The cases of the long run, a step's lines each; in the part, the base's cases make way for compare.
+cases = [("what-you-will-build", [])]
+
+
+def add(about, lines):
+    cases.append((about, lines))
+
+
+run(cases)
+shutil.rmtree(folder, ignore_errors=True)
+
+# A crash or hang first, this step's lines, the rest folded with a fingerprint. --all prints all.
+every = sys.argv[3:4] == ["--all"]
+said.sort(key=lambda line: line[0] != "always")
+shown_lines = [text for about, text in said if every or about in ("always", step)]
+other = [text for about, text in said if not (every or about in ("always", step))]
+if every:
+    print("all lines, printed with --all: never send this print, send the one without --all")
+for text in shown_lines:
+    print(text)
+if other:
+    digest = hashlib.sha256("\n".join(other).encode()).hexdigest()[:8]
+    print(f"{len(other)} more lines (earlier steps' answers and the logs), fingerprint {digest}: to see them, add --all at the end of the check command")
