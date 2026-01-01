@@ -12,6 +12,7 @@ HELP = [
     "hit <key>             one request from the key: allowed or denied",
     "hits <key> <count>    many requests from the key, all at the same moment",
     "use <algorithm>       count with another algorithm, such as use log",
+    "plan <key> <plan>     put the key on a plan: free or pro",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "reset                 set the clock back to 0s and forget every key",
@@ -37,8 +38,14 @@ def parse_seconds(text):
     return round(float(text) * 1000) if re.fullmatch(r"[0-9]{1,6}(\.[0-9]{1,3})?", text or "") else None
 
 
-# A rule: at most limit hits in a window of so many milliseconds.
-RULE = {"limit": 5, "window": 10000}
+# The plans, each with its rule: at most limit hits in a window of so many milliseconds. A key is on free until plan
+# puts it on another.
+PLANS = {"free": {"limit": 5, "window": 10000}, "pro": {"limit": 20, "window": 10000}}
+plans = {}
+
+
+def rule_of(key):
+    return PLANS[plans.get(key, "free")]
 
 
 # Fixed window: count the hits in windows of the rule's length: 0s to 10s, then 10s to 20s, and on.
@@ -143,7 +150,7 @@ using = "fixed"
 
 # One hit from a key: what the limiter answers.
 def take(key):
-    return ALGORITHMS[using][1](key, RULE)
+    return ALGORITHMS[using][1](key, rule_of(key))
 
 
 # Run one command, its name and then its words, and give back the answer: always one line.
@@ -166,6 +173,7 @@ def run(words):
         pairs.clear()
         buckets.clear()
         queues.clear()
+        plans.clear()
         return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
         if not word:
@@ -183,6 +191,11 @@ def run(words):
             return "usage: use <algorithm>, one of " + ", ".join(ALGORITHMS)
         using = word
         return f"using {ALGORITHMS[word][0]}"
+    if name == "plan":
+        if not word or more not in PLANS:
+            return "usage: plan <key> <plan>, a plan being free or pro"
+        plans[word] = more
+        return f"{word} is on {more}: {PLANS[more]['limit']} hits each {secs(PLANS[more]['window'])}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
