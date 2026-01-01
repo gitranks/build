@@ -110,12 +110,18 @@ def truth(e, row):
         return truth(a, row) or truth(b, row)
     x = lookup(row, a[1]) if a[0] == "column" else a[1]
     y = lookup(row, b[1]) if b[0] == "column" else b[1]
+    if type(x) is not type(y):
+        fail(f"can not compare {show(x)} with {show(y)}")
     return x == y if op == "=" else x != y if op == "!=" else x < y if op == "<" else x <= y if op == "<=" else x > y if op == ">" else x >= y
 # Whether x sorts before y (-1), with it (0) or after it (1). NULL sorts first.
 def order(x, y):
     return 0 if x == y else -1 if x is None or (y is not None and x < y) else 1
 def row_of(t, values):
     return dict(zip(t["columns"], values))
+def check(t, i, v):
+    kind = "INT" if isinstance(v, int) else "TEXT"
+    if kind != t["types"][i]:
+        fail(f"column {t['columns'][i]} is {t['types'][i]}, but {show(v)} is {kind}")
 
 # Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
 def apply(change):
@@ -139,6 +145,8 @@ def create_table():
     while not columns or take(","):
         columns.append(name())
         types.append(name().upper())
+        if types[-1] not in ("INT", "TEXT"):
+            fail(f"unknown type {types[-1]}: use INT or TEXT")
     expect(")")
     done()
     if n in tables:
@@ -159,6 +167,8 @@ def insert():
         expect(")")
         if len(values) != len(t["columns"]):
             fail(f"{n} has {count(len(t['columns']), 'column')}, but a row has {count(len(values), 'value')}")
+        for i, v in enumerate(values):
+            check(t, i, v)
         rows.append(values)
     done()
     for values in rows:
@@ -176,6 +186,7 @@ def update():
         i = column(t, name())
         expect("=")
         sets[i] = literal()
+        check(t, i, sets[i])
     where = or_() if take("where") else None
     done()
     ids = matching(t, where)
