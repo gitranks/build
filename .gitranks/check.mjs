@@ -49,6 +49,9 @@ const tokens = [`tokens =${pick(["a1*(2+$B$3)", "SUM(A1:B2)/-4.5", "IF(A1>=2,1,0
 add("cut-into-tokens", ...tokens, "tokens", `set D1 =${pick(["1 + 2*3", "7 - 2 / 4"])}`);
 add("parse-with-precedence", `tree =${pick(["1+2*3", "2*3-4/5", "8-4-2"])}`, `tree ${pick(["1+", "2 3", "*4"])}`);
 add("parentheses-and-minus", `tree =${pick(["(1+2)*3", "2*(3-4)/5", "8-(4-2)"])}`, `tree =-${pick([2, 7])}*-(3+4)`, "tree =(1+2");
+const E = [pick(["1+2*3", "2*-3+10", "-(4-6)*3"]), pick(["7/2", "1/3", "2/3"]), "0.1+0.2", pick(["1/0", "2/(1-1)"])];
+E.push(pick(["99999999*99999999", "1000000*1000000000"]), pick(["1+", "(2*3"]));
+add("work-it-out", ...E.map((formula, i) => `set E${i + 1} =${formula}`));
 add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
 run("main", groups);
 try {

@@ -15,9 +15,11 @@ const HELP = [
 
 // An input sheet does not take: it says why and goes on.
 class Refused extends Error {}
+// An error value, such as #DIV/0: a formula that meets one stops with it.
+class Err extends Error {}
 type Tree = any[]; // a formula read into a tree, such as ["+", ["num", 1], ["cell", "A1"]]
-type Value = number | string;
-type Cell = { input: string; value?: Value };
+type Value = number | string | Err;
+type Cell = { input: string; value?: Value; tree?: Tree };
 
 // Every cell that holds something, under its address.
 const cells = new Map<string, Cell>();
@@ -42,6 +44,7 @@ function valueOf(input: string): Value {
 }
 // A value as shown: a whole number as it is, any other at 4 decimals, a half rounded away from zero.
 function show(value: Value): string {
+  if (value instanceof Err) return value.message;
   if (typeof value === "string") return value;
   let whole = Math.floor(Math.abs(value));
   let part = Math.floor((Math.abs(value) - whole) * 10000 + 0.5); // the 4 decimals, as a whole number
@@ -91,10 +94,30 @@ function parse(tokens: string[]): Tree {
 }
 // A tree as text, each operator first: (+ 1 (* 2 3)).
 const shape = (t: Tree): string => (t[0] === "num" ? show(t[1]) : `(${t.map((x) => (Array.isArray(x) ? shape(x) : x)).join(" ")})`);
+// Work out a tree's number. An error is thrown, and stops it.
+function evaluate(tree: Tree): number {
+  const [kind, a, b] = tree;
+  if (kind === "num") return a;
+  if (kind === "neg") return -evaluate(a);
+  const [x, y] = [evaluate(a), evaluate(b)];
+  if (kind === "/" && y === 0) throw new Err("#DIV/0");
+  return kind === "+" ? x + y : kind === "-" ? x - y : kind === "*" ? x * y : x / y;
+}
+// A formula's value: its number, or its error. A number too big to keep every digit is #NUM.
+function compute(tree: Tree): Value {
+  try {
+    const n = evaluate(tree);
+    return Number.isFinite(n) && Math.abs(n) < 1e15 ? n : new Err("#NUM");
+  } catch (error) {
+    if (error instanceof Err) return error;
+    throw error;
+  }
+}
 
 // A cell's value, or undefined when it is empty.
 function value(key: string): Value | undefined {
   const cell = cells.get(key);
+  if (cell?.tree) return compute(cell.tree); // worked out each time it is asked for
   return cell?.value;
 }
 
@@ -103,14 +126,15 @@ function line(key: string): string {
   const cell = cells.get(key);
   const [column, row] = place(key)!;
   if (!cell) return `${key} is empty: column ${column}, row ${row}`;
-  return `${key} = ${show(value(key)!)}`;
+  return `${key} = ${show(value(key)!)}${cell.tree ? `, from ${cell.input}` : ""}`;
 }
 
 // Put an input in a cell, and say what it holds now. A bad formula is refused first.
 function put(key: string, input: string): string {
   const tokens = input.startsWith("=") ? tokenize(input.slice(1)) : undefined;
   if (tokens) input = "=" + tokens.join(""); // written the one way sheet keeps it: =A1*2
-  cells.set(key, { input, value: valueOf(input) });
+  const tree = tokens && parse(tokens);
+  cells.set(key, { input, value: tree ? undefined : valueOf(input), tree });
   return line(key);
 }
 
