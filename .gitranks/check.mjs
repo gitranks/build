@@ -74,6 +74,7 @@ session("objects-on-a-stack", ["mode stack", `{"${key}": [1, {"b": ${a}}], "c": 
 session("watch-the-stack", [`events ${pick(['"x"', "null", "[]"])}`, "mode recursive", `events {"${key}": [${a}, true]}`]);
 const levels = pick([20000, 30000, 50000]);
 session("write-without-recursion", ["mode stack", `pretty {"${key}": [1, {"b": []}]}`, `${"[".repeat(levels)}${a}${"]".repeat(levels)}`]);
+session("a-limit-of-our-own", ["mode stack", "deep 100000", `deep ${pick([100001, 250000, 1000000])}`, "mode recursive", "deep 100000"]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;

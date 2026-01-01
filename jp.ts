@@ -262,6 +262,7 @@ function parseWithStack(parser: Parser, event: (text: string) => void = () => {}
     let value: Json;
     const ch = parser.text[parser.pos];
     if (ch === "[" || ch === "{") {
+      if (stack.length === MAX_STACK) throw new JsonError(`too deep: more than ${MAX_STACK} arrays and objects inside each other`, parser.pos);
       const open: Open = ch === "[" ? { value: [], close: "]", key: "" } : { value: new Map(), close: "}", key: "" };
       event(ch);
       parser.pos++;
@@ -303,6 +304,8 @@ function parseWithStack(parser: Parser, event: (text: string) => void = () => {}
     }
   }
 }
+
+const MAX_STACK = 100000; // arrays and objects inside each other, for the stack parser: a limit we choose
 
 // write and pretty with no recursion: a list of work to do, where a string is text to add and a pair is a value
 // to write at an indent. An array or object puts its parts on the list, the last one first, so the first comes off.
