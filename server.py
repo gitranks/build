@@ -21,6 +21,7 @@ HELP = [
 STEP = 40  # ms each step takes, however many requests it writes for
 EACH = 10  # ms more for each request in the step
 SIZE = 4  # the most requests the model takes at once
+WAIT = 100  # ms the oldest request waits for a full batch before a smaller one starts
 
 
 # A request, as the server keeps it.
@@ -84,9 +85,12 @@ class Server:
         said.append("waiting: " + "; ".join(waiting) if waiting else "nothing waits")
         return "\n".join(said)
 
-    # When the idle model starts its next step: at once while a batch runs or a full batch waits.
+    # When the idle model starts its next step: at once while a batch runs or a full batch waits, else once the
+    # oldest request has waited WAIT ms.
     def starts_at(self):
-        return self.now if self.batch or len(self.queue) >= self.size else float("inf")
+        if self.batch or len(self.queue) >= self.size:
+            return self.now
+        return self.queue[0].at + WAIT if self.queue else float("inf")
 
     # Move the clock on to the time `to`. Gives back what happened on the way, a line each.
     def advance(self, to):

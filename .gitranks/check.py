@@ -116,6 +116,8 @@ per = pick([400, 80])
 session("count-tokens-a-second", ["report", f"send {ana} {long}", f"send {bob} 1", f"tick {(long + 1) * per}", "report"])
 session("measure-the-waits", [f"send {ana} 1", f"tick {gap}", f"send {bob} 3", "tick 300", "report"])
 session("a-batch-by-size", [f"send {ana} 2", f"send {bob} 1", f"send {cy} {long}", "tick 300", f"send {dan} 1", f"send {ana} 2", "tick 400"])
+four = [f"send {caller} 1" for caller in [cy, dan, ana, bob]]
+session("a-deadline-to-start", [f"send {ana} 1", f"tick {gap}", f"send {bob} 1", "tick " + str(pick([200, 300]))] + four + ["tick 100"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
