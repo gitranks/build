@@ -10,16 +10,35 @@ sys.stderr.reconfigure(encoding="utf-8", newline="\n")
 status = 0  # the exit code of the last command
 
 
-# Split the line into words and run the command the first word names. minish knows no command but exit yet.
+# Write a message on the error stream and give back the exit code that goes with it.
+def fail(message, code, err=sys.stderr.write):
+    err(f"minish: {message}\n")
+    return code
+
+
+# The commands minish runs itself. They write through out and err: the screen, for now.
+def echo(args, out, err):
+    out(" ".join(args) + "\n")
+    return 0
+
+
+def exit_(args, out, err):
+    sys.exit(status)
+
+
+BUILTINS = {"echo": echo, "exit": exit_}
+
+
+# Split the line into words and run the command the first word names.
 def run_line(line):
     global status
     words = [word for word in line.replace("\t", " ").split(" ") if word]
     if not words:
         return
-    if words[0] == "exit":
-        sys.exit(status)
-    sys.stderr.write(f"minish: {words[0]}: command not found\n")
-    status = 127
+    if words[0] in BUILTINS:
+        status = BUILTINS[words[0]](words[1:], sys.stdout.write, sys.stderr.write)
+    else:
+        status = fail(f"{words[0]}: command not found", 127)
 
 
 # Read a line, run it, and again. The prompt $ shows only when a person types at a terminal.
