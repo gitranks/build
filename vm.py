@@ -20,6 +20,7 @@ CODES = {
     "jump": 103, "jump_if_false": 104,
     "ret": 13, "call": 105,
     "pop": 6,
+    "add_const": 106,
 }
 WIDE = 100
 NAMES = {code: name for name, code in CODES.items()}  # each opcode back to its name
@@ -214,7 +215,11 @@ def compile(source):
             operand()
             if fold(start, mid, op):
                 continue
-            emit(p, op)
+            # push k, add becomes add_const k: one dispatch, not two.
+            if faster and op == "add" and len(p.code) - mid == 3 and p.code[mid] == CODES["push"]:
+                p.code[mid] = CODES["add_const"]
+            else:
+                emit(p, op)
 
     # Constant folding: two known numbers are worked out once, at compile time.
     def fold(start, mid, op):
@@ -320,6 +325,8 @@ def decode(code, pc):
 def show(p, name, arg):
     if name == "push":
         return f"push {p.constants[arg]}"
+    if name == "add_const":
+        return f"add_const {p.constants[arg]}"
     return f"{name} {arg}" if CODES[name] >= WIDE else name
 
 # The machine: it runs the instructions one after another, on a stack of numbers.
@@ -372,6 +379,8 @@ def execute(p, said, watch=None):
             pc = frames.pop().ret if len(frames) > 1 else len(p.code)
         elif name == "pop":
             pop()
+        elif name == "add_const":
+            stack.append(operate("add", pop(), pooled(arg)))
         else:
             b = pop()
             stack.append(operate(name, pop(), b))
