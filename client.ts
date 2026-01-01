@@ -7,7 +7,8 @@ import { createInterface } from "node:readline";
 const HELP = [
   "connect <command>        start an MCP server: connect node .gitranks/server.mjs",
   "tools                    list the server's tools",
-  "request <method>         send any request: request ping",
+  'call <tool> [json]       call a tool: call add {"a": 2, "b": 3}',
+  "request <method> [json]  send any request: request ping",
   "help                     this list",
   "exit                     stop the client",
 ];
@@ -29,6 +30,15 @@ function say(text: string): void {
 function firstWord(text: string): [string, string] {
   const [, word = "", rest = ""] = /^(\S*)\s*([\s\S]*)$/.exec(text.trim()) ?? [];
   return [word, rest];
+}
+
+function args(json: string): object {
+  let value: unknown;
+  try {
+    value = JSON.parse(json || "{}");
+  } catch {}
+  if (typeof value === "object" && value !== null && !Array.isArray(value)) return value;
+  throw new Error('the arguments must be a JSON object, such as {"a": 2}');
 }
 
 // The next line the server wrote, or null once it stopped.
@@ -118,10 +128,16 @@ async function list(what: string): Promise<any[]> {
   return items;
 }
 
+// A piece of content: text is printed line by line.
+function show(block: any): void {
+  if (typeof block?.text === "string") for (const line of block.text.split(/\r?\n/)) say(line);
+}
+
 async function run(word: string, rest: string): Promise<void> {
+  const [name, json] = firstWord(rest);
   if (word === "help") HELP.forEach((line) => say(line));
   else if (word === "connect") await connect(rest);
-  else if (word === "request") say(`result: ${JSON.stringify(await request(rest))}`);
+  else if (word === "request") say(`result: ${JSON.stringify(await request(name, args(json)))}`);
   else if (Object.hasOwn(LISTS, word)) {
     const items = await list(word);
     for (const item of items) {
@@ -129,6 +145,11 @@ async function run(word: string, rest: string): Promise<void> {
       say(`${item.name}(${names.join(", ")}): ${item.description ?? ""}`);
     }
     say(items.length === 1 ? `1 ${LISTS[word]}` : `${items.length || "no"} ${LISTS[word]}s`);
+  }
+  else if (word === "call") {
+    if (!name) return say('call needs a tool: call add {"a": 2, "b": 3}');
+    const result = await request("tools/call", { name, arguments: args(json) });
+    (result.content ?? []).forEach(show);
   }
   else say(`unknown command: ${word}. Type help for the list.`);
 }
