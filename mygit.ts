@@ -318,6 +318,21 @@ if (command === "init") {
     moveTo(next);
     save(`${DIR}/refs/heads/${branch()}`, `${theirs}\n`);
     console.log(`fast-forward to ${theirs.slice(0, 7)}`);
-  } else die("both branches have new commits: mygit can not merge them yet");
+  } else {
+    // For each file: if one side left it as the base had it, take the other side's.
+    const [b, o, t] = [base, ours, theirs].map((id) => snapshot(id));
+    const next = new Map<string, string>();
+    for (const path of [...new Set([...b.keys(), ...o.keys(), ...t.keys()])].sort()) {
+      const [was, mine, other] = [b.get(path), o.get(path), t.get(path)];
+      let id = was === mine ? other : mine;
+      if (mine !== other && was !== other && was !== mine) die(`both sides changed ${path}: mygit can not merge that yet`);
+      if (id) next.set(path, id);
+    }
+    guard(next);
+    moveTo(next);
+    const id = commitTree(writeTree(next), [ours, theirs], `Merge branch '${args[0]}'`);
+    save(`${DIR}/refs/heads/${branch()}`, `${id}\n`);
+    console.log(`merged '${args[0]}' as ${id.slice(0, 7)}`);
+  }
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");

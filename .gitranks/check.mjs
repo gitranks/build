@@ -118,6 +118,11 @@ try {
   for (let i = 0; i < 2; i++) await go("merge", "fix");
   tell(`main and fix name one commit: ${read(".mygit/refs/heads/main").equals(read(".mygit/refs/heads/fix")) ? "yes" : "no"}`);
   show("notes.txt");
+
+  about = "merge-two-trees";
+  await go("merge", feature);
+  await go("cat-file", "-p", "HEAD");
+  tell(files());
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
