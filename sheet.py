@@ -20,6 +20,7 @@ HELP = [
     "copy <from> <to>    copy a cell: its references move",
     "save <file>         write the cells to a file",
     "load <file>         read them back",
+    "insert row <n>      a new row n: the rows below move",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -402,6 +403,18 @@ def fill(inputs):
         store(key, text)
     return recalculate(list(cells))
 
+# Insert (by 1) or delete (by -1) row or column n (axis 1 or 0): the cells after it move, and references too.
+def move(axis, n, by):
+    lines = [f"inserted row {n}"]
+    inputs = {}
+    for key in in_order(cells):
+        p = place(key)
+        if p[axis] >= n:
+            p[axis] += by
+        to = cell_of(letters(p[0]) + str(p[1]))  # refused when it would go past the sheet's last row
+        inputs[to] = cells[key]["input"]
+    return "\n".join(lines + fill(inputs))
+
 # Run one command and give back the answer.
 def run(words):
     name, first, rest = words[0], (words[1:2] or [None])[0], words[2:]
@@ -434,6 +447,11 @@ def run(words):
         return "usage: load <file>, such as load book.sheet"
     if name == "load":
         return load(first)
+    if name == "insert" and first == "row":
+        at = place("A" + rest[0]) if len(rest) == 1 and re.fullmatch(r"[0-9]+", rest[0]) else None
+        if not at:
+            return f"usage: {name} row <n>, such as {name} row 2"
+        return move(1, at[1], 1 if name == "insert" else -1)
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
