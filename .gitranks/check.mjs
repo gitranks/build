@@ -135,6 +135,16 @@ put("main", "async-tests", "15-async.check.ts", [
   `const rejects = () => Promise.reject(new TypeError("${why}"));`,
   'test("rejects", rejects);',
 ]);
+const ms = pick([20, 50, 80]);
+put("main", "a-time-limit", "16-time.check.ts", [
+  "// tests that never end",
+  "const hour = () => new Promise((done) => setTimeout(done, 3600000));",
+  `test("waits an hour", hour, ${ms});`,
+  "const never = () => new Promise(() => {});",
+  'test("never settles", never, 50);',
+  "const quick = async () => { await null; };",
+  'test("ends in time", quick, 50);',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

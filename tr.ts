@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 
 type Fn = () => unknown;
 type Group = { name: string; before: Fn[]; after: Fn[] };
-type Test = { name: string; fn: Fn; groups: Group[]; mode: string };
+type Test = { name: string; fn: Fn; groups: Group[]; mode: string; ms: number };
 const tests: Test[] = [];
 let groups: Group[] = [];
 
@@ -14,12 +14,12 @@ let groups: Group[] = [];
 class Failure extends Error {}
 
 // test(name, fn) adds a test to the list. It is a global, so a test file needs no import.
-function test(name: string, fn: Fn, mode = "") {
+function test(name: string, fn: Fn, ms = 1000, mode = "") {
   const names = groups.map((group) => group.name).filter(Boolean);
-  tests.push({ name: [...names, name].join(" > "), fn, groups: [...groups], mode });
+  tests.push({ name: [...names, name].join(" > "), fn, groups: [...groups], mode, ms });
 }
-test.skip = (name: string, fn: Fn) => test(name, fn, "skip");
-test.only = (name: string, fn: Fn) => test(name, fn, "only");
+test.skip = (name: string, fn: Fn) => test(name, fn, 1000, "skip");
+test.only = (name: string, fn: Fn) => test(name, fn, 1000, "only");
 
 // describe(name, body) names a group: the tests that body adds carry the group's name before their own.
 function describe(name: string, body: Fn) {
@@ -106,6 +106,19 @@ function why(error: unknown, path: string) {
   return (error instanceof Error ? `${error.name}: ${error.message}` : String(error)) + where(error, path);
 }
 
+// Run a test or a hook, and fail it with a Failure when it has not ended within its time.
+async function within(fn: Fn, ms: number) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Failure(`timed out after ${ms} ms`)), ms);
+  });
+  try {
+    await Promise.race([fn(), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 let passed = 0;
 let failed = 0;
 let skipped = 0;
@@ -133,8 +146,8 @@ for (const path of files) {
     }
     let failure = "";
     try {
-      for (const group of t.groups) for (const hook of group.before) await hook();
-      await t.fn();
+      for (const group of t.groups) for (const hook of group.before) await within(hook, t.ms);
+      await within(t.fn, t.ms);
     } catch (error) {
       failure = why(error, path);
     }
@@ -142,7 +155,7 @@ for (const path of files) {
     for (const group of t.groups.toReversed()) {
       for (const hook of group.after) {
         try {
-          await hook();
+          await within(hook, t.ms);
         } catch (error) {
           failure ||= why(error, path);
         }

@@ -26,3 +26,4 @@ test("waits for a promise", async () => {
   const answer = await Promise.resolve(42);
   expect(answer).toBe(42);
 });
+test("never ends, so it fails after 100 ms", () => new Promise(() => {}), 100);
