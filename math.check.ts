@@ -27,3 +27,8 @@ test("waits for a promise", async () => {
   expect(answer).toBe(42);
 });
 test("never ends, so it fails after 100 ms", () => new Promise(() => {}), 100);
+test("a mock records its calls", () => {
+  const send = mock();
+  send("hi", 2);
+  expect(send.calls).toEqual([["hi", 2]]);
+});

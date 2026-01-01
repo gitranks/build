@@ -152,6 +152,15 @@ put("order", "shuffle-with-a-seed", "17-order.check.ts", [
   `test("reads the name", () => expect(state.user).toBe("${team}"));`,
   "test(\"signs out\", () => { state.user = \"\"; });",
 ]);
+const name = pick(["ana", "bo", "cy"]);
+put("main", "a-function-that-records", "18-mock.check.ts", [
+  "const greet = mock((name) => `hi ${name}`);",
+  `test("answers like its impl", () => expect(greet("${name}")).toBe("hi ${name}"));`,
+  `test("records each call", () => expect(greet.calls).toEqual([["${name}"]]));`,
+  "const send = mock();",
+  "const sends = () => { send(1, 2); expect(send.calls).toEqual([[1, 3]]); };",
+  'test("says which argument differs", sends);',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

@@ -34,8 +34,18 @@ function describe(name: string, body: Fn) {
 const beforeEach = (fn: Fn) => groups.at(-1)?.before.push(fn);
 const afterEach = (fn: Fn) => groups.at(-1)?.after.push(fn);
 
+// A mock: a function that records the arguments of each call in calls, and answers what impl answers.
+function mock(impl: (...args: unknown[]) => unknown = () => undefined) {
+  const fake = Object.assign(function (this: unknown, ...args: unknown[]) {
+    fake.calls.push(args);
+    return fake.impl.apply(this, args);
+  }, { calls: [] as unknown[][], impl });
+  return fake;
+}
+
 // A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
 const show = (value: unknown) => (value === undefined ? "nothing" : (JSON.stringify(value) ?? String(value)));
+const calls = (count: number) => (count === 1 ? "1 call" : count ? `${count} calls` : "no calls");
 
 // Where two values first differ, such as at .tags[1]: expected "b", received "c". Empty when they are equal.
 function differ(got: any, want: any, at = ""): string {
@@ -69,6 +79,7 @@ Object.assign(globalThis, {
   describe,
   beforeEach,
   afterEach,
+  mock,
 });
 
 // The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.
