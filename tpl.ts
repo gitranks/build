@@ -6,7 +6,7 @@ import { createInterface } from "node:readline";
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Data = { [key: string]: Json };
 type Value = Json | undefined; // undefined: a name the data does not have
-type Token = { kind: "text" | "var" | "tag"; text: string };
+type Token = { kind: "text" | "var" | "tag"; text: string; where: string };
 type Filter = { name: string; arg: string };
 type Expr = { path: string[]; filters: Filter[] };
 type Node =
@@ -24,20 +24,24 @@ function fail(message: string): never {
 let strict = true; // a missing name is an error; with strict off it prints nothing
 
 // Split a page into text, {{ }} and {% %}.
-function tokenize(src: string): Token[] {
+function tokenize(file: string, src: string): Token[] {
   const tokens: Token[] = [];
+  const where = (at: number) => {
+    const lines = src.slice(0, at).split("\n");
+    return `${file}, line ${lines.length}, column ${[...lines[lines.length - 1]].length + 1}`;
+  };
   let at = 0;
   while (at < src.length) {
     const open = /\{\{|\{%/g;
     open.lastIndex = at;
     const start = open.exec(src)?.index ?? src.length;
     const text = src.slice(at, start);
-    if (text) tokens.push({ kind: "text", text });
+    if (text) tokens.push({ kind: "text", text, where: where(at) });
     if (start === src.length) break;
     const close = src[start + 1] === "{" ? "}}" : "%}";
     const end = src.indexOf(close, start + 2);
     if (end < 0) fail(`${src.slice(start, start + 2)} is never closed with ${close}`);
-    tokens.push({ kind: close === "}}" ? "var" : "tag", text: src.slice(start + 2, end).trim() });
+    tokens.push({ kind: close === "}}" ? "var" : "tag", text: src.slice(start + 2, end).trim(), where: where(start) });
     at = end + 2;
   }
   return tokens;
@@ -87,7 +91,7 @@ function read(file: string): string {
     return fail(`no file ${file}`);
   }
 }
-const load = (file: string) => parse(tokenize(read(file)));
+const load = (file: string) => parse(tokenize(file, read(file)));
 
 // The data: a JSON file of one object, or none.
 function readData(file: string | undefined): Data {
@@ -210,7 +214,9 @@ function command(word: string, args: string[]): void {
     const data = readData(args[1]);
     write(render(load(args[0]), data));
   }
-  else if (word === "tokens" && args.length === 1) for (const t of tokenize(read(args[0]))) console.log(t.kind, JSON.stringify(t.text));
+  else if (word === "tokens" && args.length === 1) {
+    for (const t of tokenize(args[0], read(args[0]))) console.log(`${t.where}: ${t.kind} ${JSON.stringify(t.text)}`);
+  }
   else if (word === "tree" && args.length === 1) console.log(tree(load(args[0])).join("\n") || "an empty page");
   else if (word === "strict" && (args[0] === "on" || args[0] === "off")) {
     strict = args[0] === "on";
