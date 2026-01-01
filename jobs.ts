@@ -46,6 +46,21 @@ function save(record: object): void {
   fs.appendFileSync(FILE, JSON.stringify(record) + "\n");
 }
 
+// Read the log from the start, record by record: the latest record of each job says where it is now.
+function load(): void {
+  if (!fs.existsSync(FILE)) return;
+  let records = 0;
+  for (const line of fs.readFileSync(FILE, "utf8").split("\n")) {
+    if (!line) continue;
+    const record = JSON.parse(line);
+    if ("time" in record) now = record.time;
+    else if ("worked" in record) worked.add(record.worked);
+    else jobs.set(record.id, record);
+    records += 1;
+  }
+  if (records) console.log(`jobs: read ${records} ${records === 1 ? "record" : "records"} from the log`);
+}
+
 // A job still to do: ready, waiting for its time, or held by a worker.
 const open = (job: Job) => job.state === "ready" || job.state === "running";
 
@@ -183,6 +198,7 @@ function run(words: string[]): string {
   return `unknown command: ${name}. Type help for the list.`;
 }
 
+load();
 console.log("jobs: ready. Type help for the commands.");
 ask();
 const input = createInterface({ input: process.stdin });
