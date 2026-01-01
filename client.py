@@ -21,6 +21,8 @@ HELP = [
     'call <tool> [json]       call a tool: call add {"a": 2, "b": 3}',
     "resources                list the server's resources",
     "read <uri>               read a resource: read notes://todo",
+    "prompts                  list the server's prompts",
+    'prompt <name> [json]     get a prompt: prompt review {"code": "x = 1"}',
     "request <method> [json]  send any request: request ping",
     "timeout <seconds>        how long to wait for an answer: 10 at first",
     "help                     this list",
@@ -29,7 +31,7 @@ HELP = [
 # The versions of MCP this client speaks, newest first.
 VERSIONS = ["2025-11-25", "2025-06-18"]
 # What each list holds, by the command that lists it.
-LISTS = {"tools": "tool", "resources": "resource"}
+LISTS = {"tools": "tool", "resources": "resource", "prompts": "prompt"}
 server = None
 lines = queue.Queue()  # the server's lines not read yet, and None once it stopped
 stopped = ""
@@ -208,6 +210,7 @@ def run(word, rest):
         items = list_all(word)
         for item in items:
             names = list((item.get("inputSchema") or {}).get("properties") or {})
+            names += [arg["name"] + ("*" if arg.get("required") else "") for arg in item.get("arguments") or []]
             if "uri" in item:
                 say(f"{item['uri']} ({item.get('mimeType', '?')})")
             else:
@@ -226,6 +229,12 @@ def run(word, rest):
             return say("this server offers no resources")
         for block in request("resources/read", {"uri": rest}).get("contents") or []:
             show(block)
+    elif word == "prompt":
+        if "prompts" not in offers:
+            return say("this server offers no prompts")
+        for message in request("prompts/get", {"name": name, "arguments": args(text)}).get("messages") or []:
+            say(f"{message.get('role')}:")
+            show(message.get("content"))
     elif word:
         say(f"unknown command: {word}. Type help for the list.")
 

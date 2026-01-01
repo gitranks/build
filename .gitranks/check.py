@@ -47,8 +47,11 @@ add("when-a-tool-fails", f'call add {{"a": "{pick(["two", "2", "x"])}", "b": 2}}
 add("a-time-limit", "timeout 0.2", "call sleep", f"timeout {pick(['5', '10', '20'])}", "call heard", f"timeout {pick(['soon', '0', '-1'])}")
 add("messages-from-the-server", f'call countdown {{"from": {pick([2, 3, 4])}}}', "call launch", "call heard")
 add("read-resources", "resources", "read notes://todo", "read pictures://dot", f"read notes://{pick(['done', 'old', 'x'])}")
+code = pick(["x = 1", "print(x)", "let y = 2"])
+add("get-prompts", "prompts", f'prompt review {{"code": "{code}", "focus": "{pick(["bugs", "names", "speed"])}"}}', "prompt review")
 # A server with tools alone, that does not stop when its input ends.
 add("read-resources", f"connect {S} --minimal", "resources", "read notes://todo")
+add("get-prompts", "prompts")
 add("read-commands", "exit", "help")
 
 
