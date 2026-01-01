@@ -1,0 +1,71 @@
+// The quiet check of a step: it starts rx, sends it commands made from the seed and prints what it answered to
+// each one. rx reads no clock and no random number, so every run answers the same. It decides nothing: GitRanks
+// compares the print with what it expects.
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+
+const step = process.argv[2] ?? "";
+let n = 1;
+for (const ch of process.argv[3] ?? "1") n = (n * 31 + ch.charCodeAt(0)) % 2147483647;
+const pick = (list) => list[(n = (n * 48271) % 2147483647 || 1) % list.length];
+const said = []; // each line to print, with the step it is about, or "always"
+// A line with each path in it cut to its file's name: '/home/ada/rx/rx.ts' gives 'rx.ts'. No RegExp, as in rx.
+const cut = (line) =>
+  line
+    .split(" ")
+    .map((word) => {
+      const last = Math.max(word.lastIndexOf("/"), word.lastIndexOf("\\"));
+      return last < 0 ? word : (`'"(`.includes(word[0]) ? word[0] : "") + word.slice(last + 1);
+    })
+    .join(" ");
+// A crash's line starts with the error's name, such as TypeError: or Error [ERR_MODULE_NOT_FOUND]:.
+const isCrash = (line) => {
+  const first = line.split(" ")[0].split(":")[0];
+  return first.endsWith("Error") && [...first].every((c) => c.toLowerCase() !== c.toUpperCase());
+};
+
+// Start rx once, send it these lines, and give back what it printed. All the runs together get 20 seconds at most,
+// and an rx that does not stop ends the check there.
+const deadline = Date.now() + 20000;
+let stopped = false;
+function start(lines) {
+  if (stopped) return null;
+  const timeout = Math.min(10000, deadline - Date.now());
+  if (timeout < 500) {
+    stopped = true;
+    said.push(["always", "the check ran out of time: rx took too long to answer"]);
+    return null;
+  }
+  const input = lines.map((line) => line + "\n").join("");
+  const run = spawnSync(process.execPath, ["rx.ts"], { input, encoding: "utf8", timeout, maxBuffer: 16 * 1024 * 1024 });
+  // A crash's line, with each path in it cut to its file's name.
+  const crash = (run.stderr ?? "").split("\n").find(isCrash);
+  if (crash) said.push(["always", `rx crashed: ${cut(crash.trim())}`]);
+  if (run.status === null || run.error?.code === "ETIMEDOUT") {
+    stopped = true;
+    said.push(["always", "rx did not stop when its input ended, so the check stopped there"]);
+  } else if (run.status !== 0) said.push(["always", `rx stopped with code ${run.status}`]);
+  return (run.stdout ?? "").split("\n").filter((line) => line.trim()).map((line) => line.trimEnd());
+}
+
+// A run whose every printed line is shown as it is, after the lines it was sent.
+function alone(about, lines) {
+  const printed = start(lines);
+  if (!printed) return;
+  said.push([about, `sent: ${lines.join(" | ") || "nothing"}`]);
+  for (const line of printed.slice(0, 12)) said.push([about, line]);
+}
+
+alone("what-you-will-build", []);
+
+// What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
+// print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
+const every = process.argv[4] === "--all";
+const shown = ([about]) => every || about === "always" || about === step;
+if (every) console.log("all lines, printed with --all: never send this print, send the one without --all");
+for (const line of said) if (shown(line)) console.log(line[1]);
+const other = said.filter((line) => !shown(line)).map(([, text]) => text);
+if (other.length) {
+  const digest = createHash("sha256").update(other.join("\n"), "utf8").digest("hex").slice(0, 8);
+  console.log(`${other.length} more lines (earlier steps' answers and the logs), fingerprint ${digest}: to see them, add --all at the end of the check command`);
+}
