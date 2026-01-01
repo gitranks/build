@@ -85,6 +85,8 @@ main.push(["split-into-words", [`train text.txt ${m}`, `encode ${said3}`, `pairs
 main.push(["special-tokens", [`encode ${w}<|end|>${w}`, `train text.txt ${m}`, "vocab", `decode ${256 + m}`]]);
 main.push(["count-the-tokens", [`count ${said3}`, `count ${u}`, "count <|end|>", "count"]]);
 main.push(["smaller-vocabularies", ["train text.txt 50", `compare ${said3}`, `compare ${pick(["zebra", "jumps", "quiz"])}`]]);
+const foreign = pick(["привіт світ", "γεια σου κόσμε", "こんにちは"]);
+main.push(["numbers-and-other-languages", [`count the cat ${pick(["12345", "2026", "3.14159"])} ${foreign}`, "count strawberry", "count a <|end|> 42"]]);
 session(main);
 // A new tok reads back the merges the first one saved, and encodes the same text.
 session([["save-and-load", [`load ${file}`, `encode ${said3}`]]]);

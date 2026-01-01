@@ -228,7 +228,10 @@ function run(line: string): string {
   if (name === "count") {
     if (!rest) return "usage: count <text>";
     const counts = `${many([...rest].length, "character")}, ${many(toBytes(rest).length, "byte")}, ${many(encode(rest).length, "token")}`;
-    return counts;
+    // The tokens of each word, its space before it left out.
+    const words = rest.split(END).flatMap((part) => split(toBytes(part))).filter((word) => kind(word[word.length - 1]) !== 3);
+    const each = words.map((word) => `${toText(word[0] === 32 ? word.slice(1) : word)} ${encodeWord(word).length}`);
+    return each.length ? `${counts}. Each word: ${each.join(", ")}` : counts;
   }
   if (name === "compare") {
     if (!rest) return "usage: compare <text>";
