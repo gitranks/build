@@ -177,11 +177,18 @@ def chat(messages):
     answer = post("/chat/completions", {"model": MODEL, "messages": messages})
     return answer["choices"][0]["message"].get("content") or ""
 
-# Send the question to the model, and print its answer.
+# What the model reads first: how to answer.
+SYSTEM = "Answer the question from the notes."
+
+# Answer a question from the closest chunks.
 def ask(question):
     if not ready("ask", question):
         return
-    print(chat([{"role": "user", "content": question}]))
+    found = closest(question)
+    blocks = [f'<note id="{i + 1}" source="{source(f["c"])}">\n{f["c"]["text"]}\n</note>' for i, f in enumerate(found)]
+    user = "\n".join(blocks) + f"\n\nQuestion: {question}"
+    answer = chat([{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}])
+    print(answer)
 
 # Do one command you typed.
 def run(command, arg):

@@ -202,6 +202,7 @@ session("the-closest-chunks", ["search " + pick(["how do I look after my bike?",
 session("split-long-sections", ["add notes", "search how long should the sauce cook?"])
 session("embed-only-what-changed", ["add notes"])
 session("ask-the-model", ["ask " + pick(["how do I make soup?", "when is the birthday?"])])
+session("answer-from-the-notes", ["ask " + pick(["how often should I water the tomatoes?", "when do I sow the seeds?"])])
 session("read-commands", ["exit", "help"])
 
 # No model server: notes says what went wrong, and goes on.
