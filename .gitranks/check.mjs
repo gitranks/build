@@ -133,6 +133,7 @@ async function session(title, lines, { args = [], key = true } = {}) {
 const main = [];
 const group = (about, lines) => main.push(["hidden", "/reset"], ...lines.map((line) => [about, line]));
 group("read-messages", ["/help", "", pick(["hello", "hi there"]), pick(["/weather", "/joke", "/undo"])]);
+group("ask-the-model", [pick(["hey", "hi"]), pick(["what is 6 times 7?", "what is the capital of France?", "is water wet?"])]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 server.closeAllConnections();
