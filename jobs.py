@@ -1,6 +1,7 @@
 # jobs: a job queue, written from nothing, with no library.
 # You add jobs, and workers take them and do them, one at a time. Start it with: python jobs.py
 import json
+import os
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
@@ -47,6 +48,28 @@ FILE = sys.argv[sys.argv.index("--file") + 1] if "--file" in sys.argv[1:-1] else
 def save(record):
     with open(FILE, "a", encoding="utf-8", newline="\n") as log:
         log.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+# Read the log from the start, record by record: the latest record of each job says where it is now.
+def load():
+    global now
+    if not os.path.exists(FILE):
+        return
+    records = 0
+    with open(FILE, encoding="utf-8") as log:
+        for line in log.read().split("\n"):
+            if not line:
+                continue
+            record = json.loads(line)
+            if "time" in record:
+                now = record["time"]
+            elif "worked" in record:
+                worked.add(record["worked"])
+            else:
+                jobs[record["id"]] = record
+            records += 1
+    if records:
+        print(f"jobs: read {records} " + ("record" if records == 1 else "records") + " from the log")
 
 
 # A job still to do: ready, waiting for its time, or held by a worker.
@@ -201,6 +224,7 @@ def run(words):
     return f"unknown command: {name}. Type help for the list."
 
 
+load()
 print("jobs: ready. Type help for the commands.")
 while True:
     try:

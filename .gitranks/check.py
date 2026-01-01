@@ -150,6 +150,8 @@ kind = pick(["mail", "text", "call"])
 session("a-full-queue", [f"add {kind} {i}" for i in range(1, 7)] + ["work", f"add {kind} 6"])
 session("write-it-down", [f"add {first}", "work", f"later {later} {second}", "tick 10"], "kept.log")
 runs.append({"about": "write-it-down", "read": os.path.join(folder, "kept.log")})
+session("read-it-back", [f"add {first}", f"add {second}", f"crash {worker}", "tick 10"], "again.log")
+session("read-it-back", ["status", "tick 20", "work", "work"], "again.log")
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
