@@ -16,6 +16,7 @@ HELP = [
 
 # The text. A Python string is a list of code points already: é and 😀 are one character each.
 text = ""
+MANY = float("inf")
 
 # A pattern read into a tree of dicts, such as {"t": "char", "c": "a"}. The parser reads it from pat[at] on.
 pat, at = "", 0
@@ -25,11 +26,25 @@ def parse(pattern):
     pat, at = pattern, 0
     return parse_seq()
 
+def peek(ahead=0):
+    return pat[at + ahead] if at + ahead < len(pat) else ""
+
 def parse_seq():
     items = []
     while at < len(pat):
-        items.append(parse_atom())
+        items.append(parse_rep())
     return items[0] if len(items) == 1 else {"t": "seq", "items": items}
+
+# x* lets x come any number of times, none too: from min to max times.
+def parse_rep():
+    global at
+    x = parse_atom()
+    c = peek()
+    low, high = (0, MANY) if c == "*" else (-1, -1)
+    if low < 0:
+        return x
+    at += 1
+    return {"t": "rep", "x": x, "min": low, "max": high}
 
 def parse_atom():
     global at
@@ -44,6 +59,9 @@ def show(node):
     t = node["t"]
     if t == "seq":
         return "seq(" + ", ".join(map(show, node["items"])) + ")"
+    if t == "rep":
+        high = "many" if node["max"] == MANY else node["max"]
+        return f"rep({node['min']}, {high}, {show(node['x'])})"
     if t == "char":
         return f"'{node['c']}'"
     return t
@@ -57,11 +75,20 @@ def m(node, i, k):
         return i < len(text) and text[i] == node["c"] and k(i + 1)
     if t == "any":
         return i < len(text) and k(i + 1)
+    if t == "rep":
+        return rep(node, 0, i, k)
     return seq(node["items"], 0, i, k)
 
 # A sequence: the first item, then the rest of the sequence, then k.
 def seq(items, n, i, k):
     return k(i) if n == len(items) else m(items[n], i, lambda j: seq(items, n + 1, j, k))
+
+# The heart of the classic question: at x*, take one more x and stay on x*, or stop. Greedy: one more first, and
+# stop only when that fails. A pass of x that matched nothing ends the repeat, or x* could go round for ever.
+def rep(node, count, i, k):
+    def again(j):
+        return k(j) if j == i and count >= node["min"] else rep(node, count + 1, j, k)
+    return (count < node["max"] and m(node["x"], i, again)) or (count >= node["min"] and k(i))
 
 # Match the tree at the start of the text: where it matched, or None.
 def search(tree):

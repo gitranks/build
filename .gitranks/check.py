@@ -102,6 +102,8 @@ groups.append(("match-a-literal", [f"match {w} {w}s and more", f"match {w} the {
 groups.append(("read-the-pattern", [f"tree {w}", "tree " + pick(["x", "7", "Q"]), "tree", "tree " + pick(["a b", "ab cd"])]))
 x, y = pick([["a", "b"], ["n", "o"], ["s", "t"]])
 groups.append(("match-any-character", [f"match {x}.{y} {x}{y}{y}", f"match {x}.{y} {x}😀{y}", f"match ... {x}{y}", f"tree {x}.{y}"]))
+a, b = pick([["a", "b"], ["x", "y"], ["o", "k"]])
+groups.append(("zero-or-more", [f"match {a}*{b} {a}{a}{a}{b}", f"match {a}*{b} {b}", f"match {a}*{b} {a}{a}", f"match .*{b} {a}{b}{a}{b}{a}", f"tree {a}{b}*"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
