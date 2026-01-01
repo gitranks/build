@@ -26,22 +26,27 @@ strict = True  # a missing name is an error; with strict off it prints nothing
 
 
 # Split a page into text, {{ }} and {% %}.
-def tokenize(src):
+def tokenize(file, src):
     tokens = []
+
+    def where(at):
+        lines = src[:at].split("\n")
+        return f"{file}, line {len(lines)}, column {len(lines[-1]) + 1}"
+
     at = 0
     while at < len(src):
         found = re.compile(r"\{\{|\{%").search(src, at)
         start = found.start() if found else len(src)
         text = src[at:start]
         if text:
-            tokens.append({"kind": "text", "text": text})
+            tokens.append({"kind": "text", "text": text, "where": where(at)})
         if start == len(src):
             break
         close = "}}" if src[start + 1] == "{" else "%}"
         end = src.find(close, start + 2)
         if end < 0:
             fail(f"{src[start : start + 2]} is never closed with {close}")
-        tokens.append({"kind": "var" if close == "}}" else "tag", "text": src[start + 2 : end].strip()})
+        tokens.append({"kind": "var" if close == "}}" else "tag", "text": src[start + 2 : end].strip(), "where": where(start)})
         at = end + 2
     return tokens
 
@@ -101,7 +106,7 @@ def read(file):
 
 
 def load(file):
-    return parse(tokenize(read(file)))
+    return parse(tokenize(file, read(file)))
 
 
 # The data: a JSON file of one object, or none.
@@ -270,8 +275,8 @@ def command(word, args):
         data = read_data(args[1] if len(args) > 1 else None)
         write(render(load(args[0]), data))
     elif word == "tokens" and len(args) == 1:
-        for t in tokenize(read(args[0])):
-            print(t["kind"], json.dumps(t["text"], ensure_ascii=False))
+        for t in tokenize(args[0], read(args[0])):
+            print(f"{t['where']}: {t['kind']} {json.dumps(t['text'], ensure_ascii=False)}")
     elif word == "tree" and len(args) == 1:
         print("\n".join(tree(load(args[0]))) or "an empty page")
     elif word == "strict" and args[:1] in (["on"], ["off"]):
