@@ -96,6 +96,8 @@ decoy = ['raise ValueError("tr must not load this file")']
 for path in ["02_notes.py", ".cache/02_hidden_check.py", "__pycache__/02_cached_check.py"]:
     put("main", "find-the-test-files", path, decoy)
 put("main", "find-the-test-files", pick(["02_find_check.txt", "02_find_check.py.bak", "test_02_find.py"]), decoy)
+verbs = pick([["adds", "subtracts", "multiplies"], ["opens", "reads"], ["starts", "runs", "waits", "stops"]])
+put("main", "collect-the-tests", "03_collect_check.py", [f'test("{verb}")(lambda: None)' for verb in verbs])
 
 run(tail, "main", [])
 shutil.rmtree(folder, ignore_errors=True)
