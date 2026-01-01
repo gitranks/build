@@ -71,6 +71,10 @@ Object.assign(globalThis, {
   afterEach,
 });
 
+// The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.
+const args = process.argv.slice(2);
+const wanted = args.filter((arg) => !arg.startsWith("--")).join(" ");
+
 // Every file under this folder whose name ends in .check.ts, with / between folders, sorted: the same order on every
 // machine. Folders whose names start with a dot, and node_modules, are skipped.
 const files = readdirSync(".", { recursive: true, encoding: "utf8" })
@@ -118,6 +122,7 @@ for (const path of files) {
   }
   const only = tests.some((t) => t.mode === "only");
   for (const t of tests) {
+    if (!t.name.includes(wanted)) continue;
     if (t.mode === "skip" || (only && t.mode !== "only")) {
       skipped++;
       say(path, `skip ${t.name}`);

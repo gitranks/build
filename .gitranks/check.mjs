@@ -113,10 +113,19 @@ put("main", "before-and-after-each", "11-hooks.check.ts", [
 ]);
 put("main", "skip-and-only", "12-only.check.ts", ['test("is left out", () => expect(1).toBe(2));', 'test.only("runs alone", () => {});']);
 put("main", "skip-and-only", "12-skip.check.ts", ['test.skip("is not ready", () => expect(1).toBe(2));', 'test("runs", () => {});']);
+const fruit = pick(["kiwi", "plum", "pear"]);
+put("green", "pick-tests-by-name", "13-pick.check.ts", [
+  `test("${fruit} one", () => {});`,
+  `test("${fruit} two", () => {});`,
+  'test("has another name", () => {});',
+  `describe("${fruit}", () => test("in a group", () => {}));`,
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");
 run("a-summary-and-an-exit-code", "green", [], "tr in a folder where every test passes:");
+const words = pick([[fruit], [fruit, "two"], ["in", "a", "group"]]);
+run("pick-tests-by-name", "green", words, `tr ${words.join(" ")}:`);
 fs.rmSync(folder, { recursive: true, force: true });
 
 // This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
