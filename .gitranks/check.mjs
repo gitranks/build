@@ -95,6 +95,8 @@ line("write-to-a-file", `$NODE -e "console.log('${w}')" > ${f}.txt`, [`${f}.txt`
 line("write-to-a-file", `echo ${w2} > echo.txt`, ["echo.txt"]);
 line("write-to-a-file", `echo x ${pick([">", "; echo y >"])}`);
 line("write-to-a-file", `$NODE -e "console.log(1)" > no/such/folder/x.txt; echo $?`);
+line("builtins-write-too", `echo ${w} > b.txt; echo ${pick(["more", "again"])} >> b.txt`, ["b.txt"]);
+line("builtins-write-too", "pwd > p.txt", ["p.txt"]);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

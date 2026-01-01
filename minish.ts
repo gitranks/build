@@ -11,7 +11,7 @@ const vars: Record<string, string | undefined> = { ...process.env, NODE: process
 let status = 0; // the exit code of the last command: $?
 
 // A command as read from the line: its words, and the file its output goes to.
-type Command = { words: string[]; output?: string };
+type Command = { words: string[]; output?: string; append?: boolean };
 type Write = (text: string) => void;
 
 // Write a message on the error stream and give back the exit code that goes with it.
@@ -20,7 +20,7 @@ function fail(message: string, code: number, err: Write = (text) => process.stde
   return code;
 }
 
-const OPS = ["&&", "||", ";", ">"];
+const OPS = ["&&", "||", ">>", ";", ">"];
 
 // Read one command from the line, from position i, up to ; && || or the end.
 // Variables are read now, so $? is the code of the command just before.
@@ -35,7 +35,7 @@ function read(line: string, i: number) {
   const end = () => {
     if (!has) return;
     if (!target && !command.words.length && !word) throw new Error("a command's name can not be empty");
-    if (target === ">") command.output = word;
+    if (target === ">" || target === ">>") Object.assign(command, { output: word, append: target === ">>" });
     else command.words.push(word);
     word = target = "";
     has = false;
@@ -70,7 +70,7 @@ function read(line: string, i: number) {
   return { command, op: "", next: line.length };
 }
 
-// The commands minish runs itself. They write through out and err: the screen, for now.
+// The commands minish runs itself. They write through out and err, so > and | work for them too.
 const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => number> = {
   echo: (args, out) => {
     out(args.join(" ") + "\n");
@@ -108,15 +108,16 @@ function start(command: Command) {
   const [name, ...args] = command.words;
   const files: { in?: number; out?: number; err?: number } = {};
   try {
-    if (command.output !== undefined) files.out = fs.openSync(command.output, "w");
+    if (command.output !== undefined) files.out = fs.openSync(command.output, command.append ? "a" : "w");
   } catch (error) {
     return { wait: Promise.resolve(fail(`cannot open ${command.output}`, 1)) };
   }
+  const to = (fd: number | undefined, other: Write): Write => (fd === undefined ? other : (text) => fs.writeSync(fd, text));
   const close = (code: number) => {
     for (const fd of Object.values(files)) fs.closeSync(fd);
     return code;
   };
-  if (Object.hasOwn(BUILTINS, name)) return { wait: Promise.resolve(close(BUILTINS[name](args, (text) => process.stdout.write(text), (text) => process.stderr.write(text)))) };
+  if (Object.hasOwn(BUILTINS, name)) return { wait: Promise.resolve(close(BUILTINS[name](args, to(files.out, (text) => process.stdout.write(text)), (text) => process.stderr.write(text)))) };
   const child = spawn(name, args, { env: vars, stdio: ["inherit", files.out ?? "inherit", "inherit"] });
   const wait = new Promise<number>((done) => {
     child.on("error", (error: NodeJS.ErrnoException) => done(error.code === "ENOENT" ? fail(`${name}: command not found`, 127) : fail(`${name}: cannot run it`, 126)));
