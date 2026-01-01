@@ -66,7 +66,10 @@ def parse_rep():
         at += 1
     if low < 0:
         return x
-    return {"t": "rep", "x": x, "min": low, "max": high}
+    lazy = peek() == "?"  # x*? and the like: as few times as will do
+    if lazy:
+        at += 1
+    return {"t": "rep", "x": x, "min": low, "max": high, "lazy": lazy}
 
 # {3} is 3 times, {2,} at least 2, {2,5} from 2 to 5, and no number over 100.
 def parse_count():
@@ -171,7 +174,7 @@ def show(node):
         return "seq(" + ", ".join(map(show, node["items"])) + ")"
     if t == "rep":
         high = "many" if node["max"] == MANY else node["max"]
-        return f"rep({node['min']}, {high}, {show(node['x'])})"
+        return f"{'lazy' if node['lazy'] else 'rep'}({node['min']}, {high}, {show(node['x'])})"
     if t == "group":
         return f"group({node['n']}, {show(node['x'])})"
     if t == "alt":
@@ -224,10 +227,18 @@ def seq(items, n, i, k):
 
 # The heart of the classic question: at x*, take one more x and stay on x*, or stop. Greedy: one more first, and
 # stop only when that fails. A pass of x that matched nothing ends the repeat, or x* could go round for ever.
+# Lazy: stop first, and one more x only when the rest fails.
 def rep(node, count, i, k):
     def again(j):
         return k(j) if j == i and count >= node["min"] else rep(node, count + 1, j, k)
-    return (count < node["max"] and m(node["x"], i, again)) or (count >= node["min"] and k(i))
+
+    def more():
+        return count < node["max"] and m(node["x"], i, again)
+
+    def stop():
+        return count >= node["min"] and k(i)
+
+    return (stop() or more()) if node["lazy"] else (more() or stop())
 
 # Try the tree at each start in turn: the first start where it matches wins. match tries only the start of the text.
 def search(tree, anywhere):
