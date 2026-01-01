@@ -243,6 +243,11 @@ try:
     about = "staged-or-not"
     for words in [["add", f"{word}.txt"], ["status"], ["add", "."], ["commit", "-m", "tidy up"], ["status"]]:
         go(*words)
+
+    about = "diff-the-lines"
+    put(f"{word}.txt", [first, pick(["NOW: call the bank", "LATER: wash the car"]), third, pick(["walk the dog", "plan a trip"])])
+    go("diff")
+    commit("more to do")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

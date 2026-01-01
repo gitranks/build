@@ -152,6 +152,24 @@ def changes():
     return found
 
 
+# The longest common subsequence of two lists of lines: the pairs of places that match.
+def lcs(a, b):
+    size = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) - 1, -1, -1):
+        for j in range(len(b) - 1, -1, -1):
+            size[i][j] = size[i + 1][j + 1] + 1 if a[i] == b[j] else max(size[i + 1][j], size[i][j + 1])
+    pairs, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            pairs.append((i, j))
+            i, j = i + 1, j + 1
+        elif size[i + 1][j] >= size[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    return pairs
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -225,6 +243,17 @@ elif command == "log":
 elif command == "status":
     found = changes()
     print("\n".join(f"{code} {path}" for code, path in found) if found else "nothing to commit, working tree clean")
+elif command == "diff":
+    for path, oid in read_index().items():
+        now = open(path, "rb").read() if os.path.exists(path) else b""
+        if hash_object("blob", now, False) == oid:
+            continue
+        a, b = (data.decode(errors="replace").removesuffix("\n").split("\n") if data else [] for data in (read_object(oid)[1], now))
+        out, i, j = [f"--- a/{path}", f"+++ b/{path}"], 0, 0
+        for x, y in [*lcs(a, b), (len(a), len(b))]:
+            out += [f"-{line}" for line in a[i:x]] + [f"+{line}" for line in b[j:y]] + [f" {line}" for line in a[x : x + 1]]
+            i, j = x + 1, y + 1
+        print("\n".join(out))
 elif command:
     die(f"'{command}' is not a mygit command")
 else:
