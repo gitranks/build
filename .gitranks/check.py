@@ -145,6 +145,7 @@ early = pick([20, 25])
 session("a-visibility-timeout", [f"add {first}", f"crash {worker}", f"tick {early}", "status", f"tick {30 - early}", "crash", "tick 30", "crash", "tick 30"])
 session("idempotent-work", [f"add {second}", f"crash {worker}", "tick 30", "work", f"add broken {thing}", "crash", "tick 30", "work"])
 session("no-duplicate-jobs", [f"add {first}", f"add {first}", f"add {second}", "work", f"add {first}", "status"])
+session("urgent-jobs", [f"add {first}", f"add {second}", f"urgent {third}", "status", "work", "work", "work", "urgent"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

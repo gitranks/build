@@ -15,6 +15,7 @@ HELP = [
     "tick <seconds>        move the clock on",
     "later <seconds> <job> add a job that waits before it is ready",
     "crash [worker]        a worker takes a job, does it and dies before it says so",
+    "urgent <job>          add a job that goes before the others",
     "help                  this list",
     "exit                  stop jobs",
 ]
@@ -28,6 +29,7 @@ LEASE = 30  # the seconds a worker has to say how it went before its job comes b
 #   state: where it is now, such as ready or done
 #   tries: how many times a worker took it
 #   at: the time from which it may run
+#   urgent: an urgent job goes before the others
 #   worker: the worker that took it last
 #   until: the time by which that worker must say how it went
 #   error: why it failed last
@@ -42,22 +44,23 @@ def is_open(job):
 
 
 # Add a job at the end of the queue, with the next id.
-def add(name, wait):
+def add(name, wait, urgent):
     for job in jobs.values():
         if is_open(job) and job["name"] == name:
             return f"already in the queue as {job['id']}: {name}"
-    job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready", "tries": 0, "at": now + wait}
+    job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready", "tries": 0, "at": now + wait, "urgent": urgent}
     jobs[job["id"]] = job
-    return f"added {job['id']}: {name}" + (f", ready at {job['at']}s" if wait else "")
+    return f"added {job['id']}: {name}" + (f", ready at {job['at']}s" if wait else "") + (", urgent" if urgent else "")
 
 
 # The next job a worker should take: the oldest that is ready.
-# Its time must have come.
+# Its time must have come, and an urgent job goes first.
 def look():
+    found = None
     for job in jobs.values():
-        if job["state"] == "ready" and job["at"] <= now:
-            return job
-    return None
+        if job["state"] == "ready" and job["at"] <= now and (not found or (job["urgent"] and not found["urgent"])):
+            found = job
+    return found
 
 
 # A worker claims a job: it is running from now on.
@@ -140,6 +143,8 @@ def status():
         state = job["state"]
         if state == "ready" and job["at"] > now:
             state = f"waits until {job['at']}s"
+        elif state == "ready" and job["urgent"]:
+            state = "ready, urgent"
         elif state == "running":
             state = f"running on {job['worker']} until {job['until']}s"
         said.append(f"{job['id']} {state}: {job['name']}")
@@ -151,7 +156,7 @@ def run(words):
     name, rest = words[0], words[1:]
     text = " ".join(rest)
     if name == "add":
-        return add(text, 0) if text else "usage: add <job>"
+        return add(text, 0, False) if text else "usage: add <job>"
     if name == "status":
         return status()
     if name in ("work", "crash"):
@@ -168,7 +173,9 @@ def run(words):
     if name == "tick":
         return tick(seconds) if 0 < seconds <= 3600 else "usage: tick <seconds>, from 1 to 3600"
     if name == "later":
-        return add(" ".join(rest[1:]), seconds) if 0 < seconds <= 3600 and rest[1:] else "usage: later <seconds> <job>, from 1 to 3600"
+        return add(" ".join(rest[1:]), seconds, False) if 0 < seconds <= 3600 and rest[1:] else "usage: later <seconds> <job>, from 1 to 3600"
+    if name == "urgent":
+        return add(text, 0, True) if text else "usage: urgent <job>"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
