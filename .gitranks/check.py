@@ -119,6 +119,8 @@ main.append(("split-into-words", [f"train text.txt {m}", f"encode {said3}", "pai
 main.append(("special-tokens", [f"encode {w}<|end|>{w}", f"train text.txt {m}", "vocab", f"decode {256 + m}"]))
 main.append(("count-the-tokens", [f"count {said3}", f"count {u}", "count <|end|>", "count"]))
 main.append(("smaller-vocabularies", ["train text.txt 50", f"compare {said3}", "compare " + pick(["zebra", "jumps", "quiz"])]))
+foreign = pick(["привіт світ", "γεια σου κόσμε", "こんにちは"])
+main.append(("numbers-and-other-languages", ["count the cat " + pick(["12345", "2026", "3.14159"]) + f" {foreign}", "count strawberry", "count a <|end|> 42"]))
 session(main)
 # A new tok reads back the merges the first one saved, and encodes the same text.
 session([("save-and-load", [f"load {file}", f"encode {said3}"])])

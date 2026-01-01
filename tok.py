@@ -243,7 +243,10 @@ def run(line):
         if not rest:
             return "usage: count <text>"
         counts = f"{many(len(rest), 'character')}, {many(len(to_bytes(rest)), 'byte')}, {many(len(encode(rest)), 'token')}"
-        return counts
+        # The tokens of each word, its space before it left out.
+        words = [word for part in rest.split(END) for word in split(to_bytes(part)) if kind(word[-1]) != 3]
+        each = [f"{to_text(word[1:] if word[0] == 32 else word)} {len(encode_word(word))}" for word in words]
+        return f"{counts}. Each word: {', '.join(each)}" if each else counts
     if name == "compare":
         if not rest:
             return "usage: compare <text>"
