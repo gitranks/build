@@ -76,8 +76,46 @@ def alone(about, lines):
         said.append((about, line))
 
 
+# The other steps share one run, each command beside its one-line answer. A loop shows its first command's answers,
+# as their first words with how many in a row.
+groups = []
+
+
+def secs(ms):
+    return str(ms // 1000) if ms % 1000 == 0 else str(ms / 1000)
+
+
 alone("what-you-will-build", [])
 alone("read-commands", ["help", "", pick(["fly", "hello", "throttle"]) + " away", "exit", "help"])
+first = pick([2500, 1250, 750])
+second = pick([3000, 10000, 1])
+groups.append(("a-fake-clock", ["time", f"wait {secs(first)}", f"wait {secs(second)}", "time", "wait " + pick(["-1", "soon", "2.5555", "1,5"]), "wait"]))
+clock = first + second
+
+# One run for every group, then each command beside its answer.
+sent = [line for _, items in groups for item in items for line in ([item] if isinstance(item, str) else item["loop"] * item["times"])]
+printed = start(sent)
+if printed is not None:
+    answers = iter([line for line in printed if line != READY])
+    extra = len([line for line in printed if line != READY]) - len(sent)
+    for about, items in groups:
+        for item in items:
+            if isinstance(item, str):
+                said.append((about, f"{item} -> {next(answers, '(no answer)')}"))
+                continue
+            runs = []
+            for _ in range(item["times"]):
+                for j, answer in enumerate([next(answers, "(no answer)") for _ in item["loop"]]):
+                    word = answer.split(",")[0]
+                    if j > 0:
+                        continue
+                    if runs and runs[-1][0] == word:
+                        runs[-1][1] += 1
+                    else:
+                        runs.append([word, 1])
+            said.append((about, ", then ".join(item["loop"]) + f", {item['times']} times -> " + ", ".join(f"{word} x{count}" for word, count in runs)))
+    if extra > 0:
+        said.append(("always", f"the limiter printed {extra} lines more than the commands it was sent: each answer is one line"))
 
 # This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
 every = sys.argv[3:4] == ["--all"]
