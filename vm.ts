@@ -48,6 +48,26 @@ function assemble(text: string): Program {
   return p;
 }
 
+// The compiler writes bytecode as it reads the program: one pass, no tree.
+function compile(source: string): Program {
+  const p = new Program();
+  // Tokens: a number, a name, <= and the like, or any other character.
+  const tokens = source.match(/[0-9]+|[A-Za-z_][A-Za-z_0-9]*|[=!<>]=|[^ \t]/gu) ?? [];
+  tokens.push("the end");
+  let i = 0;
+  const peek = (): string => tokens[i];
+  const take = (): string => tokens[i++];
+  function primary(): void {
+    const token = take();
+    if (/^[0-9]/.test(token)) emit(p, "push", number(token));
+    else throw new VmError(`expected a value but found ${token}`);
+  }
+  primary();
+  if (peek() !== "the end") throw new VmError(`expected the end but found ${peek()}`);
+  emit(p, "print");
+  return p;
+}
+
 // One operator on two numbers: a was under b on the stack.
 function operate(name: string, a: number, b: number): number {
   if (name === "add") return checked(a + b);
@@ -72,6 +92,7 @@ function execute(p: Program, said: string[]): void {
 
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
   asm: (text, said) => execute(assemble(text), said),
+  run: (text, said) => execute(compile(text), said),
 };
 
 // Answer one line typed at the prompt, with one line.
