@@ -94,6 +94,23 @@ function holders(phrase: [string, number][]): Set<string> {
   return found;
 }
 
+// A few words around the first match, each query word in [brackets].
+function snippet(file: string, words: string[]): string {
+  const path = join(index.folder, file);
+  const text = fs.existsSync(path) ? fs.readFileSync(path, "utf8").normalize("NFC") : "";
+  const spans = [...text.matchAll(WORD)];
+  const hits = new Set(tokens(text).filter(([word]) => words.includes(word)).map(([, place]) => place));
+  if (!hits.size) return "(the file changed since it was indexed)";
+  const first = Math.min(...hits);
+  const [from, to] = [Math.max(0, first - 4), Math.min(spans.length, first + 6)];
+  let line = from > 0 ? "..." : "";
+  for (let i = from; i < to; i++) {
+    const between = i > from ? text.slice(spans[i - 1].index + spans[i - 1][0].length, spans[i].index) : "";
+    line += between.replace(/\s+/g, " ") + (hits.has(i) ? `[${spans[i][0]}]` : spans[i][0]);
+  }
+  return line + (to < spans.length ? "..." : "");
+}
+
 // The prompt only at a terminal.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("search> ");
@@ -123,7 +140,7 @@ function run(name: string, rest: string): string {
     if (!found.size) return `no file holds ${rest}`;
     const ranked = [...found].map((file) => ({ file, score: score(file, words) }));
     ranked.sort((a, b) => b.score - a.score || (a.file < b.file ? -1 : 1));
-    const lines = ranked.slice(0, 5).map(({ file, score }, i) => `${i + 1}. ${file} ${score.toFixed(3)}`);
+    const lines = ranked.slice(0, 5).map(({ file, score }, i) => `${i + 1}. ${file} ${score.toFixed(3)}: ${snippet(file, words)}`);
     if (ranked.length > 5) lines.push(`and ${count(ranked.length - 5, "more file")}`);
     return [`${count(found.size, "file")}, ranked by ${rank}:`, ...lines].join("\n");
   }
