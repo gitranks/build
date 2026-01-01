@@ -1,5 +1,6 @@
 # sql: a small SQL database, written from nothing, with no library.
 # You type a statement, such as SELECT * FROM people, and it answers. Start it with: python sql.py
+import json
 from functools import cmp_to_key
 import os
 from pathlib import Path
@@ -150,8 +151,28 @@ def index(t, i, put):
     for name, idx in t["indexes"].items() if i in t["rows"] else []:
         ids = idx.setdefault(t["rows"][i][t["columns"].index(name)], set())
         ids.add(i) if put else ids.discard(i)
+
+# The log: each change goes to the end of data.wal before sql answers.
+pending = []  # the changes not yet in the log
 def write(change):
     apply(change)
+    pending.append(change)
+def commit():
+    global pending
+    if pending:
+        with open("data.wal", "ab") as f:
+            f.write("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in pending + [["commit"]]).encode())
+    pending = []
+# Read a log back: apply each of its changes in turn. A commit record ends a statement's changes.
+def replay(file):
+    log = Path(file).read_bytes() if os.path.exists(file) else b""
+    start = 0
+    while log.find(b"\n", start) >= 0:
+        end = log.find(b"\n", start)
+        record = json.loads(log[start:end].decode())
+        start = end + 1
+        if record[0] != "commit":
+            apply(record)
 def create_table():
     n = name()
     columns, types = [], []
@@ -292,7 +313,9 @@ def grid(labels, rows):
 def run(sql):
     global tokens, at
     tokens, at = tokenize(sql), 0
-    return statement()
+    answer = statement()
+    commit()
+    return answer
 def statement():
     if take("create"):
         if take("index"):
@@ -325,7 +348,8 @@ def command(line):
         return "\n".join(run(each) for each in Path(line[6:]).read_text(encoding="utf-8").split("\n") if each.strip())
     fail(f"unknown command {line.split(' ')[0]}")
 
-print("sql: ready. Type .help for the commands.")
+replay("data.wal")
+print(f"sql: ready, {count(len(tables), 'table')}. Type .help for the commands.")
 while True:
     try:
         # The prompt shows only at a terminal, not when another program sends the statements.

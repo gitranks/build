@@ -91,6 +91,19 @@ def one(about, lines, **options):
     run([(about, lines)], plain=True, **options)
 
 
+def size(file):
+    return os.path.getsize(file) if os.path.exists(file) else 0
+
+
+def lines_of(about, file, start=0):
+    text = ""
+    if os.path.exists(file):
+        with open(file, "rb") as f:
+            text = f.read()[start:].decode("utf-8", "replace")
+    for line in [line for line in text.split("\n") if line]:
+        said.append((about, f"{os.path.basename(file)}: {line}"))
+
+
 one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT)", "DROP TABLE t"]), ".exit", "SELECT 1"])
 commands = [".help", pick(["select * from t", "Drop table t"]), "", pick([".quit", ".show"]), ".exit", ".help"]
 early = []
@@ -120,6 +133,13 @@ E = "EXPLAIN SELECT * FROM people WHERE"
 changes = [f"INSERT INTO people VALUES (6, 'Eve', '{place}', 30)", f"UPDATE people SET city = '{place}' WHERE id = 1", "DELETE FROM people WHERE id = 5"]
 later.append(("use-the-index", [f"{E} city = '{place}'", f"{E} age = {age} AND city = '{place}'", f"{E} age = {age}", *changes, f"SELECT id, name FROM people WHERE city = '{place}'"]))
 run(later, files=["people.sql"])
+dir = folder()
+WAL = os.path.join(dir, "data.wal")
+note = pick(["buy milk", "call Ada", "fix bug"])
+one("a-log-on-disk", ["CREATE TABLE notes (id INT, text TEXT)", f"INSERT INTO notes VALUES (1, '{note}')"], dir=dir, quiet=True)
+lines_of("a-log-on-disk", WAL)
+second = [("a-log-on-disk", ["SELECT * FROM notes"])]  # sql starts again: it reads the log back
+run(second, dir=dir, head="a-log-on-disk")
 shutil.rmtree(root, ignore_errors=True)
 
 # This step's lines, then the others folded into one line with a fingerprint; --all prints every line.
