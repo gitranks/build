@@ -1,10 +1,14 @@
 # jp: a JSON parser written from nothing, with no library and without the json module that comes with Python.
 # Type a line of JSON, such as [1, "two", true], and jp writes back the value it read. Start it with: python jp.py
+import re
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+
+MAX_DEPTH = 100  # arrays and objects inside each other
+MAX_NUMBER = 100  # characters in one number
 
 
 # A mistake in the JSON jp reads: what is wrong, and where it is in the text.
@@ -106,6 +110,8 @@ class Parser:
             self.digits()
             is_float = True
         text = self.text[start : self.pos]
+        if len(text) > MAX_NUMBER:
+            raise JsonError(f"number too long: more than {MAX_NUMBER} characters", start)
         if not is_float:
             return int(text)
         if float(text) in (float("inf"), float("-inf")):
@@ -166,6 +172,8 @@ class Parser:
     # The items of an array or the members of an object: read one, then a comma and another, up to the close.
     def commas(self, close, read):
         self.depth += 1
+        if self.depth > MAX_DEPTH:
+            raise JsonError(f"too deep: more than {MAX_DEPTH} arrays and objects inside each other", self.pos)
         self.pos += 1  # the [ or {
         self.space()
         if self.at() != close:
@@ -285,9 +293,23 @@ def answer(text, how, more):
     return True
 
 
+# deep 3 reads [[[]]]: a quick way to try the limit.
+def deep(rest):
+    if not re.fullmatch(r"[1-9][0-9]{0,6}", rest) or int(rest) > 1000000:
+        print("usage: deep <n>, with n from 1 to 1000000")
+        return
+    parser = Parser("[" * int(rest) + "]" * int(rest))
+    try:
+        parser.parse()
+        print(f"read {rest} arrays inside each other")
+    except JsonError as error:
+        report(parser.text, error)
+
+
 HELP = [
     "<json>                read a JSON value and write it back on one line",
     "pretty <json>         write it back over many lines",
+    "deep <n>              read n arrays inside each other",
     "help                  this list",
     "exit                  stop jp",
 ]
@@ -297,6 +319,8 @@ HELP = [
 def command(word, rest):
     if word == "help":
         print("\n".join(HELP))
+    elif word == "deep":
+        deep(rest)
     else:
         return False
     return True
