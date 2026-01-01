@@ -1,5 +1,6 @@
 # chat: a chat client for a model, written from nothing. Start it: python3 chat.py (py chat.py on Windows)
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -17,6 +18,8 @@ def option(name, fallback):
 
 SERVER = option("--url", "http://127.0.0.1:11434/v1")
 model = option("--model", "qwen2.5:3b")
+# A key for a server that wants one, from the environment. Never printed.
+KEY = os.environ.get("CHAT_API_KEY", "")
 
 HELP = "\n".join([
     "/help            this list",
@@ -31,7 +34,7 @@ messages = [{"role": "system", "content": "You are a helpful assistant. Answer i
 
 # Send a request to the model server, and give back its response.
 def post(body):
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", **({"Authorization": f"Bearer {KEY}"} if KEY else {})}
     request = urllib.request.Request(SERVER + "/chat/completions", json.dumps(body).encode(), headers)
     try:
         return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request)
@@ -77,7 +80,8 @@ def line():
     return sys.stdin.readline() or None
 
 
-print(f"chat: ready, model {model}. Type a message, or /help for the commands.")
+key = "a key from CHAT_API_KEY" if KEY else "no key"
+print(f"chat: ready, model {model}, {key}. Type a message, or /help for the commands.")
 while (said := line()) is not None:
     text = said.strip()
     command = text.split(" ")[0]

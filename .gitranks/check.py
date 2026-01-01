@@ -200,6 +200,17 @@ answer(empty, {"status": 400, "text": '{"error": "the request is not valid: mess
 answer("are you still there?", heard)
 group("when-it-fails", [crashed, gateway, empty, "are you still there?"])
 group("switch-the-model", ["/model", "/model " + pick(["llama9", "qwen-huge"]), "hello there", "/model stand-in", "hello again"])
+
+
+def key_seen(ask, headers):
+    got = headers.get("Authorization")
+    if got == f"Bearer {KEY}":
+        return "Yes: your key came, in the header Authorization: Bearer."
+    return "A key came, but not the one you set." if got else "No: the request came with no key."
+
+
+answer("do you see my key?", key_seen)
+group("an-api-key", ["do you see my key?"])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 # One message: on Windows each refused try can take a second or two.
