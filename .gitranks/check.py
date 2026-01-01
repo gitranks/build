@@ -90,6 +90,8 @@ groups.append(("keep-the-values", ["get F4", "get F4", f"set {pick(['H1', 'H2'])
 groups.append(("who-reads-whom", ["deps F2", f"deps {pick(['F1', 'A1', 'E4'])}", f"deps {pick(['Q1', 'Z9'])}", "set F3 =F1*10", "deps F2", "set F3 =F2+F2", "set G1 =F1+1", "deps F1"]))
 groups.append(("recalculate-what-changed", [f"set F1 {pick([4, 6, 10])}", f"set {pick(['H1', 'H2'])} 2", "set G1 =F2+F3", "set F1 1"]))
 groups.append(("find-a-cycle", ["set I1 =I2+1", "set I2 =I1*2", "set I3 =I1+1", "set I5 =1/0+I2", f"set I1 {pick([5, 7])}", f"set I4 ={pick(['I4+1', 'I4*2'])}"]))
+SUM = ["SUM(1, 2*3, F1)", pick(["TOTAL(1)", "price*2", "SUMM(F1)"]), "SUM()", pick(["SUM(1,", "SUM(1 2)"])]
+groups.append(("call-a-function", [f"set M{i + 1} ={formula}" for i, formula in enumerate(SUM)]))
 groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
 run("main", groups)
 shutil.rmtree(root, ignore_errors=True)

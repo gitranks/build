@@ -108,6 +108,18 @@ def parse(tokens):
             return ["neg", atom()]
         if re.search(r"[0-9]$", token):
             return ["cell", cell_of(token)]
+        if re.fullmatch(r"[A-Z]+", token) and tokens[:1] != ["("]:
+            return ["name", token]
+        if re.fullmatch(r"[A-Z]+", token):
+            tree = ["call", token]  # a function and its arguments: SUM(A1, 7)
+            expect("(")
+            if tokens[:1] != [")"]:
+                tree.append(level(0))
+            while tokens[:1] == [","]:
+                tokens.pop(0)
+                tree.append(level(0))
+            expect(")")
+            return tree
         if token != "(":
             raise Refused(f"expected a value but found {token}")
         tree = level(0)
@@ -131,6 +143,10 @@ def evaluate(tree):
         return -evaluate(a)
     if kind == "cell":
         return number_in(a)
+    if kind == "call":
+        return call(a, tree[2:])
+    if kind == "name":
+        raise Err("#NAME")
     x, y = evaluate(a), evaluate(b)
     if kind == "/" and y == 0:
         raise Err("#DIV/0")
@@ -152,6 +168,16 @@ def number_in(key):
     if isinstance(v, str):
         raise Err("#VALUE")
     return 0.0 if v is None else v
+
+# A function's number, from its arguments.
+def call(name, args):
+    if name != "SUM":
+        raise Err("#NAME")
+    numbers = [evaluate(arg) for arg in args]
+    total = 0.0
+    for n in numbers:  # one at a time, from the first, in both languages: sum() adds in another way
+        total += n
+    return total
 
 # The cells a tree reads, each once.
 def reads_of(tree):
