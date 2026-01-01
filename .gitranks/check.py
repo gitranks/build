@@ -126,6 +126,14 @@ put("main", "equal-all-the-way-down", "08_equal_check.py", [
 ])
 put("main", "a-file-that-breaks", "09_broken_check.py", ['test("never runs")(lambda: None)', f'raise TypeError("{pick(["no config", "the database is down", "a missing file"])}")'])
 put("main", "a-file-that-breaks", "09_next_check.py", ['test("runs after a broken file")(lambda: None)'])
+outer, nested = pick([["a cart", "when empty"], ["login", "with a bad password"], ["the parser", "on a blank line"]])
+put("main", "group-with-describe", "10_describe_check.py", [
+    f'with describe("{outer}"):',
+    '    test("passes")(lambda: expect(1).to_be(1))',
+    f'    with describe("{nested}"):',
+    '        test("fails")(lambda: expect("x").to_be("y"))',
+    'test("is outside every group")(lambda: None)',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

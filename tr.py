@@ -4,10 +4,12 @@ import json
 import os
 import sys
 import traceback
+from contextlib import contextmanager
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 tests = []
+groups = []
 
 
 class Failure(Exception):
@@ -17,9 +19,20 @@ class Failure(Exception):
 # @test(name) adds the function below it to the list. A test file has test, and the rest, with no import.
 def test(name):
     def add(fn):
-        tests.append({"name": name, "fn": fn})
+        names = [group["name"] for group in groups if group["name"]]
+        tests.append({"name": " > ".join(names + [name]), "fn": fn, "groups": list(groups)})
         return fn
     return add
+
+
+# with describe(name): names a group. The tests added inside carry the group's name before their own.
+@contextmanager
+def describe(name):
+    groups.append({"name": name, "before": [], "after": []})
+    try:
+        yield
+    finally:
+        groups.pop()
 
 
 # A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
@@ -68,6 +81,7 @@ class expect:
 given = {
     "test": test,
     "expect": expect,
+    "describe": describe,
 }
 
 # Every file under this folder whose name ends in _check.py, with / between folders, sorted: the same order on every
@@ -107,6 +121,7 @@ failed = 0
 # Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for path in files:
     tests.clear()
+    groups.clear()
     with open(path, encoding="utf-8") as source:
         code = source.read()
     try:

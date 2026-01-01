@@ -13,3 +13,16 @@ def _():
 @test("compares lists item by item")
 def _():
     expect([1, 2, {"three": 3}]).to_equal([1, 2, {"three": 3}])
+
+
+with describe("a basket"):
+    items = ["apple"]
+
+    @test("starts with one item")
+    def _():
+        expect(len(items)).to_be(1)
+
+    @test("takes another")
+    def _():
+        items.append("pear")
+        expect(len(items)).to_be(2)
