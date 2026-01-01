@@ -106,6 +106,7 @@ main = [("read-commands", [pick(["fly", "split", "count"]) + " away"])]
 main.append(("text-to-bytes", [f"encode {w}", f"encode {u}", f"encode {e}", "encode"]))
 main.append(("bytes-back-to-text", ["decode " + " ".join(map(str, u.encode())), "decode " + " ".join(map(str, e.encode()[:-1])), "decode 72 300", f"decode {w}"]))
 main.append(("count-the-pairs", [f"pairs {w} {w}", "pairs " + pick(["abab", "xyxyx", "lala"]), "pairs a"]))
+main.append(("break-ties-by-a-rule", ["pairs " + pick(["dcba", "zyxw", "onml"]), "pairs " + pick(["the cat", "a rat", "big ox"]), "pairs baba"]))
 session(main)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the

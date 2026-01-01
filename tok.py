@@ -65,7 +65,8 @@ def count_pairs(words):
 
 # The pairs as (first id, second id, count), the most frequent first.
 def ranked(counts):
-    return sorted(((a, b, n) for (a, b), n in counts.items()), key=lambda p: -p[2])
+    # On a tie, the pair with the smaller first id comes first, then the smaller second id: never the order counted.
+    return sorted(((a, b, n) for (a, b), n in counts.items()), key=lambda p: (-p[2], p[0], p[1]))
 
 # Text to token ids.
 def encode(text):
