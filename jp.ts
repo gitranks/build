@@ -6,7 +6,21 @@ import { createInterface } from "node:readline";
 type Json = null | boolean;
 
 // A mistake in the JSON jp reads: what is wrong, and where it is in the text.
-class JsonError extends Error {}
+class JsonError extends Error {
+  pos: number;
+  constructor(message: string, pos: number) {
+    super(message);
+    this.pos = pos;
+  }
+}
+
+// What jp found where it stopped: a character in quotes, the code of one that does not show, or the end.
+function found(text: string, pos: number): string {
+  const code = text.codePointAt(pos);
+  if (code === undefined) return "the end";
+  if (code > 32 && code < 127) return `'${text[pos]}'`;
+  return `U+${code.toString(16).toUpperCase().padStart(4, "0")}`;
+}
 
 const LITERALS: [string, Json][] = [["true", true], ["false", false], ["null", null]];
 
@@ -18,10 +32,14 @@ class Parser {
     this.text = text;
   }
 
+  fail(expected: string): never {
+    throw new JsonError(`expected ${expected}, found ${found(this.text, this.pos)}`, this.pos);
+  }
+
   // The whole text is one value, with nothing after it.
   parse(): Json {
     const value = this.value();
-    if (this.pos < this.text.length) throw new JsonError("expected the end");
+    if (this.pos < this.text.length) this.fail("the end");
     return value;
   }
 
@@ -32,7 +50,7 @@ class Parser {
         return value;
       }
     }
-    throw new JsonError("expected a value");
+    this.fail("a value");
   }
 }
 
@@ -41,13 +59,19 @@ function write(value: Json): string {
   return String(value); // null, true or false
 }
 
+// Where the error is, and what is wrong there.
+function report(text: string, error: JsonError): void {
+  const column = [...text.slice(0, error.pos)].length + 1; // a column counts characters: an emoji is one
+  console.log(`error at column ${column}: ${error.message}`);
+}
+
 // Read a text, and say what value it holds or what is wrong with it.
 function answer(text: string): void {
   try {
     console.log(write(new Parser(text).parse()));
   } catch (error) {
     if (!(error instanceof JsonError)) throw error;
-    console.log(`error: ${error.message}`);
+    report(text, error);
   }
 }
 
