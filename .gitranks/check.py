@@ -54,6 +54,7 @@ add("stop-it-cleanly", "disconnect")
 add("read-resources", f"connect {S} --minimal", "resources", "read notes://todo")
 add("get-prompts", "prompts")
 add("stop-it-cleanly", "timeout 0.2", "disconnect", "disconnect", "timeout 10")
+add("text-you-can-not-trust", f"connect {S}", "tools")
 add("stop-it-cleanly", "exit", "help")
 
 
