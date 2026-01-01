@@ -200,11 +200,27 @@ function render(nodes: Node[], data: Data, depth = 0): string {
   return out;
 }
 
+// The compiler: write, once, the code of a function that renders the page, then run it each time.
+// A literal for the code, by hand: the text between two quotes, its line ends written as \n.
+const lit = (text: string) => `"${text.replace(/\n/g, "\\n")}"`;
+const genExpr = (e: Expr, d: number) =>
+  e.filters.reduce((code, f) => `h.filter(${lit(f.name)}, ${code}, ${lit(f.arg)})`, `h.get(d${d}, [${e.path.map(lit).join(", ")}])`);
+const genNeed = (e: Expr, d: number) => `h.need(${genExpr(e, d)}, ${lit(e.path.join("."))}, ${lit(e.where)})`;
+function gen(nodes: Node[], d: number): string {
+  let code = "";
+  for (const n of nodes) {
+    if (n.kind === "text") code += `out += ${lit(n.text)};\n`;
+    else if (n.kind === "var") code += `out += h.print(${genNeed(n.e, d)}, ${isSafe(n.e)});\n`;
+  }
+  return code;
+}
+
 const HELP = [
   "render <page> [data]   fill the page with a JSON file of data",
   "tokens <page>          the pieces of the page",
   "tree <page>            the tree of the page",
   "strict on|off          a missing name: an error, or nothing",
+  "code <page>            the code of the page",
   "help                   this list",
   "exit                   stop tpl",
 ];
@@ -239,6 +255,7 @@ function command(word: string, args: string[]): void {
     strict = args[0] === "on";
     console.log(`strict: ${args[0]}`);
   }
+  else if (word === "code" && args.length === 1) console.log(gen(load(args[0]), 0).trimEnd() || "no code: an empty page");
   else {
     const usage = HELP.find((line) => line.startsWith(`${word} `));
     console.log(usage ? `usage: ${usage}` : `unknown command: ${word}. Type help for the list.`);
