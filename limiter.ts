@@ -54,10 +54,32 @@ function log(key: string, rule: Rule): Answer {
   return [true, `${times.length} of ${rule.limit} ${where}`];
 }
 
+// Sliding window counter: two counts for each key, this window's and the one before. The one before counts only for
+// the part of it still inside the last 10s. Two numbers in place of a log: close to it, but not exact.
+const pairs = new Map<string, { start: number; before: number; count: number }>();
+function sliding(key: string, rule: Rule): Answer {
+  const cost = 1; // what one hit costs
+  const size = rule.window;
+  const start = now - (now % size);
+  let p = pairs.get(key) ?? { start, before: 0, count: 0 };
+  if (p.start !== start) p = { start, before: p.start === start - size ? p.count : 0, count: 0 };
+  pairs.set(key, p);
+  // The hits of the last 10s times the window's size, so the sum is a whole number: nothing to round.
+  const used = p.before * (size - (now - start)) + p.count * size;
+  if (used + cost * size > rule.limit * size) {
+    // There is room later in this window, as the one before weighs less, or else in the next window.
+    const [before, count, at] = p.count + cost <= rule.limit ? [p.before, p.count, start] : [p.count, 0, start + size];
+    return [false, `try again in ${secs(at + size - Math.floor(((rule.limit - count - cost) * size) / before) - now)}`];
+  }
+  p.count += cost;
+  return [true, `about ${Math.floor(((used + cost * size) * 1000) / size) / 1000} of ${rule.limit} in the last ${secs(size)}`];
+}
+
 // The algorithms by name, each with what it is called, and the one in use.
 const ALGORITHMS: Record<string, [string, (key: string, rule: Rule) => Answer]> = {
   fixed: ["the fixed window", fixed],
   log: ["the sliding window log", log],
+  sliding: ["the sliding window counter", sliding],
 };
 let using = "fixed";
 
@@ -83,6 +105,7 @@ function run(words: string[]): string {
     now = 0;
     windows.clear();
     logs.clear();
+    pairs.clear();
     return "the clock is at 0s, and every key is forgotten";
   }
   if (name === "hit") {

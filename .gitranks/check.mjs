@@ -70,6 +70,10 @@ const k8 = pick(["jay", "jo", "kim"]);
 const at = pick([1500, 3000, 7250]);
 groups.push(["when-to-try-again", ["reset", "use fixed", `wait ${secs(at)}`, `hits ${k8} 5`, `hit ${k8}`, `wait ${secs(10000 - at)}`, `hit ${k8}`]]);
 groups.push(["when-to-try-again", ["use log", `hit ${k8}2`, "wait 2", `hits ${k8}2 4`, `hit ${k8}2`, `wait ${pick(["7.999", "8"])}`, `hit ${k8}2`]]);
+const k9 = pick(["lee", "liv", "mo"]);
+const half = pick([5000, 7500, 9000]);
+groups.push(["a-sliding-counter", ["reset", "use sliding", `wait ${secs(half)}`, `hits ${k9} 4`, `wait ${secs(12000 - half)}`, `hit ${k9}`, `hits ${k9} 2`, `hit ${k9}`, `wait ${pick(["3", "6.5", "9"])}`, `hit ${k9}`]]);
+groups.push(["a-sliding-counter", [`hits ${k9}2 5`, `hit ${k9}2`, `wait ${pick(["25", "30", "41"])}`, `hit ${k9}2`]]);
 
 // One run for every group, then each command beside its answer.
 const sent = groups.flatMap(([, items]) => items.flatMap((item) => (typeof item === "string" ? [item] : Array(item.times).fill(item.loop).flat())));
