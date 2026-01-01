@@ -160,8 +160,26 @@ function show(node: Node): string {
 // rest fails, it comes back and tries another way, if the node has one: that is backtracking.
 let steps = 0;
 let spans: number[][] = []; // where each group matched, [-1, -1] when it did not
+// (a+)+b tries every way to split the a's before it fails, so its steps double with each a. A limit keeps the
+// prompt from hanging.
+// Each node a match goes into is one call deeper, and a long text means many: past DEEPEST, rx gives up too, at the
+// same depth in both languages, long before the call stack runs out.
+const LIMIT = 100000;
+const DEEPEST = 120;
+let depth = 0;
+class GaveUp extends Error {}
 function m(node: Node, i: number, k: (j: number) => boolean): boolean {
-  steps++;
+  if (++steps > LIMIT) throw new GaveUp(`gave up after ${LIMIT} steps`);
+  depth++;
+  try {
+    if (depth > DEEPEST) throw new GaveUp(`too deep: more than ${DEEPEST} calls inside each other`);
+    return fit(node, i, k);
+  } finally {
+    depth--;
+  }
+}
+// The node itself: does it fit at text[i], and does the rest, k, match after it?
+function fit(node: Node, i: number, k: (j: number) => boolean): boolean {
   if (node.t === "char") return text[i] === node.c && k(i + 1);
   if (node.t === "any") return i < text.length && k(i + 1);
   if (node.t === "start") return i === 0 && k(i);
@@ -240,6 +258,9 @@ function run(line: string): string {
     return `matched ${span(found[0])}`;
   } catch (error) {
     if (error instanceof PatternError) return `error: ${error.message}`;
+    if (error instanceof GaveUp) return error.message;
+    // Groups inside groups, hundreds deep, can still use up the call stack while the pattern is read.
+    if (error instanceof RangeError) return "too deep for the call stack";
     throw error;
   }
 }

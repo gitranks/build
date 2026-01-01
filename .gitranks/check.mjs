@@ -83,6 +83,9 @@ groups.push(["escapes-and-shorthands", [`find \\d+ room ${pick(["42", "7", "101"
 groups.push(["capture-groups", [`groups (\\d+)-(\\d+) call ${pick(["555-0199", "12-34", "7-8"])} now`, `groups (${a})|(${b}) ${b}`, `groups (${a}+)(${b}*) ${a}${a}`, "groups x(y)? x", `groups (${a})${b}|${a}c ${a}c`, `groups ((${a})|${b})+ ${a}${b}`]]);
 groups.push(["counted-repeats", [`find ${a}{2,3} ${a.repeat(pick([1, 4, 5]))}`, "find \\d{3} 12 345", `tree ${a}{2,}`, `tree ${a}{${pick(["3,1", ",2", "2"])}`, `find (${g}){2} ${g}${g}${g}`, `tree ${a}{101}`]]);
 groups.push(["lazy-repeats", ["find <.*> <a><b>", "find <.*?> <a><b>", `tree ${a}+?`, `find ${a}{2,4}? ${a}${a}${a}${a}`, `find ${a}??${b} ${a}${b}`]]);
+const many = pick([8, 9, 10]);
+groups.push(["a-limit-on-steps", [many, many + 2, many + 4, 30].map((count) => `steps (a+)+b ${"a".repeat(count)}`)]);
+groups.push(["a-limit-on-steps", [`steps a+b ${"a".repeat(30)}`, `find a* ${"a".repeat(pick([100, 110]))}`, `find a* ${"a".repeat(130)}`, `find a*b ${"a".repeat(20000)}`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
