@@ -22,6 +22,7 @@ def fail(message):
 
 
 MISSING = object()  # a name the data does not have
+strict = True  # a missing name is an error; with strict off it prints nothing
 
 
 # Split a page into text, {{ }} and {% %}.
@@ -108,6 +109,12 @@ def show(v):
     return "" if v is None or v is MISSING else "[object]"
 
 
+def need(v, name):
+    if v is MISSING and strict:
+        fail(f"no value for {name}")
+    return v
+
+
 # Fill the page: each piece of text as it is, each {{ }} with its value.
 def render(nodes, data):
     out = ""
@@ -118,13 +125,14 @@ def render(nodes, data):
             fail(f"unknown tag: {n['text']}")
         else:
             e = expr(n["text"])
-            out += show(get(data, e["path"]))
+            out += show(need(get(data, e["path"]), ".".join(e["path"])))
     return out
 
 
 HELP = [
     "render <page> [data]   fill the page with a JSON file of data",
     "tokens <page>          the pieces of the page",
+    "strict on|off          a missing name: an error, or nothing",
     "help                   this list",
     "exit                   stop tpl",
 ]
@@ -135,6 +143,7 @@ def write(text):  # a page, with one line end at its end
 
 
 def command(word, args):
+    global strict
     if word == "help":
         print("\n".join(HELP))
     elif word == "render" and len(args) > 0:
@@ -143,6 +152,9 @@ def command(word, args):
     elif word == "tokens" and len(args) == 1:
         for t in tokenize(read(args[0])):
             print(t["kind"], json.dumps(t["text"], ensure_ascii=False))
+    elif word == "strict" and args[:1] in (["on"], ["off"]):
+        strict = args[0] == "on"
+        print(f"strict: {args[0]}")
     else:
         usage = [line for line in HELP if line.startswith(word + " ")]
         print(f"usage: {usage[0]}" if usage else f"unknown command: {word}. Type help for the list.")

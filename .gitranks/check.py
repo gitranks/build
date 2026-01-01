@@ -114,8 +114,8 @@ def add(about, lines):
     cases.append((about, lines))
 
 
-def lenient(lines):  # a case from before strict: from missing-names on, strict off around it
-    return lines
+def lenient(lines):
+    return ["strict off", *lines, "strict on"]
 
 
 page("plain.html", f"<h1>{word} & co</h1>\n<p>{{ not a name }} and < > stay</p>\n")
@@ -134,6 +134,10 @@ page("dots.html", "{{ user.name }} of {{ user.address.city }} likes {{ tags.0 }}
 page("nodots.html", "[{{ user.nope.x }}] [{{ tags.9 }}] [{{ tags.length }}] [{{ user.constructor }}] [{{ name.0 }}]\n")
 page("badname.html", f"{{{{ {pick(['user..name', '1st', 'user.', ''])} }}}}\n")
 add("follow-dotted-names", lenient(["render dots.html d.json", "render nodots.html d.json", "render badname.html d.json"]))
+page("typo.html", "Hello, {{ user.nmae }}!\n")
+page("null.html", "[{{ none }}]\n")
+add("missing-names", ["render typo.html d.json", "render null.html d.json", "strict off", "render typo.html d.json",
+    f"strict {pick(['maybe', 'yes', '0'])}", "render typo.html d.json", "strict on", "render typo.html d.json"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
