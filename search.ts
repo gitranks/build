@@ -22,15 +22,29 @@ function filesOf(folder: string): string[] {
   return fs.readdirSync(folder).filter((name) => name.endsWith(".txt") && fs.statSync(join(folder, name)).isFile()).sort();
 }
 
-// The text of each file, by name.
-let texts = new Map<string, string>();
-
 // A word: letters and digits, in any alphabet.
 const WORD = /[\p{L}\p{N}]+/gu;
 
-// The words of a text, in NFC and lower case.
-function tokens(text: string): string[] {
-  return (text.normalize("NFC").match(WORD) ?? []).map((word) => word.toLowerCase());
+// A text's words in NFC and lower case, each with its place.
+function tokens(text: string): [string, number][] {
+  const words = (text.normalize("NFC").match(WORD) ?? []).map((word) => word.toLowerCase());
+  return words.map((word, place): [string, number] => [word, place]);
+}
+
+// The index: for each word, its postings (each file that holds it, with the places).
+// For each file, its length in words.
+let index = { folder: "", files: new Map<string, { length: number }>(), words: new Map<string, Map<string, number[]>>() };
+
+// Put each word of a file in the index, with its places.
+function add(file: string, text: string): void {
+  const words = tokens(text);
+  for (const [word, place] of words) {
+    if (!index.words.has(word)) index.words.set(word, new Map());
+    const files = index.words.get(word)!;
+    if (!files.has(file)) files.set(file, []);
+    files.get(file)!.push(place);
+  }
+  index.files.set(file, { length: words.length });
 }
 
 // The prompt only at a terminal.
@@ -44,19 +58,21 @@ function run(name: string, rest: string): string {
     if (!rest) return "usage: index <folder>";
     const names = filesOf(rest);
     if (!names.length) return `no .txt files found in ${rest}`;
-    texts = new Map(names.map((file) => [file, fs.readFileSync(join(rest, file), "utf8")]));
-    const bytes = names.reduce((sum, file) => sum + fs.statSync(join(rest, file)).size, 0);
-    return `read ${rest}: ${count(names.length, "file")}, ${count(bytes, "byte")}`;
+    index = { folder: rest, files: new Map(), words: new Map() };
+    for (const file of names) add(file, fs.readFileSync(join(rest, file), "utf8"));
+    const words = [...index.files.values()].reduce((sum, file) => sum + file.length, 0);
+    return `indexed ${rest}: ${count(names.length, "file")}, ${count(words, "word")}`;
   }
   if (name === "search") {
     if (!rest) return "usage: search <word>";
-    if (!texts.size) return "nothing is read yet: index a folder first";
-    const [word] = tokens(rest);
-    const found = [...texts.keys()].filter((file) => tokens(texts.get(file)!).includes(word));
+    if (!index.files.size) return "the index is empty: index a folder first";
+    // No file is read: the index gives the files.
+    const word = tokens(rest)[0]?.[0] ?? "";
+    const found = [...(index.words.get(word)?.keys() ?? [])].sort();
     return found.length ? `${count(found.length, "file")}: ${found.join(", ")}` : `no file holds ${rest}`;
   }
   if (name === "words") {
-    const words = tokens(rest);
+    const words = tokens(rest).map(([word]) => word);
     return words.length ? `${count(words.length, "word")}: ${words.join(" ")}` : "no words in that text";
   }
   if (name === "help") return HELP.join("\n");
