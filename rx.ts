@@ -20,6 +20,7 @@ type Node =
   | { t: "seq"; items: Node[] }
   | { t: "rep"; x: Node; min: number; max: number }
   | { t: "group"; x: Node; n: number }
+  | { t: "alt"; options: Node[] }
   | { t: "start" }
   | { t: "end" }
   | { t: "any" }
@@ -33,13 +34,22 @@ let at = 0;
 let groupCount = 0;
 function parse(pattern: string): Node {
   [pat, at, groupCount] = [Array.from(pattern), 0, 0];
-  const node = parseSeq();
+  const node = parseAlt();
   if (at < pat.length) throw new PatternError(`unmatched ) at ${at}`);
   return node;
 }
+// Lowest first: a|b, then ab, then a*, then one piece. So ab|cd is (ab)|(cd), and ab* is a(b*).
+function parseAlt(): Node {
+  const options = [parseSeq()];
+  while (pat[at] === "|") {
+    at++;
+    options.push(parseSeq());
+  }
+  return options.length === 1 ? options[0] : { t: "alt", options };
+}
 function parseSeq(): Node {
   const items: Node[] = [];
-  while (at < pat.length && pat[at] !== ")") items.push(parseRep());
+  while (at < pat.length && pat[at] !== "|" && pat[at] !== ")") items.push(parseRep());
   return items.length === 1 ? items[0] : { t: "seq", items };
 }
 // x* lets x come any number of times, none too: from min to max times.
@@ -59,7 +69,7 @@ function parseAtom(): Node {
   if (c === "$") return { t: "end" };
   if (c === "(") {
     const n = ++groupCount;
-    const x = parseSeq();
+    const x = parseAlt();
     if (pat[at++] !== ")") throw new PatternError(`missing ) at ${at - 1}`);
     return { t: "group", x, n };
   }
@@ -74,6 +84,7 @@ function show(node: Node): string {
     return `rep(${node.min}, ${max}, ${show(node.x)})`;
   }
   if (node.t === "group") return `group(${node.n}, ${show(node.x)})`;
+  if (node.t === "alt") return `alt(${node.options.map(show).join(", ")})`;
   if (node.t === "char") return `'${node.c}'`;
   return node.t;
 }
@@ -89,6 +100,7 @@ function m(node: Node, i: number, k: (j: number) => boolean): boolean {
   if (node.t === "end") return i === text.length && k(i);
   if (node.t === "rep") return rep(node, 0, i, k);
   if (node.t === "group") return m(node.x, i, k);
+  if (node.t === "alt") return node.options.some((x) => m(x, i, k));
   return seq(node.items, 0, i, k);
 }
 // A sequence: the first item, then the rest of the sequence, then k.

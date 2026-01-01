@@ -75,6 +75,8 @@ groups.push(["anchor-the-ends", [`find ^${b} ${a}${b}`, `find ^${a} ${a}${b}`, `
 groups.push(["count-the-steps", [`steps ${w} ${w}`, `steps ${w} the ${w}`, `steps ${a}*${b} ${a.repeat(pick([3, 5, 8]))}${b}`, `steps z ${w}`]]);
 const g = pick(["ab", "no", "la"]);
 groups.push(["group-with-parentheses", [`tree (${g})+`, `find (${g})+ x${g}${g}${g[0]}`, `match (${a}.)*c ${a}1${a}2c`, `tree (${g}`, `tree ${g})`, `find (${a}*)* ${b}`]]);
+const [p, q] = pick([["cat", "dog"], ["red", "blue"], ["tea", "milk"]]);
+groups.push(["one-or-the-other", [`tree ${p}|${q}`, `find ${p}|${q} hot${q}`, `find gr(a|e)y ${pick(["grey", "gray"])}`, `tree ${a}|${b}*c`, `find (${a}|${a}${b})c ${a}${b}c`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
