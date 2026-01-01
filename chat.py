@@ -251,16 +251,20 @@ def extract(text):
         print("chat: give the text, such as /extract lunch with Ada on 2026-12-03")
         return
     sent = [{"role": "system", "content": EXTRACT}, {"role": "user", "content": text}]
-    answer = ask(sent, False)
-    found = parse(answer)
-    if found is NOT_JSON:
-        print("chat: the answer is not JSON, so it is not used.")
-        return
-    wrong = problems(found)
-    if wrong:
-        print(f"chat: the answer does not fit the shape ({'; '.join(wrong)}), so it is not used.")
-        return
-    show(found)
+    # A wrong answer is sent back with what is wrong, once. One still wrong is not used: a program must not trust it.
+    for tries in (1, 2):
+        answer = ask(sent, False)
+        found = parse(answer)
+        wrong = ["it is not JSON"] if found is NOT_JSON else problems(found)
+        if not wrong:
+            show(found)
+            return
+        if tries == 2:
+            print(f"chat: still wrong after one more try ({'; '.join(wrong)}), so it is not used.")
+            return
+        print(f"chat: the answer does not fit ({'; '.join(wrong)}). Asking once more.")
+        fix = f"That does not fit the shape: {'; '.join(wrong)}. Answer again, with the JSON only."
+        sent += [{"role": "assistant", "content": answer}, {"role": "user", "content": fix}]
 
 
 def line():

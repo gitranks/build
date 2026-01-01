@@ -195,6 +195,17 @@ group("read-the-json", [f"/extract {standup}", f"/extract {call}"])
 review = pick(["Review with Noor next Friday in room 4B.", "Next Friday, a review with Noor in room 4B."])
 answer(review, '{"title": "", "date": "next Friday", "people": "Noor", "room": "4B"}')
 group("check-the-shape", [f"/extract {review}"])
+demo = pick(["Demo for Kim on 3 March 2027.", "On 3 March 2027, a demo for Kim."])
+
+
+def demo_again(ask, headers):
+    back, fix = ask["messages"][-2:]
+    notes.append((demo, f"the stand-in got messages: {len(ask['messages'])}, the last two from {back['role']} and {fix['role']}. The last says: {fix['content']}"))
+    return '{"title": "Demo", "date": "2027-03-03", "people": ["Kim"]}'
+
+
+answer(demo, '{"title": "Demo", "date": "3 March 2027", "people": ["Kim"]}', demo_again)
+group("try-once-more", [f"/extract {demo}"])
 session("", main)
 done.set()
 server.shutdown()
