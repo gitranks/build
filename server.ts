@@ -56,6 +56,8 @@ class Server {
   batch: Request[] = []; // the requests on the model
   ends = -1; // the time the model's step ends, or -1 while the model is idle
   busy = 0; // the ms the model worked, step by step
+  paid = 0; // the places of every step: one for each request a step was started for
+  used = 0; // the places that wrote a token
   size: number; // the most requests the model takes at once
 
   constructor(size: number) {
@@ -115,6 +117,7 @@ class Server {
   end(said: string[]): void {
     this.ends = -1;
     this.busy += STEP + EACH * this.batch.length;
+    this.paid += this.batch.length;
     const out: string[] = [];
     for (const r of this.batch) {
       if (r.state !== "running") continue;
@@ -123,6 +126,9 @@ class Server {
       if (r.sent === r.tokens) Object.assign(r, { state: "done", done: this.now });
       out.push(`${r.id} ${r.sent}/${r.tokens}${r.state === "done" ? " done" : ""}`);
     }
+    this.used += out.length;
+    const empty = this.batch.length - out.length;
+    if (empty) out.push(`${empty} of ${this.batch.length} places empty`);
     said.push(`${this.now}ms: ${out.join(", ")}`);
     if (this.batch.every((r) => r.state === "done")) this.batch = [];
   }
@@ -136,7 +142,7 @@ class Server {
     const sent = this.requests.reduce((sum, r) => sum + r.sent, 0);
     said.push(`tokens a second: ${round(sent * 1000, this.now)} in all, from ${tokensOf(sent)} sent in ${this.now}ms`);
     const busy = `the model was busy ${this.busy}ms of ${this.now}ms: ${round(this.busy * 100, this.now)}%`;
-    said.push(busy);
+    said.push(`${busy}, for ${this.paid} places in its steps, ${this.used} of them used`);
     const done = this.requests.filter((r) => r.state === "done");
     if (!done.length) return said.join("\n");
     const speed = afterFirst(done);

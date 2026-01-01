@@ -77,6 +77,7 @@ session("measure-the-waits", [`send ${ana} 1`, `tick ${gap}`, `send ${bob} 3`, "
 session("a-batch-by-size", [`send ${ana} 2`, `send ${bob} 1`, `send ${cy} ${long}`, "tick 300", `send ${dan} 1`, `send ${ana} 2`, "tick 400"]);
 const four = [cy, dan, ana, bob].map((caller) => `send ${caller} 1`);
 session("a-deadline-to-start", [`send ${ana} 1`, `tick ${gap}`, `send ${bob} 1`, `tick ${pick([200, 300])}`, ...four, "tick 100"]);
+session("replies-of-different-lengths", [`send ${ana} 3`, `send ${bob} ${pick([1, 2])}`, "tick 400", "report"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
