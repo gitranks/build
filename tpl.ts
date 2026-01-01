@@ -206,11 +206,16 @@ const lit = (text: string) => `"${text.replace(/\n/g, "\\n")}"`;
 const genExpr = (e: Expr, d: number) =>
   e.filters.reduce((code, f) => `h.filter(${lit(f.name)}, ${code}, ${lit(f.arg)})`, `h.get(d${d}, [${e.path.map(lit).join(", ")}])`);
 const genNeed = (e: Expr, d: number) => `h.need(${genExpr(e, d)}, ${lit(e.path.join("."))}, ${lit(e.where)})`;
-function gen(nodes: Node[], d: number): string {
+function gen(nodes: Node[], d: number, depth = 0): string {
   let code = "";
   for (const n of nodes) {
     if (n.kind === "text") code += `out += ${lit(n.text)};\n`;
     else if (n.kind === "var") code += `out += h.print(${genNeed(n.e, d)}, ${isSafe(n.e)});\n`;
+    else if (n.kind === "if") code += `if (h.truthy(${genExpr(n.e, d)})) {\n${gen(n.yes, d, depth)}} else {\n${gen(n.no, d, depth)}}\n`;
+    else if (n.kind === "for") {
+      code += `for (const d${d + 1} of h.scopes(${genNeed(n.e, d)}, ${lit(n.name)}, d${d}, ${lit(n.e.where)})) {\n`;
+      code += `${gen(n.body, d + 1, depth)}}\n`;
+    } else code += gen(load(n.file, n.where, depth + 1), d, depth + 1); // an include's code goes in whole
   }
   return code;
 }
