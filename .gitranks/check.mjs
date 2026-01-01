@@ -58,6 +58,7 @@ session("fractions", [pick(["2.50", "0.1", "3.14159"]), "-0.0", pick(["1.", "1.x
 session("exponents", [pick(["1e3", "1E-7", "2.5e+20"]), pick(["1e", "1e+", "1ex"]), pick(["1e400", "-2e999"]), pick(["1e16", "1e-5", "6.02e23"])]);
 const word = pick(["hello", "jp", "Ada"]);
 session("strings", [`"${word}"`, `"${pick(["café", "кіт", "😀 ok"])}"`, '""', `"${pick(["no end", "half"])}`, `"a\t${word}"`]);
+session("escapes", [`"say \\"${word}\\""`, `"one\\ntwo"`, `"a\\/b\\\\c"`, `"bad \\${pick(["x", "a", "0"])}"`]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;

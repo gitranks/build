@@ -24,6 +24,7 @@ function found(text: string, pos: number): string {
 
 const LITERALS: [string, Json][] = [["true", true], ["false", false], ["null", null]];
 const isDigit = (ch: string | undefined) => ch !== undefined && ch >= "0" && ch <= "9";
+const ESCAPES = new Map([['"', '"'], ["\\", "\\"], ["/", "/"], ["b", "\b"], ["f", "\f"], ["n", "\n"], ["r", "\r"], ["t", "\t"]]);
 
 // Reads one JSON text by recursive descent: one method for each kind of value, and value() picks which.
 class Parser {
@@ -102,11 +103,23 @@ class Parser {
       const ch = this.text[this.pos];
       if (ch === '"') break;
       if (ch === undefined || ch < " ") this.fail('a character or " to end the string');
-      out += ch;
-      this.pos++;
+      if (ch === "\\") out += this.escape();
+      else {
+        out += ch;
+        this.pos++;
+      }
     }
     this.pos++;
     return out;
+  }
+
+  escape(): string {
+    this.pos++; // the \
+    const ch = this.text[this.pos];
+    const short = ESCAPES.get(ch);
+    if (short === undefined) this.fail('an escape: one of " \\ / b f n r t');
+    this.pos++;
+    return short;
   }
 }
 
@@ -127,9 +140,13 @@ function writeFloat(x: number): string {
   return `${sign}${whole.slice(0, exp + 1)}.${whole.slice(exp + 1) || "0"}`;
 }
 
+const SHORT = new Map([['"', '\\"'], ["\\", "\\\\"], ["\b", "\\b"], ["\f", "\\f"], ["\n", "\\n"], ["\r", "\\r"], ["\t", "\\t"]]);
+
 // A string in double quotes, with an escape for each character JSON does not take as it is.
 function writeString(text: string): string {
-  return `"${text}"`;
+  let out = '"';
+  for (const ch of text) out += SHORT.get(ch) ?? (ch < " " ? `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}` : ch);
+  return `${out}"`;
 }
 
 // The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
