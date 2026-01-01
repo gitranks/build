@@ -45,6 +45,13 @@ def tokenize(src):
     return tokens
 
 
+# A name, such as user.name or items.0: words joined by dots.
+def expr(text):
+    if not re.fullmatch(r"[A-Za-z_]\w*(\.\w+)*", text, re.A):
+        fail(f'expected a name such as user.name, found "{text}"')
+    return {"path": text.split(".")}
+
+
 def read(file):
     try:
         with open(file, encoding="utf-8", errors="replace", newline="") as f:
@@ -67,9 +74,16 @@ def read_data(file):
     return data
 
 
-# The value of a name. A key the data does not really have is missing.
-def get(data, name):
-    return data[name] if name in data else MISSING
+# Follow a name through the data: user.name, or items.0 for a list's first item. Only keys the data really has.
+def get(data, path):
+    for key in path:
+        if isinstance(data, list) and re.fullmatch("[0-9]+", key):
+            data = data[int(key)] if int(key) < len(data) else MISSING
+        elif isinstance(data, dict) and key in data:
+            data = data[key]
+        else:
+            return MISSING
+    return data
 
 
 # One rule for numbers in both languages: two decimals at most, no zeros at the end.
@@ -103,7 +117,8 @@ def render(nodes, data):
         elif n["kind"] == "tag":
             fail(f"unknown tag: {n['text']}")
         else:
-            out += show(get(data, n["text"]))
+            e = expr(n["text"])
+            out += show(get(data, e["path"]))
     return out
 
 
