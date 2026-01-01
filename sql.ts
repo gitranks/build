@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
   "INSERT INTO t VALUES (1, 'x')",
+  "SELECT * FROM t",
   ".tokens <statement>  .help  .exit",
 ];
 
@@ -116,6 +117,31 @@ function insert(): string {
   return `inserted ${count(rows.length, "row")}`;
 }
 
+// A SELECT, read into its parts.
+type Query = {
+  items: [];
+  from: string;
+};
+function query(): Query {
+  expect("*");
+  expect("from");
+  const q: Query = { items: [], from: name() };
+  done();
+  return q;
+}
+function select(q: Query): string {
+  const t = table(q.from);
+  return grid(t.columns, [...t.rows.values()]);
+}
+// The rows as a plain text table, each column as wide as its widest value.
+function grid(labels: string[], rows: Value[][]): string {
+  const cells = [labels, ...rows.map((row) => row.map((v) => (typeof v === "string" ? v : show(v))))];
+  const widths = labels.map((_, i) => Math.max(...cells.map((row) => row[i].length)));
+  const lines = cells.map((row) => row.map((cell, i) => cell.padEnd(widths[i])).join(" | ").trimEnd());
+  lines.splice(1, 0, widths.map((width) => "-".repeat(width)).join("-+-"));
+  return [...lines, `(${count(rows.length, "row")})`].join("\n");
+}
+
 // Run one statement, and give back the answer.
 function run(sql: string): string {
   tokens = tokenize(sql);
@@ -125,6 +151,7 @@ function run(sql: string): string {
 function statement(): string {
   if (take("create")) return (expect("table"), createTable());
   if (take("insert")) return insert();
+  if (take("select")) return select(query());
   fail(`unknown statement ${shown(tokens[at])}`);
 }
 // A line that starts with a dot is a command for sql itself.
