@@ -88,7 +88,7 @@ def parse_atom():
         return parse_class()
     return {"t": "char", "c": c}
 
-# [abc] and [^abc]: one character that is, or with ^ is not, in the class.
+# [abc], [a-z0-9], [^ab]: one character that is, or with ^ is not, in the class.
 def parse_class():
     global at
     start = at - 1
@@ -100,7 +100,13 @@ def parse_class():
         if at >= len(pat):
             raise PatternError(f"missing ] at {start}")
         low = item()
-        ranges.append([low["c"], low["c"]])
+        high = low
+        if peek() == "-" and peek(1) not in ("]", ""):
+            at += 1
+            high = item()
+        if high["t"] != "char" or high["c"] < low["c"]:
+            raise PatternError(f"bad range at {at - 1}")
+        ranges.append([low["c"], high["c"]])
     at += 1
     return {"t": "class", "ranges": ranges, "not": negated}
 
