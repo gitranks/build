@@ -89,6 +89,7 @@ for (const { about, commands, printed } of groups) {
   said.push([about, `sent: ${commands.join(" | ")}`], ...printed.slice(0, 12).map((line) => [about, line]));
 }
 // What the client wrote to its standard error: the servers' logs, and the line of a crash, with its paths cut.
+said.push(["show-the-server-log", "sent: no new command; here is the client's standard error, where the servers' logs go:"]);
 for (const line of run.err.split("\n")) {
   if (line.includes("example: ")) said.push(["show-the-server-log", visible(line.trimEnd())]);
   else if (/^[A-Za-z]*Error\b/.test(line)) {
