@@ -24,6 +24,7 @@ def found(text, pos):
 
 
 LITERALS = [("true", True), ("false", False), ("null", None)]
+ESCAPES = {'"': '"', "\\": "\\", "/": "/", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
 
 
 def is_digit(ch):
@@ -109,10 +110,21 @@ class Parser:
             ch = self.at()
             if ch == "" or ch < " ":
                 self.fail('a character or " to end the string')
-            out += ch
-            self.pos += 1
+            if ch == "\\":
+                out += self.escape()
+            else:
+                out += ch
+                self.pos += 1
         self.pos += 1
         return out
+
+    def escape(self):
+        self.pos += 1  # the \
+        ch = self.at()
+        if ch == "" or ch not in ESCAPES:
+            self.fail('an escape: one of " \\ / b f n r t')
+        self.pos += 1
+        return ESCAPES[ch]
 
 
 # A float written the same way in both languages: Python's own repr already writes the shortest digits that read
@@ -122,9 +134,15 @@ def write_float(x):
     return repr(x)
 
 
+SHORT = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\f": "\\f", "\n": "\\n", "\r": "\\r", "\t": "\\t"}
+
+
 # A string in double quotes, with an escape for each character JSON does not take as it is.
 def write_string(text):
-    return '"' + text + '"'
+    out = '"'
+    for ch in text:
+        out += SHORT.get(ch) or (f"\\u{ord(ch):04x}" if ch < " " else ch)
+    return out + '"'
 
 
 # The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
