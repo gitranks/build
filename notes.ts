@@ -7,9 +7,16 @@ import { createInterface } from "node:readline";
 const HELP = [
   "help             this list",
   "add <folder>     read the notes of a folder",
+  "chunks           list the chunks of the notes",
   "exit             stop notes",
 ].join("\n");
 const count = (n: number, word: string) => `${n || "no"} ${word}${n === 1 ? "" : "s"}`;
+
+// A chunk: a piece of a note, and where it is.
+type Chunk = { file: string; heading: string; text: string };
+let chunks: Chunk[] = [];
+const NONE = "notes: no notes yet. Add a folder first, such as: add notes";
+const source = (c: Chunk) => (c.heading ? `${c.file} > ${c.heading}` : c.file);
 
 // A file's text, less the mark some editors put first, with every line end as \n.
 const read = (path: string) => fs.readFileSync(path, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
@@ -20,6 +27,20 @@ function readNotes(folder: string) {
   return names.map((name) => ({ file: `${folder}/${name}`, text: read(`${folder}/${name}`) }));
 }
 
+// Cut a note into chunks: one for each heading's section.
+function split(file: string, text: string): Chunk[] {
+  const found: Chunk[] = [];
+  // Each section starts at a heading line, such as "## Watering".
+  for (const section of `\n${text}`.split(/\n(?=#{1,6}\s)/)) {
+    const [first, ...rest] = section.split("\n");
+    const title = /^#{1,6}\s+(.*)/.exec(first);
+    const heading = title ? title[1].trim() : "";
+    const words = (title ? rest : [first, ...rest]).join(" ").split(/\s+/).filter(Boolean);
+    if (words.length) found.push({ file, heading, text: words.join(" ") });
+  }
+  return found;
+}
+
 // Read a folder's notes.
 async function add(folder: string) {
   folder = folder.replace(/[\\/]+$/, "");
@@ -27,13 +48,16 @@ async function add(folder: string) {
   if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) return console.log(`notes: there is no folder ${folder}`);
   const notes = readNotes(folder);
   if (!notes.length) return console.log(`notes: ${folder} has no .md notes`);
-  for (const note of notes) console.log(`${note.file}: ${count(note.text.split(/\s+/).filter(Boolean).length, "word")}`);
+  const fresh = notes.flatMap((note) => split(note.file, note.text));
+  chunks = [...chunks.filter((c) => !c.file.startsWith(`${folder}/`)), ...fresh];
+  console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}`);
 }
 
 // Do one command you typed.
 async function run(command: string, arg: string) {
   if (command === "help") console.log(HELP);
   else if (command === "add") await add(arg);
+  else if (command === "chunks") console.log(chunks.map((c) => `${source(c)}: ${count(c.text.split(" ").length, "word")}`).join("\n") || NONE);
   else console.log(`notes: unknown command ${command}. Type help for the commands.`);
 }
 
