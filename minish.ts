@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import * as fs from "node:fs";
 import { homedir } from "node:os";
 import { createInterface } from "node:readline";
+import type { Readable } from "node:stream";
 
 // The shell's variables. Each one goes to the programs it starts. $NODE is the runtime that runs minish.
 const vars: Record<string, string | undefined> = { ...process.env, NODE: process.execPath };
@@ -20,12 +21,12 @@ function fail(message: string, code: number, err: Write = (text) => process.stde
   return code;
 }
 
-const OPS = ["&&", "||", ">>", ";", ">", "<"];
+const OPS = ["&&", "||", ">>", ";", "|", ">", "<"];
 
-// Read one command from the line, from position i, up to ; && || or the end.
+// Read one pipeline from the line, from position i, up to ; && || or the end.
 // Variables are read now, so $? is the code of the command just before.
 function read(line: string, i: number) {
-  const command: Command = { words: [] };
+  const pipeline: Command[] = [{ words: [] }];
   let word = "", has = false, quote = "";
   let target = ""; // the sign the next word is the file of
   const add = (text: string) => {
@@ -34,6 +35,7 @@ function read(line: string, i: number) {
   };
   const end = () => {
     if (!has) return;
+    const command = pipeline[pipeline.length - 1];
     if (!target && !command.words.length && !word) throw new Error("a command's name can not be empty");
     if (target === ">" || target === ">>") Object.assign(command, { output: word, append: target === ">>" });
     else if (target === "<") command.input = word;
@@ -61,14 +63,15 @@ function read(line: string, i: number) {
       end();
       if (target) throw new Error(`a file name is missing after ${target}`);
       i += op.length - 1;
-      if (op === ";" || op === "&&" || op === "||") return { command, op, next: i + 1 };
-      target = op;
+      if (op === ";" || op === "&&" || op === "||") return { pipeline, op, next: i + 1 };
+      if (op === "|") pipeline.push({ words: [] });
+      else target = op;
     } else add(c);
   }
   if (quote) throw new Error("a quote is not closed");
   end();
   if (target) throw new Error(`a file name is missing after ${target}`);
-  return { command, op: "", next: line.length };
+  return { pipeline, op: "", next: line.length };
 }
 
 // The commands minish runs itself. They write through out and err, so > and | work for them too.
@@ -105,7 +108,8 @@ const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => numbe
 };
 
 // Start one command: a builtin runs inside minish, any other as a program of its own. wait ends with its exit code.
-function start(command: Command) {
+// It reads incoming, the pipe before it, or else the keyboard; and writes on the screen if last, or else into a pipe.
+function start(command: Command, incoming: Readable | string | undefined, last: boolean) {
   const [name, ...args] = command.words;
   const files: { in?: number; out?: number; err?: number } = {};
   try {
@@ -123,18 +127,28 @@ function start(command: Command) {
     return code;
   };
   if (Object.hasOwn(BUILTINS, name)) return { wait: Promise.resolve(close(BUILTINS[name](args, to(files.out, (text) => process.stdout.write(text)), (text) => process.stderr.write(text)))) };
-  const child = spawn(name, args, { env: vars, stdio: [files.in ?? "inherit", files.out ?? "inherit", "inherit"] });
+  const child = spawn(name, args, { env: vars, stdio: [files.in ?? (incoming === undefined ? "inherit" : "pipe"), files.out ?? (last ? "inherit" : "pipe"), "inherit"] });
+  child.stdin?.on("error", () => {}); // a reader that stopped early is not an error of minish's
+  if (typeof incoming === "object" && child.stdin) incoming.pipe(child.stdin);
   const wait = new Promise<number>((done) => {
     child.on("error", (error: NodeJS.ErrnoException) => done(error.code === "ENOENT" ? fail(`${name}: command not found`, 127) : fail(`${name}: cannot run it`, 126)));
     child.on("close", (code) => done(code ?? 1));
   });
-  return { wait: wait.then(close) };
+  return { wait: wait.then(close), output: child.stdout ?? undefined };
 }
 
-// Run one command and wait for it to end.
-async function run(command: Command) {
-  if (!command.words.length) return status;
-  return start(command).wait;
+// Run the commands of a pipeline side by side, each one's output going into the next one's input as it comes.
+async function run(pipeline: Command[]) {
+  if (pipeline.some((command) => !command.words.length)) return pipeline.length > 1 ? fail("a command is missing", 2) : status;
+  const waits: Promise<number>[] = [];
+  let incoming: Readable | string | undefined;
+  for (const [n, command] of pipeline.entries()) {
+    const started = start(command, incoming, n === pipeline.length - 1);
+    waits.push(started.wait);
+    incoming = started.output;
+  }
+  const codes = await Promise.all(waits);
+  return codes[codes.length - 1];
 }
 
 // Run a line: each pipeline in turn. After && the next one runs only if the last code was 0, after || only if not.
@@ -149,7 +163,7 @@ async function runLine(line: string) {
       return;
     }
     const skip = (op === "&&" && status !== 0) || (op === "||" && status === 0);
-    if (!skip) status = await run(part.command);
+    if (!skip) status = await run(part.pipeline);
     op = part.op;
     i = part.next;
   }
