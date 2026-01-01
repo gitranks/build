@@ -175,6 +175,12 @@ class Store {
   get(name: string): number { return this.counts.get(name) ?? 0; }
   set(name: string, value: number): void { this.counts.set(name, value); }
   held(): number { return this.counts.size; }
+  // Write the value only if the count is still the one the server read, and say whether it was written.
+  setIf(name: string, seen: number, value: number): boolean {
+    if (this.get(name) !== seen) return false;
+    this.set(name, value);
+    return true;
+  }
 }
 
 // Two servers behind a load balancer, counting with a fixed window. One program plays both, so we choose the order.
@@ -193,9 +199,12 @@ function read(on: string, key: string, rule: Rule): Seen {
 // Decide on what was read, and write the new count if the hit is allowed.
 function write(on: string, seen: Seen, rule: Rule, cost: number): Answer {
   const where = `in the window ${secs(seen.start)} to ${secs(seen.start + rule.window)}`;
-  if (seen.count + cost > rule.limit) return [false, `try again in ${secs(seen.start + rule.window - now)}`];
-  SERVERS[on].set(seen.name, seen.count + cost);
-  return [true, `${seen.count + cost} of ${rule.limit} ${where}`];
+  // If the count changed since it was read, read it again and decide again.
+  for (let again = ""; ; again = "after a second read, ") {
+    if (seen.count + cost > rule.limit) return [false, `${again}try again in ${secs(seen.start + rule.window - now)}`];
+    if (SERVERS[on].setIf(seen.name, seen.count, seen.count + cost)) return [true, `${again}${seen.count + cost} of ${rule.limit} ${where}`];
+    seen = { ...seen, count: SERVERS[on].get(seen.name) };
+  }
 }
 
 // Two servers take a hit from the same key at the same moment, in the worst order: a reads, b reads, then a writes
