@@ -225,6 +225,22 @@ try:
     fork("list.txt", ["one", "two", "three"], top, ["ONE", "two", f"three on {top}"], ["one", "two", "three on main"])
     go("merge", top)
     show("list.txt")
+
+    about = "history-is-a-graph"
+    at = os.path.join(folder, "graph")
+    os.mkdir(at)
+    quiet("init")
+    put("a.txt", ["a"])
+    commit("a on main")
+    quiet("branch", "side")
+    for file, name in [["b", "side"], ["c", "main"], ["d", "side"], ["d", "main"]]:
+        quiet("checkout", name)
+        if file == "d" and name == "main":
+            quiet("merge", "side")
+        else:
+            put(f"{file}.txt", [file])
+            commit(f"{file} on {name}")
+    go("log")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

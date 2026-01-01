@@ -152,7 +152,8 @@ def commit_tree(tree, parents, message):
 def read_commit(oid):
     text = read_object(oid)[1].decode()
     parents = re.findall(r"^parent (\w+)$", text, re.M)
-    return {"tree": text[5:45], "parents": parents, "message": text[text.index("\n\n") + 2 :].strip()}
+    date = int(re.search(r"^committer .* (\d+) \S+$", text, re.M)[1])
+    return {"tree": text[5:45], "parents": parents, "date": date, "message": text[text.index("\n\n") + 2 :].strip()}
 
 
 # Each path that differs, with git's letters: index against last commit, folder against index.
@@ -332,12 +333,16 @@ elif command == "commit":
         os.remove(f"{DIR}/MERGE_HEAD")
     print(f"[{branch()} {oid[:7]}] {args[1]}")
 elif command == "log":
-    # From the newest commit back, through each one's first parent.
-    oid = tip(branch()) or die("no commit yet")
-    while oid:
-        commit = read_commit(oid)
+    seen, todo = set(), {resolve("HEAD"): read_commit(resolve("HEAD"))}
+    while todo:
+        # Newest first, as git log shows them; the id breaks a tie.
+        oid = min(todo, key=lambda each: (-todo[each]["date"], each))
+        commit = todo.pop(oid)
+        seen.add(oid)
         print(f"{oid[:7]} {commit['message']}")
-        oid = (commit["parents"] or [None])[0]
+        for parent in commit["parents"]:
+            if parent not in seen:
+                todo[parent] = read_commit(parent)
 elif command == "status":
     found = changes()
     print("\n".join(f"{code} {path}" for code, path in found) if found else "nothing to commit, working tree clean")
