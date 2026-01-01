@@ -29,6 +29,8 @@ END = "<|end|>"
 # The tokens tok knows, by id: the bytes of each. Ids 0 to 255 are the 256 bytes.
 vocab = [[b] for b in range(256)]
 merges = []  # the merges learned, in order: merge 0 made token 256, merge 1 made 257, and so on
+# The work: pairs counted, and pairs looked at to find the top one or to encode.
+work = {"counted": 0, "looked": 0}
 
 
 # "1 token", "2 tokens": a count and its word.
@@ -97,10 +99,12 @@ def count_pairs(words):
     for ids, n in words:
         for pair in zip(ids, ids[1:]):
             counts[pair] = counts.get(pair, 0) + n
+            work["counted"] += 1
     return counts
 
 # The pairs as (first id, second id, count), the most frequent first.
 def ranked(counts):
+    work["looked"] += len(counts)
     # On a tie, the pair with the smaller first id comes first, then the smaller second id: never the order counted.
     return sorted(((a, b, n) for (a, b), n in counts.items()), key=lambda p: (-p[2], p[0], p[1]))
 
@@ -124,6 +128,7 @@ def tokens(words):
 def train(text, count):
     global merges, vocab
     merges, vocab = [], vocab[:256]
+    work["counted"] = work["looked"] = 0
     words = words_of(text)
     before = tokens(words)
     seen = 0
@@ -141,12 +146,14 @@ def train(text, count):
     x, y = merges[-1]
     last = f"{len(vocab) - 1} {show(vocab[-1])} = {show(vocab[x])} + {show(vocab[y])}, seen {seen} times"
     early = ", then no pair came twice" if len(merges) < count else ""
-    return f"learned {many(len(merges), 'merge')}{early}, {before} tokens became {tokens(words)}. The last: {last}"
+    done = f"counted {work['counted']} pairs, looked at {work['looked']}"
+    return f"learned {many(len(merges), 'merge')}{early}, {before} tokens became {tokens(words)}. The last: {last}. Work: {done}"
 
 # One word to ids: each merge in the order learned. up_to uses only the first merges.
 def encode_word(word, up_to=None):
     ids = word
     for m in range(len(merges) if up_to is None else up_to):
+        work["looked"] += len(ids)
         ids = merge(ids, merges[m], 256 + m)
     return ids
 
