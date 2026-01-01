@@ -125,21 +125,43 @@ def tokens(words):
     return sum(len(ids) * n for ids, n in words)
 
 # Learn merges: count the pairs, make the top one a new token, and again, until count merges or no pair repeats.
-def train(text, count):
+def train(text, count, fast=True):
     global merges, vocab
     merges, vocab = [], vocab[:256]
     work["counted"] = work["looked"] = 0
     words = words_of(text)
     before = tokens(words)
+    # The fast way counts once and keeps the counts. where says which words hold each pair.
+    counts, where = {}, {}
+
+    # Add the pairs of word w to the counts, or take them away when sign is -1.
+    def tally(w, sign):
+        ids, n = words[w]
+        for pair in zip(ids, ids[1:]):
+            now = counts.get(pair, 0) + sign * n
+            if now:
+                counts[pair] = now
+            else:
+                del counts[pair]
+            where.setdefault(pair, set()).add(w)
+            work["counted"] += 1
+
+    for w in range(len(words) if fast else 0):
+        tally(w, 1)
     seen = 0
     while len(merges) < count:
-        a, b, n = (ranked(count_pairs(words)) or [(0, 0, 0)])[0]
+        a, b, n = ((ranked(counts) if fast else ranked(count_pairs(words))) or [(0, 0, 0)])[0]
         if n < 2:
             break
         merges.append([a, b])
         vocab.append(vocab[a] + vocab[b])
-        for word in words:
-            word[0] = merge(word[0], (a, b), len(vocab) - 1)
+        # The fast way merges only the words that hold the pair, and changes only their counts.
+        for w in sorted(where.get((a, b), ())) if fast else range(len(words)):
+            if fast:
+                tally(w, -1)
+            words[w][0] = merge(words[w][0], (a, b), len(vocab) - 1)
+            if fast:
+                tally(w, 1)
         seen = n
     if not merges:
         return "nothing learned: no pair comes twice"

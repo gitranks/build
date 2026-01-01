@@ -122,6 +122,7 @@ main.append(("smaller-vocabularies", ["train text.txt 50", f"compare {said3}", "
 foreign = pick(["привіт світ", "γεια σου κόσμε", "こんにちは"])
 main.append(("numbers-and-other-languages", ["count the cat " + pick(["12345", "2026", "3.14159"]) + f" {foreign}", "count strawberry", "count a <|end|> 42"]))
 main.append(("count-the-work", [f"train text.txt {m}", "train text.txt 1000"]))
+main.append(("update-only-what-changed", [f"train text.txt {m}", "train text.txt 1000"]))
 session(main)
 # A new tok reads back the merges the first one saved, and encodes the same text.
 session([("save-and-load", [f"load {file}", f"encode {said3}"])])
