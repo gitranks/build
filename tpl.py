@@ -249,11 +249,39 @@ def render(nodes, data, depth=0):
     return out
 
 
+# The compiler: write, once, the code of a function that renders the page, then run it each time.
+# A literal for the code, by hand: the text between two quotes, its line ends written as \n.
+def lit(text):
+    return '"' + text.replace("\n", "\\n") + '"'
+
+
+def gen_expr(e, d):
+    code = f"h.get(d{d}, [{', '.join(lit(key) for key in e['path'])}])"
+    for name, arg in e["filters"]:
+        code = f"h.filter_({lit(name)}, {code}, {lit(arg)})"
+    return code
+
+
+def gen_need(e, d):
+    return f"h.need({gen_expr(e, d)}, {lit('.'.join(e['path']))}, {lit(e['where'])})"
+
+
+def gen(nodes, d, pad):  # pad: the spaces in front of each line
+    code = ""
+    for n in nodes:
+        if n["kind"] == "text":
+            code += f"{pad}out.append({lit(n['text'])})\n"
+        elif n["kind"] == "var":
+            code += f"{pad}out.append(h.print_({gen_need(n['e'], d)}, {is_safe(n['e'])}))\n"
+    return code or f"{pad}pass\n"
+
+
 HELP = [
     "render <page> [data]   fill the page with a JSON file of data",
     "tokens <page>          the pieces of the page",
     "tree <page>            the tree of the page",
     "strict on|off          a missing name: an error, or nothing",
+    "code <page>            the code of the page",
     "help                   this list",
     "exit                   stop tpl",
 ]
@@ -300,6 +328,8 @@ def command(word, args):
     elif word == "strict" and args[:1] in (["on"], ["off"]):
         strict = args[0] == "on"
         print(f"strict: {args[0]}")
+    elif word == "code" and len(args) == 1:
+        print(gen(load(args[0]), 0, "").rstrip())
     else:
         usage = [line for line in HELP if line.startswith(word + " ")]
         print(f"usage: {usage[0]}" if usage else f"unknown command: {word}. Type help for the list.")
