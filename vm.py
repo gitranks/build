@@ -21,6 +21,16 @@ class Program:
     def __init__(self):
         self.list = []  # instructions, each a name and an operand
 
+# A whole number, from its digits.
+def number(text):
+    if not re.fullmatch(r"-?[0-9]{1,15}", text):
+        raise VmError(f"{text} is not a whole number of 15 digits at most")
+    return int(text)
+
+# Add one instruction to the program.
+def emit(p, op, arg=0):
+    p.list.append((op, arg))
+
 # The assembler: text such as push 2; push 3; add, one instruction a line. At the prompt ; ends a line.
 def assemble(text):
     p = Program()
@@ -30,11 +40,14 @@ def assemble(text):
             continue
         if op not in CODES:
             raise VmError(f"no instruction {op}")
-        p.list.append((op, " ".join(rest)))
+        wide = CODES[op] >= WIDE
+        if len(rest) != (1 if wide else 0):
+            raise VmError(f"{op} takes {'one number' if wide else 'nothing'} after it")
+        emit(p, op, number(rest[0]) if wide else 0)
     return p
 
 COMMANDS = {  # the commands, each given the rest of the line
-    "asm": lambda text, said: ", ".join(f"{op} {rest}" if rest else op for op, rest in assemble(text).list) or "no instructions",
+    "asm": lambda text, said: ", ".join(f"{op} {arg}" if CODES[op] >= WIDE else op for op, arg in assemble(text).list) or "no instructions",
 }
 
 # Answer one line typed at the prompt, with one line.
