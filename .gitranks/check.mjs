@@ -47,6 +47,8 @@ function run(groups, { setup = [], dir = folder(), quiet = false, plain = false,
 const one = (about, lines, options) => run([[about, lines]], { plain: true, ...options });
 
 one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT)", "DROP TABLE t"]), ".exit", "SELECT 1"]);
+const commands = [".help", pick(["select * from t", "Drop table t"]), "", pick([".quit", ".show"]), ".exit", ".help"];
+one("read-commands", commands);
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
