@@ -109,10 +109,23 @@ def add(file, text, digest):
     index["files"][file] = {"hash": digest, "length": len(words)}
 
 
+# Take a file out of every word's postings. A word no file holds goes too.
+def forget(file):
+    for word, files in list(index["words"].items()):
+        if files.pop(file, None) is not None and not files:
+            del index["words"][word]
+    index["files"].pop(file, None)
+
+
 # Bring the index up to date: only a new or changed file is read in again.
 def update(folder, names):
     index["folder"] = folder
-    counts = {"new": 0, "changed": 0, "unchanged": 0}
+    counts = {"new": 0, "changed": 0, "unchanged": 0, "removed": 0}
+    # A file of the index not in the folder was deleted, or is of another folder.
+    for file in list(index["files"]):
+        if file not in names:
+            forget(file)
+            counts["removed"] += 1
     for file in names:
         text = read(os.path.join(folder, file))
         digest = hashlib.sha256(text.encode()).hexdigest()[:16]
@@ -122,10 +135,7 @@ def update(folder, names):
         if what == "unchanged":
             continue
         if was:
-            # A changed file's old places go first, and a word no file holds goes too.
-            for word, files in list(index["words"].items()):
-                if files.pop(file, None) is not None and not files:
-                    del index["words"][word]
+            forget(file)
         add(file, text, digest)
     save()
     return f"indexed {folder}: " + ", ".join(f"{n} {what}" for what, n in counts.items() if n)
