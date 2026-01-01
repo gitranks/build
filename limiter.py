@@ -212,21 +212,28 @@ class Store:
     def __init__(self):
         self.counts = {}
 
+    # Each count with the time it expires, as Redis keeps a time to live: an expired count reads as nothing.
     def get(self, name):
-        return self.counts.get(name, 0)
+        value, until = self.counts.get(name, (0, 0))
+        if now < until:
+            return value
+        self.counts.pop(name, None)
+        return 0
 
-    def set(self, name, value):
-        self.counts[name] = value
+    def set(self, name, value, until):
+        self.counts[name] = (value, until)
 
     def held(self):
+        for name in list(self.counts):
+            self.get(name)  # reading an expired count drops it
         return len(self.counts)
 
     # Check and add in one step: nothing else runs in the store between the two, as with a script in Redis.
-    def add(self, name, cost, limit):
+    def add(self, name, cost, limit, until):
         count = self.get(name) + cost
         if count > limit:
             return None
-        self.set(name, count)
+        self.set(name, count, until)
         return count
 
 
@@ -239,7 +246,7 @@ server = ""  # the server a hit goes through, or "" for the limiter's own algori
 # A hit on a server: one call to the store, which checks and adds at once.
 def hit_on(on, key, rule, cost):
     start = now - now % rule["window"]
-    count = SERVERS[on].add(f"{key} {start}", cost, rule["limit"])
+    count = SERVERS[on].add(f"{key} {start}", cost, rule["limit"], start + rule["window"])  # gone with its window
     if count is None:
         return False, f"try again in {secs(start + rule['window'] - now)}"
     return True, f"{count} of {rule['limit']} in the window {secs(start)} to {secs(start + rule['window'])}"
