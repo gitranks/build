@@ -33,8 +33,12 @@ const jobs = new Map<string, Job>(); // every job by its id, the oldest first
 const worked = new Set<string>(); // the ids of the jobs whose work is done: the work looks here first
 let now = 0; // the clock, in seconds. It moves only when you tick, never by itself.
 
+// A job still to do: ready, waiting for its time, or held by a worker.
+const open = (job: Job) => job.state === "ready" || job.state === "running";
+
 // Add a job at the end of the queue, with the next id.
 function add(name: string, wait: number): string {
+  for (const job of jobs.values()) if (open(job) && job.name === name) return `already in the queue as ${job.id}: ${name}`;
   const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready", tries: 0, at: now + wait };
   jobs.set(job.id, job);
   return `added ${job.id}: ${name}${wait ? `, ready at ${job.at}s` : ""}`;
