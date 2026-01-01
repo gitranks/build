@@ -1,5 +1,6 @@
 # vm: a bytecode machine, and a compiler from a small language to its bytecode, written from nothing.
 # You type run 1 + 2 * 3 and it answers 7. Start it with: python vm.py
+import re
 import sys
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace", newline=None)  # a line ends at \n, \r or both
@@ -9,7 +10,31 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 class VmError(Exception):
     pass
 
+# Each instruction's fixed number, its opcode. An opcode from WIDE up has an operand.
+CODES = {
+    "add": 1, "print": 5, "push": 100,
+}
+WIDE = 100
+
+# A program for the machine.
+class Program:
+    def __init__(self):
+        self.list = []  # instructions, each a name and an operand
+
+# The assembler: text such as push 2; push 3; add, one instruction a line. At the prompt ; ends a line.
+def assemble(text):
+    p = Program()
+    for line in text.split(";"):
+        op, *rest = re.split("[ \t]+", line.strip(" \t"))
+        if not op:
+            continue
+        if op not in CODES:
+            raise VmError(f"no instruction {op}")
+        p.list.append((op, " ".join(rest)))
+    return p
+
 COMMANDS = {  # the commands, each given the rest of the line
+    "asm": lambda text, said: ", ".join(f"{op} {rest}" if rest else op for op, rest in assemble(text).list) or "no instructions",
 }
 
 # Answer one line typed at the prompt, with one line.

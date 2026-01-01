@@ -77,8 +77,29 @@ def alone(about, lines):
     for line in printed[:10]:
         said.append((about, line))
 
+# The other steps share one run: each command answers one line, shown beside it, a long one cut short.
+groups = []
+
+def short(line):
+    return f"{line[:80]}... ({len(line)} characters)" if len(line) > 110 else line
+
 alone("what-you-will-build", [])
 alone("read-commands", ["help", f"{pick(['fly', 'jump', 'go'])} away", "exit", "help"])
+a, b = pick([[12, 30], [7, 5], [40, 2], [9, 13]])
+groups.append(("read-instructions", [f"asm push {a}; push {b}; add; print", f"asm {pick(['fly', 'mov', 'jmp'])} 2", f"asm  push   {b} ;; add {a}", "asm"]))
+
+# Send every group's commands in one run, then match each command with the line it was answered with.
+sent = [line for _, lines in groups for line in lines]
+printed = start(sent)
+if printed is not None:
+    answers = [line for line in printed if line != "vm: ready. Type help for the commands."]
+    i = 0
+    for about, lines in groups:
+        for line in lines:
+            said.append((about, f"{short(line)} -> " + (answers[i] if i < len(answers) else "(no answer)")))
+            i += 1
+    if len(answers) > len(sent):
+        said.append(("always", f"vm printed {len(answers) - len(sent)} lines more than the commands it was sent: each answer is one line"))
 
 # This step's lines are printed whole, and the others folded into one line with a fingerprint. --all prints all.
 every = sys.argv[3:4] == ["--all"]
