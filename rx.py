@@ -11,6 +11,7 @@ HELP = [
     "match <pattern> <text>   match the pattern at the start of the text",
     "find <pattern> <text>    find the first match anywhere in the text",
     "steps <pattern> <text>   find, and count the steps it took",
+    "groups <pattern> <text>  find, and show what each group matched",
     "tree <pattern>           show the tree the pattern is read into",
     "help                     this list",
     "exit                     stop rx",
@@ -158,6 +159,7 @@ def show(node):
 # The matcher tries a node at text[i], then calls k, the rest of the match, with where the node ended. When the
 # rest fails, it comes back and tries another way, if the node has one: that is backtracking.
 steps = 0
+spans = []  # where each group matched, [-1, -1] when it did not
 
 def m(node, i, k):
     global steps
@@ -174,7 +176,14 @@ def m(node, i, k):
     if t == "rep":
         return rep(node, 0, i, k)
     if t == "group":
-        return m(node["x"], i, k)
+        def then(j):
+            old = spans[node["n"]]
+            spans[node["n"]] = [i, j]  # the group matched from i to j, unless the rest fails
+            if k(j):
+                return True
+            spans[node["n"]] = old
+            return False
+        return m(node["x"], i, then)
     if t == "alt":
         return any(m(x, i, k) for x in node["options"])
     if t == "class":
@@ -195,16 +204,18 @@ def rep(node, count, i, k):
 
 # Try the tree at each start in turn: the first start where it matches wins. match tries only the start of the text.
 def search(tree, anywhere):
-    global steps
+    global steps, spans
     steps = 0
     for start in range(len(text) + 1 if anywhere else 1):
+        spans = [[-1, -1] for _ in range(group_count + 1)]
         ends = []
         if m(tree, start, lambda j: ends.append(j) or True):
-            return [start, ends[0]]
+            spans[0] = [start, ends[0]]
+            return spans
     return None
 
 def span(s):
-    return f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
+    return "none" if s[0] < 0 else f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
 
 # One command, and its answer.
 def run(line):
@@ -226,8 +237,12 @@ def run(line):
         text = said
         found = search(tree, name != "match")
         if name == "steps":
-            return (f"matched {span(found)}" if found else "no match") + f" after {steps} steps"
-        return f"matched {span(found)}" if found else "no match"
+            return (f"matched {span(found[0])}" if found else "no match") + f" after {steps} steps"
+        if not found:
+            return "no match"
+        if name == "groups":
+            return ", ".join(f"{n} {span(s)}" for n, s in enumerate(found))
+        return f"matched {span(found[0])}"
     except PatternError as error:
         return f"error: {error}"
 

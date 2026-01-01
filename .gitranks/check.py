@@ -115,6 +115,7 @@ groups.append(("one-or-the-other", [f"tree {p}|{q}", f"find {p}|{q} hot{q}", "fi
 groups.append(("a-class-of-characters", ["find [aeiou]+ " + pick(["queue", "rhythm and blues", "beautiful"]), "find [^aeiou]+ " + pick(["strengths", "ouch", "aerial"]), f"tree [{p}]", f"tree [^{a}{b}]x", f"tree [{a}{b}"]))
 groups.append(("ranges-in-a-class", [f"find [0-9]+ {w}" + pick(["123", "2026", "7"]), "find [a-c]+ xx" + pick(["abc", "cab", "bad"]), "tree [a-cx-z]", "tree [" + pick(["z-a", "9-0", "b-a"]) + "]", "find [-a]+ x-a-"]))
 groups.append(("escapes-and-shorthands", ["find \\d+ room " + pick(["42", "7", "101"]), "find \\w+ ...hi_5!", "find a\\sb a b", "find 1\\.5 1x5 1.5", "tree [\\d.]", "tree \\" + pick(["q", "k", "z"]), "tree a\\"]))
+groups.append(("capture-groups", ["groups (\\d+)-(\\d+) call " + pick(["555-0199", "12-34", "7-8"]) + " now", f"groups ({a})|({b}) {b}", f"groups ({a}+)({b}*) {a}{a}", "groups x(y)? x", f"groups ({a}){b}|{a}c {a}c", f"groups (({a})|{b})+ {a}{b}"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
