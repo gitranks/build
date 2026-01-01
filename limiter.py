@@ -157,7 +157,7 @@ def take(key, cost):
     if cost > rule["limit"]:
         return False, f"it costs {cost}, more than the limit of {rule['limit']}"
     if server:
-        return write(server, read(server, key, rule), rule, cost)
+        return hit_on(server, key, rule, cost)
     return ALGORITHMS[using][1](key, rule, cost)
 
 
@@ -221,12 +221,13 @@ class Store:
     def held(self):
         return len(self.counts)
 
-    # Write the value only if the count is still the one the server read, and say whether it was written.
-    def set_if(self, name, seen, value):
-        if self.get(name) != seen:
-            return False
-        self.set(name, value)
-        return True
+    # Check and add in one step: nothing else runs in the store between the two, as with a script in Redis.
+    def add(self, name, cost, limit):
+        count = self.get(name) + cost
+        if count > limit:
+            return None
+        self.set(name, count)
+        return count
 
 
 # Two servers behind a load balancer, counting with a fixed window. One program plays both, so we choose the order.
@@ -235,36 +236,21 @@ SERVERS = {"a": shared, "b": shared}  # one store for both
 server = ""  # the server a hit goes through, or "" for the limiter's own algorithms
 
 
-# What a server reads from the store for a key: the window's start, the name of its count, and the count.
-def read(on, key, rule):
+# A hit on a server: one call to the store, which checks and adds at once.
+def hit_on(on, key, rule, cost):
     start = now - now % rule["window"]
-    name = f"{key} {start}"  # a space, so no key typed at the prompt can make the same name
-    return {"start": start, "name": name, "count": SERVERS[on].get(name)}
+    count = SERVERS[on].add(f"{key} {start}", cost, rule["limit"])
+    if count is None:
+        return False, f"try again in {secs(start + rule['window'] - now)}"
+    return True, f"{count} of {rule['limit']} in the window {secs(start)} to {secs(start + rule['window'])}"
 
 
-# Decide on what was read, and write the new count if the hit is allowed.
-def write(on, seen, rule, cost):
-    start, name = seen["start"], seen["name"]
-    where = f"in the window {secs(start)} to {secs(start + rule['window'])}"
-    # If the count changed since it was read, read it again and decide again.
-    count, again = seen["count"], ""
-    while True:
-        if count + cost > rule["limit"]:
-            return False, f"{again}try again in {secs(start + rule['window'] - now)}"
-        if SERVERS[on].set_if(name, count, count + cost):
-            return True, f"{again}{count + cost} of {rule['limit']} {where}"
-        count, again = SERVERS[on].get(name), "after a second read, "
-
-
-# Two servers take a hit from the same key at the same moment, in the worst order: a reads, b reads, then a writes
-# and b writes. Each writes what it decided from its own read.
+# Two servers take a hit from the same key at the same moment. The store runs one whole call, then the other.
 def race(key):
     rule = rule_of(key)
-    seen = [read("a", key, rule), read("b", key, rule)]
-    a, b = write("a", seen[0], rule, 1), write("b", seen[1], rule, 1)
+    a, b = hit_on("a", key, rule, 1), hit_on("b", key, rule, 1)
     said = {True: "allowed", False: "denied"}
-    got = {0: "read nothing"}
-    return f"a {got.get(seen[0]['count'], 'read ' + str(seen[0]['count']))}, b {got.get(seen[1]['count'], 'read ' + str(seen[1]['count']))}, a: {said[a[0]]}, {a[1]}; b: {said[b[0]]}, {b[1]}"
+    return f"a: {said[a[0]]}, {a[1]}; b: {said[b[0]]}, {b[1]}"
 
 
 # Run one command, its name and then its words, and give back the answer: always one line.
