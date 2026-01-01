@@ -148,12 +148,32 @@ def train(text, count, fast=True):
                 del counts[pair]
             where.setdefault(pair, set()).add(w)
             work["counted"] += 1
+            changed.add(pair)
+
+    # Each count that changed goes on the heap. A stale entry is skipped when popped.
+    # heapq keeps the smallest entry first, so an entry is (-count, first id, second id).
+    heap, changed = [], set()
+
+    def offer():
+        for pair in changed:
+            if pair in counts:
+                heapq.heappush(heap, (-counts[pair], *pair))
+        changed.clear()
+
+    def top():
+        while heap:
+            n, a, b = heapq.heappop(heap)
+            work["looked"] += 1
+            if counts.get((a, b)) == -n:
+                return a, b, -n
+        return 0, 0, 0
 
     for w in range(len(words) if fast else 0):
         tally(w, 1)
+    offer()
     seen = 0
     while len(merges) < count:
-        a, b, n = ((ranked(counts) if fast else ranked(count_pairs(words))) or [(0, 0, 0)])[0]
+        a, b, n = top() if fast else (ranked(count_pairs(words)) or [(0, 0, 0)])[0]
         if n < 2:
             break
         merges.append([a, b])
@@ -165,6 +185,7 @@ def train(text, count, fast=True):
             words[w][0] = merge(words[w][0], (a, b), len(vocab) - 1)
             if fast:
                 tally(w, 1)
+        offer()
         seen = n
     if not merges:
         return "nothing learned: no pair comes twice"
