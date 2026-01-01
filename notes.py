@@ -127,13 +127,20 @@ def cosine(a, b):
     dot, aa, bb = sum(x * y for x, y in zip(a, b)), sum(x * x for x in a), sum(y * y for y in b)
     return dot / math.sqrt(aa * bb) if aa and bb else 0
 
+# The chunks closest to a question, the closest first.
+TOP = 3
+
+def closest(question, k=TOP):
+    vector = embed([question])[0]
+    scored = [{"c": c, "score": cosine(vector, c["vector"])} for c in chunks]
+    return sorted(scored, key=lambda f: -f["score"])[:k]
+
 # Print how close each chunk is to the words.
 def search(question):
     if not ready("search", question):
         return
-    vector = embed([question])[0]
-    for c in chunks:
-        print(f"{fmt(cosine(vector, c['vector']))}  {source(c)}")
+    for f in closest(question):
+        print(f"{fmt(f['score'])}  {source(f['c'])}")
 
 # Do one command you typed.
 def run(command, arg):
