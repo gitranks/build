@@ -14,6 +14,7 @@ HELP = [
     "status                  the time, what the model is doing and what waits",
     "report                  tokens a second, how busy the model was, how long callers wait",
     "cancel <request>        the caller of a request goes away, such as cancel r2",
+    "fail                    the model step that ends next fails",
     "help                    this list",
     "exit                    stop server",
 ]
@@ -74,6 +75,7 @@ class Server:
         self.busy = 0  # the ms the model worked, step by step
         self.paid = 0  # the places of every step: one for each request a step was started for
         self.used = 0  # the places that wrote a token
+        self.fails = False  # whether the step that ends next fails
 
     # A caller sends a request. It waits in the queue for the model.
     def send(self, caller, tokens):
@@ -158,6 +160,8 @@ class Server:
         self.ends = -1
         self.busy += STEP + EACH * self.places
         self.paid += self.places
+        if self.fails:
+            return self.failed(said)
         out = []
         for r in self.batch:
             r.sent += 1
@@ -171,6 +175,19 @@ class Server:
         if out:
             said.append(f"{self.now}ms: " + ", ".join(out))
         self.batch = [r for r in self.batch if r.state == "running"]
+
+    # The step failed, and no request on it got its token. One with no token yet goes back to the front of the queue
+    # to run again: its caller has seen nothing. One whose caller has tokens already fails: a new reply would not
+    # follow on from them. The queue is kept, and the model goes on with the next step.
+    def failed(self, said):
+        self.fails = False
+        what = []
+        for r in self.batch:
+            r.state = "failed" if r.sent else "waiting"
+            what.append(f"{r.id} fails after {r.sent} of {tokens_of(r.tokens)}" if r.sent else f"{r.id} goes back to the front of the queue")
+        said.append(f"{self.now}ms: the model step failed: " + "; ".join(what))
+        self.queue = [r for r in self.batch if r.state == "waiting"] + self.queue
+        self.batch = []
 
     # The numbers of a model server: how much it serves, and later how long callers wait.
     def report(self):
@@ -209,6 +226,9 @@ def run(words):
         return server.report()
     if name == "cancel":
         return server.cancel(rest[0]) if len(rest) == 1 else "usage: cancel <request>, such as cancel r2"
+    if name == "fail":
+        server.fails = True
+        return "the model step that ends next fails"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
