@@ -40,10 +40,8 @@ test("a spy records Math.floor and still calls it", () => {
   const floor = spyOn(Math, "floor");
   expect(Math.floor(2.7)).toBe(2);
   expect(floor).toHaveBeenCalledWith(2.7);
-  floor.restore();
 });
 test("a spy can replace Math.random", () => {
   const fake = spyOn(Math, "random").returns(0.5);
   expect(Math.random()).toBe(0.5);
-  fake.restore();
 });

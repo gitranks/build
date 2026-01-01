@@ -199,6 +199,17 @@ put("main", "replace-a-method", "22-replace.check.ts", [
   'test("reads a fake time", fake);',
   'test("reads the real time", () => expect(clock.now()).toBe(1000));',
 ]);
+const stuck = pick([1, 2, 3]);
+put("main", "restore-after-each-test", "23-restore.check.ts", [
+  "// a clock to replace",
+  "const clock = { now: () => 1000 };",
+  `const fails = () => { spyOn(clock, "now").returns(${stuck}); expect(clock.now()).toBe(${stuck + 1}); };`,
+  'test("fails while the clock is fake", fails);',
+  'test("meets the real clock after a failure", () => expect(clock.now()).toBe(1000));',
+  'const twice = () => { spyOn(clock, "now").returns(1); spyOn(clock, "now").returns(2); expect(clock.now()).toBe(2); };',
+  'test("spies twice", twice);',
+  'test("still meets the real clock", () => expect(clock.now()).toBe(1000));',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

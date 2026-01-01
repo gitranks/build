@@ -46,6 +46,7 @@ function mock(impl: (...args: unknown[]) => unknown = () => undefined) {
   };
   return Object.assign(fake, answers);
 }
+const restores: Fn[] = [];
 
 // A spy: the object's method becomes a mock that calls the real method, so each call is recorded.
 function spyOn(object: Record<string, any>, name: string) {
@@ -57,6 +58,7 @@ function spyOn(object: Record<string, any>, name: string) {
   spy.restore = () => {
     object[name] = real;
   };
+  restores.push(spy.restore);
   return spy;
 }
 
@@ -213,6 +215,8 @@ for (const path of files) {
         }
       }
     }
+    // Every spy of the test is put back, the last one first, so the next test meets the real methods.
+    while (restores.length) restores.pop()?.();
     if (failure) failed++;
     else passed++;
     say(path, failure ? `fail ${t.name}: ${failure}` : `pass ${t.name}`);
