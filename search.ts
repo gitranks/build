@@ -10,7 +10,7 @@ const HELP = [
   "search <words>        the files with every word",
   "search <a> OR <b>     the files with either",
   "words <text>          the words kept from a text",
-  "rank <tf|tfidf>       how results are ordered",
+  "rank <tf|tfidf|bm25>  how results are ordered",
   "help                  this list",
   "exit                  stop search",
 ];
@@ -51,7 +51,9 @@ function add(file: string, text: string): void {
 
 // How well a file matches a query.
 // tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
-let rank = "tfidf";
+// bm25: each repeat adds less, and a long file needs more of a word.
+let rank = "bm25";
+const [K1, B] = [1.2, 0.75];
 function score(file: string, words: string[]): number {
   let total = 0;
   for (const word of words) {
@@ -60,8 +62,17 @@ function score(file: string, words: string[]): number {
     if (!files || !tf) continue;
     if (rank === "tf") total += tf;
     if (rank === "tfidf") total += tf * Math.log(index.files.size / files.size);
+    if (rank === "bm25") total += bm25(tf, files.size, index.files.get(file)!.length);
   }
   return total;
+}
+
+// One word's bm25 part: tf times in a file of this length, in df files.
+function bm25(tf: number, df: number, length: number): number {
+  const n = index.files.size;
+  const average = [...index.files.values()].reduce((sum, each) => sum + each.length, 0) / n;
+  const idf = Math.log(1 + (n - df + 0.5) / (df + 0.5));
+  return (idf * (tf * (K1 + 1))) / (tf + K1 * (1 - B + B * (length / average)));
 }
 
 // The terms of a group of the query: a file must hold every one.
@@ -112,7 +123,7 @@ function run(name: string, rest: string): string {
     return words.length ? `${count(words.length, "word")}: ${words.join(" ")}` : "no words in that text";
   }
   if (name === "rank") {
-    if (!["tf", "tfidf"].includes(rest)) return "usage: rank <tf|tfidf>";
+    if (!["tf", "tfidf", "bm25"].includes(rest)) return "usage: rank <tf|tfidf|bm25>";
     rank = rest;
     return `results are ranked by ${rank} now`;
   }

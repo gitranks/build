@@ -70,6 +70,7 @@ const run = () => {
 add(["what-you-will-build", "save-the-index"], []);
 add(["scan-for-a-word", "an-inverted-index"], [`search ${animal}`]);
 add("read-a-folder", ["index docs", `index ${pick(["notes", "nowhere", "papers"])}`, "index empty", "index"]);
+add("rank-with-bm25", [`search the ${animal}`, "rank tfidf", `search the ${animal}`, `rank ${pick(["best", "idf", "bm"])}`, "rank bm25"]);
 add("scan-for-a-word", [`search ${animal}`, `search ${pet}`, `search ${Pet}`, "search"]);
 const sentence = pick(["The CAFÉ, the Cafe\u0301 and the café!", "Don't STOP: it's 9AM, Zoë.", "Ünïcödé, ÜNÏCÖDÉ and übung-42"]);
 add("split-into-words", [`words ${sentence}`, `search ${pet}`, `search ${Pet}s`, "search café"]);
