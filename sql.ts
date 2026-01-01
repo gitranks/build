@@ -15,6 +15,7 @@ const HELP = [
   "CREATE INDEX ON t (a)",
   "EXPLAIN SELECT ...",
   "CHECKPOINT",
+  "BEGIN, COMMIT, ROLLBACK",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -28,7 +29,7 @@ type Table = {
   next: number; // the id the next row gets
   indexes: Map<string, Map<Value, Set<number>>>; // for an indexed column: each value and the ids of its rows
 };
-const tables = new Map<string, Table>();
+let tables = new Map<string, Table>();
 
 // An error in what was typed: sql says it and goes on. Any other error is a bug, and it stops sql.
 class SqlError extends Error {}
@@ -153,6 +154,7 @@ function index(t: Table, id: number, put: boolean): void {
 
 // The log: each change goes to the end of data.wal before sql answers.
 let pending: any[][] = []; // the changes not yet in the log
+let saved: Map<string, Table> | undefined; // the tables as they were at BEGIN, while a transaction is open
 function write(change: any[]): void {
   apply(change);
   pending.push(change);
@@ -179,6 +181,7 @@ function replay(file: string): void {
 }
 // Write every table to data.db, then empty the log: data.db holds its changes.
 function checkpoint(): string {
+  if (saved) fail("COMMIT or ROLLBACK first");
   const records: any[][] = [];
   for (const [name, t] of tables) {
     records.push(["create", name, t.columns, t.types]);
@@ -335,7 +338,7 @@ function run(sql: string): string {
   tokens = tokenize(sql);
   at = 0;
   const answer = statement();
-  commit();
+  if (!saved) commit(); // outside a transaction, each statement commits on its own
   return answer;
 }
 function statement(): string {
@@ -349,8 +352,18 @@ function statement(): string {
   }
   if (take("update")) return update();
   if (take("delete")) return remove();
-  if (take("checkpoint")) return (done(), checkpoint());
-  fail(`unknown statement ${shown(tokens[at])}`);
+  const word = take("begin", "commit", "rollback", "checkpoint") ?? fail(`unknown statement ${shown(tokens[at])}`);
+  done();
+  if (word === "checkpoint") return checkpoint();
+  if (word === "begin") {
+    if (saved) fail("a transaction is open already");
+    saved = structuredClone(tables);
+    return "began a transaction";
+  }
+  if (!saved) fail(`no transaction is open`);
+  if (word === "rollback") [tables, pending] = [saved, []];
+  saved = undefined;
+  return word === "commit" ? "committed" : "rolled back";
 }
 // A line that starts with a dot is a command for sql itself.
 function command(line: string): string {

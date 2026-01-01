@@ -91,7 +91,11 @@ run(second, { dir, head: "a-log-on-disk" });
 const lines = size(join(dir, "data.db")) ? fs.readFileSync(join(dir, "data.db"), "utf8").split("\n").length - 1 : 0;
 said.push(["a-checkpoint", `data.db has ${lines || "no"} lines, data.wal ${size(WAL) ? `${size(WAL)} bytes` : "is empty"}`]);
 const third = [["a-checkpoint", ["SELECT * FROM notes"]]]; // sql starts again: it reads data.db back
+const before = size(WAL);
+const word = pick(["draft", "maybe", "later"]);
+third.push(["transactions", ["BEGIN", `UPDATE notes SET text = '${word}' WHERE id = 1`, "ROLLBACK", "SELECT text FROM notes WHERE id = 1", "BEGIN", `UPDATE notes SET text = '${word}' WHERE id = 2`, "COMMIT", "COMMIT"]]);
 run(third, { dir });
+linesOf("transactions", WAL, before);
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
