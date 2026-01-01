@@ -112,6 +112,7 @@ g = pick(["ab", "no", "la"])
 groups.append(("group-with-parentheses", [f"tree ({g})+", f"find ({g})+ x{g}{g}{g[0]}", f"match ({a}.)*c {a}1{a}2c", f"tree ({g}", f"tree {g})", f"find ({a}*)* {b}"]))
 p, q = pick([["cat", "dog"], ["red", "blue"], ["tea", "milk"]])
 groups.append(("one-or-the-other", [f"tree {p}|{q}", f"find {p}|{q} hot{q}", "find gr(a|e)y " + pick(["grey", "gray"]), f"tree {a}|{b}*c", f"find ({a}|{a}{b})c {a}{b}c"]))
+groups.append(("a-class-of-characters", ["find [aeiou]+ " + pick(["queue", "rhythm and blues", "beautiful"]), "find [^aeiou]+ " + pick(["strengths", "ouch", "aerial"]), f"tree [{p}]", f"tree [^{a}{b}]x", f"tree [{a}{b}"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

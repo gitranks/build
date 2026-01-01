@@ -84,7 +84,31 @@ def parse_atom():
             raise PatternError(f"missing ) at {at}")
         at += 1
         return {"t": "group", "x": x, "n": n}
+    if c == "[":
+        return parse_class()
     return {"t": "char", "c": c}
+
+# [abc] and [^abc]: one character that is, or with ^ is not, in the class.
+def parse_class():
+    global at
+    start = at - 1
+    negated = peek() == "^"
+    if negated:
+        at += 1
+    ranges = []
+    while peek() != "]":
+        if at >= len(pat):
+            raise PatternError(f"missing ] at {start}")
+        low = item()
+        ranges.append([low["c"], low["c"]])
+    at += 1
+    return {"t": "class", "ranges": ranges, "not": negated}
+
+# One character of a class.
+def item():
+    global at
+    at += 1
+    return {"t": "char", "c": pat[at - 1]}
 
 # The tree as one line, such as seq('a', rep(0, many, 'b')).
 def show(node):
@@ -98,6 +122,9 @@ def show(node):
         return f"group({node['n']}, {show(node['x'])})"
     if t == "alt":
         return "alt(" + ", ".join(map(show, node["options"])) + ")"
+    if t == "class":
+        ranges = [low if low == high else f"{low}-{high}" for low, high in node["ranges"]]
+        return "[" + ("^" if node["not"] else "") + "".join(ranges) + "]"
     if t == "char":
         return f"'{node['c']}'"
     return t
@@ -124,6 +151,9 @@ def m(node, i, k):
         return m(node["x"], i, k)
     if t == "alt":
         return any(m(x, i, k) for x in node["options"])
+    if t == "class":
+        inside = i < len(text) and any(low <= text[i] <= high for low, high in node["ranges"])
+        return i < len(text) and inside != node["not"] and k(i + 1)
     return seq(node["items"], 0, i, k)
 
 # A sequence: the first item, then the rest of the sequence, then k.
