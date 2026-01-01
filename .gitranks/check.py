@@ -88,6 +88,7 @@ alone("read-commands", ["help", f"{pick(['fly', 'jump', 'go'])} away", "exit", "
 a, b = pick([[12, 30], [7, 5], [40, 2], [9, 13]])
 groups.append(("read-instructions", [f"asm push {a}; push {b}; add; print", f"asm {pick(['fly', 'mov', 'jmp'])} 2", f"asm  push   {b} ;; add {a}", "asm"]))
 groups.append(("check-the-operands", [f"asm push {a}; push {b}; add; print", "asm push", f"asm add {b}", f"asm push {pick(['x', '1.5', '2 3'])}", "asm push 1234567890123456"]))
+groups.append(("push-add-and-print", [f"asm push {a}; push {b}; add; print", f"asm push {a}; print; push -{b}; print", f"asm push {a}; {pick(['add', 'print; print'])}", "asm"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
