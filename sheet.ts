@@ -11,6 +11,7 @@ const HELP = [
   "tokens <formula>    the tokens of a formula",
   "tree <formula>      the tree of a formula",
   "deps <cell>         what it reads, and what reads it",
+  "copy <from> <to>    copy a cell: its references move",
   "save <file>         write the cells to a file",
   "load <file>         read them back",
   "help                this list",
@@ -109,6 +110,7 @@ function parse(tokens: string[]): Tree {
       expect(")");
       return tree;
     }
+    if (token === "#REF") return ["error", token];
     if (token !== "(") throw new Refused(`expected a value but found ${token}`);
     const tree = level(0);
     expect(")");
@@ -129,6 +131,7 @@ function evaluate(tree: Tree): number {
   if (kind === "call") return call(a, tree.slice(2));
   if (kind === "name") throw new Err("#NAME");
   if (kind === "range") throw new Err("#VALUE"); // a range is for a function, such as SUM(A1:A3)
+  if (kind === "error") throw new Err(a);
   const [x, y] = [evaluate(a), evaluate(b)];
   const compared = { "=": x === y, "<>": x !== y, "<": x < y, ">": x > y, "<=": x <= y, ">=": x >= y }[kind as string];
   if (compared !== undefined) return Number(compared);
@@ -301,6 +304,30 @@ function grid(): string {
   return lines.map((line) => line.trimEnd()).join("\n");
 }
 
+// Rewrite each reference, a cell or a range from a to b, with change.
+function rewrite(input: string, change: (a: string, b: string) => string): string {
+  if (!input.startsWith("=")) return input;
+  return input.replace(/(\$?[A-Z]+\$?[0-9]+)(?::(\$?[A-Z]+\$?[0-9]+))?/g, (all, a, b) => change(a, b ?? a));
+}
+// A reference at a new place, its $ kept; #REF when off the sheet.
+function moved(cell: string, column: number, row: number): string {
+  return column < 1 || row < 1 ? "#REF" : cell.replace(/[A-Z]+(\$?)[0-9]+/, (all, fix) => letters(column) + fix + row);
+}
+// A range from its two new ends: when one is gone, it is gone.
+const both = (a: string, b: string) => (a === "#REF" || b === "#REF" ? "#REF" : a === b ? a : `${a}:${b}`);
+
+// Copy a cell. A reference moves as far as the copy does, except a part with $.
+function copy(from: string, to: string): string {
+  const cell = cells.get(from);
+  if (!cell) throw new Refused(`${from} is empty`);
+  const [[c1, r1], [c2, r2]] = [place(from)!, place(to)!];
+  const shift = (a: string) => {
+    const [c, r] = place(a)!;
+    return moved(a, a.startsWith("$") ? c : c + c2 - c1, /[A-Z]\$/.test(a) ? r : r + r2 - r1);
+  };
+  return put(to, rewrite(cell.input, (a, b) => both(shift(a), shift(b))));
+}
+
 // Write each cell to a file: its address, a space, and what was typed.
 function save(file: string): string {
   if (!cells.size) throw new Refused("the sheet is empty");
@@ -359,6 +386,7 @@ function run(words: string[]): string {
     const list = (keys: Iterable<string> = []) => inOrder([...keys]).join(" ") || "nothing";
     return `${key} reads: ${list(cells.get(key)?.reads)}\n${key} is read by: ${list(readBy.get(key))}`;
   }
+  if (name === "copy") return copy(cellOf(first), cellOf(rest[0]));
   if (name === "save" && !first) return "usage: save <file>, such as save book.sheet";
   if (name === "save") return save(first);
   if (name === "load" && !first) return "usage: load <file>, such as load book.sheet";
