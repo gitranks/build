@@ -93,6 +93,7 @@ session("exponents", [pick(["1e3", "1E-7", "2.5e+20"]), pick(["1e", "1e+", "1ex"
 word = pick(["hello", "jp", "Ada"])
 session("strings", [f'"{word}"', '"' + pick(["café", "кіт", "😀 ok"]) + '"', '""', '"' + pick(["no end", "half"]), f'"a\t{word}"'])
 session("escapes", [f'"say \\"{word}\\""', '"one\\ntwo"', '"a\\/b\\\\c"', '"bad \\' + pick(["x", "a", "0"]) + '"'])
+session("unicode-escapes", ['"caf\\u00' + pick(["e9", "E9"]) + '"', '"\\ud83d\\ude' + pick(["00", "0d", "4b"]) + '"', '"\\u12' + pick(["g4", '"', "z"]) + '"', '"\\ud83d' + pick(["", "x", "\\u0041"]) + '"', '"\\ude00"', '"\\u0001"'])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
@@ -113,6 +114,8 @@ for about, lines in cases:
     helped = help_lines and part[-len(help_lines) :] == help_lines
     keep(about, "\n".join(part[: -len(help_lines)] if helped else part))
 said.extend(run_end)
+# A \u code on a sent line is shown as \u+ and its four hex digits: copied into a message, \u00e9 could turn into é.
+said = [(about, re.sub(r"\\u(?=[0-9a-fA-F]{4})", r"\\u+", line) if line.startswith("sent: ") else line) for about, line in said]
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 # print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
