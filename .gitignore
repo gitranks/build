@@ -1,2 +1,4 @@
 .gitranks/build.json
 __pycache__/
+# the files you write with > while you play
+*.txt

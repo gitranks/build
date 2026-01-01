@@ -22,7 +22,7 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
-OPS = ["&&", "||", ";"]
+OPS = ["&&", "||", ";", ">"]
 
 
 # Read one command from the line, from position i, up to ; && || or the end.
@@ -30,18 +30,22 @@ OPS = ["&&", "||", ";"]
 def read(line, i=0):
     command = {"words": []}
     word, has, quote = "", False, ""
+    target = ""  # the sign the next word is the file of
     def add(text):
         nonlocal word, has
         word += text
         has = True
     def end():
-        nonlocal word, has
+        nonlocal word, has, target
         if not has:
             return
-        if not command["words"] and not word:
+        if not target and not command["words"] and not word:
             raise ValueError("a command's name can not be empty")
-        command["words"].append(word)
-        word, has = "", False
+        if target == ">":
+            command["output"] = word
+        else:
+            command["words"].append(word)
+        word, has, target = "", False, ""
     while i < len(line):
         c = line[i]
         op = None if quote else next((o for o in OPS if line.startswith(o, i)), None)
@@ -67,13 +71,20 @@ def read(line, i=0):
             end()
         elif op:
             end()
-            return command, op, i + len(op)
+            if target:
+                raise ValueError(f"a file name is missing after {target}")
+            i += len(op) - 1
+            if op in (";", "&&", "||"):
+                return command, op, i + 1
+            target = op
         else:
             add(c)
         i += 1
     if quote:
         raise ValueError("a quote is not closed")
     end()
+    if target:
+        raise ValueError(f"a file name is missing after {target}")
     return command, "", len(line)
 
 
@@ -119,15 +130,23 @@ BUILTINS = {"echo": echo, "exit": exit_, "export": export, "cd": cd, "pwd": pwd}
 # the builtin's exit code.
 def start(command):
     name, args = command["words"][0], command["words"][1:]
+    files = {}
+    try:
+        if "output" in command:
+            files["out"] = open(command["output"], "wb")
+    except OSError as error:
+        return fail(f"cannot open {error.filename}", 1)
     if name in BUILTINS:
         child = BUILTINS[name](args, sys.stdout.write, sys.stderr.write)
     else:
         try:
-            child = subprocess.Popen([name, *args], env=VARS)
+            child = subprocess.Popen([name, *args], env=VARS, stdout=files.get("out"))
         except FileNotFoundError:
             child = fail(f"{name}: command not found", 127)
         except OSError:
             child = fail(f"{name}: cannot run it", 126)
+    for file in files.values():
+        file.close()
     return child
 
 
