@@ -89,6 +89,9 @@ const s1 = pick(["sara", "seth", "sol"]);
 groups.push(["two-servers", ["reset", `on a hits ${s1} 5`, `on b hits ${s1} 5`, `on a hit ${s1}`, `on b hit ${s1}`, `hits ${s1} 5`, `on ${pick(["c", "A", "ab"])} hit ${s1}`, `on a ${pick(["use log", "wait 1", "keys"])}`]]);
 const s2 = pick(["tara", "ted", "tess"]);
 groups.push(["one-shared-store", ["reset", "store", `on a hits ${s2} 3`, `on b hits ${s2} 3`, "store", `on b hit ${s2}2`, "store", `on a hit ${s2}2`]]);
+const s3 = pick(["una", "uri", "ula"]);
+const ahead = pick(["3", "4"]);
+groups.push(["a-race-by-script", ["reset", `on a hits ${s3} ${ahead}`, `race ${s3}`, `race ${s3}`, `on a hit ${s3}`, `race ${s3}2`, "store", "race"]]);
 
 // One run for every group, then each command beside its answer.
 const sent = groups.flatMap(([, items]) => items.flatMap((item) => (typeof item === "string" ? [item] : Array(item.times).fill(item.loop).flat())));

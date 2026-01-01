@@ -12,6 +12,7 @@ const HELP = [
   "compare [bursts]      the same bursts through every algorithm",
   "on <server> hit ...   send hit or hits through server a or b",
   "store                 count what the shared store holds",
+  "race <key>            two servers take a hit from the key at the same moment",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "reset                 set the clock back to 0s and forget every key",
@@ -126,7 +127,7 @@ let using = "fixed";
 function take(key: string, cost: number): Answer {
   const rule = ruleOf(key);
   if (cost > rule.limit) return [false, `it costs ${cost}, more than the limit of ${rule.limit}`];
-  if (server) return hitOn(server, key, rule, cost);
+  if (server) return write(server, read(server, key, rule), rule, cost);
   return ALGORITHMS[using][1](key, rule, cost);
 }
 
@@ -181,14 +182,31 @@ const shared = new Store();
 const SERVERS: Record<string, Store> = { a: shared, b: shared }; // one store for both
 let server = ""; // the server a hit goes through, or "" for the limiter's own algorithms
 
-// A hit on a server: read the count of the key's window, check it, and write it back.
-function hitOn(on: string, key: string, rule: Rule, cost: number): Answer {
+// What a server reads from the store for a key: the name of the count of this window, and the count.
+type Seen = { start: number; name: string; count: number };
+function read(on: string, key: string, rule: Rule): Seen {
   const start = now - (now % rule.window);
   const name = `${key} ${start}`; // a space, so no key typed at the prompt can make the same name
-  const count = SERVERS[on].get(name) + cost;
-  if (count > rule.limit) return [false, `try again in ${secs(start + rule.window - now)}`];
-  SERVERS[on].set(name, count);
-  return [true, `${count} of ${rule.limit} in the window ${secs(start)} to ${secs(start + rule.window)}`];
+  return { start, name, count: SERVERS[on].get(name) };
+}
+
+// Decide on what was read, and write the new count if the hit is allowed.
+function write(on: string, seen: Seen, rule: Rule, cost: number): Answer {
+  const where = `in the window ${secs(seen.start)} to ${secs(seen.start + rule.window)}`;
+  if (seen.count + cost > rule.limit) return [false, `try again in ${secs(seen.start + rule.window - now)}`];
+  SERVERS[on].set(seen.name, seen.count + cost);
+  return [true, `${seen.count + cost} of ${rule.limit} ${where}`];
+}
+
+// Two servers take a hit from the same key at the same moment, in the worst order: a reads, b reads, then a writes
+// and b writes. Each writes what it decided from its own read.
+function race(key: string): string {
+  const rule = ruleOf(key);
+  const seen = [read("a", key, rule), read("b", key, rule)];
+  const [a, b] = [write("a", seen[0], rule, 1), write("b", seen[1], rule, 1)];
+  const said = (ok: boolean) => (ok ? "allowed" : "denied");
+  const got = (count: number) => (count ? `read ${count}` : "read nothing");
+  return `a ${got(seen[0].count)}, b ${got(seen[1].count)}, a: ${said(a[0])}, ${a[1]}; b: ${said(b[0])}, ${b[1]}`;
 }
 
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
@@ -260,6 +278,7 @@ function run(words: string[]): string {
     const held = shared.held();
     return held ? `the store holds ${held} ${held === 1 ? "count" : "counts"}` : "the store holds no counts";
   }
+  if (name === "race") return word ? race(word) : "usage: race <key>";
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
