@@ -8,8 +8,12 @@ class VmError extends Error {}
 // Each instruction's fixed number, its opcode. An opcode from WIDE up has an operand.
 const CODES: Record<string, number> = {
   add: 1, print: 5, push: 100,
+  sub: 2,
 };
 const WIDE = 100;
+const SYMBOLS: Record<string, string> = { // each operator and its instruction
+  "+": "add", "-": "sub",
+};
 const LIMIT = 2 ** 53 - 1; // the largest whole number a JavaScript number holds exactly
 
 // A program for the machine.
@@ -57,12 +61,22 @@ function compile(source: string): Program {
   let i = 0;
   const peek = (): string => tokens[i];
   const take = (): string => tokens[i++];
+  // An operand, then each operator of ops and the operand after it, left to right.
+  function binary(ops: string[], operand: () => void): void {
+    operand();
+    while (ops.includes(peek())) {
+      const op = SYMBOLS[take()];
+      operand();
+      emit(p, op);
+    }
+  }
+  const expression = (): void => binary(["+", "-"], primary);
   function primary(): void {
     const token = take();
     if (/^[0-9]/.test(token)) emit(p, "push", number(token));
     else throw new VmError(`expected a value but found ${token}`);
   }
-  primary();
+  expression();
   if (peek() !== "the end") throw new VmError(`expected the end but found ${peek()}`);
   emit(p, "print");
   return p;
@@ -71,6 +85,7 @@ function compile(source: string): Program {
 // One operator on two numbers: a was under b on the stack.
 function operate(name: string, a: number, b: number): number {
   if (name === "add") return checked(a + b);
+  if (name === "sub") return checked(a - b);
 }
 
 // The machine: it runs the instructions one after another, on a stack of numbers.
