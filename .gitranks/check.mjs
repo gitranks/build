@@ -48,6 +48,7 @@ const MARK = "exit                  stop jp";
 
 session("what-you-will-build", []);
 session("read-lines", ["help", "", pick(["[1, 2]", "true", "hello"]), "exit", "help"]);
+session("true-false-and-null", [pick(["true", "false", "null"]), pick(["True", "NULL", "yes"]), pick(["truex", "nulll", "falsey"])]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;
