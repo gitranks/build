@@ -138,6 +138,10 @@ page("typo.html", "Hello, {{ user.nmae }}!\n")
 page("null.html", "[{{ none }}]\n")
 add("missing-names", ["render typo.html d.json", "render null.html d.json", "strict off", "render typo.html d.json",
     f"strict {pick(['maybe', 'yes', '0'])}", "render typo.html d.json", "strict on", "render typo.html d.json"])
+page("filters.html", "{{ name | upper }} {{name|lower}} {{ tags | length }} {{ city | lower | upper }} {{ name | length }}\n")
+page("unknown.html", f"{{{{ name | {pick(['shout', 'bold', 'trim'])} }}}}\n")
+page("nofilter.html", "{{ name | }}\n")
+add("filters", ["render filters.html d.json", "render unknown.html d.json", "render nofilter.html d.json"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
