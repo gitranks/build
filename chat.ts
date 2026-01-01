@@ -19,6 +19,7 @@ const HELP = [
   "/system [text]   show or change the system prompt",
   "/model [name]    show or change the model",
   "/usage           the tokens used so far",
+  "/set name value  send a setting, such as /set temperature 0.2",
   "/exit            stop the chat",
 ].join("\n");
 
@@ -26,6 +27,9 @@ type Message = { role: string; content: string }; // who said it, and what
 // The conversation, sent whole with each new message. First the system prompt: what the model reads first.
 let messages: Message[] = [{ role: "system", content: "You are a helpful assistant. Answer in a few short sentences." }];
 const used = { prompt: 0, completion: 0 }; // the tokens the server counted, read and written
+// Settings sent with each request, as /set keeps them.
+const SETTINGS = ["temperature", "top_p", "max_tokens", "seed", "stop"];
+const settings: Record<string, unknown> = {};
 
 // A server that says nothing for TIMEOUT seconds is given up on. wake() starts the wait again each time it speaks.
 let stop = new AbortController();
@@ -82,10 +86,11 @@ function failed(error: Error): string {
 // Send messages to the model, and give back its answer.
 // The answer comes in pieces as the model writes them, each printed at once.
 async function ask(sent: Message[]): Promise<string> {
-  const response = await post({ model, messages: sent, stream: true, stream_options: { include_usage: true } });
+  const response = await post({ ...settings, model, messages: sent, stream: true, stream_options: { include_usage: true } });
   let rest = ""; // the start of a line whose end has not come yet
   let text = "";
   let done = false;
+  let reason = "";
   try {
     for await (const piece of response.body?.pipeThrough(new TextDecoderStream()) ?? []) {
       wake();
@@ -100,6 +105,7 @@ async function ask(sent: Message[]): Promise<string> {
         const words = chunk.choices?.[0]?.delta?.content ?? "";
         process.stdout.write(words);
         text += words;
+        reason = chunk.choices?.[0]?.finish_reason ?? reason;
         // The last chunk has no words, only the counts.
         if (chunk.usage) {
           used.prompt += chunk.usage.prompt_tokens ?? 0;
@@ -114,6 +120,7 @@ async function ask(sent: Message[]): Promise<string> {
     console.log(""); // also when it stops half way
   }
   if (!done) throw new Error("the answer was cut off: the stream ended before data: [DONE].");
+  if (reason === "length") console.log("chat: the answer was cut short: it reached max_tokens.");
   return text;
 }
 
@@ -125,6 +132,23 @@ async function turn(text: string): Promise<void> {
     messages.pop(); // no answer, so your message leaves the conversation
     console.log(`chat: ${failed(error as Error)}`);
   }
+}
+
+// /set name value: a setting to send, its value in JSON. With no value, it is sent no more.
+function set(given: string): string {
+  const name = given.split(" ")[0];
+  const value = given.slice(name.length).trim();
+  if (!SETTINGS.includes(name)) return `the settings are ${SETTINGS.join(", ")}.`;
+  if (!value) {
+    delete settings[name];
+    return `${name} is not sent any more: the server uses its own.`;
+  }
+  try {
+    settings[name] = JSON.parse(value);
+  } catch {
+    return `${value} is not a JSON value, such as 0.2, 100 or ["END"].`;
+  }
+  return `${name} is now ${JSON.stringify(settings[name])}, sent with each request.`;
 }
 
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
@@ -157,6 +181,7 @@ for (let said = await line(); said !== undefined; said = await line()) {
     const all = used.prompt + used.completion;
     console.log(all ? `chat: so far ${used.prompt} tokens in and ${used.completion} out, ${all} in all.` : "chat: no tokens counted yet.");
   }
+  else if (command === "/set") console.log(`chat: ${set(rest)}`);
   else if (command.startsWith("/")) console.log(`chat: there is no command ${command}. Type /help for the list.`);
   else if (text) await turn(text);
 }

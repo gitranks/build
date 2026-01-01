@@ -45,6 +45,10 @@ const server = createServer((request, response) => {
     if (reply.hang) return; // it says nothing: the chat must stop waiting by itself
     let text = reply.text ?? "";
     let finish = "stop";
+    if (Number.isInteger(ask.max_tokens) && 0 < ask.max_tokens * 4 && ask.max_tokens * 4 < text.length) {
+      text = text.slice(0, ask.max_tokens * 4);
+      finish = "length";
+    }
     const tokens = (words) => Math.ceil(String(words).length / 4);
     const usage = { prompt_tokens: ask.messages.reduce((sum, m) => sum + tokens(m.content), 0), completion_tokens: tokens(text) };
     if (!ask.stream) {
@@ -185,6 +189,13 @@ answer(busy, { ...tooMany, headers: { "Retry-After": pick(["3", "5", "7"]) } }, 
 const later = pick(["try much later", "is the line long?"]);
 answer(later, { ...tooMany, headers: { "Retry-After": "120" } });
 group("try-again-when-busy", [busy, later]);
+answer("which settings came?", (ask) => {
+  const got = ["temperature", "top_p", "max_tokens", "seed", "stop"].filter((name) => name in ask).map((name) => `${name} ${JSON.stringify(ask[name])}`);
+  return `I got: ${got.join(", ") || "no settings"}.`;
+});
+const long = pick(["tell me everything", "say a lot"]);
+answer(long, "Here is everything I know about the sea and the sky.");
+group("settings-for-each-request", [`/set temperature ${pick(["0.2", "0.7", "1"])}`, "which settings came?", "/set max_tokens 4", long, "/set max_tokens"]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 // One message: on Windows each refused try can take a second or two.
