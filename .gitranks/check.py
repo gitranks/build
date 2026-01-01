@@ -133,6 +133,10 @@ thing = pick(["moon", "rain", "wind"])
 write(f"docs/{animal}.txt", f"It rests by day in a {home}.\n", "ab")
 write(f"docs/{thing}.txt", f"The {thing} came back at night.\n")
 add("index-only-changes", ["index docs", f"search {home}", f"search {thing}", f"search {animal}", "index docs"])
+# shelf: docs with one file deleted.
+shutil.copytree(os.path.join(folder, "docs"), os.path.join(folder, "shelf"))
+os.remove(os.path.join(folder, f"shelf/{pet}s.txt"))
+add("notice-deleted-files", ["index shelf", "search window", "stats"])
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
 run()
