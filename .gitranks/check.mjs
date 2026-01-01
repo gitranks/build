@@ -138,6 +138,11 @@ try {
   await go("add", "docs.md");
   const [root = "none"] = await go("write-tree");
   await go("write-tree");
+
+  about = "read-a-tree";
+  await go("cat-file", "-t", root);
+  const entries = await go("cat-file", "-p", root);
+  await go("cat-file", "-p", entries.find((line) => line.endsWith(" docs"))?.split(" ")[2] ?? "none");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

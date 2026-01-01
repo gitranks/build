@@ -68,6 +68,18 @@ function writeTree(index: Map<string, string>, folder = ""): string {
   return hashObject("tree", Buffer.concat([...entries.keys()].sort().map((key) => entries.get(key) as Buffer)), true);
 }
 
+// A tree's entries: a mode, a space, a name, a zero byte, then the id as 20 bytes.
+function readTree(id: string): { mode: string; name: string; id: string }[] {
+  const data = readObject(id).content;
+  const entries = [];
+  for (let at = 0; at < data.length; ) {
+    const [space, zero] = [data.indexOf(32, at), data.indexOf(0, at)];
+    entries.push({ mode: data.toString("utf8", at, space), name: data.toString("utf8", space + 1, zero), id: data.toString("hex", zero + 1, zero + 21) });
+    at = zero + 21;
+  }
+  return entries;
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -86,6 +98,7 @@ if (command === "init") {
   const id = resolve(args[1]);
   const { type, content } = readObject(id);
   if (args[0] === "-t") console.log(type);
+  else if (type === "tree") for (const e of readTree(id)) console.log(`${e.mode.padStart(6, "0")} ${e.mode === "40000" ? "tree" : "blob"} ${e.id} ${e.name}`);
   else process.stdout.write(content);
 } else if (command === "add") {
   if (!args.length) die("usage: mygit add <path>...");
