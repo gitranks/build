@@ -144,6 +144,12 @@ try {
   put("color.txt", [`${color} and black`]);
   await quiet("add", "color.txt");
   await go("commit", "-m", `merge ${left}`);
+
+  about = "merge-line-by-line";
+  const top = pick(["top", "upper", "first"]);
+  await fork("list.txt", ["one", "two", "three"], top, ["ONE", "two", `three on ${top}`], ["one", "two", "three on main"]);
+  await go("merge", top);
+  show("list.txt");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

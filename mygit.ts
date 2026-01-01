@@ -219,6 +219,29 @@ function mergeBase(a: string, b: string): string | undefined {
   return common.find((id) => !older.has(id));
 }
 
+// Merge a file: take what one side changed, and mark where both changed the same lines.
+function mergeFile(ids: (string | undefined)[], name: string): [string, boolean] {
+  const [b, o, t] = ids.map((id) => (id ? lines(readObject(id).content) : []));
+  const [mo, mt] = [new Map(lcs(b, o)), new Map(lcs(b, t))];
+  const same = (x: string[], y: string[]) => x.length === y.length && x.every((line, i) => line === y[i]);
+  const out: string[] = [];
+  let [i, j, k, conflict] = [0, 0, 0, false];
+  for (let x = 0; x <= b.length; x++) {
+    if (x < b.length && !(mo.has(x) && mt.has(x))) continue;
+    const [y, z] = x < b.length ? [mo.get(x) as number, mt.get(x) as number] : [o.length, t.length];
+    const [B, O, T] = [b.slice(i, x), o.slice(j, y), t.slice(k, z)];
+    if (same(O, B) || same(O, T)) out.push(...T);
+    else if (same(T, B)) out.push(...O);
+    else {
+      out.push("<<<<<<< HEAD", ...O, "=======", ...T, `>>>>>>> ${name}`);
+      conflict = true;
+    }
+    if (x < b.length) out.push(b[x]);
+    [i, j, k] = [x + 1, y + 1, z + 1];
+  }
+  return [hashObject("blob", Buffer.from(out.map((line) => `${line}\n`).join("")), true), conflict];
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -332,9 +355,9 @@ if (command === "init") {
       const [was, mine, other] = [b.get(path), o.get(path), t.get(path)];
       let id = was === mine ? other : mine;
       if (mine !== other && was !== other && was !== mine) {
-        const text = (blob?: string) => (blob ? readObject(blob).content.toString("utf8").replace(/([^\n])$/, "$1\n") : "");
-        id = hashObject("blob", Buffer.from(`<<<<<<< HEAD\n${text(mine)}=======\n${text(other)}>>>>>>> ${args[0]}\n`), true);
-        conflicts.push(path);
+        const [merged, conflict] = mergeFile([was, mine, other], args[0]);
+        if (conflict) conflicts.push(path);
+        id = merged;
       }
       if (id) next.set(path, id);
     }
