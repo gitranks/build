@@ -61,6 +61,7 @@ session("strings", [`"${word}"`, `"${pick(["café", "кіт", "😀 ok"])}"`, '"
 session("escapes", [`"say \\"${word}\\""`, `"one\\ntwo"`, `"a\\/b\\\\c"`, `"bad \\${pick(["x", "a", "0"])}"`]);
 session("unicode-escapes", [`"caf\\u00${pick(["e9", "E9"])}"`, `"\\ud83d\\ude${pick(["00", "0d", "4b"])}"`, `"\\u12${pick(["g4", "\"", "z"])}"`, `"\\ud83d${pick(["", "x", "\\u0041"])}"`, `"\\ude00"`, `"\\u0001"`]);
 session("arrays", [`[${a}, "${word}", true]`, "[ ]", `[[1, 2], [${pick(["3", "[]", "null"])}]]`, `[1, 2${pick([",", ", ,"])}]`, `[1 ${pick(["2", "true"])}]`, "["]);
+session("objects", [`{"name": "${word}", "age": ${a}}`, "{}", `{"b": 1, "${pick(["2", "a", "10"])}": [true]}`, `{${pick(["name", "'name'", "1"])}: 1}`, '{"a" 1}', '{"a": 1,}']);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;

@@ -3,7 +3,7 @@
 import { createInterface } from "node:readline";
 
 // A value jp reads: each kind of JSON value is one type of the language.
-type Json = null | boolean | bigint | number | string | Json[];
+type Json = null | boolean | bigint | number | string | Json[] | Map<string, Json>;
 
 // A mistake in the JSON jp reads: what is wrong, and where it is in the text.
 class JsonError extends Error {
@@ -55,6 +55,7 @@ class Parser {
   value(): Json {
     this.space();
     if (this.text[this.pos] === "[") return this.array();
+    if (this.text[this.pos] === "{") return this.object();
     return this.scalar();
   }
 
@@ -175,6 +176,23 @@ class Parser {
     this.commas("]", () => items.push(this.value()));
     return items;
   }
+
+  // A key and its :.
+  key(): string {
+    this.space();
+    if (this.text[this.pos] !== '"') this.fail("a key in double quotes");
+    const key = this.string();
+    this.space();
+    if (this.text[this.pos] !== ":") this.fail(": after the key");
+    this.pos++;
+    return key;
+  }
+
+  object(): Map<string, Json> {
+    const members = new Map<string, Json>(); // a Map keeps its keys in the order they came
+    this.commas("}", () => members.set(this.key(), this.value()));
+    return members;
+  }
 }
 
 // A float written the same way in both languages: the shortest digits that read back as the same float, with .0
@@ -208,6 +226,7 @@ function write(value: Json): string {
   if (typeof value === "number") return writeFloat(value);
   if (typeof value === "string") return writeString(value);
   if (Array.isArray(value)) return `[${value.map(write).join(",")}]`;
+  if (value instanceof Map) return `{${[...value].map(([key, item]) => `${writeString(key)}:${write(item)}`).join(",")}}`;
   return String(value); // null, true, false or an integer's digits
 }
 
