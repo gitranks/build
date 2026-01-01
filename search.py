@@ -194,6 +194,29 @@ def distance(a, b):
     return row[len(b)]
 
 
+
+# The words of the index at most most edits away, each with its distance.
+def near(word, most):
+    found = []
+    for each in index["words"]:
+        d = distance(word, each)
+        if d <= most:
+            found.append((each, d))
+    return found
+
+
+# The closest word, 2 edits at most. On a tie: more files, then the order.
+def nearest(word):
+    found = sorted(near(word, 2), key=lambda pair: (pair[1], -len(index["words"][pair[0]]), pair[0]))
+    return found[0][0] if found else ""
+
+
+# For each query word the index lacks, the closest word it has.
+def suggest(words):
+    fixes = [nearest(word) for word in words if not re.search(r"[*~]$", word) and word not in index["words"]]
+    return f". Did you mean {' '.join(word for word in fixes if word)}?" if any(fixes) else ""
+
+
 # How well a file matches a query.
 # tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
 # bm25: each repeat adds less, and a long file needs more of a word.
@@ -287,7 +310,7 @@ def run(name, rest):
             each = [holders(term) for term in terms]
             found |= set.intersection(*each)
         if not found:
-            return f"no file holds {rest}"
+            return f"no file holds {rest}{suggest(words)}"
         ranked = sorted(((score(file, words), file) for file in found), key=lambda pair: (-pair[0], pair[1]))
         marked = [each for word in words for each in expand(word)]
         lines = [f"{i + 1}. {file} {value:.3f}: {snippet(file, marked)}" for i, (value, file) in enumerate(ranked[:5])]
