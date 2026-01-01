@@ -13,6 +13,7 @@ const HELP = [
   "roundtrip <text>       encode, decode, and compare",
   "save <file>            write the merges to a file",
   "load <file>            read the merges from a file",
+  "count <text>           characters, bytes and tokens",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -222,6 +223,11 @@ function run(line: string): string {
     vocab = vocab.slice(0, 256);
     for (const [a, b] of merges) vocab.push([...vocab[a], ...vocab[b]]);
     return `loaded ${many(merges.length, "merge")} from ${words[0]}`;
+  }
+  if (name === "count") {
+    if (!rest) return "usage: count <text>";
+    const counts = `${many([...rest].length, "character")}, ${many(toBytes(rest).length, "byte")}, ${many(encode(rest).length, "token")}`;
+    return counts;
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
