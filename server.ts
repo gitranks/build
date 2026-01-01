@@ -16,6 +16,7 @@ const HELP = [
 const STEP = 40; // ms each step takes, however many requests it writes for
 const EACH = 10; // ms more for each request in the step
 const SIZE = 4; // the most requests the model takes at once
+const WAIT = 100; // ms the oldest request waits for a full batch before a smaller one starts
 
 // A request, as the server keeps it.
 type Request = {
@@ -78,9 +79,11 @@ class Server {
     return said.join("\n");
   }
 
-  // When the idle model starts its next step: at once while a batch runs or a full batch waits.
+  // When the idle model starts its next step: at once while a batch runs or a full batch waits, else once the
+  // oldest request has waited WAIT ms.
   startsAt(): number {
-    return this.batch.length || this.queue.length >= this.size ? this.now : Infinity;
+    if (this.batch.length || this.queue.length >= this.size) return this.now;
+    return this.queue.length ? this.queue[0].at + WAIT : Infinity;
   }
 
   // Move the clock on to the time `to`. Gives back what happened on the way, a line each.
