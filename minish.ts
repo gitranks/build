@@ -1,6 +1,7 @@
 // minish: a small command shell, written from nothing, with no library.
 // You type a command, such as echo hello, and it runs it. Start it with: node minish.ts
 import { spawn } from "node:child_process";
+import { homedir } from "node:os";
 import { createInterface } from "node:readline";
 
 // The shell's variables. Each one goes to the programs it starts. $NODE is the runtime that runs minish.
@@ -75,6 +76,19 @@ const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => numbe
       if (name === undefined) return fail(`export: not NAME=value: ${arg}`, 2, err);
       vars[name] = value;
     }
+    return 0;
+  },
+  // cd must be a builtin: a program it started would change its own folder, not minish's.
+  cd: (args, out, err) => {
+    try {
+      process.chdir(args[0] ?? homedir());
+      return 0;
+    } catch {
+      return fail(`cd: no such folder: ${args[0]}`, 1, err);
+    }
+  },
+  pwd: (args, out) => {
+    out(process.cwd() + "\n");
     return 0;
   },
 };

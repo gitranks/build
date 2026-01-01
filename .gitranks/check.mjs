@@ -78,6 +78,14 @@ line("exit-codes", `$NODE -e "process.exit(${code})"; echo $?`);
 line("exit-codes", "nosuch; echo $?");
 line("exit-codes", "echo ok; echo $?");
 line("exit-codes", `exit ${pick(["abc", "3x", "-1"])}; echo $?`);
+const dir = pick(["notes", "songs", "boxes"]);
+for (const file of ["b.txt", "a.txt", "ab.txt", "c.md", ".hidden.txt"]) {
+  fs.mkdirSync(join(work, dir), { recursive: true });
+  fs.writeFileSync(join(work, dir, file), "");
+}
+line("cd-and-pwd", `cd ${dir}; pwd; cd ..; pwd`);
+line("cd-and-pwd", `cd ${pick(["nowhere", "lost"])}; echo $?`);
+line("cd-and-pwd", `$NODE -e "process.chdir('${dir}')"; pwd`);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
