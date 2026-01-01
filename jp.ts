@@ -5,6 +5,9 @@ import { createInterface } from "node:readline";
 // A value jp reads: each kind of JSON value is one type of the language.
 type Json = null | boolean | bigint | number | string | Json[] | Map<string, Json>;
 
+const MAX_DEPTH = 100; // arrays and objects inside each other
+const MAX_NUMBER = 100; // characters in one number
+
 // A mistake in the JSON jp reads: what is wrong, and where it is in the text.
 class JsonError extends Error {
   pos: number;
@@ -99,6 +102,7 @@ class Parser {
       float = true;
     }
     const text = this.text.slice(start, this.pos);
+    if (text.length > MAX_NUMBER) throw new JsonError(`number too long: more than ${MAX_NUMBER} characters`, start);
     if (!float) return BigInt(text);
     const value = Number(text);
     if (!Number.isFinite(value)) throw new JsonError("number too big for a float", start);
@@ -158,7 +162,7 @@ class Parser {
 
   // The items of an array or the members of an object: read one, then a comma and another, up to the close.
   commas(close: string, read: () => void): void {
-    this.depth++;
+    if (++this.depth > MAX_DEPTH) throw new JsonError(`too deep: more than ${MAX_DEPTH} arrays and objects inside each other`, this.pos);
     this.pos++; // the [ or {
     this.space();
     if (this.text[this.pos] !== close) {
@@ -274,9 +278,23 @@ function answer(text: string, how: string, more: boolean): boolean {
   return true;
 }
 
+// deep 3 reads [[[]]]: a quick way to try the limit.
+function deep(rest: string): void {
+  if (!/^[1-9][0-9]{0,6}$/.test(rest) || Number(rest) > 1000000) return console.log("usage: deep <n>, with n from 1 to 1000000");
+  const parser = new Parser("[".repeat(Number(rest)) + "]".repeat(Number(rest)));
+  try {
+    parser.parse();
+    console.log(`read ${rest} arrays inside each other`);
+  } catch (error) {
+    if (!(error instanceof JsonError)) throw error;
+    report(parser.text, error);
+  }
+}
+
 const HELP = [
   "<json>                read a JSON value and write it back on one line",
   "pretty <json>         write it back over many lines",
+  "deep <n>              read n arrays inside each other",
   "help                  this list",
   "exit                  stop jp",
 ];
@@ -284,6 +302,7 @@ const HELP = [
 // A command, such as help: true when the line was one.
 function command(word: string, rest: string): boolean {
   if (word === "help") for (const line of HELP) console.log(line);
+  else if (word === "deep") deep(rest);
   else return false;
   return true;
 }

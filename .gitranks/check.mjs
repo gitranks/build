@@ -67,6 +67,7 @@ session("refuse-duplicate-keys", [`{"${key}": 1, "${key}": 2}`, `{"x": {"${key}"
 session("pretty-print", [`pretty {"name": "${word}", "langs": ["en", "${pick(["fr", "uk", "ja"])}"], "x": {}}`, `pretty ${pick(["[]", "42", '"one"'])}`]);
 session("values-over-many-lines", ["[1,", `  ${a}]`, '{"a":', "  1,", `  "b" ${pick(["2", "true"])}}`, "[", "", pick(["true", "null"])]);
 session("point-at-the-error", [`[1, 2,, ${a}]`, `{"text": "${"abcdefghij".repeat(pick([4, 5, 6]))}", "n": 1 2}`, `{"emoji": "😀", "${word}" ${a}}`]);
+session("limit-the-depth", ["deep 100", "deep 101", `deep ${pick([5000, 100000, 1000000])}`, pick(["deep 0", "deep many"]), "9".repeat(pick([101, 150, 400]))]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;
