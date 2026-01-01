@@ -112,6 +112,7 @@ age, place, id = pick([30, 40, 50]), pick(["London", "Kyiv", "Helsinki"]), pick(
 later.append(("filter-with-where", [f"{W} age > {age}", f"SELECT name, age FROM people WHERE city = '{place}'", f"{W} age 30"]))
 later.append(("and-and-or", [f"{W} city = '{place}' AND age > {age} OR id = {id}", f"{W} id = 1 OR id = {id} AND age > 100"]))
 later.append(("order-and-limit", [f"SELECT name, age FROM people ORDER BY age{pick([' DESC', ''])} LIMIT {pick([2, 3])}", f"{W} age < 40 ORDER BY name", "SELECT name FROM people LIMIT 'all'"]))
+later.append(("update-rows", [f"UPDATE people SET age = {pick([50, 60, 70])} WHERE id = {id}", "UPDATE people SET city = 'Oslo' WHERE age > 1000", "UPDATE people SET phone = 1", "SELECT * FROM people"]))
 run(later, files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 

@@ -17,6 +17,7 @@ HELP = [
     "SELECT a, b FROM t",
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
     "  ... ORDER BY a DESC LIMIT 5",
+    "UPDATE t SET b = 'z' WHERE ...",
     ".tokens <statement>  .help  .exit",
     ".read people.sql",
 ]
@@ -77,6 +78,8 @@ def done():
         fail(f"unexpected {shown(peek())} after the statement")
 def table(name):
     return tables[name] if name in tables else fail(f"no such table: {name}")
+def column(t, name):
+    return t["columns"].index(name) if name in t["columns"] else fail(f"no such column: {name}")
 
 # A condition is a tree: ("or", a, b), ("and", a, b), or ("<", left, right) of columns and values.
 def or_():
@@ -157,6 +160,24 @@ def insert():
     for values in rows:
         write(["insert", n, t["next"], values])
     return f"inserted {count(len(rows), 'row')}"
+# The ids of the rows that match the WHERE, in the table's order.
+def matching(t, where):
+    return [i for i, values in t["rows"].items() if where is None or truth(where, row_of(t, values))]
+def update():
+    n = name()
+    t = table(n)
+    sets = {}
+    expect("set")
+    while not sets or take(","):
+        i = column(t, name())
+        expect("=")
+        sets[i] = literal()
+    where = or_() if take("where") else None
+    done()
+    ids = matching(t, where)
+    for i in ids:
+        write(["update", n, i, [sets.get(c, v) for c, v in enumerate(t["rows"][i])]])
+    return f"updated {count(len(ids), 'row')}"
 
 # A SELECT, read into its parts: a dict.
 def query():
@@ -214,6 +235,8 @@ def statement():
         return insert()
     if take("select"):
         return select(query())
+    if take("update"):
+        return update()
     fail(f"unknown statement {shown(peek())}")
 
 # A line that starts with a dot is a command for sql itself.
