@@ -232,12 +232,17 @@ function problems(found: any): string[] {
 async function extract(text: string): Promise<void> {
   if (!text) return console.log("chat: give the text, such as /extract lunch with Ada on 2026-12-03");
   const sent = [{ role: "system", content: EXTRACT }, { role: "user", content: text }];
-  const answer = await ask(sent, false);
-  const found = parse(answer);
-  if (found === undefined) return console.log("chat: the answer is not JSON, so it is not used.");
-  const wrong = problems(found);
-  if (wrong.length) return console.log(`chat: the answer does not fit the shape (${wrong.join("; ")}), so it is not used.`);
-  show(found);
+  // A wrong answer is sent back with what is wrong, once. One still wrong is not used: a program must not trust it.
+  for (let tries = 1; ; tries++) {
+    const answer = await ask(sent, false);
+    const found = parse(answer);
+    const wrong = found === undefined ? ["it is not JSON"] : problems(found);
+    if (!wrong.length) return show(found);
+    if (tries === 2) return console.log(`chat: still wrong after one more try (${wrong.join("; ")}), so it is not used.`);
+    console.log(`chat: the answer does not fit (${wrong.join("; ")}). Asking once more.`);
+    const fix = `That does not fit the shape: ${wrong.join("; ")}. Answer again, with the JSON only.`;
+    sent.push({ role: "assistant", content: answer }, { role: "user", content: fix });
+  }
 }
 
 // An answer that fits the shape, shown field by field. Its words are still the model's: data, shown as text.
