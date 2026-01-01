@@ -6,7 +6,7 @@ import { createInterface } from "node:readline";
 // The commands the client knows, as help shows them.
 const HELP = [
   "connect <command>        start an MCP server: connect node .gitranks/server.mjs",
-  "send <line>              send the server a line and show the line it writes back",
+  "request <method>         send any request: request ping",
   "help                     this list",
   "exit                     stop the client",
 ];
@@ -14,6 +14,7 @@ let server: ChildProcess | undefined;
 let inbox: (string | null)[] = []; // the server's lines not read yet, and null once it stopped
 let wake = () => {};
 let stopped = "";
+let nextId = 1;
 
 function say(text: string): void {
   console.log(text);
@@ -28,6 +29,25 @@ function firstWord(text: string): [string, string] {
 async function nextLine(): Promise<string | null> {
   while (!inbox.length) await new Promise<void>((done) => (wake = done));
   return inbox.shift() as string | null;
+}
+
+function send(message: object): void {
+  server?.stdin?.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+}
+
+// Send a request, then read the server's lines until the answer with the same id.
+async function request(method: string, params: object = {}): Promise<any> {
+  if (!server) throw new Error(stopped || "connect to a server first");
+  const id = nextId++;
+  send({ id, method, params });
+  while (true) {
+    const line = await nextLine();
+    const msg = JSON.parse(line as string);
+    if (msg?.id === id && msg.method === undefined) {
+      if (msg.error) throw new Error(`error ${msg.error.code}: ${msg.error.message}`);
+      return msg.result ?? {};
+    }
+  }
 }
 
 async function connect(command: string): Promise<void> {
@@ -61,12 +81,7 @@ async function connect(command: string): Promise<void> {
 async function run(word: string, rest: string): Promise<void> {
   if (word === "help") HELP.forEach((line) => say(line));
   else if (word === "connect") await connect(rest);
-  else if (word === "send") {
-    if (!server) return say("connect to a server first");
-    server.stdin?.write(`${rest}\n`);
-    const line = await nextLine();
-    say(line === null ? stopped : `<- ${line}`);
-  }
+  else if (word === "request") say(`result: ${JSON.stringify(await request(rest))}`);
   else say(`unknown command: ${word}. Type help for the list.`);
 }
 
@@ -79,6 +94,6 @@ while (true) {
   if (line.done) break;
   const [word, rest] = firstWord(line.value.trim());
   if (word === "exit") break;
-  if (word) await run(word, rest);
+  if (word) await run(word, rest).catch((error: Error) => say(error.message));
 }
 process.exit(0);
