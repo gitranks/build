@@ -67,7 +67,7 @@ class Parser {
     while (isDigit(this.text[this.pos])) this.pos++;
   }
 
-  // -? (0 | 1-9 digits*) (. digits)?
+  // -? (0 | 1-9 digits*) (. digits)? ((e | E) (+ | -)? digits)?
   number(): Json {
     const start = this.pos;
     if (this.text[this.pos] === "-") this.pos++;
@@ -81,8 +81,17 @@ class Parser {
       this.digits();
       float = true;
     }
+    if (this.text[this.pos] === "e" || this.text[this.pos] === "E") {
+      this.pos++;
+      if (this.text[this.pos] === "+" || this.text[this.pos] === "-") this.pos++;
+      this.digits();
+      float = true;
+    }
     const text = this.text.slice(start, this.pos);
-    return float ? Number(text) : BigInt(text);
+    if (!float) return BigInt(text);
+    const value = Number(text);
+    if (!Number.isFinite(value)) throw new JsonError("number too big for a float", start);
+    return value;
   }
 }
 
