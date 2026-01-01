@@ -15,6 +15,8 @@ function fail(message: string): never {
   throw new TplError(message);
 }
 
+let strict = true; // a missing name is an error; with strict off it prints nothing
+
 // Split a page into text, {{ }} and {% %}.
 function tokenize(src: string): Token[] {
   const tokens: Token[] = [];
@@ -88,6 +90,10 @@ function show(v: Value): string {
   if (Array.isArray(v)) return v.map(show).join(", ");
   return v == null ? "" : "[object]";
 }
+function need(v: Value, name: string): Value {
+  if (v === undefined && strict) fail(`no value for ${name}`);
+  return v;
+}
 
 // Fill the page: each piece of text as it is, each {{ }} with its value.
 function render(nodes: Token[], data: Data): string {
@@ -97,7 +103,7 @@ function render(nodes: Token[], data: Data): string {
     else if (n.kind === "tag") fail(`unknown tag: ${n.text}`);
     else {
       const e = expr(n.text);
-      out += show(get(data, e.path));
+      out += show(need(get(data, e.path), e.path.join(".")));
     }
   }
   return out;
@@ -106,6 +112,7 @@ function render(nodes: Token[], data: Data): string {
 const HELP = [
   "render <page> [data]   fill the page with a JSON file of data",
   "tokens <page>          the pieces of the page",
+  "strict on|off          a missing name: an error, or nothing",
   "help                   this list",
   "exit                   stop tpl",
 ];
@@ -120,6 +127,10 @@ function command(word: string, args: string[]): void {
     write(render(tokenize(read(args[0])), data));
   }
   else if (word === "tokens" && args.length === 1) for (const t of tokenize(read(args[0]))) console.log(t.kind, JSON.stringify(t.text));
+  else if (word === "strict" && (args[0] === "on" || args[0] === "off")) {
+    strict = args[0] === "on";
+    console.log(`strict: ${args[0]}`);
+  }
   else {
     const usage = HELP.find((line) => line.startsWith(`${word} `));
     console.log(usage ? `usage: ${usage}` : `unknown command: ${word}. Type help for the list.`);

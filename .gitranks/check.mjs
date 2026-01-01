@@ -75,7 +75,7 @@ page("opentag.html", "a {% if yes\n");
 // The cases of the long run, a step's lines each; in the part, the base's cases make way for compare.
 const cases = [["what-you-will-build", []]];
 const add = (about, lines) => cases.push([about, lines]);
-const lenient = (lines) => lines; // a case from before strict: from missing-names on, strict off around it
+const lenient = (lines) => ["strict off", ...lines, "strict on"];
 page("plain.html", `<h1>${word} & co</h1>\n<p>{ not a name } and < > stay</p>\n`);
 add("render-a-page", ["render plain.html", `render ${pick(["gone", "nope"])}.html`, "render"]);
 add("read-the-data", ["render plain.html", "render plain.html d.json", "render plain.html bad.json", "render plain.html list.json", `render plain.html ${pick(["no", "none"])}.json`]);
@@ -92,6 +92,10 @@ page("dots.html", "{{ user.name }} of {{ user.address.city }} likes {{ tags.0 }}
 page("nodots.html", "[{{ user.nope.x }}] [{{ tags.9 }}] [{{ tags.length }}] [{{ user.constructor }}] [{{ name.0 }}]\n");
 page("badname.html", `{{ ${pick(["user..name", "1st", "user.", ""])} }}\n`);
 add("follow-dotted-names", lenient(["render dots.html d.json", "render nodots.html d.json", "render badname.html d.json"]));
+page("typo.html", "Hello, {{ user.nmae }}!\n");
+page("null.html", "[{{ none }}]\n");
+add("missing-names", ["render typo.html d.json", "render null.html d.json", "strict off", "render typo.html d.json",
+  `strict ${pick(["maybe", "yes", "0"])}`, "render typo.html d.json", "strict on", "render typo.html d.json"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
