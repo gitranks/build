@@ -7,9 +7,12 @@ const HELP = [
   "add <job>             add a job at the end of the queue",
   "status                list every job and where it is",
   "work [worker]         a worker takes the next job and does it",
+  "dead                  list the jobs that failed too often",
   "help                  this list",
   "exit                  stop jobs",
 ];
+
+const TRIES = 3; // a job that fails this many times goes to the dead letters
 
 // A job, as the queue keeps it.
 type Job = {
@@ -17,6 +20,7 @@ type Job = {
   name: string; // what to do, such as send email
   state: string; // where it is now, such as ready or done
   tries: number; // how many times a worker took it
+  error?: string; // why it failed last
 };
 const jobs = new Map<string, Job>(); // every job by its id, the oldest first
 
@@ -50,10 +54,13 @@ function perform(job: Job): string {
 // The worker does the job, then says how it went.
 function finish(job: Job): string {
   const error = perform(job);
+  job.error = error;
   if (!error) job.state = "done";
+  else if (job.tries >= TRIES) job.state = "dead";
   else job.state = "ready";
   if (!error) return "did the work, done";
-  return `failed (${error}), try ${job.tries}: back in the queue`;
+  if (job.state === "dead") return `failed (${error}), try ${job.tries} of ${TRIES}: moved to the dead letters`;
+  return `failed (${error}), try ${job.tries} of ${TRIES}: back in the queue`;
 }
 
 // Every job, the oldest first, and where it is.
@@ -82,6 +89,10 @@ function run(words: string[]): string {
     const worker = rest[0] ?? "w1";
     claim(job);
     return `${worker} took ${job.id} (${job.name}): ${finish(job)}`;
+  }
+  if (name === "dead") {
+    const dead = [...jobs.values()].filter((job) => job.state === "dead");
+    return dead.map((job) => `${job.id} ${job.name}: ${job.error}, ${job.tries} tries`).join("\n") || "no dead letters";
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;

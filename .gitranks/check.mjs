@@ -84,6 +84,7 @@ const third = pick(["call home", "print bill", "sync notes"]);
 const thing = pick(["upload", "invoice", "export"]);
 session("a-job-that-fails", [`add broken ${thing}`, `add ${third}`, "work", "work", "work", "status"]);
 session("a-job-that-fails", [`add flaky ${thing}`, "work", "work", "work"]);
+session("a-dead-letter-list", ["dead", `add broken ${thing}`, `add ${third}`, "work", "work", "work", "work", "dead"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
