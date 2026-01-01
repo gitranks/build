@@ -60,8 +60,22 @@ function get(data: Data, name: string): Value {
   return Object.hasOwn(data, name) ? data[name] : undefined;
 }
 
-// A value as text: a string as it is. Numbers, lists and the rest get rules of their own in the next step.
-const show = (v: Value) => (typeof v === "string" ? v : v === undefined ? "" : JSON.stringify(v));
+// One rule for numbers in both languages: two decimals at most, no zeros at the end.
+function num(x: number): string {
+  if (!(Math.abs(x) < 1e13)) fail("a number too big to print");
+  const cents = Math.floor(x * 100 + 0.5);
+  const digits = String(Math.abs(cents)).padStart(3, "0");
+  return (cents < 0 ? "-" : "") + `${digits.slice(0, -2)}.${digits.slice(-2)}`.replace(/\.?0+$/, "");
+}
+
+// A value as text: true and false as words, null and missing as nothing, a list as its items.
+function show(v: Value): string {
+  if (typeof v === "string") return v;
+  if (typeof v === "boolean") return String(v);
+  if (typeof v === "number") return num(v);
+  if (Array.isArray(v)) return v.map(show).join(", ");
+  return v == null ? "" : "[object]";
+}
 
 // Fill the page: each piece of text as it is, each {{ }} with its value.
 function render(nodes: Token[], data: Data): string {
