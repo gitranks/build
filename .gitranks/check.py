@@ -30,6 +30,7 @@ if not os.path.exists(MINISH):
 folder = tempfile.mkdtemp(prefix="minish-check-")
 work = os.path.join(folder, "work")  # the folder minish runs in
 os.mkdir(work)
+shutil.copytree("tools", os.path.join(work, "tools"), ignore=shutil.ignore_patterns("__pycache__"))
 
 # A line as the print shows it: the check's folder as <folder>, the runtime as <python>, and / between folders.
 places = sorted({os.path.realpath(work), work}, key=len, reverse=True)
@@ -114,6 +115,9 @@ line("write-to-a-file", f"echo x {pick(['>', '; echo y >'])}")
 line("write-to-a-file", '$PY -c "print(1)" > no/such/folder/x.txt; echo $?')
 line("builtins-write-too", f"echo {w} > b.txt; echo {pick(['more', 'again'])} >> b.txt", ["b.txt"])
 line("builtins-write-too", "pwd > p.txt", ["p.txt"])
+line("read-from-a-file", f"echo {w} > in.txt; $PY tools/upper.py < in.txt")
+line("read-from-a-file", f"$PY tools/upper.py < {pick(['missing', 'gone'])}.txt; echo $?")
+line("read-from-a-file", f"echo < in.txt {w2}")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

@@ -22,7 +22,7 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
-OPS = ["&&", "||", ">>", ";", ">"]
+OPS = ["&&", "||", ">>", ";", ">", "<"]
 
 
 # Read one command from the line, from position i, up to ; && || or the end.
@@ -43,6 +43,8 @@ def read(line, i=0):
             raise ValueError("a command's name can not be empty")
         if target in (">", ">>"):
             command.update(output=word, append=target == ">>")
+        elif target == "<":
+            command["input"] = word
         else:
             command["words"].append(word)
         word, has, target = "", False, ""
@@ -132,9 +134,13 @@ def start(command):
     name, args = command["words"][0], command["words"][1:]
     files = {}
     try:
+        if "input" in command:
+            files["in"] = open(command["input"], "rb")
         if "output" in command:
             files["out"] = open(command["output"], "ab" if command.get("append") else "wb")
     except OSError as error:
+        for file in files.values():
+            file.close()
         return fail(f"cannot open {error.filename}", 1)
 
     def to(file, other):
@@ -144,7 +150,7 @@ def start(command):
         child = BUILTINS[name](args, to(files.get("out"), sys.stdout.write), sys.stderr.write)
     else:
         try:
-            child = subprocess.Popen([name, *args], env=VARS, stdout=files.get("out"))
+            child = subprocess.Popen([name, *args], env=VARS, stdin=files.get("in"), stdout=files.get("out"))
         except FileNotFoundError:
             child = fail(f"{name}: command not found", 127)
         except OSError:
