@@ -93,6 +93,8 @@ x, y = pick([[7, 2], [9, 4], [17, 5], [29, 4]])
 groups.append(("compile-a-number", [f"run {a}", f"run 00{b}", f"run {a} {b}", f"run {pick(['x', '+', '('])}", "run"]))
 groups.append(("compile-a-sum", [f"run {a} + {b} - 1", f"run {x}-{y}+{a}", f"run {y} - {x} - {a}", f"run {a} +", f"run {a} {pick(['@', '?', '&'])} {b}"]))
 groups.append(("precedence-and-brackets", ["run 2 + 3 * 4", f"run ({a} + {b}) * 2", f"run {a} - {x} / {y}", f"run (0 - {x}) / {y}", f"run {a} / ({b} - {b})", "run 999999999 * 999999999 * 99", f"run ({a} + 1", "run " + "(" * 41 + " 1 " + ")" * 41]))
+huge = pick([70000, 123456, 1000000])
+groups.append(("instructions-as-bytes", [f"bytes {a} + {b}", "bytes 2 + 3 * 4", f"bytes {a} * {a} + {b}", f"bytes {huge}", f"run {huge} + 1"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

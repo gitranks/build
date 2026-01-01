@@ -27,6 +27,9 @@ LIMIT = 2**53 - 1  # the largest whole number a JavaScript number holds exactly
 class Program:
     def __init__(self):
         self.list = []  # instructions, each a name and an operand
+        self.code = []  # its bytecode: numbers from 0 to 255
+        self.constants = []  # the numbers push puts on the stack
+        self.places = {}  # each number's place in constants
 
 # A whole number, from its digits.
 def number(text):
@@ -40,9 +43,25 @@ def checked(n):
         raise VmError("number too big")
     return n
 
+# The number's place in the constant pool, where each number is once.
+def constant(p, value):
+    if value not in p.places:
+        p.places[value] = len(p.constants)
+        p.constants.append(value)
+    return p.places[value]
+
 # Add one instruction to the program.
 def emit(p, op, arg=0):
     p.list.append((op, arg))
+    p.code.append(CODES[op])
+    if CODES[op] >= WIDE:
+        p.code += two(arg)
+
+# An operand as two bytes, high byte first: 300 is 1 and 44 (1 * 256 + 44).
+def two(n):
+    if n < 0 or n > 65535:
+        raise VmError(f"{n} does not fit in two bytes")
+    return [n >> 8, n & 255]
 
 # The assembler: text such as push 2; push 3; add, one instruction a line. At the prompt ; ends a line.
 def assemble(text):
@@ -56,7 +75,7 @@ def assemble(text):
         wide = CODES[op] >= WIDE
         if len(rest) != (1 if wide else 0):
             raise VmError(f"{op} takes {'one number' if wide else 'nothing'} after it")
-        emit(p, op, number(rest[0]) if wide else 0)
+        emit(p, op, constant(p, number(rest[0])) if op == "push" else number(rest[0]) if wide else 0)
     return p
 
 # The compiler writes bytecode as it reads the program: one pass, no tree.
@@ -100,7 +119,7 @@ def compile(source):
     def primary():
         token = take()
         if token[0] in "0123456789":
-            emit(p, "push", number(token))
+            emit(p, "push", constant(p, number(token)))
         elif token == "(":
             nested(expression)
             expect(")")
@@ -135,16 +154,22 @@ def execute(p, said):
 
     for name, arg in p.list:
         if name == "push":
-            stack.append(arg)
+            stack.append(p.constants[arg])
         elif name == "print":
             said.append(str(pop()))
         else:
             b = pop()
             stack.append(operate(name, pop(), b))
 
+# The bytecode in hexadecimal, two digits a byte.
+def hexes(p):
+    hex_ = " ".join(f"{byte:02x}" for byte in p.code) or "none"
+    return f"constants {' '.join(map(str, p.constants)) or 'none'}, code {hex_}"
+
 COMMANDS = {  # the commands, each given the rest of the line
     "asm": lambda text, said: execute(assemble(text), said),
     "run": lambda text, said: execute(compile(text), said),
+    "bytes": lambda text, said: hexes(compile(text)),
 }
 
 # Answer one line typed at the prompt, with one line.
