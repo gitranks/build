@@ -18,6 +18,8 @@ let text: string[] = [];
 type Node =
   | { t: "seq"; items: Node[] }
   | { t: "rep"; x: Node; min: number; max: number }
+  | { t: "start" }
+  | { t: "end" }
   | { t: "any" }
   | { t: "char"; c: string };
 const MANY = Infinity;
@@ -48,6 +50,8 @@ function parseAtom(): Node {
   const c = pat[at++];
   if ("*+?".includes(c)) throw new PatternError(`nothing to repeat at ${at - 1}`);
   if (c === ".") return { t: "any" };
+  if (c === "^") return { t: "start" };
+  if (c === "$") return { t: "end" };
   return { t: "char", c };
 }
 
@@ -67,6 +71,8 @@ function show(node: Node): string {
 function m(node: Node, i: number, k: (j: number) => boolean): boolean {
   if (node.t === "char") return text[i] === node.c && k(i + 1);
   if (node.t === "any") return i < text.length && k(i + 1);
+  if (node.t === "start") return i === 0 && k(i);
+  if (node.t === "end") return i === text.length && k(i);
   if (node.t === "rep") return rep(node, 0, i, k);
   return seq(node.items, 0, i, k);
 }
