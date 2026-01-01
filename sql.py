@@ -40,11 +40,40 @@ tokens = []
 at = 0
 def peek():
     return tokens[at] if at < len(tokens) else None
+# take and token step past the next token when it is what they want, and give its value.
+def take(*words):
+    if peek() and peek()[0] in ("word", "symbol") and peek()[1] in words:
+        return token(["word", "symbol"], "")
+def token(kinds, what):
+    global at
+    if not peek() or peek()[0] not in kinds:
+        fail(f"expected {what} but found {shown(peek())}")
+    at += 1
+    return tokens[at - 1][1]
+def name():
+    return token(["word"], "a name")
+def expect(word):
+    if not take(word):
+        fail(f"expected {word.upper()} but found {shown(peek())}")
+def create_table():
+    n = name()
+    columns, types = [], []
+    expect("(")
+    while not columns or take(","):
+        columns.append(name())
+        types.append(name().upper())
+    expect(")")
+    return f"read: a table {n}, with {', '.join(f'{c} {k}' for c, k in zip(columns, types))}. It is not kept yet."
 
 # Run one statement, and give back the answer.
 def run(sql):
     global tokens, at
     tokens, at = tokenize(sql), 0
+    return statement()
+def statement():
+    if take("create"):
+        expect("table")
+        return create_table()
     fail(f"unknown statement {shown(peek())}")
 
 # A line that starts with a dot is a command for sql itself.

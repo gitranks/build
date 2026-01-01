@@ -95,6 +95,8 @@ one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT
 commands = [".help", pick(["select * from t", "Drop table t"]), "", pick([".quit", ".show"]), ".exit", ".help"]
 early = []
 early.append(("split-into-tokens", [f".tokens SELECT name FROM t WHERE age >= {pick([-7, -30])} AND name != 'it''s';", ".tokens SELECT 'Ada", ".tokens a " + pick(["#", "@", "?"]) + " b", "hello world"]))
+t = pick(["books", "songs", "cities"])
+early.append(("read-a-statement", [f"CREATE TABLE {t} (id INT, name TEXT)", pick(["CREATE TABLE t id INT", "CREATE t (id INT)"]), "CREATE TABLE t (id INT,"]))
 early.append(("read-commands", commands))  # last: its .exit stops sql
 run(early)
 shutil.rmtree(root, ignore_errors=True)
