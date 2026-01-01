@@ -124,6 +124,8 @@ big = pick([20, 25, 30])
 session("refuse-when-the-queue-is-full", [f"send {ana} {big}", f"send {bob} {35 - big}", f"send {cy} 6", f"send {cy} 5", f"send {dan} 1", "tick 100", f"send {dan} 30", "status"])
 at = pick([130, 170])
 session("a-caller-who-leaves", [f"send {ana} 3", f"send {bob} 2", f"tick {at}", f"send {cy} 1", "cancel r3", "cancel r2", f"tick {230 - at}", "report"])
+longest = pick([5, 6])
+session("callers-who-give-up", [f"send {ana} 4", f"send {bob} 4", f"send {cy} 4", f"send {dan} {longest}", "tick 20", f"send {ana} 1", "tick 300"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

@@ -24,6 +24,7 @@ EACH = 10  # ms more for each request in the step
 SIZE = 4  # the most requests the model takes at once
 WAIT = 100  # ms the oldest request waits for a full batch before a smaller one starts
 QUEUE = 40  # the most tokens the queue holds: a request that would go past it is refused
+GIVE_UP = 300  # ms a caller waits for the model, then it gives up. The server sees it when a step starts.
 
 
 # A request, as the server keeps it.
@@ -134,6 +135,10 @@ class Server:
 
     # The model starts a step. Before each step, the requests that wait join it while there is a free place.
     def begin(self, said):
+        for r in [each for each in self.queue if self.now - each.at >= GIVE_UP]:
+            r.state = "timed out"
+            said.append(f"{self.now}ms: {r.id} timed out: {r.caller} waited {self.now - r.at}ms, {GIVE_UP} at most")
+        self.queue = [r for r in self.queue if r.state == "waiting"]
         joined = []
         while len(self.batch) < self.size and self.queue:
             r = self.queue.pop(0)
@@ -142,6 +147,8 @@ class Server:
             joined.append(r.id)
         if joined:
             said.append(f"{self.now}ms: {', '.join(joined)} {'joins' if len(joined) == 1 else 'join'}, {len(self.batch)} on the model")
+        if not self.batch:
+            return
         self.places = len(self.batch)
         self.ends = self.now + STEP + EACH * self.places
 
