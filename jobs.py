@@ -1,5 +1,6 @@
 # jobs: a job queue, written from nothing, with no library.
 # You add jobs, and workers take them and do them, one at a time. Start it with: python jobs.py
+import json
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
@@ -38,6 +39,15 @@ jobs = {}  # every job by its id, the oldest first
 worked = set()  # the ids of the jobs whose work is done: the work looks here first
 now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
 
+# The log: a file where every change is written down, one line of JSON each. --file picks another file.
+FILE = sys.argv[sys.argv.index("--file") + 1] if "--file" in sys.argv[1:-1] else "jobs.log"
+
+
+# Write one record at the end of the log: a job as it is now, the clock, or a job whose work is done.
+def save(record):
+    with open(FILE, "a", encoding="utf-8", newline="\n") as log:
+        log.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+
 
 # A job still to do: ready, waiting for its time, or held by a worker.
 def is_open(job):
@@ -53,6 +63,7 @@ def add(name, wait, urgent):
         return f"the queue is full, {LIMIT} jobs to do: try again later"
     job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready", "tries": 0, "at": now + wait, "urgent": urgent}
     jobs[job["id"]] = job
+    save(job)
     return f"added {job['id']}: {name}" + (f", ready at {job['at']}s" if wait else "") + (", urgent" if urgent else "")
 
 
@@ -69,6 +80,7 @@ def look():
 # A worker claims a job: it is running from now on.
 def claim(job, worker):
     job.update(state="running", worker=worker, until=now + LEASE, tries=job["tries"] + 1)
+    save(job)
 
 
 # What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
@@ -103,10 +115,12 @@ def backoff(job):
 def finish(job, dies):
     if job["id"] in worked:
         job["state"] = "done"
+        save(job)
         return "its work was done before, so it is only marked done"
     error = perform(job)
     if not error:
         worked.add(job["id"])
+        save({"worked": job["id"]})
     if dies:
         return (f"failed ({error})" if error else "did the work") + ", then the worker died before it said so"
     job["error"] = error
@@ -116,6 +130,7 @@ def finish(job, dies):
         job["state"] = "dead"
     else:
         job.update(state="ready", at=now + backoff(job))
+    save(job)
     if not error:
         return "did the work, done"
     if job["state"] == "dead":
@@ -129,12 +144,14 @@ def finish(job, dies):
 def tick(seconds):
     global now
     now += seconds
+    save({"time": now})
     said = [f"time {now}s"]
     for job in jobs.values():
         if job["state"] != "running" or job["until"] > now:
             continue
         last = job["tries"] >= TRIES
         job.update(state="dead" if last else "ready", error=f"{job['worker']} said nothing for {LEASE}s")
+        save(job)
         said.append(f"{job['id']} " + ("moved to the dead letters" if last else "came back") + f": {job['error']}")
     return "\n".join(said)
 

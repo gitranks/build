@@ -148,6 +148,8 @@ session("no-duplicate-jobs", [f"add {first}", f"add {first}", f"add {second}", "
 session("urgent-jobs", [f"add {first}", f"add {second}", f"urgent {third}", "status", "work", "work", "work", "urgent"])
 kind = pick(["mail", "text", "call"])
 session("a-full-queue", [f"add {kind} {i}" for i in range(1, 7)] + ["work", f"add {kind} 6"])
+session("write-it-down", [f"add {first}", "work", f"later {later} {second}", "tick 10"], "kept.log")
+runs.append({"about": "write-it-down", "read": os.path.join(folder, "kept.log")})
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
