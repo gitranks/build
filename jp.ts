@@ -8,11 +8,32 @@ type Json = null | boolean;
 // A mistake in the JSON jp reads: what is wrong, and where it is in the text.
 class JsonError extends Error {}
 
-// For now, a JSON text is one of three words.
-function parse(text: string): Json {
-  if (text === "true" || text === "false") return text === "true";
-  if (text === "null") return null;
-  throw new JsonError("expected a value");
+const LITERALS: [string, Json][] = [["true", true], ["false", false], ["null", null]];
+
+// Reads one JSON text by recursive descent: one method for each kind of value, and value() picks which.
+class Parser {
+  pos = 0; // where the parser is in the text
+  text: string;
+  constructor(text: string) {
+    this.text = text;
+  }
+
+  // The whole text is one value, with nothing after it.
+  parse(): Json {
+    const value = this.value();
+    if (this.pos < this.text.length) throw new JsonError("expected the end");
+    return value;
+  }
+
+  value(): Json {
+    for (const [word, value] of LITERALS) {
+      if (this.text.startsWith(word, this.pos)) {
+        this.pos += word.length;
+        return value;
+      }
+    }
+    throw new JsonError("expected a value");
+  }
 }
 
 // The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
@@ -23,7 +44,7 @@ function write(value: Json): string {
 // Read a text, and say what value it holds or what is wrong with it.
 function answer(text: string): void {
   try {
-    console.log(write(parse(text)));
+    console.log(write(new Parser(text).parse()));
   } catch (error) {
     if (!(error instanceof JsonError)) throw error;
     console.log(`error: ${error.message}`);
