@@ -159,6 +159,19 @@ def commit(message):
     return quiet("commit", "-m", message)
 
 
+# A file, a branch that changes it, then main's own change.
+def fork(file, start, name, theirs, ours):
+    put(file, start)
+    commit(f"start {file}")
+    for words in [["branch", name], ["checkout", name]]:
+        quiet(*words)
+    put(file, theirs)
+    commit(f"{file} on {name}")
+    quiet("checkout", "main")
+    put(file, ours)
+    commit(f"{file} on main")
+
+
 try:
     # The merge part uses a repository of its own: main and a branch, a commit on each.
     at = os.path.join(folder, "merge")
@@ -196,6 +209,16 @@ try:
     go("merge", feature)
     go("cat-file", "-p", "HEAD")
     tell(files())
+
+    about = "mark-the-conflicts"
+    color, left = pick(["red", "green", "blue"]), pick(["left", "theirs", "other"])
+    fork("color.txt", ["white"], left, [color], ["black"])
+    go("merge", left)
+    show("color.txt")
+    go("commit", "-m", f"merge {left}")
+    put("color.txt", [f"{color} and black"])
+    quiet("add", "color.txt")
+    go("commit", "-m", f"merge {left}")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

@@ -291,11 +291,18 @@ elif command == "commit":
     if args[:1] != ["-m"] or len(args) < 2 or not args[1]:
         die("usage: mygit commit -m <message>")
     index, parent = read_index(), tip(branch())
+    # A merge stopped by a conflict left MERGE_HEAD: the commit that ends it has it as second parent.
+    merging = [open(f"{DIR}/MERGE_HEAD").read().strip()] if os.path.exists(f"{DIR}/MERGE_HEAD") else []
+    marked = [path for path, oid in index.items() if merging and re.search(rb"^<<<<<<< ", read_object(oid)[1], re.M)]
+    if marked:
+        die(f"{marked[0]} still has conflict markers: fix it, add it, then commit")
     tree = write_tree(index)
-    if parent and read_commit(parent)["tree"] == tree:
+    if parent and not merging and read_commit(parent)["tree"] == tree:
         die("nothing to commit, working tree clean")
-    oid = commit_tree(tree, [parent] if parent else [], args[1])
+    oid = commit_tree(tree, [parent, *merging] if parent else [], args[1])
     save(f"{DIR}/refs/heads/{branch()}", f"{oid}\n")
+    if merging:
+        os.remove(f"{DIR}/MERGE_HEAD")
     print(f"[{branch()} {oid[:7]}] {args[1]}")
 elif command == "log":
     # From the newest commit back, through each one's first parent.
@@ -358,15 +365,23 @@ elif command == "merge":
         # For each file: if one side left it as the base had it, take the other side's.
         b, o, t = snapshot(base), snapshot(ours), snapshot(theirs)
         next_files = {}
+        conflicts = []
         for path in sorted({*b, *o, *t}):
             was, mine, other = b.get(path), o.get(path), t.get(path)
             oid = other if was == mine else mine
             if mine != other and was != other and was != mine:
-                die(f"both sides changed {path}: mygit can not merge that yet")
+                text = [re.sub(rb"([^\n])\Z", rb"\1\n", read_object(each)[1]) if each else b"" for each in (mine, other)]
+                oid = hash_object("blob", b"<<<<<<< HEAD\n%b=======\n%b>>>>>>> %b\n" % (*text, name.encode()), True)
+                conflicts.append(path)
             if oid:
                 next_files[path] = oid
         guard(next_files)
         move_to(next_files)
+        if conflicts:
+            # Stop with markers in the files, and MERGE_HEAD to say what is being merged.
+            save(f"{DIR}/MERGE_HEAD", f"{theirs}\n")
+            print(f"conflict in {', '.join(conflicts)}: fix, add, then commit")
+            sys.exit(1)
         oid = commit_tree(write_tree(next_files), [ours, theirs], f"Merge branch '{name}'")
         save(f"{DIR}/refs/heads/{branch()}", f"{oid}\n")
         print(f"merged '{name}' as {oid[:7]}")
