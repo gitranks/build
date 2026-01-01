@@ -52,6 +52,8 @@ session("true-false-and-null", [pick(["true", "false", "null"]), pick(["True", "
 session("read-from-a-place", [pick(["truex", "nulll", "falsey"]), `${pick(["true", "null"])} false`, pick(["null", "false"])]);
 session("say-where-it-is-wrong", [pick(["truex", "nulll"]), pick(["True", "[1]", "hello"]), "true false"]);
 session("skip-whitespace", [`  ${pick(["true", "null"])}   `, `\t${pick(["false", "null"])}`, pick(["\u00a0true", "true\u00a0"]), `null ${pick(["x", "true"])}`]);
+const a = pick([7, 42, 1234]);
+session("whole-numbers", [`${a}`, `-${pick([3, 50, 999])}`, pick(["007", "-01", "00"]), pick(["-", "+5", "12x"]), pick(["12345678901234567890", "-98765432109876543210"]), "-0"]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;

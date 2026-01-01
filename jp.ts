@@ -3,7 +3,7 @@
 import { createInterface } from "node:readline";
 
 // A value jp reads: each kind of JSON value is one type of the language.
-type Json = null | boolean;
+type Json = null | boolean | bigint; // an integer is a bigint: exact, however long
 
 // A mistake in the JSON jp reads: what is wrong, and where it is in the text.
 class JsonError extends Error {
@@ -23,6 +23,7 @@ function found(text: string, pos: number): string {
 }
 
 const LITERALS: [string, Json][] = [["true", true], ["false", false], ["null", null]];
+const isDigit = (ch: string | undefined) => ch !== undefined && ch >= "0" && ch <= "9";
 
 // Reads one JSON text by recursive descent: one method for each kind of value, and value() picks which.
 class Parser {
@@ -51,6 +52,7 @@ class Parser {
 
   value(): Json {
     this.space();
+    if (this.text[this.pos] === "-" || isDigit(this.text[this.pos])) return this.number();
     for (const [word, value] of LITERALS) {
       if (this.text.startsWith(word, this.pos)) {
         this.pos += word.length;
@@ -59,11 +61,28 @@ class Parser {
     }
     this.fail("a value");
   }
+
+  digits(): void {
+    if (!isDigit(this.text[this.pos])) this.fail("a digit");
+    while (isDigit(this.text[this.pos])) this.pos++;
+  }
+
+  // -? (0 | 1-9 digits*)
+  number(): Json {
+    const start = this.pos;
+    if (this.text[this.pos] === "-") this.pos++;
+    if (this.text[this.pos] === "0") {
+      this.pos++;
+      if (isDigit(this.text[this.pos])) throw new JsonError("a number can not start with 0 and another digit", this.pos);
+    } else this.digits();
+    const text = this.text.slice(start, this.pos);
+    return BigInt(text);
+  }
 }
 
 // The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
 function write(value: Json): string {
-  return String(value); // null, true or false
+  return String(value); // null, true, false or an integer's digits
 }
 
 // Where the error is, and what is wrong there.
