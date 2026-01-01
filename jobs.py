@@ -19,12 +19,13 @@ HELP = [
 #   id: j1, j2 and on, in the order the jobs came
 #   name: what to do, such as send email
 #   state: where it is now, such as ready or done
+#   tries: how many times a worker took it
 jobs = {}  # every job by its id, the oldest first
 
 
 # Add a job at the end of the queue, with the next id.
 def add(name):
-    job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready"}
+    job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready", "tries": 0}
     jobs[job["id"]] = job
     return f"added {job['id']}: {name}"
 
@@ -39,13 +40,29 @@ def look():
 
 # A worker claims a job: it is running from now on.
 def claim(job):
-    job["state"] = "running"
+    job.update(state="running", tries=job["tries"] + 1)
+
+
+# What a job does. This queue has no real work, so a job's name says how it goes: a name with flaky fails its
+# first two tries, a name with broken fails every time, and any other job works.
+def perform(job):
+    if "broken" in job["name"]:
+        return "it is broken"
+    if "flaky" in job["name"] and job["tries"] <= 2:
+        return "the service did not answer"
+    return ""
 
 
 # The worker does the job, then says how it went.
 def finish(job):
-    job["state"] = "done"
-    return "did the work, done"
+    error = perform(job)
+    if not error:
+        job["state"] = "done"
+    else:
+        job["state"] = "ready"
+    if not error:
+        return "did the work, done"
+    return f"failed ({error}), try {job['tries']}: back in the queue"
 
 
 # Every job, the oldest first, and where it is.
