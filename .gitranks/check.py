@@ -120,6 +120,7 @@ add("an-inverted-index", ["index docs", f"search {animal}", "search " + pick(["M
 add("and-or-queries", [f"search {animal} mouse", f"search {animal} OR {pet}", f"search {pet} black OR {animal} snow", "search OR"])
 add("rank-by-count", [f"search the {animal}", "search " + pick(["black", "mouse", "dog"])])
 add("rank-by-rarity", [f"search the {animal}", "rank tf", f"search the {animal}", "rank " + pick(["best", "bm25", "idf"])])
+add("match-a-phrase", ["rank bm25", f"search black {pet}", f'search "black {pet}"', f'search "{pet} black"', f'search "{color} {animal}" OR "black mat"'])
 run()
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
