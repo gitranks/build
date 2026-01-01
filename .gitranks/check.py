@@ -101,6 +101,7 @@ session("refuse-duplicate-keys", [f'{{"{key}": 1, "{key}": 2}}', f'{{"x": {{"{ke
 session("pretty-print", [f'pretty {{"name": "{word}", "langs": ["en", "' + pick(["fr", "uk", "ja"]) + '"], "x": {}}', "pretty " + pick(["[]", "42", '"one"'])])
 session("values-over-many-lines", ["[1,", f"  {a}]", '{"a":', "  1,", '  "b" ' + pick(["2", "true"]) + "}", "[", "", pick(["true", "null"])])
 session("point-at-the-error", [f"[1, 2,, {a}]", '{"text": "' + "abcdefghij" * pick([4, 5, 6]) + '", "n": 1 2}', f'{{"emoji": "😀", "{word}" {a}}}'])
+session("limit-the-depth", ["deep 100", "deep 101", f"deep {pick([5000, 100000, 1000000])}", pick(["deep 0", "deep many"]), "9" * pick([101, 150, 400])])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
@@ -123,6 +124,9 @@ for about, lines in cases:
 said.extend(run_end)
 # A \u code on a sent line is shown as \u+ and its four hex digits: copied into a message, \u00e9 could turn into é.
 said = [(about, re.sub(r"\\u(?=[0-9a-fA-F]{4})", r"\\u+", line) if line.startswith("sent: ") else line) for about, line in said]
+# Ten or more of one character in a row, such as [[[[ or 9999, is shown as the character, × and how many: a long run
+# is easy to miscount when the print is copied.
+said = [(about, re.sub(r"(\S)\1{9,}", lambda run: f"{run.group(1)}×{len(run.group(0))}", line)) for about, line in said]
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 # print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
