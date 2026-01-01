@@ -106,6 +106,7 @@ const J = "FROM people JOIN pets ON people.id = pets.owner";
 const joins = [["name-the-table", [`SELECT people.name, age FROM people WHERE people.id ${pick(["< 3", "> 3", "= 2"])}`, "SELECT people.name, pets.name FROM people"]]];
 joins.push(["join-two-tables", [`SELECT people.name, pets.name ${J}`, `SELECT * FROM pets JOIN people ON owner = id WHERE ${pick(["owner > 1", "pets.name != 'Rex'", "id = 1"])}`]]);
 joins.push(["explain-a-join", [`EXPLAIN SELECT * ${J}`, `SELECT people.name, pets.name FROM people JOIN pets ON id > owner WHERE people.id ${pick(["< 3", "= 3", "= 4"])}`]]);
+joins.push(["a-hash-join", [`EXPLAIN SELECT * ${J}`, `EXPLAIN SELECT * FROM people JOIN pets ON ${pick(["id > owner", "id < owner", "pets.owner = 'x'"])}`, `SELECT people.name, pets.name ${J}`]]);
 run(joins, { setup: [".read people.sql", ".read pets.sql"], files: ["people.sql", "pets.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });

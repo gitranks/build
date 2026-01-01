@@ -336,12 +336,25 @@ function usable(e: Expr, t: Table): [string, Value] | undefined {
 function named(n: string, values: Value[]): Row {
   return new Map(table(n).columns.flatMap((c, i) => [[c, values[i]], [`${n}.${c}`, values[i]]]));
 }
-// Join each row with each row of the other table that ON matches: a nested loop.
+// For ON a = b, with b written table.name of the joined table and both of one type: the two columns.
+function pair(q: Query): [string, string] | undefined {
+  const [op, a, b] = q.join!.on;
+  const type = (n: string, side: Expr) => side[0] === "column" && table(n).types[table(n).columns.findIndex((c) => side[1] === c || side[1] === `${n}.${c}`)];
+  for (const [x, y] of [[a, b], [b, a]])
+    if (op === "=" && String(y[1]).startsWith(`${q.join!.table}.`) && type(q.from, x) && type(q.from, x) === type(q.join!.table, y)) return [x[1], y[1]];
+}
+// Join each row with the rows of the other table that ON matches.
 function join(q: Query, rows: Row[]): Row[] {
   const t = table(q.join!.table);
   const all = [...t.rows.values()].map((values) => named(q.join!.table, values));
+  const [outer, inner] = pair(q) ?? [];
+  const hash = new Map<Value, Row[]>(); // a hash table: each value of the inner column, and its rows
+  for (const row of inner ? all : []) {
+    if (!hash.has(row.get(inner)!)) hash.set(row.get(inner)!, []);
+    hash.get(row.get(inner)!)!.push(row);
+  }
   return rows.flatMap((row) => {
-    const found = all.filter((other) => truth(q.join!.on, new Map([...other, ...row])));
+    const found = inner ? (hash.get(row.get(outer!)!) ?? []) : all.filter((other) => truth(q.join!.on, new Map([...other, ...row])));
     return found.map((other) => new Map([...other, ...row]));
   });
 }
@@ -386,6 +399,7 @@ function statement(): string {
     const first = `${how}: reads ${count(ids.length, "row")}`;
     if (!q.join) return first;
     const n = table(q.join.table).rows.size;
+    if (pair(q)) return `${first}\nHASH JOIN ${q.join.table} ON ${pair(q)![1]}: reads ${count(n, "row")} once`;
     return `${first}\nNESTED LOOP JOIN ${q.join.table}: ${count(n, "row")} for each, ${n * ids.length || "none"} in all`;
   }
   if (take("update")) return update();
