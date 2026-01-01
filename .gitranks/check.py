@@ -118,6 +118,8 @@ line("builtins-write-too", "pwd > p.txt", ["p.txt"])
 line("read-from-a-file", f"echo {w} > in.txt; $PY tools/upper.py < in.txt")
 line("read-from-a-file", f"$PY tools/upper.py < {pick(['missing', 'gone'])}.txt; echo $?")
 line("read-from-a-file", f"echo < in.txt {w2}")
+line("pipes", f"$PY -c \"print('{w2}')\" | $PY tools/upper.py")
+line("pipes", f"echo x {pick(['|', '| | echo y'])}")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

@@ -22,13 +22,13 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
-OPS = ["&&", "||", ">>", ";", ">", "<"]
+OPS = ["&&", "||", ">>", ";", "|", ">", "<"]
 
 
-# Read one command from the line, from position i, up to ; && || or the end.
+# Read one pipeline from the line, from position i, up to ; && || or the end.
 # Variables are read now, so $? is the code of the command just before.
 def read(line, i=0):
-    command = {"words": []}
+    pipeline = [{"words": []}]
     word, has, quote = "", False, ""
     target = ""  # the sign the next word is the file of
     def add(text):
@@ -39,6 +39,7 @@ def read(line, i=0):
         nonlocal word, has, target
         if not has:
             return
+        command = pipeline[-1]
         if not target and not command["words"] and not word:
             raise ValueError("a command's name can not be empty")
         if target in (">", ">>"):
@@ -77,8 +78,11 @@ def read(line, i=0):
                 raise ValueError(f"a file name is missing after {target}")
             i += len(op) - 1
             if op in (";", "&&", "||"):
-                return command, op, i + 1
-            target = op
+                return pipeline, op, i + 1
+            if op == "|":
+                pipeline.append({"words": []})
+            else:
+                target = op
         else:
             add(c)
         i += 1
@@ -87,7 +91,7 @@ def read(line, i=0):
     end()
     if target:
         raise ValueError(f"a file name is missing after {target}")
-    return command, "", len(line)
+    return pipeline, "", len(line)
 
 
 # The commands minish runs itself. They write through out and err, so > and | work for them too.
@@ -129,8 +133,8 @@ BUILTINS = {"echo": echo, "exit": exit_, "export": export, "cd": cd, "pwd": pwd}
 
 
 # Start one command: a builtin runs inside minish, any other as a program of its own. It gives back the program, or
-# the builtin's exit code.
-def start(command):
+# the builtin's exit code, and its output: a pipe, unless it is last. It reads incoming, or else the keyboard.
+def start(command, incoming, last):
     name, args = command["words"][0], command["words"][1:]
     files = {}
     try:
@@ -141,31 +145,38 @@ def start(command):
     except OSError as error:
         for file in files.values():
             file.close()
-        return fail(f"cannot open {error.filename}", 1)
+        return fail(f"cannot open {error.filename}", 1), ""
 
     def to(file, other):
         return (lambda text: file.write(text.encode())) if file else other
 
+    output = ""
     if name in BUILTINS:
         child = BUILTINS[name](args, to(files.get("out"), sys.stdout.write), sys.stderr.write)
     else:
+        stdin = files.get("in") or (None if isinstance(incoming, str) else incoming)
         try:
-            child = subprocess.Popen([name, *args], env=VARS, stdin=files.get("in"), stdout=files.get("out"))
+            child = subprocess.Popen([name, *args], env=VARS, stdin=stdin, stdout=files.get("out") or (None if last else subprocess.PIPE))
+            output = child.stdout
         except FileNotFoundError:
             child = fail(f"{name}: command not found", 127)
         except OSError:
             child = fail(f"{name}: cannot run it", 126)
     for file in files.values():
         file.close()
-    return child
+    return child, output
 
 
-# Run one command and wait for it to end.
-def run(command):
-    if not command["words"]:
-        return status
-    child = start(command)
-    return child if isinstance(child, int) else child.wait()
+# Run the commands of a pipeline side by side, each one's output going into the next one's input as it comes.
+def run(pipeline):
+    if any(not command["words"] for command in pipeline):
+        return fail("a command is missing", 2) if len(pipeline) > 1 else status
+    started, incoming = [], None
+    for n, command in enumerate(pipeline):
+        child, incoming = start(command, incoming, n == len(pipeline) - 1)
+        started.append(child)
+    codes = [child if isinstance(child, int) else child.wait() for child in started]
+    return codes[-1]
 
 
 # Run a line: each pipeline in turn. After && the next one runs only if the last code was 0, after || only if not.
@@ -174,13 +185,13 @@ def run_line(line):
     op, i = ";", 0
     while i < len(line):
         try:
-            command, next_op, i = read(line, i)
+            pipeline, next_op, i = read(line, i)
         except ValueError as error:
             status = fail(str(error), 2)
             return
         skip = (op == "&&" and status != 0) or (op == "||" and status == 0)
         if not skip:
-            status = run(command)
+            status = run(pipeline)
         op = next_op
 
 
