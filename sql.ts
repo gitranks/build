@@ -5,6 +5,7 @@ import { createInterface } from "node:readline";
 // What sql knows, as .help shows it.
 const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
+  "INSERT INTO t VALUES (1, 'x')",
   ".tokens <statement>  .help  .exit",
 ];
 
@@ -12,6 +13,8 @@ type Value = number | string | null; // a number, a text, or NULL: no value at a
 type Table = {
   columns: string[];
   types: string[];
+  rows: Map<number, Value[]>; // each row's id and its values
+  next: number; // the id the next row gets
 };
 const tables = new Map<string, Table>();
 
@@ -56,17 +59,24 @@ function token(kinds: string[], what: string): Value {
   return tokens[at++].value;
 }
 const name = () => token(["word"], "a name") as string;
+const literal = () => token(["number", "text"], "a value, such as 7 or 'Ada',");
 function done(): void {
   take(";");
   if (at < tokens.length) fail(`unexpected ${shown(tokens[at])} after the statement`);
+}
+function table(name: string): Table {
+  return tables.get(name) ?? fail(`no such table: ${name}`);
 }
 
 // Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
 function apply([op, name, a, b]: any[]): void {
   if (op === "create") {
-    if (!tables.has(name)) tables.set(name, { columns: a, types: b });
+    if (!tables.has(name)) tables.set(name, { columns: a, types: b, rows: new Map(), next: 1 });
     return;
   }
+  const t = table(name);
+  t.rows.set(a, b);
+  t.next = Math.max(t.next, a + 1);
 }
 function write(change: any[]): void {
   apply(change);
@@ -87,6 +97,24 @@ function createTable(): string {
   write(["create", n, columns, types]);
   return `created table ${n} with ${count(columns.length, "column")}`;
 }
+function insert(): string {
+  expect("into");
+  const n = name();
+  const t = table(n);
+  const rows: Value[][] = [];
+  expect("values");
+  do {
+    const values: Value[] = [];
+    expect("(");
+    do values.push(literal()); while (take(","));
+    expect(")");
+    if (values.length !== t.columns.length) fail(`${n} has ${count(t.columns.length, "column")}, but a row has ${count(values.length, "value")}`);
+    rows.push(values);
+  } while (take(","));
+  done();
+  for (const values of rows) write(["insert", n, t.next, values]);
+  return `inserted ${count(rows.length, "row")}`;
+}
 
 // Run one statement, and give back the answer.
 function run(sql: string): string {
@@ -96,6 +124,7 @@ function run(sql: string): string {
 }
 function statement(): string {
   if (take("create")) return (expect("table"), createTable());
+  if (take("insert")) return insert();
   fail(`unknown statement ${shown(tokens[at])}`);
 }
 // A line that starts with a dot is a command for sql itself.

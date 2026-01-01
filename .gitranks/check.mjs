@@ -54,6 +54,8 @@ const t = pick(["books", "songs", "cities"]);
 early.push(["read-a-statement", [`CREATE TABLE ${t} (id INT, name TEXT)`, pick(["CREATE TABLE t id INT", "CREATE t (id INT)"]), "CREATE TABLE t (id INT,"]]);
 const P = "CREATE TABLE people (id INT, name TEXT, city TEXT, age INT)";
 early.push(["create-a-table", [P, `CREATE TABLE ${t} (id INT)`, "CREATE TABLE people (id INT)", `CREATE TABLE x (a INT) ${pick(["extra", ";;"])}`]]);
+const names = [pick(["Ada", "Grace", "Zoë"]), pick(["Alan", "Ken"]), pick(["Edsger", "Margaret"])];
+early.push(["insert-rows", [`INSERT INTO people VALUES ${names.map((name, i) => `(${i + 1}, '${name}', 'Oslo', ${30 + i})`).join(", ")}`, "INSERT INTO pets VALUES (1)", "INSERT INTO people VALUES (4, 'Eve')", "INSERT INTO people VALUES (5, 'Bo', 'Oslo' 30)"]]);
 early.push(["read-commands", commands]); // last: its .exit stops sql
 run(early);
 try {
