@@ -109,6 +109,15 @@ try {
 
   about = "find-the-merge-base";
   for (const pair of [["main", feature], [feature, "main"], ["main", lone]]) await go("merge-base", ...pair);
+
+  about = "fast-forward";
+  for (const words of [["branch", "fix"], ["checkout", "fix"]]) await quiet(...words);
+  put("notes.txt", [first, "fixed"]);
+  await commit("fix the notes");
+  await quiet("checkout", "main");
+  for (let i = 0; i < 2; i++) await go("merge", "fix");
+  tell(`main and fix name one commit: ${read(".mygit/refs/heads/main").equals(read(".mygit/refs/heads/fix")) ? "yes" : "no"}`);
+  show("notes.txt");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

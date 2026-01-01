@@ -307,5 +307,17 @@ if (command === "init") {
 } else if (command === "merge-base") {
   if (args.length !== 2) die("usage: mygit merge-base <commit> <commit>");
   console.log(mergeBase(resolve(args[0]), resolve(args[1])) ?? "no common commit");
+} else if (command === "merge") {
+  const theirs = tip(args[0] ?? "") ?? die(`no branch named '${args[0] ?? ""}'`);
+  const ours = resolve("HEAD");
+  const base = mergeBase(ours, theirs);
+  if (base === theirs) console.log("already up to date");
+  else if (base === ours) {
+    const next = snapshot(theirs);
+    guard(next);
+    moveTo(next);
+    save(`${DIR}/refs/heads/${branch()}`, `${theirs}\n`);
+    console.log(`fast-forward to ${theirs.slice(0, 7)}`);
+  } else die("both branches have new commits: mygit can not merge them yet");
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");
