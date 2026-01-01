@@ -9,6 +9,7 @@ const HELP = [
   "use <algorithm>       count with another algorithm, such as use log",
   "plan <key> <plan>     put the key on a plan: free or pro",
   "keys                  count the keys the limiter keeps",
+  "compare [bursts]      the same bursts through every algorithm",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "reset                 set the clock back to 0s and forget every key",
@@ -138,6 +139,32 @@ function forget(): void {
   for (const [key, out] of queues) if (out <= now) queues.delete(key);
 }
 
+// Send the same bursts through every algorithm, on the free plan, each on a key of its own that is forgotten after.
+// A burst such as 10@9.5 is 10 hits at 9.5s, on a clock of its own that starts at 0s.
+function compare(bursts: string[]): string {
+  const parsed = (bursts.length ? bursts : ["10@9", "10@11", "10@19"]).map((burst) => {
+    const match = /^([0-9]{1,3})@(.*)$/.exec(burst);
+    return [match ? Number(match[1]) : 0, parseSeconds(match?.[2]) ?? -1];
+  });
+  if (parsed.some(([count, at], i) => count < 1 || at < (i ? parsed[i - 1][1] : 0))) {
+    return "usage: compare [bursts], such as compare 10@9.5 10@10.5: count@seconds, in time order";
+  }
+  const saved = now;
+  const said = Object.entries(ALGORITHMS).map(([name, [, limiter]]) => {
+    const key = `compare ${name}`; // a key with a space, which no hit typed at the prompt can have
+    const allowed = parsed.map(([count, at]) => {
+      now = at;
+      let yes = 0;
+      for (let i = 0; i < count; i++) if (limiter(key, PLANS.free, 1)[0]) yes += 1;
+      return yes;
+    });
+    for (const map of [windows, logs, pairs, buckets, queues]) map.delete(key);
+    return `${name} ${allowed.map((yes) => yes || "none").join(", ")}`;
+  });
+  now = saved;
+  return `allowed in each burst: ${said.join("; ")}`;
+}
+
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("limiter> ");
@@ -194,6 +221,7 @@ function run(words: string[]): string {
     const held = Object.entries(kept).filter(([, map]) => map.size).map(([what, map]) => `${what} ${map.size}`);
     return held.length ? `keys kept: ${held.join(", ")}` : "no keys kept";
   }
+  if (name === "compare") return compare(words.slice(1));
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
