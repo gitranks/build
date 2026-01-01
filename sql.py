@@ -18,6 +18,7 @@ HELP = [
     "INSERT INTO t VALUES (1, 'x')",
     "SELECT a, COUNT(*), SUM(a), MIN(a), MAX(a) FROM t",
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
+    "  ... GROUP BY b",
     "  ... ORDER BY a DESC LIMIT 5",
     "UPDATE t SET b = 'z' WHERE ...",
     "DELETE FROM t WHERE ...",
@@ -288,9 +289,13 @@ def query():
         while not items or take(","):
             items.append(item())
     expect("from")
-    q = {"items": items, "from": name(), "where": None, "order": None, "desc": False, "limit": None}
+    q = {"items": items, "from": name(), "where": None, "group": [], "having": None, "order": None, "desc": False, "limit": None}
     if take("where"):
         q["where"] = or_()
+    if take("group"):
+        expect("by")
+        while not q["group"] or take(","):
+            q["group"].append(name())
     if take("order"):
         expect("by")
         q["order"] = name()
@@ -332,7 +337,7 @@ def select(q):
     rows = [row_of(t, t["rows"][i]) for i in plan(q)[1]]
     if q["where"]:
         rows = [row for row in rows if truth(q["where"], row)]
-    if any(i["agg"] for i in q["items"]):
+    if q["group"] or any(i["agg"] for i in q["items"]):
         rows = group(q, rows)
     key = q["order"]
     if key:
@@ -342,14 +347,21 @@ def select(q):
     labels = t["columns"]
     labels = [i["label"] for i in q["items"]] or labels
     return grid(labels, [[lookup(row, label) for label in labels] for row in rows])
-# With COUNT, SUM, MIN or MAX, all the rows make one group, and the answer is one row.
+# Put the rows in groups, one for each value of the GROUP BY columns, and give back one row for each group.
 def group(q, rows):
-    out = {}
-    for i in q["items"]:
-        if not i["agg"]:
-            fail(f"{i['column']} must be inside COUNT, SUM, MIN or MAX, as the other columns are")
-        out[i["label"]] = aggregate(i["agg"], i["column"], rows)
-    return [out]
+    groups = {} if q["group"] else {(): []}  # with no GROUP BY, all the rows are one group, even with no rows
+    for row in rows:
+        groups.setdefault(tuple(lookup(row, c) for c in q["group"]), []).append(row)
+    out = []
+    for members in groups.values():
+        row = {c: lookup(members[0], c) for c in q["group"]}
+        for i in q["items"]:
+            if not i["agg"] and i["column"] not in q["group"]:
+                fail(f"{i['column']} must be in GROUP BY, or inside COUNT, SUM, MIN or MAX")
+            if i["agg"]:
+                row[i["label"]] = aggregate(i["agg"], i["column"], members)
+        out.append(row)
+    return out
 def aggregate(agg, col, rows):
     if agg == "count":
         return len(rows)
