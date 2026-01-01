@@ -152,6 +152,7 @@ session("write-it-down", [f"add {first}", "work", f"later {later} {second}", "ti
 runs.append({"about": "write-it-down", "read": os.path.join(folder, "kept.log")})
 session("read-it-back", [f"add {first}", f"add {second}", f"crash {worker}", "tick 10"], "again.log")
 session("read-it-back", ["status", "tick 20", "work", "work"], "again.log")
+session("two-workers-race", [f"add {first}", f"add {second}", "race", "status"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

@@ -18,6 +18,7 @@ HELP = [
     "later <seconds> <job> add a job that waits before it is ready",
     "crash [worker]        a worker takes a job, does it and dies before it says so",
     "urgent <job>          add a job that goes before the others",
+    "race                  two workers take a job at the same time",
     "help                  this list",
     "exit                  stop jobs",
 ]
@@ -161,6 +162,21 @@ def finish(job, dies):
     return f"failed ({error}), try {job['tries']} of {TRIES}: again at {job['at']}s"
 
 
+# Two workers at once. Their turns come in a fixed order, so it goes the same way every time:
+# w1 looks, w2 looks, w1 takes, w2 takes, w1 finishes, w2 finishes.
+def race():
+    first = look()
+    second = look()
+    if not first or not second:
+        return idle()
+    said = [f"w1 looks, then w2 looks: both see {first['id']}"]
+    claim(first, "w1")
+    claim(second, "w2")
+    said += [f"w1 took {first['id']}", f"w2 took {second['id']}"]
+    said += [f"w1 on {first['id']}: {finish(first, False)}", f"w2 on {second['id']}: {finish(second, False)}"]
+    return "\n".join(said)
+
+
 # The clock moves on.
 # A job whose worker said nothing for the whole lease comes back, for another worker, unless that was its
 # last try: a job that kills every worker that takes it goes to the dead letters.
@@ -219,6 +235,8 @@ def run(words):
         return add(" ".join(rest[1:]), seconds, False) if 0 < seconds <= 3600 and rest[1:] else "usage: later <seconds> <job>, from 1 to 3600"
     if name == "urgent":
         return add(text, 0, True) if text else "usage: urgent <job>"
+    if name == "race":
+        return race()
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
