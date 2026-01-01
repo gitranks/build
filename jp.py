@@ -41,11 +41,18 @@ class Parser:
     # The whole text is one value, with nothing after it.
     def parse(self):
         value = self.value()
+        self.space()
         if self.pos < len(self.text):
             self.fail("the end")
         return value
 
+    # JSON's whitespace is these four characters and no other.
+    def space(self):
+        while self.at() != "" and self.at() in " \t\n\r":
+            self.pos += 1
+
     def value(self):
+        self.space()
         for word, value in LITERALS:
             if self.text.startswith(word, self.pos):
                 self.pos += len(word)
