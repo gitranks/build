@@ -9,6 +9,7 @@ const HELP = [
   "show                the grid",
   "tokens <formula>    the tokens of a formula",
   "tree <formula>      the tree of a formula",
+  "deps <cell>         what it reads, and what reads it",
   "help                this list",
   "exit                stop sheet",
 ];
@@ -19,10 +20,12 @@ class Refused extends Error {}
 class Err extends Error {}
 type Tree = any[]; // a formula read into a tree, such as ["+", ["num", 1], ["cell", "A1"]]
 type Value = number | string | Err;
-type Cell = { input: string; value?: Value; tree?: Tree };
+type Cell = { input: string; value?: Value; tree?: Tree; reads: string[] };
 
 // Every cell that holds something, under its address.
 const cells = new Map<string, Cell>();
+// The dependency graph: for each cell, the formula cells that read it.
+const readBy = new Map<string, Set<string>>();
 let computed = 0; // how many formulas were worked out for one answer
 const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
@@ -39,6 +42,8 @@ function cellOf(word = ""): string {
   if (!place(word.toUpperCase())) throw new Refused(`${word || "nothing"} is not a cell, such as A1 or AA10`);
   return word.toUpperCase().replace(/\$/g, "");
 }
+// Addresses in the grid's order: row by row, left to right.
+const inOrder = (keys: string[]) => keys.sort((a, b) => place(a)![1] - place(b)![1] || place(a)![0] - place(b)![0]);
 
 // 7 or -2.5 is a number (15 digits at most before the point); any other input is text.
 function valueOf(input: string): Value {
@@ -125,6 +130,21 @@ function numberIn(key: string): number {
   return v ?? 0;
 }
 
+// The cells a tree reads, each once.
+function readsOf(tree: Tree): string[] {
+  if (tree[0] === "cell") return [tree[1]];
+  return [...new Set(tree.filter(Array.isArray).flatMap(readsOf))];
+}
+// Add a cell's reads to the graph (on), or take them away (off).
+function link(key: string, on: boolean): void {
+  for (const read of cells.get(key)?.reads ?? []) {
+    const by = readBy.get(read) ?? new Set<string>();
+    readBy.set(read, by);
+    if (on) by.add(key);
+    else by.delete(key);
+  }
+}
+
 // A cell's value, or undefined when it is empty.
 function value(key: string): Value | undefined {
   const cell = cells.get(key);
@@ -148,8 +168,11 @@ function put(key: string, input: string): string {
   const tokens = input.startsWith("=") ? tokenize(input.slice(1)) : undefined;
   if (tokens) input = "=" + tokens.join(""); // written the one way sheet keeps it: =A1*2
   const tree = tokens && parse(tokens);
-  cells.set(key, { input, value: tree ? undefined : valueOf(input), tree });
   for (const cell of cells.values()) if (cell.tree) cell.value = undefined; // any change may change any formula
+  const reads = tree ? readsOf(tree) : [];
+  link(key, false);
+  cells.set(key, { input, value: tree ? undefined : valueOf(input), tree, reads });
+  link(key, true);
   return line(key);
 }
 
@@ -200,6 +223,11 @@ function run(words: string[]): string {
   if (name === "tokens" && !first) return "usage: tokens <formula>, such as tokens =1+2*3";
   if (name === "tokens") return tokenize(formula).map((token) => `[${token}]`).join(" ");
   if (name === "tree") return shape(parse(tokenize(formula)));
+  if (name === "deps") {
+    const key = cellOf(first);
+    const list = (keys: Iterable<string> = []) => inOrder([...keys]).join(" ") || "nothing";
+    return `${key} reads: ${list(cells.get(key)?.reads)}\n${key} is read by: ${list(readBy.get(key))}`;
+  }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

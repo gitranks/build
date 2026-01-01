@@ -55,6 +55,7 @@ add("work-it-out", ...E.map((formula, i) => `set E${i + 1} =${formula}`));
 const F = ["=F1+F1", "=F2+F2", "=F3+F3"].map((formula, i) => `set F${i + 2} ${formula}`);
 add("read-other-cells", `set F1 ${pick([2, 3, 5])}`, ...F, "get F4", "set F5 =A1*2", "set F6 =E4+1", `set F7 =${pick(["G9", "Z99"])}+1`);
 add("keep-the-values", "get F4", "get F4", `set ${pick(["H1", "H2"])} 1`, "get F4");
+add("who-reads-whom", "deps F2", `deps ${pick(["F1", "A1", "E4"])}`, `deps ${pick(["Q1", "Z9"])}`, "set F3 =F1*10", "deps F2", "set F3 =F2+F2", "set G1 =F1+1", "deps F1");
 add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
 run("main", groups);
 try {
