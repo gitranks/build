@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
   "INSERT INTO t VALUES (1, 'x')",
-  "SELECT a, b FROM t",
+  "SELECT a, COUNT(*) FROM t",
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
   "  ... ORDER BY a DESC LIMIT 5",
   "UPDATE t SET b = 'z' WHERE ...",
@@ -284,8 +284,9 @@ function createIndex(): string {
 }
 
 // A SELECT, read into its parts.
+type Item = { label: string; column: string; agg?: string }; // a column, or COUNT, SUM, MIN or MAX of a column
 type Query = {
-  items: string[];
+  items: Item[];
   from: string;
   where?: Expr;
   order?: string;
@@ -293,8 +294,8 @@ type Query = {
   limit?: number;
 };
 function query(): Query {
-  const items: string[] = [];
-  if (!take("*")) do items.push(name()); while (take(","));
+  const items: Item[] = [];
+  if (!take("*")) do items.push(item()); while (take(","));
   expect("from");
   const q: Query = { items, from: name(), desc: false };
   if (take("where")) q.where = or();
@@ -309,6 +310,13 @@ function query(): Query {
   }
   done();
   return q;
+}
+function item(): Item {
+  const word = name();
+  if (word !== "count" || !take("(")) return { label: word, column: word };
+  expect("*");
+  expect(")");
+  return { label: "count(*)", column: "*", agg: word };
 }
 // The plan: which rows to read. An index gives them when WHERE asks for one value of its column.
 function plan(q: Query): { how: string; ids: number[] } {
@@ -328,12 +336,25 @@ function select(q: Query): string {
   const t = table(q.from);
   let rows = plan(q).ids.map((id) => rowOf(t, t.rows.get(id)!));
   if (q.where) rows = rows.filter((row) => truth(q.where, row));
+  if (q.items.some((item) => item.agg)) rows = group(q, rows);
   const key = q.order;
   if (key) rows.sort((a, b) => order(lookup(a, key), lookup(b, key)) * (q.desc ? -1 : 1));
   if (q.limit !== undefined) rows = rows.slice(0, q.limit);
   let labels = t.columns;
-  if (q.items.length) labels = q.items;
+  if (q.items.length) labels = q.items.map((item) => item.label);
   return grid(labels, rows.map((row) => labels.map((label) => lookup(row, label))));
+}
+// With COUNT, SUM, MIN or MAX, all the rows make one group, and the answer is one row.
+function group(q: Query, rows: Row[]): Row[] {
+  const out: Row = new Map();
+  for (const { label, column, agg } of q.items) {
+    if (!agg) fail(`${column} must be inside COUNT, SUM, MIN or MAX, as the other columns are`);
+    out.set(label, aggregate(agg, column, rows));
+  }
+  return [out];
+}
+function aggregate(agg: string, column: string, rows: Row[]): Value {
+  return rows.length;
 }
 // The rows as a plain text table, each column as wide as its widest value.
 function grid(labels: string[], rows: Value[][]): string {

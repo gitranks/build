@@ -102,6 +102,8 @@ fs.appendFileSync(WAL, '["delete","notes",1]\n["delete","notes",2]'.slice(0, pic
 said.push(["survive-a-crash", "the check added to data.wal what a crash in a COMMIT leaves: a change, part of another, no commit"]);
 one("survive-a-crash", ["SELECT * FROM notes", `INSERT INTO notes VALUES (4, '${note}')`], { dir, quiet: true });
 linesOf("survive-a-crash", WAL, whole);
+const sums = [["count-the-rows", ["SELECT COUNT(*) FROM people", `SELECT COUNT(*) FROM people WHERE age > ${age}`, "SELECT name, COUNT(*) FROM people"]]];
+run(sums, { setup: [".read people.sql"], files: ["people.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
