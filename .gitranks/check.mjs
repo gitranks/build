@@ -62,6 +62,13 @@ for (const path of ["02-notes.ts", ".cache/02-hidden.check.ts", "node_modules/02
 put("main", "find-the-test-files", pick(["02-find.check.txt", "02-find.check.ts.bak", "02-find.test.ts"]), decoy);
 const verbs = pick([["adds", "subtracts", "multiplies"], ["opens", "reads"], ["starts", "runs", "waits", "stops"]]);
 put("main", "collect-the-tests", "03-collect.check.ts", verbs.map((verb) => `test("${verb}", () => {});`));
+const oops = pick(["the cart is empty", "no such user", "the door is shut"]);
+put("main", "run-each-test", "04-run.check.ts", [
+  "const boom = (message) => { throw new TypeError(message); };",
+  'test("runs first", () => {});',
+  `test("throws", () => boom("${oops}"));`,
+  'test("still runs after a failure", () => {});',
+]);
 
 run(tail, "main", []);
 fs.rmSync(folder, { recursive: true, force: true });

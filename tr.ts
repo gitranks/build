@@ -25,10 +25,27 @@ const files = readdirSync(".", { recursive: true, encoding: "utf8" })
   .sort();
 if (!files.length) console.log("no test files found");
 
+// Print a line under its file's path, which comes once, before the file's first line.
+let shown = "";
+function say(path: string, line: string) {
+  if (shown !== path) console.log((shown = path));
+  console.log(`  ${line}`);
+}
+
+// Why a test failed, in one line.
+const why = (error: unknown) => (error instanceof Error ? `${error.name}: ${error.message}` : String(error));
+
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
   tests.length = 0;
   await import(pathToFileURL(resolve(path)).href);
-  console.log(path);
-  for (const t of tests) console.log(`  ${t.name}`);
+  for (const t of tests) {
+    let failure = "";
+    try {
+      t.fn();
+    } catch (error) {
+      failure = why(error);
+    }
+    say(path, failure ? `fail ${t.name}: ${failure}` : `pass ${t.name}`);
+  }
 }
