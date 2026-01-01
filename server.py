@@ -20,6 +20,7 @@ HELP = [
 # The stand-in model's made-up speed. Each step of the model writes one more token for every request on it.
 STEP = 40  # ms each step takes, however many requests it writes for
 EACH = 10  # ms more for each request in the step
+SIZE = 4  # the most requests the model takes at once
 
 
 # A request, as the server keeps it.
@@ -58,7 +59,8 @@ def after_first(done):
 
 # The server: the requests and the queue they wait in.
 class Server:
-    def __init__(self):
+    def __init__(self, size):
+        self.size = size  # the most requests the model takes at once
         self.requests = []  # every request, in the order it came
         self.queue = []  # the requests that wait for the model, the oldest first
         self.now = 0  # the clock, in ms. It moves only when you tick, never by itself.
@@ -82,11 +84,15 @@ class Server:
         said.append("waiting: " + "; ".join(waiting) if waiting else "nothing waits")
         return "\n".join(said)
 
+    # When the idle model starts its next step: at once while a batch runs or a full batch waits.
+    def starts_at(self):
+        return self.now if self.batch or len(self.queue) >= self.size else float("inf")
+
     # Move the clock on to the time `to`. Gives back what happened on the way, a line each.
     def advance(self, to):
         said = []
         while True:
-            at = self.ends if self.ends >= 0 else self.now if self.batch or self.queue else float("inf")
+            at = self.ends if self.ends >= 0 else self.starts_at()
             if at > to:
                 break
             self.now = max(self.now, at)
@@ -97,11 +103,13 @@ class Server:
         self.now = to
         return said
 
-    # The model starts a step. When it is free, it takes the oldest request first.
+    # The model starts a step. When it is free, it takes a batch of the oldest requests, and runs it to its end.
     def begin(self, said):
         if not self.batch:
-            self.batch = [self.queue.pop(0)]
-            self.batch[0].state = "running"
+            self.batch, self.queue = self.queue[: self.size], self.queue[self.size :]
+            for r in self.batch:
+                r.state = "running"
+            said.append(f"{self.now}ms: a batch of {len(self.batch)} starts: " + ", ".join(r.id for r in self.batch))
         self.ends = self.now + STEP + EACH * len(self.batch)
 
     # A step ends: each request on the model gets one more token, sent to its caller at once. A request with all its
@@ -111,6 +119,8 @@ class Server:
         self.busy += STEP + EACH * len(self.batch)
         out = []
         for r in self.batch:
+            if r.state != "running":
+                continue
             r.sent += 1
             if r.first is None:
                 r.first = self.now
@@ -119,7 +129,8 @@ class Server:
                 r.done = self.now
             out.append(f"{r.id} {r.sent}/{r.tokens}" + (" done" if r.state == "done" else ""))
         said.append(f"{self.now}ms: " + ", ".join(out))
-        self.batch = [r for r in self.batch if r.state == "running"]
+        if all(r.state == "done" for r in self.batch):
+            self.batch = []
 
     # The numbers of a model server: how much it serves, and later how long callers wait.
     def report(self):
@@ -161,7 +172,7 @@ def run(words):
     return f"unknown command: {name}. Type help for the list."
 
 
-server = Server()
+server = Server(SIZE)
 print("server: ready. Type help for the commands.")
 while True:
     try:
