@@ -107,6 +107,8 @@ function compile(source: string): Program {
   }
   const isName = (token: string): boolean => /^[A-Za-z_][A-Za-z_0-9]*$/.test(token);
   let names = new Map<string, number>(); // the variables being compiled, each with its slot
+  const fns = new Map<string, [number, number]>(); // each function's offset and how many parameters
+  let inside = false; // the compiler is inside a function
   // A jump to a place not known yet: patch fills it in later.
   function jumpAhead(op: string): number {
     const at = p.code.length;
@@ -143,6 +145,26 @@ function compile(source: string): Program {
       emit(p, "jump", top);
       return patch(p, done);
     }
+    if (accept("fn")) {
+      const over = jumpAhead("jump"); // the function runs only when called: jump over it
+      const name = take();
+      if (!isName(name)) throw new VmError(`expected a name but found ${name}`);
+      const outer: [Map<string, number>, boolean] = [names, inside]; // a function inside a function works too
+      [names, inside] = [new Map(), true];
+      expect("(");
+      expect(")");
+      fns.set(name, [p.code.length, 0]);
+      block();
+      emit(p, "push", constant(p, 0)); // a function that ends with no return gives 0
+      emit(p, "ret");
+      [names, inside] = outer;
+      return patch(p, over);
+    }
+    if (accept("return")) {
+      if (!inside) throw new VmError("return is only for inside a function");
+      expression();
+      return emit(p, "ret");
+    }
     if (isName(peek()) && tokens[i + 1] === "=") {
       const name = take();
       take();
@@ -151,7 +173,7 @@ function compile(source: string): Program {
       return emit(p, "store", names.get(name) as number);
     }
     expression();
-    emit(p, "print"); // a value on its own is printed
+    emit(p, inside ? "pop" : "print"); // a value alone is printed; in a function, dropped
   }
   // An operand, then each operator of ops and the operand after it, left to right.
   function binary(ops: string[], operand: () => void): void {
@@ -171,6 +193,11 @@ function compile(source: string): Program {
     else if (token === "(") {
       nested(expression);
       expect(")");
+    }
+    else if (fns.has(token) && accept("(")) {
+      const [at, params] = fns.get(token) as [number, number];
+      expect(")");
+      emit(p, "call", at);
     }
     else if (names.has(token)) emit(p, "load", names.get(token) as number);
     else if (isName(token)) throw new VmError(`${token} is not defined`);
