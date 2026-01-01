@@ -15,6 +15,7 @@ CODES = {
     "add": 1, "print": 5, "push": 100,
 }
 WIDE = 100
+LIMIT = 2**53 - 1  # the largest whole number a JavaScript number holds exactly
 
 # A program for the machine.
 class Program:
@@ -26,6 +27,12 @@ def number(text):
     if not re.fullmatch(r"-?[0-9]{1,15}", text):
         raise VmError(f"{text} is not a whole number of 15 digits at most")
     return int(text)
+
+# A whole number that both languages hold exactly.
+def checked(n):
+    if abs(n) > LIMIT:
+        raise VmError("number too big")
+    return n
 
 # Add one instruction to the program.
 def emit(p, op, arg=0):
@@ -46,8 +53,30 @@ def assemble(text):
         emit(p, op, number(rest[0]) if wide else 0)
     return p
 
+# One operator on two numbers: a was under b on the stack.
+def operate(name, a, b):
+    if name == "add":
+        return checked(a + b)
+
+# The machine: it runs the instructions one after another, on a stack of numbers.
+def execute(p, said):
+    stack = []
+    def pop():
+        if not stack:
+            raise VmError("the stack is empty")
+        return stack.pop()
+
+    for name, arg in p.list:
+        if name == "push":
+            stack.append(arg)
+        elif name == "print":
+            said.append(str(pop()))
+        else:
+            b = pop()
+            stack.append(operate(name, pop(), b))
+
 COMMANDS = {  # the commands, each given the rest of the line
-    "asm": lambda text, said: ", ".join(f"{op} {arg}" if CODES[op] >= WIDE else op for op, arg in assemble(text).list) or "no instructions",
+    "asm": lambda text, said: execute(assemble(text), said),
 }
 
 # Answer one line typed at the prompt, with one line.
