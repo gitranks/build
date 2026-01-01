@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8")
@@ -19,6 +20,7 @@ HELP = [
     "tools                    list the server's tools",
     'call <tool> [json]       call a tool: call add {"a": 2, "b": 3}',
     "request <method> [json]  send any request: request ping",
+    "timeout <seconds>        how long to wait for an answer: 10 at first",
     "help                     this list",
     "exit                     stop the client",
 ]
@@ -31,6 +33,7 @@ lines = queue.Queue()  # the server's lines not read yet, and None once it stopp
 stopped = ""
 next_id = 1
 offers = {}
+limit = 10000
 
 
 def say(text):
@@ -49,6 +52,10 @@ def args(text):
     if isinstance(value, dict):
         return value
     raise RuntimeError('the arguments must be a JSON object, such as {"a": 2}')
+
+
+def seconds():
+    return str(limit // 1000) if limit % 1000 == 0 else str(limit / 1000)
 
 
 # A thread reads each line the server writes into a queue, so the client can wait for one with a time limit.
@@ -78,8 +85,15 @@ def request(method, params=None):
         raise RuntimeError(stopped or "connect to a server first")
     id, next_id = next_id, next_id + 1
     send({"id": id, "method": method, "params": params or {}})
+    deadline = time.monotonic() + limit / 1000
     while True:
-        line = lines.get()
+        try:
+            line = lines.get(timeout=max(0, deadline - time.monotonic()))
+        except queue.Empty:
+            # Tell the server to stop the work. initialize is the one request never cancelled: the server is let go instead.
+            if method != "initialize":
+                send({"method": "notifications/cancelled", "params": {"requestId": id, "reason": "timed out"}})
+            raise RuntimeError(f"no answer to {method} in {seconds()}s, so the client gave up")
         if line is None:
             raise RuntimeError(stopped or "connect to a server first")
         try:
@@ -156,6 +170,7 @@ def show(block):
 
 
 def run(word, rest):
+    global limit
     name, text = first_word(rest)
     if word == "help":
         for line in HELP:
@@ -164,6 +179,11 @@ def run(word, rest):
         connect(rest)
     elif word == "request":
         say(f"result: {json.dumps(request(name, args(text)), ensure_ascii=False, separators=(',', ':'))}")
+    elif word == "timeout":
+        if not re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,3})?", rest) or not 0 < float(rest) <= 3600:
+            return say("timeout takes seconds, from 0.001 to 3600: timeout 2.5")
+        limit = round(float(rest) * 1000)
+        say(f"timeout: {seconds()}s")
     elif word in LISTS:
         items = list_all(word)
         for item in items:
