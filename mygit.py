@@ -4,6 +4,7 @@ import hashlib
 import os
 import re
 import sys
+import time
 import zlib
 
 command, args = (sys.argv[1:2] or [""])[0], sys.argv[2:]
@@ -84,6 +85,15 @@ def read_tree(oid):
     return entries
 
 
+# A commit: its tree, its parents, who made it and when, then the message.
+def commit_tree(tree, parents, message):
+    env = os.environ
+    date = env.get("GIT_AUTHOR_DATE", f"{int(time.time())} +0000")
+    who = f"{env.get('GIT_AUTHOR_NAME', 'You')} <{env.get('GIT_AUTHOR_EMAIL', 'you@example.com')}> {date}"
+    text = [f"tree {tree}", *[f"parent {oid}" for oid in parents], f"author {who}", f"committer {who}", "", message, ""]
+    return hash_object("commit", "\n".join(text).encode(), True)
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -126,6 +136,12 @@ elif command == "add":
     write_index(index)
 elif command == "write-tree":
     print(write_tree(read_index()))
+elif command == "commit-tree":
+    at = args.index("-m") if "-m" in args else -1
+    parents = [resolve(word) for i, word in enumerate(args) if i and args[i - 1] == "-p"]
+    if not args or at < 0 or at + 1 >= len(args) or not args[at + 1]:
+        die("usage: mygit commit-tree <tree> [-p <parent>] -m <message>")
+    print(commit_tree(resolve(args[0]), parents, args[at + 1]))
 elif command:
     die(f"'{command}' is not a mygit command")
 else:

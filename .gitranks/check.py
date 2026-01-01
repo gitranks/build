@@ -214,6 +214,12 @@ try:
     go("cat-file", "-t", root)
     entries = go("cat-file", "-p", root)
     go("cat-file", "-p", next((line.split(" ")[2] for line in entries if line.endswith(" docs")), "none"))
+
+    about = "make-a-commit"
+    message = pick(["first commit", "start the list", "my notes"])
+    lone = (go("commit-tree", root, "-m", message) or ["none"])[0]
+    after = (go("commit-tree", root, "-p", lone[:7], "-m", "a second one") or ["none"])[0]
+    go("cat-file", "-p", after)
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
