@@ -105,6 +105,7 @@ groups.append(("jump-in-the-bytecode", [f"asm push {w}; jump_if_false 10; push {
 groups.append(("if-and-else", [f"run {v} = {a}; if {v} > {b} {{ 1 }} else {{ 2 }}", f"run if {a} < 0 {{ 1 }} {b}", f"run if {a} > 0 {{ 1 }} {b}", f"dis {v} = {a}; if {v} < {b} {{ 3 }} else {{ 4 }}", "run if 1 { 2"]))
 top = pick([3, 4, 5])
 groups.append(("while-loops", [f"run i = 0; while i < {top} {{ i = i + 1; i }}", f"run n = {top}; s = 0; while n > 0 {{ s = s + n; n = n - 1 }} s", f"dis i = 0; while i < {top} {{ i = i + 1 }}", "run while 1 { }"]))
+groups.append(("call-and-return", [f"asm jump 7; push {a}; ret; call 3; print", f"asm jump 7; push {a}; ret; call 3; call 3; add; print", f"asm ret; push {a}; print", "asm call 0"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

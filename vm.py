@@ -18,6 +18,8 @@ CODES = {
     "load": 101, "store": 102,
     "lt": 7, "le": 8, "gt": 9, "ge": 10, "eq": 11, "ne": 12,
     "jump": 103, "jump_if_false": 104,
+    "ret": 13, "call": 105,
+    "pop": 6,
 }
 WIDE = 100
 NAMES = {code: name for name, code in CODES.items()}  # each opcode back to its name
@@ -28,6 +30,7 @@ SYMBOLS = {  # each operator and its instruction
 }
 LIMIT = 2**53 - 1  # the largest whole number a JavaScript number holds exactly
 MOST = 100000  # instructions a run may take: an endless loop stops
+DEEPEST = 100  # the calls one run may have inside each other
 
 # A program for the machine.
 class Program:
@@ -35,6 +38,12 @@ class Program:
         self.code = []  # its bytecode: numbers from 0 to 255
         self.constants = []  # the numbers push puts on the stack
         self.places = {}  # each number's place in constants
+
+# A call's frame: its return address and its own slots.
+class Frame:
+    def __init__(self, ret):
+        self.ret = ret
+        self.locals = {}  # its slots, each 0 until it is stored
 place = ""  # where the machine is, for an error: the offset and the instruction
 
 # A whole number, from its digits.
@@ -243,7 +252,7 @@ def execute(p, said, watch=None):
             raise VmError("the stack is empty")
         return stack.pop()
 
-    local = {}  # the top level's frame: its slots, each 0 until it is stored
+    frames = [Frame(0)]  # the top level's frame
 
     # A constant from the pool. Bytecode by hand can point past its end.
     def pooled(k):
@@ -260,18 +269,29 @@ def execute(p, said, watch=None):
         ran += 1
         if ran > MOST:
             raise VmError(f"stopped after {MOST} instructions")
+        frame = frames[-1]
         if name == "push":
             stack.append(pooled(arg))
         elif name == "print":
             said.append(str(pop()))
         elif name == "load":
-            stack.append(local.get(arg, 0))
+            stack.append(frame.locals.get(arg, 0))
         elif name == "store":
-            local[arg] = pop()
+            frame.locals[arg] = pop()
         elif name == "jump":
             pc = arg
         elif name == "jump_if_false":
             pc = arg if pop() == 0 else pc
+        elif name == "call":
+            if len(frames) > DEEPEST:
+                raise VmError(f"more than {DEEPEST} calls inside each other")
+            frames.append(Frame(pc))  # a new frame: the return address, its own slots
+            pc = arg
+        # back to the return address, and the frame is gone. At the top level, the end.
+        elif name == "ret":
+            pc = frames.pop().ret if len(frames) > 1 else len(p.code)
+        elif name == "pop":
+            pop()
         else:
             b = pop()
             stack.append(operate(name, pop(), b))
