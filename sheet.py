@@ -405,6 +405,15 @@ def fill(inputs):
 
 # Insert (by 1) or delete (by -1) row or column n (axis 1 or 0): the cells after it move, and references too.
 def move(axis, n, by):
+    def end(a):
+        p = place(a)
+        if p[axis] >= n:
+            p[axis] += by
+        return moved(a, p[0], p[1])
+
+    def change(a, b):
+        return both(end(a), end(b))
+
     lines = [f"inserted row {n}"]
     inputs = {}
     for key in in_order(cells):
@@ -412,7 +421,10 @@ def move(axis, n, by):
         if p[axis] >= n:
             p[axis] += by
         to = cell_of(letters(p[0]) + str(p[1]))  # refused when it would go past the sheet's last row
-        inputs[to] = cells[key]["input"]
+        text = rewrite(cells[key]["input"], change)
+        if text != cells[key]["input"]:
+            lines.append(f"{key} {cells[key]['input']} is now {to} {text}")
+        inputs[to] = text
     return "\n".join(lines + fill(inputs))
 
 # Run one command and give back the answer.
