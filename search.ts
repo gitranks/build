@@ -34,8 +34,22 @@ const WORD = /[\p{L}\p{N}]+/gu;
 // A text's words in NFC and lower case, each with its place.
 function tokens(text: string): [string, number][] {
   const words = (text.normalize("NFC").match(WORD) ?? []).map((word) => word.toLowerCase());
-  return words.flatMap((word, place): [string, number][] => (STOP.has(word) ? [] : [[word, place]]));
+  return words.flatMap((word, place): [string, number][] => (STOP.has(word) ? [] : [[stem(word), place]]));
 }
+
+// Cut common endings, so cats is cat and running is run.
+function stem(word: string): string {
+  if (word.length <= 3) return word;
+  if (word.endsWith("ies")) return `${word.slice(0, -3)}y`;
+  if (/(ss|x|ch|sh)es$/.test(word)) return word.slice(0, -2);
+  if (word.endsWith("s") && !/(ss|us|is)$/.test(word)) return word.slice(0, -1);
+  if (word.endsWith("ing") && word.length > 5) return single(word.slice(0, -3));
+  if (word.endsWith("ed") && word.length > 4) return single(word.slice(0, -2));
+  return word;
+}
+
+// runn becomes run.
+const single = (word: string) => (/([^aeiouls])\1$/.test(word) ? word.slice(0, -1) : word);
 
 // The index: for each word, its postings (each file that holds it, with the places).
 // For each file, its length in words.
