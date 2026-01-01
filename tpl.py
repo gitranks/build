@@ -78,7 +78,10 @@ def parse(tokens):
                 yes, end = block(["else", "endif"], t)
                 no = block(["endif"], t)[0] if end == "else" else []
                 nodes.append({"kind": "if", "e": e, "yes": yes, "no": no})
-            elif word in ("else", "endif"):
+            elif word == "for" and re.fullmatch(r"[A-Za-z_]\w*", rest[0] if rest else "", re.A) and rest[1:2] == ["in"]:
+                e = expr(" ".join(rest[2:]))
+                nodes.append({"kind": "for", "name": rest[0], "e": e, "body": block(["endfor"], t)[0]})
+            elif word in ("else", "endif", "endfor"):
                 fail(f"{word} without {'for' if word == 'endfor' else 'if'}")
             else:
                 fail(f"unknown tag: {t['text']}")
@@ -198,6 +201,16 @@ def is_safe(e):
     return any(name == "safe" for name, _ in e["filters"])
 
 
+# The data inside a for: the data, the item, and loop.index, loop.first and loop.last.
+def scopes(items, name, data, where):
+    if items is None or items is MISSING:
+        return []
+    if not isinstance(items, list):
+        fail("for needs a list")
+    n = len(items)
+    return [{**data, name: x, "loop": {"index": k + 1, "first": k == 0, "last": k == n - 1}} for k, x in enumerate(items)]
+
+
 # The tree walker: do what each node says.
 def render(nodes, data):
     out = ""
@@ -208,6 +221,10 @@ def render(nodes, data):
             out += print_(need(evaluate(n["e"], data), ".".join(n["e"]["path"])), is_safe(n["e"]))
         elif n["kind"] == "if":
             out += render(n["yes"] if truthy(evaluate(n["e"], data)) else n["no"], data)
+        elif n["kind"] == "for":
+            items = need(evaluate(n["e"], data), ".".join(n["e"]["path"]))
+            for scope in scopes(items, n["name"], data, ""):
+                out += render(n["body"], scope)
     return out
 
 
@@ -233,6 +250,8 @@ def tree(nodes, indent=""):
             lines.append(f"{indent}text {json.dumps(n['text'], ensure_ascii=False)}")
         elif n["kind"] == "var":
             lines.append(f"{indent}var {expr_text(n['e'])}")
+        elif n["kind"] == "for":
+            lines += [f"{indent}for {n['name']} in {expr_text(n['e'])}", *tree(n["body"], indent + "  ")]
         else:
             lines += [f"{indent}if {expr_text(n['e'])}", *tree(n["yes"], indent + "  ")]
             lines += [f"{indent}else", *tree(n["no"], indent + "  ")] if n["no"] else []

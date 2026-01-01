@@ -1,0 +1,5 @@
+<ul>
+{% for book in books %}
+  <li>{{ loop.index }}. {{ book.title }}, {{ book.year }}{% if loop.last %} (the last){% endif %}</li>
+{% endfor %}
+</ul>
