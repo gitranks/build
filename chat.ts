@@ -11,10 +11,12 @@ const MODEL = option("--model", "qwen2.5:3b");
 
 const HELP = [
   "/help            this list",
+  "/reset           forget the conversation",
   "/exit            stop the chat",
 ].join("\n");
 
 type Message = { role: string; content: string }; // who said it, and what
+let messages: Message[] = []; // the conversation, sent whole with each new message
 
 // Send a request to the model server, and give back its response.
 async function post(body: object): Promise<Response> {
@@ -30,7 +32,10 @@ async function ask(sent: Message[]): Promise<string> {
 }
 
 async function turn(text: string): Promise<void> {
-  console.log(await ask([{ role: "user", content: text }]));
+  messages.push({ role: "user", content: text });
+  const answer = await ask(messages);
+  messages.push({ role: "assistant", content: answer });
+  console.log(answer);
 }
 
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
@@ -45,6 +50,10 @@ for (let said = await line(); said !== undefined; said = await line()) {
   const command = text.split(" ")[0];
   if (command === "/exit") break;
   else if (command === "/help") console.log(HELP);
+  else if (command === "/reset") {
+    messages = [];
+    console.log("chat: the conversation is forgotten.");
+  }
   else if (command.startsWith("/")) console.log(`chat: there is no command ${command}. Type /help for the list.`);
   else if (text) await turn(text);
 }
