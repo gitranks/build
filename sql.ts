@@ -9,7 +9,7 @@ const HELP = [
   "INSERT INTO t VALUES (1, 'x')",
   "SELECT a, COUNT(*), SUM(a), MIN(a), MAX(a) FROM t",
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
-  "  ... GROUP BY b",
+  "  ... GROUP BY b HAVING COUNT(*) > 1",
   "  ... ORDER BY a DESC LIMIT 5",
   "UPDATE t SET b = 'z' WHERE ...",
   "DELETE FROM t WHERE ...",
@@ -104,7 +104,7 @@ function compare(): Expr {
   return [op, left, operand()];
 }
 function operand(): Expr {
-  return tokens[at]?.kind === "word" ? ["column", name()] : ["value", literal()];
+  return tokens[at]?.kind === "word" ? ["column", item().label] : ["value", literal()];
 }
 function lookup(row: Row, name: string): Value {
   return row.has(name) ? (row.get(name) as Value) : fail(`no such column: ${name}`);
@@ -291,6 +291,7 @@ type Query = {
   from: string;
   where?: Expr;
   group: string[];
+  having?: Expr;
   order: [string, boolean][]; // each column to sort by, and whether it is DESC
   limit?: number;
 };
@@ -304,6 +305,7 @@ function query(): Query {
     expect("by");
     do q.group.push(name()); while (take(","));
   }
+  if (take("having")) q.having = or();
   if (take("order")) {
     expect("by");
     do q.order.push([item().label, take("desc", "asc") === "desc"]); while (take(","));
@@ -342,6 +344,7 @@ function select(q: Query): string {
   let rows = plan(q).ids.map((id) => rowOf(t, t.rows.get(id)!));
   if (q.where) rows = rows.filter((row) => truth(q.where, row));
   if (q.group.length || q.items.some((item) => item.agg)) rows = group(q, rows);
+  if (q.having) rows = rows.filter((row) => truth(q.having, row));
   for (const [key] of q.order) if (rows.length) lookup(rows[0], key); // a column that is not there is an error
   // Sort by the first column; where two rows are equal there, by the next, and on.
   rows.sort((a, b) => {
