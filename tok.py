@@ -21,6 +21,9 @@ HELP = [
     "exit                   stop tok",
 ]
 
+# A special token: tok never splits it, and it gets the id after the last merge.
+END = "<|end|>"
+
 # The tokens tok knows, by id: the bytes of each. Ids 0 to 255 are the 256 bytes.
 vocab = [[b] for b in range(256)]
 merges = []  # the merges learned, in order: merge 0 made token 256, merge 1 made 257, and so on
@@ -38,9 +41,9 @@ def to_bytes(text):
 def show(data):
     return "[" + "".join("\\\\" if b == 92 else chr(b) if 32 <= b < 127 else f"\\x{b:02x}" for b in data) + "]"
 
-# The bytes of one token.
+# The bytes of one token. The special token's id is the one after the last merge.
 def piece(token):
-    return vocab[token]
+    return to_bytes(END) if token == len(vocab) else vocab[token]
 
 # Bytes back to text. Bytes that are not a whole character become �.
 def to_text(data):
@@ -81,7 +84,8 @@ def split(data):
 # The words of a text, each with how often it appears.
 def words_of(text):
     seen = {}
-    for word in split(to_bytes(text)):
+    # A special token splits the text, and is never part of a word.
+    for word in [word for part in text.split(END) for word in split(to_bytes(part))]:
         seen[tuple(word)] = seen.get(tuple(word), 0) + 1
     return [[list(word), n] for word, n in seen.items()]
 
@@ -145,8 +149,12 @@ def encode_word(word, up_to=None):
     return ids
 
 # Text to token ids.
+# Each part between special tokens on its own, each word of a part on its own.
 def encode(text, up_to=None):
-    return [token for word in split(to_bytes(text)) for token in encode_word(word, up_to)]
+    ids = []
+    for i, part in enumerate(text.split(END)):
+        ids += ([len(vocab)] if i else []) + [token for word in split(to_bytes(part)) for token in encode_word(word, up_to)]
+    return ids
 
 # Token ids to text: the bytes of each token joined, then read as text.
 def decode(ids):
@@ -165,8 +173,8 @@ def run(line):
         return f"{many(len(ids), 'token')}: {' '.join(map(str, ids))} | " + "".join(show(piece(token)) for token in ids)
     if name == "decode":
         ids = read_ids(rest)
-        if ids is None or any(token >= len(vocab) for token in ids):
-            return f"usage: decode <ids>, each a number from 0 to {len(vocab) - 1}"
+        if ids is None or any(token > len(vocab) for token in ids):
+            return f"usage: decode <ids>, each a number from 0 to {len(vocab)}"
         return quote(decode(ids))
     if name == "pairs":
         top = ranked(count_pairs(words_of(rest)))
@@ -194,7 +202,7 @@ def run(line):
     if name == "vocab":
         first = ", ".join(f"{256 + m} {show(vocab[256 + m])}" for m in range(min(10, len(merges))))
         learned = f"{many(len(merges), 'merge')}. The first: {first}" if merges else "no merges yet: train to learn some"
-        return f"{many(len(vocab), 'token')}: 256 bytes and {learned}"
+        return f"{many(len(vocab) + 1, 'token')}: 256 bytes, the special {END} as {len(vocab)}, and {learned}"
     if name == "roundtrip":
         if not rest:
             return "usage: roundtrip <text>"

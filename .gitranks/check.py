@@ -116,6 +116,7 @@ main.append(("the-round-trip", [f"roundtrip {u}", f"roundtrip the {e}", "roundtr
 file = ".gitranks/check.merges"
 main.append(("save-and-load", [f"save {file}", "load text.txt", "load " + pick(["old", "mine", "saved"]) + ".merges", "save"]))
 main.append(("split-into-words", [f"train text.txt {m}", f"encode {said3}", "pairs a cat"]))
+main.append(("special-tokens", [f"encode {w}<|end|>{w}", f"train text.txt {m}", "vocab", f"decode {256 + m}"]))
 session(main)
 # A new tok reads back the merges the first one saved, and encodes the same text.
 session([("save-and-load", [f"load {file}", f"encode {said3}"])])
