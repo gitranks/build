@@ -88,6 +88,7 @@ main.push(["smaller-vocabularies", ["train text.txt 50", `compare ${said3}`, `co
 const foreign = pick(["привіт світ", "γεια σου κόσμε", "こんにちは"]);
 main.push(["numbers-and-other-languages", [`count the cat ${pick(["12345", "2026", "3.14159"])} ${foreign}`, "count strawberry", "count a <|end|> 42"]]);
 main.push(["count-the-work", [`train text.txt ${m}`, "train text.txt 1000"]]);
+main.push(["update-only-what-changed", [`train text.txt ${m}`, "train text.txt 1000"]]);
 session(main);
 // A new tok reads back the merges the first one saved, and encodes the same text.
 session([["save-and-load", [`load ${file}`, `encode ${said3}`]]]);

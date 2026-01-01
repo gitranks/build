@@ -114,19 +114,40 @@ function merge(ids: number[], [a, b]: number[], id: number): number[] {
 const tokens = (words: [number[], number][]) => words.reduce((sum, [ids, n]) => sum + ids.length * n, 0);
 
 // Learn merges: count the pairs, make the top one a new token, and again, until count merges or no pair repeats.
-function train(text: string, count: number): string {
+function train(text: string, count: number, fast = true): string {
   merges = [];
   vocab = vocab.slice(0, 256);
   counted = looked = 0;
   const words = wordsOf(text);
   const before = tokens(words);
+  // The fast way counts once and keeps the counts. where says which words hold each pair.
+  const counts = new Map<string, number>();
+  const where = new Map<string, Set<number>>();
+  // Add the pairs of word w to the counts, or take them away when sign is -1.
+  const tally = (w: number, sign: number) => {
+    const [ids, n] = words[w];
+    for (let i = 0; i + 1 < ids.length; i++) {
+      const key = `${ids[i]} ${ids[i + 1]}`;
+      const now = (counts.get(key) ?? 0) + sign * n;
+      if (now) counts.set(key, now);
+      else counts.delete(key);
+      where.set(key, (where.get(key) ?? new Set()).add(w));
+      counted++;
+    }
+  };
+  if (fast) words.forEach((_, w) => tally(w, 1));
   let seen = 0;
   while (merges.length < count) {
-    const [a, b, n] = ranked(countPairs(words))[0] ?? [0, 0, 0];
+    const [a, b, n] = (fast ? ranked(counts) : ranked(countPairs(words)))[0] ?? [0, 0, 0];
     if (n < 2) break;
     merges.push([a, b]);
     vocab.push([...vocab[a], ...vocab[b]]);
-    for (const word of words) word[0] = merge(word[0], [a, b], vocab.length - 1);
+    // The fast way merges only the words that hold the pair, and changes only their counts.
+    for (const w of fast ? [...(where.get(`${a} ${b}`) ?? [])].sort((x, y) => x - y) : words.keys()) {
+      if (fast) tally(w, -1);
+      words[w][0] = merge(words[w][0], [a, b], vocab.length - 1);
+      if (fast) tally(w, 1);
+    }
     seen = n;
   }
   if (!merges.length) return "nothing learned: no pair comes twice";
