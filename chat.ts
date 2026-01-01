@@ -48,17 +48,40 @@ function failed(error: Error): string {
 }
 
 // Send messages to the model, and give back its answer.
+// The answer comes in pieces as the model writes them, each printed at once.
 async function ask(sent: Message[]): Promise<string> {
-  const response = await post({ model, messages: sent });
-  const answer = await response.json();
-  return answer.choices[0].message.content;
+  const response = await post({ model, messages: sent, stream: true });
+  let rest = ""; // the start of a line whose end has not come yet
+  let text = "";
+  let done = false;
+  try {
+    for await (const piece of response.body?.pipeThrough(new TextDecoderStream()) ?? []) {
+      const lines = (rest + piece).split("\n");
+      rest = lines.pop() ?? "";
+      // Server-sent events: lines of "data: " and JSON, then "data: [DONE]".
+      for (const line of lines.map((each) => each.trim())) {
+        if (!line.startsWith("data:") || done) continue;
+        done = line.slice(5).trim() === "[DONE]";
+        if (done) continue;
+        const chunk = JSON.parse(line.slice(5));
+        const words = chunk.choices?.[0]?.delta?.content ?? "";
+        process.stdout.write(words);
+        text += words;
+      }
+    }
+  } catch (error) {
+    if ((error as Error).message !== "terminated") throw error; // the connection broke: the answer was cut off
+  } finally {
+    console.log(""); // also when it stops half way
+  }
+  if (!done) throw new Error("the answer was cut off: the stream ended before data: [DONE].");
+  return text;
 }
 
 async function turn(text: string): Promise<void> {
   messages.push({ role: "user", content: text });
   try {
     messages.push({ role: "assistant", content: await ask(messages) });
-    console.log(messages.at(-1)?.content);
   } catch (error) {
     messages.pop(); // no answer, so your message leaves the conversation
     console.log(`chat: ${failed(error as Error)}`);

@@ -47,6 +47,7 @@ const server = createServer((request, response) => {
     const tokens = (words) => Math.ceil(String(words).length / 4);
     const usage = { prompt_tokens: ask.messages.reduce((sum, m) => sum + tokens(m.content), 0), completion_tokens: tokens(text) };
     if (!ask.stream) {
+      if (reply.watch) notes.push([message, "the stand-in: the request did not ask for a stream"]);
       return send(200, JSON.stringify({ choices: [{ message: { role: "assistant", content: text }, finish_reason: finish }], usage }));
     }
     // Server-sent events: a comment, the words in pieces, why it ended, the tokens if asked, then [DONE].
@@ -56,8 +57,21 @@ const server = createServer((request, response) => {
     const before = printed.length;
     for (const [i, piece] of pieces.entries()) {
       let line = `data: ${JSON.stringify({ choices: [{ delta: { content: piece } }] })}\n\n`;
+      if (i === 1 && reply.watch) {
+        // Half of this line now, the rest once the first piece is on the screen, or after 2 seconds.
+        response.write(line.slice(0, 20));
+        line = line.slice(20);
+        let seen = false;
+        for (let wait = 0; wait < 200 && !seen; wait++) {
+          seen = printed.slice(before).includes(pieces[0].trim());
+          if (!seen) await new Promise((done) => setTimeout(done, 10));
+        }
+        notes.push([message, `the stand-in sent ${pieces.length} pieces. The first was on the screen before the rest was sent: ${seen ? "yes" : "no"}`]);
+      }
       response.write(line);
     }
+    // The connection closes once the pieces are out (Node may hold writes until later): no reason and no [DONE].
+    if (reply.cut) return response.write(": cut\n\n", () => request.socket.end());
     event({ choices: [{ delta: {}, finish_reason: finish }] });
     if (ask.stream_options?.include_usage) event({ choices: [], usage });
     response.end("data: [DONE]\n\n");
@@ -157,6 +171,11 @@ answer("do you see my key?", (ask, headers) => {
   return got ? "A key came, but not the one you set." : "No: the request came with no key.";
 });
 group("an-api-key", ["do you see my key?"]);
+const [story, opening] = pick([["tell me a story", "Lanterns"], ["tell me about the night", "Fireflies"], ["describe the sky", "Stars"]]);
+answer(story, { text: `${opening} glow in the dark, one by one, until the whole street is bright.`, watch: true });
+const cut = pick(["explain the stars", "explain the tides"]);
+answer(cut, { text: "This answer stops in the mid", cut: true });
+group("stream-the-answer", [story, cut, "are you still there?"]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 // One message: on Windows each refused try can take a second or two.
