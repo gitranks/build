@@ -17,6 +17,7 @@ HELP = [
     "compare [bursts]      the same bursts through every algorithm",
     "on <server> hit ...   send hit or hits through server a or b",
     "store                 count what the shared store holds",
+    "race <key>            two servers take a hit from the key at the same moment",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "reset                 set the clock back to 0s and forget every key",
@@ -156,7 +157,7 @@ def take(key, cost):
     if cost > rule["limit"]:
         return False, f"it costs {cost}, more than the limit of {rule['limit']}"
     if server:
-        return hit_on(server, key, rule, cost)
+        return write(server, read(server, key, rule), rule, cost)
     return ALGORITHMS[using][1](key, rule, cost)
 
 
@@ -227,15 +228,32 @@ SERVERS = {"a": shared, "b": shared}  # one store for both
 server = ""  # the server a hit goes through, or "" for the limiter's own algorithms
 
 
-# A hit on a server: read the count of the key's window, check it, and write it back.
-def hit_on(on, key, rule, cost):
+# What a server reads from the store for a key: the window's start, the name of its count, and the count.
+def read(on, key, rule):
     start = now - now % rule["window"]
     name = f"{key} {start}"  # a space, so no key typed at the prompt can make the same name
-    count = SERVERS[on].get(name) + cost
-    if count > rule["limit"]:
+    return {"start": start, "name": name, "count": SERVERS[on].get(name)}
+
+
+# Decide on what was read, and write the new count if the hit is allowed.
+def write(on, seen, rule, cost):
+    start, name = seen["start"], seen["name"]
+    where = f"in the window {secs(start)} to {secs(start + rule['window'])}"
+    if seen["count"] + cost > rule["limit"]:
         return False, f"try again in {secs(start + rule['window'] - now)}"
-    SERVERS[on].set(name, count)
-    return True, f"{count} of {rule['limit']} in the window {secs(start)} to {secs(start + rule['window'])}"
+    SERVERS[on].set(name, seen["count"] + cost)
+    return True, f"{seen['count'] + cost} of {rule['limit']} {where}"
+
+
+# Two servers take a hit from the same key at the same moment, in the worst order: a reads, b reads, then a writes
+# and b writes. Each writes what it decided from its own read.
+def race(key):
+    rule = rule_of(key)
+    seen = [read("a", key, rule), read("b", key, rule)]
+    a, b = write("a", seen[0], rule, 1), write("b", seen[1], rule, 1)
+    said = {True: "allowed", False: "denied"}
+    got = {0: "read nothing"}
+    return f"a {got.get(seen[0]['count'], 'read ' + str(seen[0]['count']))}, b {got.get(seen[1]['count'], 'read ' + str(seen[1]['count']))}, a: {said[a[0]]}, {a[1]}; b: {said[b[0]]}, {b[1]}"
 
 
 # Run one command, its name and then its words, and give back the answer: always one line.
@@ -301,6 +319,8 @@ def run(words):
     if name == "store":
         held = shared.held()
         return f"the store holds {held} {'count' if held == 1 else 'counts'}" if held else "the store holds no counts"
+    if name == "race":
+        return race(word) if word else "usage: race <key>"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
