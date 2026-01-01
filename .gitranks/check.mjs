@@ -67,6 +67,8 @@ const [x, y] = pick([[7, 2], [9, 4], [17, 5], [29, 4]]);
 groups.push(["compile-a-number", [`run ${a}`, `run 00${b}`, `run ${a} ${b}`, `run ${pick(["x", "+", "("])}`, "run"]]);
 groups.push(["compile-a-sum", [`run ${a} + ${b} - 1`, `run ${x}-${y}+${a}`, `run ${y} - ${x} - ${a}`, `run ${a} +`, `run ${a} ${pick(["@", "?", "&"])} ${b}`]]);
 groups.push(["precedence-and-brackets", ["run 2 + 3 * 4", `run (${a} + ${b}) * 2`, `run ${a} - ${x} / ${y}`, `run (0 - ${x}) / ${y}`, `run ${a} / (${b} - ${b})`, "run 999999999 * 999999999 * 99", `run (${a} + 1`, `run ${"(".repeat(41)} 1 ${")".repeat(41)}`]]);
+const huge = pick([70000, 123456, 1000000]);
+groups.push(["instructions-as-bytes", [`bytes ${a} + ${b}`, "bytes 2 + 3 * 4", `bytes ${a} * ${a} + ${b}`, `bytes ${huge}`, `run ${huge} + 1`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);

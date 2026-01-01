@@ -21,6 +21,9 @@ const LIMIT = 2 ** 53 - 1; // the largest whole number a JavaScript number holds
 // A program for the machine.
 class Program {
   list: [string, number][] = []; // instructions, each a name and an operand
+  code: number[] = []; // its bytecode: numbers from 0 to 255
+  constants: number[] = []; // the numbers push puts on the stack
+  places = new Map<number, number>(); // each number's place in constants
 }
 
 // A whole number, from its digits.
@@ -35,9 +38,23 @@ function checked(n: number): number {
   return n;
 }
 
+// The number's place in the constant pool, where each number is once.
+function constant(p: Program, value: number): number {
+  if (!p.places.has(value)) p.places.set(value, p.constants.push(value) - 1);
+  return p.places.get(value) as number;
+}
+
 // Add one instruction to the program.
 function emit(p: Program, op: string, arg = 0): void {
   p.list.push([op, arg]);
+  p.code.push(CODES[op]);
+  if (CODES[op] >= WIDE) p.code.push(...two(arg));
+}
+
+// An operand as two bytes, high byte first: 300 is 1 and 44 (1 * 256 + 44).
+function two(n: number): number[] {
+  if (n < 0 || n > 65535) throw new VmError(`${n} does not fit in two bytes`);
+  return [n >> 8, n & 255];
 }
 
 // The assembler: text such as push 2; push 3; add, one instruction a line. At the prompt ; ends a line.
@@ -49,7 +66,7 @@ function assemble(text: string): Program {
     if (!Object.hasOwn(CODES, op)) throw new VmError(`no instruction ${op}`);
     const wide = CODES[op] >= WIDE;
     if (rest.length !== (wide ? 1 : 0)) throw new VmError(`${op} takes ${wide ? "one number" : "nothing"} after it`);
-    emit(p, op, wide ? number(rest[0]) : 0);
+    emit(p, op, op === "push" ? constant(p, number(rest[0])) : wide ? number(rest[0]) : 0);
   }
   return p;
 }
@@ -86,7 +103,7 @@ function compile(source: string): Program {
   const product = (): void => binary(["*", "/"], primary);
   function primary(): void {
     const token = take();
-    if (/^[0-9]/.test(token)) emit(p, "push", number(token));
+    if (/^[0-9]/.test(token)) emit(p, "push", constant(p, number(token)));
     else if (token === "(") {
       nested(expression);
       expect(")");
@@ -116,7 +133,7 @@ function execute(p: Program, said: string[]): void {
     return stack.pop() as number;
   };
   for (const [name, arg] of p.list) {
-    if (name === "push") stack.push(arg);
+    if (name === "push") stack.push(p.constants[arg]);
     else if (name === "print") said.push(String(pop()));
     else {
       const b = pop();
@@ -125,9 +142,16 @@ function execute(p: Program, said: string[]): void {
   }
 }
 
+// The bytecode in hexadecimal, two digits a byte.
+function bytes(p: Program): string {
+  const hex = p.code.map((byte) => byte.toString(16).padStart(2, "0")).join(" ") || "none";
+  return `constants ${p.constants.join(" ") || "none"}, code ${hex}`;
+}
+
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
   asm: (text, said) => execute(assemble(text), said),
   run: (text, said) => execute(compile(text), said),
+  bytes: (text) => bytes(compile(text)),
 };
 
 // Answer one line typed at the prompt, with one line.
