@@ -168,6 +168,8 @@ def link(key, on):
         else:
             by.pop(key, None)
 
+CYCLE = Err("#CYCLE")  # the value of every cell on a cycle, or reading one
+
 # Recalculate the cells a change reaches, each after the cells it reads: Kahn's topological order.
 def recalculate(start):
     reach, seen = list(dict.fromkeys(start)), set(start)  # seen: the same cells, to ask quickly if one is in
@@ -180,14 +182,26 @@ def recalculate(start):
     done = []
     for key in ready:
         if key in cells and cells[key]["tree"]:
-            cells[key]["value"] = compute(cells[key]["tree"])
+            # A cell that reads a #CYCLE is #CYCLE too, so its value never hangs on the order cells were set in.
+            cycle = any(read in cells and cells[read]["value"] is CYCLE for read in cells[key]["reads"])
+            cells[key]["value"] = CYCLE if cycle else compute(cells[key]["tree"])
             done.append(key)
         for by in in_order(read_by.get(key, {})):
             waiting[by] -= 1
             if waiting[by] == 0:
                 ready.append(by)
     lines = [f"recalculated {count(len(done), 'cell')}: {' '.join(done)}"] if done else []
-    return lines
+    # A cell still waiting is on a cycle, or reads one: #CYCLE.
+    left = in_order([key for key in reach if waiting[key] > 0])
+    if not left:
+        return lines
+    for key in left:
+        cells[key]["value"] = CYCLE
+    # Walk along cells that wait until one comes again: that is a cycle.
+    path = [left[0]]
+    while path[-1] not in path[:-1]:
+        path.append(next(read for read in cells[path[-1]]["reads"] if waiting.get(read, 0) > 0))
+    return lines + [f"cycle: {' -> '.join(path[path.index(path[-1]):])}"]
 
 # A cell's value, or None when it is empty.
 def value(key):
