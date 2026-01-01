@@ -22,6 +22,7 @@ HELP = [
 
 TRIES = 3  # a job that fails this many times goes to the dead letters
 LEASE = 30  # the seconds a worker has to say how it went before its job comes back
+LIMIT = 5  # the most jobs to do at once: one more is refused
 
 # A job, as the queue keeps it: a dict with
 #   id: j1, j2 and on, in the order the jobs came
@@ -48,6 +49,8 @@ def add(name, wait, urgent):
     for job in jobs.values():
         if is_open(job) and job["name"] == name:
             return f"already in the queue as {job['id']}: {name}"
+    if len([job for job in jobs.values() if is_open(job)]) >= LIMIT:
+        return f"the queue is full, {LIMIT} jobs to do: try again later"
     job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready", "tries": 0, "at": now + wait, "urgent": urgent}
     jobs[job["id"]] = job
     return f"added {job['id']}: {name}" + (f", ready at {job['at']}s" if wait else "") + (", urgent" if urgent else "")

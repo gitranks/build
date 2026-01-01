@@ -146,6 +146,8 @@ session("a-visibility-timeout", [f"add {first}", f"crash {worker}", f"tick {earl
 session("idempotent-work", [f"add {second}", f"crash {worker}", "tick 30", "work", f"add broken {thing}", "crash", "tick 30", "work"])
 session("no-duplicate-jobs", [f"add {first}", f"add {first}", f"add {second}", "work", f"add {first}", "status"])
 session("urgent-jobs", [f"add {first}", f"add {second}", f"urgent {third}", "status", "work", "work", "work", "urgent"])
+kind = pick(["mail", "text", "call"])
+session("a-full-queue", [f"add {kind} {i}" for i in range(1, 7)] + ["work", f"add {kind} 6"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
