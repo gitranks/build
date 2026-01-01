@@ -60,16 +60,43 @@ def parse_rep():
     x = parse_atom()
     c = peek()
     low, high = {"*": (0, MANY), "+": (1, MANY), "?": (0, 1)}.get(c, (-1, -1))
+    if c == "{":
+        low, high = parse_count()
+    elif low >= 0:
+        at += 1
     if low < 0:
         return x
-    at += 1
     return {"t": "rep", "x": x, "min": low, "max": high}
+
+# {3} is 3 times, {2,} at least 2, {2,5} from 2 to 5, and no number over 100.
+def parse_count():
+    global at
+    start = at
+    at += 1
+    low = number()
+    high = low
+    if peek() == ",":
+        at, high = at + 1, MANY
+    if high == MANY and peek() != "}":
+        high = number()
+    at += 1
+    if pat[at - 1 : at] != "}" or low < 0 or low > 100 or high < low or (high > 100 and high != MANY):
+        raise PatternError(f"bad {{m,n}} at {start}")
+    return low, high
+
+def number():
+    global at
+    digits = ""
+    while "0" <= peek() <= "9":
+        digits += pat[at]
+        at += 1
+    return int(digits) if digits else -1
 
 def parse_atom():
     global at, group_count
     c = pat[at]
     at += 1
-    if c in "*+?":
+    if c in "*+?{":
         raise PatternError(f"nothing to repeat at {at - 1}")
     if c == ".":
         return {"t": "any"}
