@@ -141,6 +141,8 @@ session("split-long-sections", ["add notes", "search how long should the sauce c
 session("embed-only-what-changed", ["add notes"]);
 session("ask-the-model", [`ask ${pick(["how do I make soup?", "when is the birthday?"])}`]);
 session("answer-from-the-notes", [`ask ${pick(["how often should I water the tomatoes?", "when do I sow the seeds?"])}`]);
+ANSWERS["what pressure should the tyres have?"] = (blocks) => `${first(blocks)} [1]. Check the valve too [4].`;
+session("cite-the-sources", ["ask what pressure should the tyres have?"]);
 session("read-commands", ["exit", "help"]);
 
 // No model server: notes says what went wrong, and goes on.

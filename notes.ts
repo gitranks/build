@@ -151,9 +151,9 @@ async function chat(messages: object[]): Promise<string> {
 }
 
 // What the model reads first: how to answer.
-const SYSTEM = "Answer the question from the notes.";
+const SYSTEM = "Answer the question from the notes. Cite each note you use by its number, like [1].";
 
-// Answer a question from the closest chunks.
+// Answer a question from the closest chunks, and say which notes the answer used.
 async function ask(question: string) {
   if (!ready("ask", question)) return;
   const found = await closest(question);
@@ -161,6 +161,12 @@ async function ask(question: string) {
   const user = `${blocks.join("\n")}\n\nQuestion: ${question}`;
   const answer = await chat([{ role: "system", content: SYSTEM }, { role: "user", content: user }]);
   console.log(answer);
+  const cited = [...new Set(answer.match(/\[[0-9]+\]/g) ?? [])];
+  for (const n of cited) {
+    const f = found[Number(n.slice(1, -1)) - 1];
+    console.log(f ? `  ${n} ${source(f.c)}, score ${fmt(f.score)}` : `  ${n} is no note that was sent: the model made it up`);
+  }
+  if (!cited.length) console.log("  the answer cites no note: check it against your notes");
 }
 
 // Do one command you typed.
