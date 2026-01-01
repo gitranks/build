@@ -8,7 +8,7 @@ type Data = { [key: string]: Json };
 type Value = Json | undefined; // undefined: a name the data does not have
 type Token = { kind: "text" | "var" | "tag"; text: string; where: string };
 type Filter = { name: string; arg: string };
-type Expr = { path: string[]; filters: Filter[] };
+type Expr = { path: string[]; filters: Filter[]; where: string };
 type Node =
   | { kind: "text"; text: string }
   | { kind: "var"; e: Expr }
@@ -17,8 +17,8 @@ type Node =
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
-function fail(message: string): never {
-  throw new TplError(message);
+function fail(message: string, where = ""): never {
+  throw new TplError(where ? `${where}: ${message}` : message);
 }
 
 let strict = true; // a missing name is an error; with strict off it prints nothing
@@ -40,7 +40,7 @@ function tokenize(file: string, src: string): Token[] {
     if (start === src.length) break;
     const close = src[start + 1] === "{" ? "}}" : "%}";
     const end = src.indexOf(close, start + 2);
-    if (end < 0) fail(`${src.slice(start, start + 2)} is never closed with ${close}`);
+    if (end < 0) fail(`${src.slice(start, start + 2)} is never closed with ${close}`, where(start));
     tokens.push({ kind: close === "}}" ? "var" : "tag", text: src.slice(start + 2, end).trim(), where: where(start) });
     at = end + 2;
   }
@@ -48,12 +48,12 @@ function tokenize(file: string, src: string): Token[] {
 }
 
 // A name, such as user.name or items.0, then filters, such as | upper or | default("you").
-function expr(text: string): Expr {
+function expr(text: string, where: string): Expr {
   const m = /^([A-Za-z_]\w*(?:\.\w+)*)((?: *\| *\w+(?:\( *(?:"[^"]*"|'[^']*') *\))?)*)$/.exec(text);
-  if (!m) return fail(`expected a name such as user.name, found "${text}"`);
+  if (!m) return fail(`expected a name such as user.name, found "${text}"`, where);
   const filters = [...m[2].matchAll(/\| *(\w+)(?:\( *(?:"([^"]*)"|'([^']*)') *\))?/g)];
-  for (const f of filters) if (!Object.hasOwn(FILTERS, f[1])) fail(`unknown filter: ${f[1]}`);
-  return { path: m[1].split("."), filters: filters.map((f) => ({ name: f[1], arg: f[2] ?? f[3] ?? "" })) };
+  for (const f of filters) if (!Object.hasOwn(FILTERS, f[1])) fail(`unknown filter: ${f[1]}`, where);
+  return { path: m[1].split("."), filters: filters.map((f) => ({ name: f[1], arg: f[2] ?? f[3] ?? "" })), where };
 }
 
 // Turn the tokens into a tree: an if or a for holds the nodes up to its end tag.
@@ -65,20 +65,20 @@ function parse(tokens: Token[]): Node[] {
       const t = tokens[i++];
       const [word = "", ...rest] = t.text.split(/\s+/);
       if (t.kind === "text") nodes.push({ kind: "text", text: t.text });
-      else if (t.kind === "var") nodes.push({ kind: "var", e: expr(t.text) });
+      else if (t.kind === "var") nodes.push({ kind: "var", e: expr(t.text, t.where) });
       else if (ends.includes(word)) return [nodes, word];
       else if (word === "if") {
-        const e = expr(rest.join(" "));
+        const e = expr(rest.join(" "), t.where);
         const [yes, end] = block(["else", "endif"], t);
         nodes.push({ kind: "if", e, yes, no: end === "else" ? block(["endif"], t)[0] : [] });
       } else if (word === "for" && /^[A-Za-z_]\w*$/.test(rest[0] ?? "") && rest[1] === "in") {
-        const e = expr(rest.slice(2).join(" "));
+        const e = expr(rest.slice(2).join(" "), t.where);
         nodes.push({ kind: "for", name: rest[0], e, body: block(["endfor"], t)[0] });
       } else if (["else", "endif", "endfor"].includes(word)) {
-        fail(`${word} without ${word === "endfor" ? "for" : "if"}`);
-      } else fail(`unknown tag: ${t.text}`);
+        fail(`${word} without ${word === "endfor" ? "for" : "if"}`, t.where);
+      } else fail(`unknown tag: ${t.text}`, t.where);
     }
-    if (opener) fail(`${opener.text.split(/\s+/)[0]} is never closed with ${ends[ends.length - 1]}`);
+    if (opener) fail(`${opener.text.split(/\s+/)[0]} is never closed with ${ends[ends.length - 1]}`, opener.where);
     return [nodes, ""];
   }
   return block([])[0];
@@ -155,8 +155,8 @@ function truthy(v: Value): boolean {
 // A missing name skips all filters but default.
 const filter = (name: string, v: Value, arg: string) => (v === undefined && name !== "default" ? v : FILTERS[name](v, arg));
 const evaluate = (e: Expr, data: Data) => e.filters.reduce((v, f) => filter(f.name, v, f.arg), get(data, e.path));
-function need(v: Value, name: string): Value {
-  if (v === undefined && strict) fail(`no value for ${name}`);
+function need(v: Value, name: string, where: string): Value {
+  if (v === undefined && strict) fail(`no value for ${name}`, where);
   return v;
 }
 const print = (v: Value, safe: boolean) => (safe ? show(v) : escape(show(v)));
@@ -165,7 +165,7 @@ const isSafe = (e: Expr) => e.filters.some((f) => f.name === "safe");
 // The data inside a for: the data, the item under its name, and loop.index, loop.first and loop.last.
 function scopes(list: Value, name: string, data: Data, where: string): Data[] {
   if (list == null) return [];
-  if (!Array.isArray(list)) fail("for needs a list");
+  if (!Array.isArray(list)) fail("for needs a list", where);
   return list.map((item, k) => ({ ...data, [name]: item, loop: { index: k + 1, first: k === 0, last: k === list.length - 1 } }));
 }
 
@@ -174,11 +174,11 @@ function render(nodes: Node[], data: Data): string {
   let out = "";
   for (const n of nodes) {
     if (n.kind === "text") out += n.text;
-    else if (n.kind === "var") out += print(need(evaluate(n.e, data), n.e.path.join(".")), isSafe(n.e));
+    else if (n.kind === "var") out += print(need(evaluate(n.e, data), n.e.path.join("."), n.e.where), isSafe(n.e));
     else if (n.kind === "if") out += render(truthy(evaluate(n.e, data)) ? n.yes : n.no, data);
     else if (n.kind === "for") {
-      const list = need(evaluate(n.e, data), n.e.path.join("."));
-      for (const scope of scopes(list, n.name, data, "")) out += render(n.body, scope);
+      const list = need(evaluate(n.e, data), n.e.path.join("."), n.e.where);
+      for (const scope of scopes(list, n.name, data, n.e.where)) out += render(n.body, scope);
     }
   }
   return out;

@@ -127,6 +127,10 @@ add("loop-over-a-list", ["render loop.html d.json", "render loops.html d.json", 
   "render endfor.html d.json"]);
 page("place.html", `<h1>{{ name }}</h1>\n<p>\u{1F600}${" ".repeat(pick([1, 2, 3]))}{{ city }}{% if yes %}</p>\n`);
 add("remember-the-place", ["tokens place.html"]);
+page("err.html", `<h1>{{ name }}</h1>\n<p>\u{1F600} {{ name | ${pick(["shout", "loud"])} }}</p>\n`);
+page("err2.html", `line one\n${" ".repeat(pick([1, 2, 4]))}{% for x in tags %}{{ x }}\n`);
+page("err3.html", "<p>\n  {{ name }} {{ nobody }}\n</p>\n");
+add("point-at-the-error", ["render err.html d.json", "render err2.html d.json", "render err3.html d.json"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
