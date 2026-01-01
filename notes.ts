@@ -40,7 +40,9 @@ function readNotes(folder: string) {
   return names.map((name) => ({ file: `${folder}/${name}`, text: read(`${folder}/${name}`) }));
 }
 
-// Cut a note into chunks: one for each heading's section.
+// Cut a note into chunks: one for each heading's section, and a long section into pieces that overlap.
+const SIZE = 40; // words in a chunk at most
+const OVERLAP = 10; // words a piece shares with the one before
 function split(file: string, text: string): Chunk[] {
   const found: Chunk[] = [];
   // Each section starts at a heading line, such as "## Watering".
@@ -49,7 +51,11 @@ function split(file: string, text: string): Chunk[] {
     const title = /^#{1,6}\s+(.*)/.exec(first);
     const heading = title ? title[1].trim() : "";
     const words = (title ? rest : [first, ...rest]).join(" ").split(/\s+/).filter(Boolean);
-    if (words.length) found.push({ file, heading, text: words.join(" "), vector: [] });
+    for (let start = 0, part = 1; start < words.length; start += SIZE - OVERLAP, part++) {
+      const name = words.length > SIZE ? `${heading} (part ${part})` : heading;
+      found.push({ file, heading: name, text: words.slice(start, start + SIZE).join(" "), vector: [] });
+      if (start + SIZE >= words.length) break;
+    }
   }
   return found;
 }
