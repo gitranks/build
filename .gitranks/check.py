@@ -191,6 +191,11 @@ try:
         go("merge", "fix")
     tell(f"main and fix name one commit: {'yes' if read('.mygit/refs/heads/main') == read('.mygit/refs/heads/fix') else 'no'}")
     show("notes.txt")
+
+    about = "merge-two-trees"
+    go("merge", feature)
+    go("cat-file", "-p", "HEAD")
+    tell(files())
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

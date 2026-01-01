@@ -355,7 +355,21 @@ elif command == "merge":
         save(f"{DIR}/refs/heads/{branch()}", f"{theirs}\n")
         print(f"fast-forward to {theirs[:7]}")
     else:
-        die("both branches have new commits: mygit can not merge them yet")
+        # For each file: if one side left it as the base had it, take the other side's.
+        b, o, t = snapshot(base), snapshot(ours), snapshot(theirs)
+        next_files = {}
+        for path in sorted({*b, *o, *t}):
+            was, mine, other = b.get(path), o.get(path), t.get(path)
+            oid = other if was == mine else mine
+            if mine != other and was != other and was != mine:
+                die(f"both sides changed {path}: mygit can not merge that yet")
+            if oid:
+                next_files[path] = oid
+        guard(next_files)
+        move_to(next_files)
+        oid = commit_tree(write_tree(next_files), [ours, theirs], f"Merge branch '{name}'")
+        save(f"{DIR}/refs/heads/{branch()}", f"{oid}\n")
+        print(f"merged '{name}' as {oid[:7]}")
 elif command:
     die(f"'{command}' is not a mygit command")
 else:
