@@ -74,7 +74,7 @@ const server = createServer((request, response) => {
     } catch {}
     const embeds = request.url === "/v1/embeddings";
     const no = (status, message) => [status, { error: { message } }];
-    const keyed = true;
+    const keyed = request.headers.authorization === `Bearer ${KEY}`;
     let [status, answer] = [200, null];
     if (!keyed) [status, answer] = no(401, "the key is missing or wrong");
     else if (!ask || !(embeds || request.url === "/v1/chat/completions")) [status, answer] = no(404, "no such API");
@@ -136,7 +136,18 @@ session("read-the-notes", ["add", `add ${pick(["nothing", "my-notes", "docs"])}`
 session("split-by-heading", ["chunks"]);
 session("embed-the-chunks", ["add notes", "chunks"]);
 session("read-commands", ["exit", "help"]);
+
+// No model server: notes says what went wrong, and goes on.
+const spare = createServer();
+await new Promise((done) => spare.listen(0, "127.0.0.1", done));
+const nowhere = `http://127.0.0.1:${spare.address().port}/v1`;
+await new Promise((done) => spare.close(done));
+await run([["when-the-server-fails", "started with no model server, sent: add notes", ["add notes"]]], "stand-in-embed", nowhere);
 await run(cases);
+
+// Another embedding model: before save-the-store the stand-in does not have it.
+const other = [["when-the-server-fails", "started with --embed-model stand-in-embed-2, sent: add notes", ["add notes"]]];
+await run(other, "stand-in-embed-2");
 server.close();
 try {
   fs.rmSync(top, { recursive: true, force: true });

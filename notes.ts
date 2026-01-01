@@ -10,6 +10,7 @@ function option(name: string, fallback: string): string {
 }
 const SERVER = option("--url", "http://127.0.0.1:11434/v1");
 const EMBED = option("--embed-model", "nomic-embed-text");
+const KEY = process.env.NOTES_API_KEY ?? ""; // a paid server's key: sent, never printed
 
 // The commands you can type, as help shows them.
 const HELP = [
@@ -52,9 +53,23 @@ function split(file: string, text: string): Chunk[] {
 
 // Send a request to the model server, and give back its answer.
 async function post(path: string, body: object) {
-  const headers = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (KEY) headers.Authorization = `Bearer ${KEY}`;
   const response = await fetch(SERVER + path, { method: "POST", headers, body: JSON.stringify(body) });
-  return await response.json();
+  // A server that failed may send no JSON, or plain text.
+  const answer = (await response.json().catch(() => null)) ?? {};
+  if (!response.ok) {
+    const why = typeof answer.error === "string" ? answer.error : answer.error?.message;
+    throw new Error(`the model server said: ${why || `status ${response.status}`}`);
+  }
+  return answer;
+}
+
+// What to tell you when the model server gave no answer, or said no.
+function failed(error: Error): string {
+  if (error.message === "fetch failed") return "no answer from the model server. Is it running? README.md says how to start it.";
+  if (error.message.startsWith("the model server said")) return error.message;
+  throw error;
 }
 
 // The embedding of each text: a list of numbers, close together for texts that mean the same.
@@ -97,6 +112,10 @@ for (let said = await line(); said !== undefined; said = await line()) {
   const at = text.indexOf(" ");
   const [command, arg] = at < 0 ? [text, ""] : [text.slice(0, at), text.slice(at + 1).trim()];
   if (command === "exit") break;
-  if (text) await run(command, arg);
+  try {
+    if (text) await run(command, arg);
+  } catch (error) {
+    console.log(`notes: ${failed(error as Error)}`);
+  }
 }
 process.exit(0);
