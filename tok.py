@@ -1,5 +1,6 @@
 # tok: a tokenizer that learns its pieces of text by byte pair encoding, written from nothing, with no library.
 # You train it on a text, then encode turns any text into token ids. Start it with: python tok.py
+import heapq
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
@@ -20,6 +21,7 @@ HELP = [
     "count <text>           characters, bytes and tokens",
     "compare <text>         the tokens with fewer merges",
     "race <file> <merges>   train and encode both ways, and count the work",
+    "heap <numbers>         push numbers on a heap, then pop them",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -297,6 +299,15 @@ def run(line):
         # Every first part of the list of merges is a smaller tokenizer of its own.
         sizes = sorted({m for m in (0, 10, 50, 100, 200, 500, len(merges)) if m <= len(merges)})
         return ", ".join(f"{256 + m} ids: {many(len(encode(rest, m)), 'token')}" for m in sizes)
+    if name == "heap":
+        numbers = read_ids(rest)
+        if numbers is None or any(n > 999999 for n in numbers):
+            return "usage: heap <numbers>, each from 0 to 999999"
+        # heapq keeps the smallest first, so each number goes on as its negative, and the largest comes off first.
+        heap = []
+        for n in numbers:
+            heapq.heappush(heap, -n)
+        return " ".join(str(-heapq.heappop(heap)) for _ in numbers)
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")

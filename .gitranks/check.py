@@ -124,6 +124,7 @@ main.append(("numbers-and-other-languages", ["count the cat " + pick(["12345", "
 main.append(("count-the-work", [f"train text.txt {m}", "train text.txt 1000"]))
 main.append(("update-only-what-changed", [f"train text.txt {m}", "train text.txt 1000"]))
 main.append(("race-the-two", [f"race text.txt {m}", "race text.txt 0"]))
+main.append(("keep-a-heap", ["heap " + pick(["5 1 4", "3 9 2 7", "8 1 8"]), "heap 2 x"]))
 session(main)
 # A new tok reads back the merges the first one saved, and encodes the same text.
 session([("save-and-load", [f"load {file}", f"encode {said3}"])])
