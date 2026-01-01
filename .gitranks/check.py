@@ -114,7 +114,7 @@ class StandIn(http.server.BaseHTTPRequestHandler):
             status, why = 401, "the key is missing or wrong"
         elif not isinstance(ask, dict) or not (embeds or self.path == "/v1/chat/completions"):
             why = "no such API"
-        elif ask.get("model") not in (("stand-in-embed",) if embeds else ("stand-in",)):
+        elif ask.get("model") not in (("stand-in-embed", "stand-in-embed-2") if embeds else ("stand-in",)):
             why = f'model "{ask.get("model")}" not found, try pulling it first'
         elif embeds:
             inputs = ask.get("input") if isinstance(ask.get("input"), list) else [ask.get("input")]
@@ -209,8 +209,10 @@ with socket.socket() as spare:
 run([("when-the-server-fails", "started with no model server, sent: add notes", ["add notes"])], where=nowhere)
 run(cases)
 
-# Another embedding model: before save-the-store the stand-in does not have it.
-other = [("when-the-server-fails", "started with --embed-model stand-in-embed-2, sent: add notes", ["add notes"])]
+# Start again: the vectors come back from store.json. Then a note changes, and notes reads the folder again.
+again = [("save-the-store", "started again, sent: search tyres", ["search tyres"])]
+run(again)
+other = [("save-the-store", "started with another embedding model", [])]
 run(other, "stand-in-embed-2")
 shutil.rmtree(top, ignore_errors=True)  # the server's thread ends with the check
 

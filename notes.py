@@ -44,6 +44,8 @@ def source(c):
 def input_of(c):  # what is embedded: the chunk's text
     return c["text"]
 
+STORE = "store.json"
+
 # A score with 3 digits, by one rule that TypeScript and Python share.
 def fmt(x):
     return f"{math.floor(x * 1000 + 0.5) / 1000:.3f}"
@@ -122,6 +124,8 @@ def add(folder):
     for c in fresh:
         c["vector"] = embed([input_of(c)])[0]
     chunks = [c for c in chunks if not c["file"].startswith(f"{folder}/")] + fresh
+    with open(STORE, "w", encoding="utf-8") as f:
+        json.dump({"model": EMBED, "chunks": chunks}, f)
     print(f"notes: {count(len(notes), 'note')}, {count(len(fresh), 'chunk')}: embedded {count(len(fresh), 'chunk')}, one call each")
 
 # A question and notes to search, or a line that says which is missing.
@@ -169,6 +173,12 @@ def line():
         print("notes> ", end="", flush=True)
     return sys.stdin.readline() or None
 
+# The chunks an earlier run saved, if the same embedding model made them.
+if os.path.exists(STORE):
+    saved = json.loads(Path(STORE).read_text(encoding="utf-8"))
+    if saved.get("model") == EMBED:
+        chunks = saved["chunks"]
+    print(f"notes: {count(len(chunks), 'chunk')} read from {STORE}" if saved.get("model") == EMBED else f"notes: {STORE} was made with {saved.get('model')}: add your notes again")
 print("notes: ready. Type help for the commands.")
 while (said := line()) is not None:
     text = said.strip()
