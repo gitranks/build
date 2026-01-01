@@ -22,3 +22,7 @@ describe("a basket", () => {
   });
 });
 test.skip("not written yet", () => {});
+test("waits for a promise", async () => {
+  const answer = await Promise.resolve(42);
+  expect(answer).toBe(42);
+});

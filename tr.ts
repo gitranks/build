@@ -133,8 +133,8 @@ for (const path of files) {
     }
     let failure = "";
     try {
-      for (const group of t.groups) for (const hook of group.before) hook();
-      t.fn();
+      for (const group of t.groups) for (const hook of group.before) await hook();
+      await t.fn();
     } catch (error) {
       failure = why(error, path);
     }
@@ -142,7 +142,7 @@ for (const path of files) {
     for (const group of t.groups.toReversed()) {
       for (const hook of group.after) {
         try {
-          hook();
+          await hook();
         } catch (error) {
           failure ||= why(error, path);
         }

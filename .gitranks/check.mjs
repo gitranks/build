@@ -125,6 +125,16 @@ for (const box of ["main", "bail"]) {
   put(box, "stop-at-the-first-failure", "14-bail.check.ts", ['test("passes", () => {});', 'test("fails", () => expect(2).toBe(3));', 'test("comes after the failure", () => {});']);
   put(box, "stop-at-the-first-failure", `14-${stone}.check.ts`, ['test("is in a later file", () => {});']);
 }
+const [value, why] = pick([[7, "the network is down"], [42, "timed out upstream"], [3, "no answer"]]);
+put("main", "async-tests", "15-async.check.ts", [
+  "// tests that wait",
+  `const waits = async () => expect(await Promise.resolve(${value})).toBe(${value});`,
+  'test("waits for a value", waits);',
+  `const late = async () => { await null; expect(${value}).toBe(${value + 1}); };`,
+  'test("fails after a wait", late);',
+  `const rejects = () => Promise.reject(new TypeError("${why}"));`,
+  'test("rejects", rejects);',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");
