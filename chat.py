@@ -31,11 +31,15 @@ HELP = "\n".join([
     "/system [text]   show or change the system prompt",
     "/model [name]    show or change the model",
     "/usage           the tokens used so far",
+    "/set name value  send a setting, such as /set temperature 0.2",
     "/exit            stop the chat",
 ])
 # The conversation, sent whole with each new message. First the system prompt: what the model reads first.
 messages = [{"role": "system", "content": "You are a helpful assistant. Answer in a few short sentences."}]
 used = {"prompt": 0, "completion": 0}  # the tokens the server counted, read and written
+# Settings sent with each request, as /set keeps them.
+SETTINGS = ["temperature", "top_p", "max_tokens", "seed", "stop"]
+settings = {}
 
 
 # Send a request to the model server, and give back its response.
@@ -86,8 +90,9 @@ def failed(error):
 # Send messages to the model, and give back its answer.
 # The answer comes in pieces as the model writes them, each printed at once.
 def ask(sent):
-    body = {"model": model, "messages": sent, "stream": True, "stream_options": {"include_usage": True}}
+    body = {**settings, "model": model, "messages": sent, "stream": True, "stream_options": {"include_usage": True}}
     text, done = "", False
+    reason = ""
     with post(body) as response:
         try:
             # Server-sent events: lines of "data: " and JSON, then "data: [DONE]".
@@ -103,6 +108,7 @@ def ask(sent):
                 words = (choice.get("delta") or {}).get("content") or ""
                 print(words, end="", flush=True)
                 text += words
+                reason = choice.get("finish_reason") or reason
                 # The last chunk has no words, only the counts.
                 if chunk.get("usage"):
                     used["prompt"] += chunk["usage"].get("prompt_tokens") or 0
@@ -113,6 +119,8 @@ def ask(sent):
             print()  # also when it stops half way
     if not done:
         raise RuntimeError("the answer was cut off: the stream ended before data: [DONE].")
+    if reason == "length":
+        print("chat: the answer was cut short: it reached max_tokens.")
     return text
 
 
@@ -123,6 +131,22 @@ def turn(text):
     except Exception as error:
         messages.pop()  # no answer, so your message leaves the conversation
         print("chat: " + failed(error))
+
+
+# /set name value: a setting to send, its value in JSON. With no value, it is sent no more.
+def setting(given):
+    name = given.split(" ")[0]
+    value = given[len(name):].strip()
+    if name not in SETTINGS:
+        return "the settings are " + ", ".join(SETTINGS) + "."
+    if not value:
+        settings.pop(name, None)
+        return f"{name} is not sent any more: the server uses its own."
+    try:
+        settings[name] = json.loads(value, parse_constant=int)  # int("NaN") fails: NaN is not JSON
+    except ValueError:
+        return f'{value} is not a JSON value, such as 0.2, 100 or ["END"].'
+    return f"{name} is now {json.dumps(settings[name], separators=(',', ':'), ensure_ascii=False)}, sent with each request."
 
 
 def line():
@@ -157,6 +181,8 @@ while (said := line()) is not None:
             print(f"chat: so far {used['prompt']} tokens in and {used['completion']} out, {everything} in all.")
         else:
             print("chat: no tokens counted yet.")
+    elif command == "/set":
+        print("chat: " + setting(rest))
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:

@@ -80,6 +80,9 @@ class StandIn(http.server.BaseHTTPRequestHandler):
         if reply.get("hang"):
             return done.wait()  # it says nothing: the chat must stop waiting by itself
         text, finish = reply.get("text", ""), "stop"
+        most = ask.get("max_tokens")
+        if isinstance(most, int) and 0 < most * 4 < len(text):
+            text, finish = text[:most * 4], "length"
         usage = {"prompt_tokens": sum((len(str(m.get("content"))) + 3) // 4 for m in ask["messages"]), "completion_tokens": (len(text) + 3) // 4}
         if not ask.get("stream"):
             if reply.get("watch"):
@@ -242,6 +245,17 @@ answer(busy, {**too_many, "headers": {"Retry-After": pick(["3", "5", "7"])}}, {"
 later = pick(["try much later", "is the line long?"])
 answer(later, {**too_many, "headers": {"Retry-After": "120"}})
 group("try-again-when-busy", [busy, later])
+
+
+def settings_seen(ask, headers):
+    got = [f"{name} {json.dumps(ask[name])}" for name in ("temperature", "top_p", "max_tokens", "seed", "stop") if name in ask]
+    return f"I got: {', '.join(got) or 'no settings'}."
+
+
+answer("which settings came?", settings_seen)
+long = pick(["tell me everything", "say a lot"])
+answer(long, "Here is everything I know about the sea and the sky.")
+group("settings-for-each-request", ["/set temperature " + pick(["0.2", "0.7", "1"]), "which settings came?", "/set max_tokens 4", long, "/set max_tokens"])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 # One message: on Windows each refused try can take a second or two.
