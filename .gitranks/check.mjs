@@ -103,6 +103,7 @@ said.push(["survive-a-crash", "the check added to data.wal what a crash in a COM
 one("survive-a-crash", ["SELECT * FROM notes", `INSERT INTO notes VALUES (4, '${note}')`], { dir, quiet: true });
 linesOf("survive-a-crash", WAL, whole);
 const sums = [["count-the-rows", ["SELECT COUNT(*) FROM people", `SELECT COUNT(*) FROM people WHERE age > ${age}`, "SELECT name, COUNT(*) FROM people"]]];
+sums.push(["sum-min-and-max", [`SELECT SUM(age), MIN(age), MAX(name) FROM people WHERE city != '${place}'`, "SELECT COUNT(*), MIN(age) FROM people WHERE age > 1000", `SELECT SUM(${pick(["name", "city"])}) FROM people`]]);
 run(sums, { setup: [".read people.sql"], files: ["people.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });

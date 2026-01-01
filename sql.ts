@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
   "INSERT INTO t VALUES (1, 'x')",
-  "SELECT a, COUNT(*) FROM t",
+  "SELECT a, COUNT(*), SUM(a), MIN(a), MAX(a) FROM t",
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
   "  ... ORDER BY a DESC LIMIT 5",
   "UPDATE t SET b = 'z' WHERE ...",
@@ -313,10 +313,11 @@ function query(): Query {
 }
 function item(): Item {
   const word = name();
-  if (word !== "count" || !take("(")) return { label: word, column: word };
-  expect("*");
+  if (!["count", "sum", "min", "max"].includes(word) || !take("(")) return { label: word, column: word };
+  const column = take("*") ?? name();
   expect(")");
-  return { label: "count(*)", column: "*", agg: word };
+  if (column === "*" && word !== "count") fail(`${word.toUpperCase()} needs a column, not *`);
+  return { label: `${word}(${column})`, column, agg: word };
 }
 // The plan: which rows to read. An index gives them when WHERE asks for one value of its column.
 function plan(q: Query): { how: string; ids: number[] } {
@@ -354,7 +355,15 @@ function group(q: Query, rows: Row[]): Row[] {
   return [out];
 }
 function aggregate(agg: string, column: string, rows: Row[]): Value {
-  return rows.length;
+  if (agg === "count") return rows.length;
+  const values = rows.map((row) => lookup(row, column));
+  if (agg === "sum" && typeof values[0] === "string") fail(`SUM needs an INT column, and ${column} is TEXT`);
+  if (!values.length) return null;
+  if (agg === "sum") {
+    const total = Number(values.reduce((a: bigint, b) => a + BigInt(b as number), 0n)); // exact, however big
+    return Number.isSafeInteger(total) ? total : fail("the sum is too big");
+  }
+  return values.reduce((a, b) => (order(b, a) === (agg === "min" ? -1 : 1) ? b : a));
 }
 // The rows as a plain text table, each column as wide as its widest value.
 function grid(labels: string[], rows: Value[][]): string {
