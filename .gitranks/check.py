@@ -112,6 +112,8 @@ session("a-clock-of-its-own", ["status", f"send {ana} 3", f"tick {gap}", f"send 
 long = pick([2, 3, 4])
 session("a-slow-model", [f"send {ana} {long}", f"send {bob} 2", f"tick {long * 50 - 10}", "status", "tick 200"])
 session("stream-the-tokens", [f"send {ana} {long}", f"send {bob} 1", f"tick {long * 50 - 30}", "status", "tick 80"])
+per = pick([400, 80])
+session("count-tokens-a-second", ["report", f"send {ana} {long}", f"send {bob} 1", f"tick {(long + 1) * per}", "report"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

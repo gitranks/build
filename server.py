@@ -12,6 +12,7 @@ HELP = [
     "send <caller> <tokens>  a caller asks for a reply of so many tokens",
     "tick <ms>               move the clock on",
     "status                  the time, what the model is doing and what waits",
+    "report                  tokens a second, and how busy the model was",
     "help                    this list",
     "exit                    stop server",
 ]
@@ -38,6 +39,11 @@ def tokens_of(n):
     return f"{n} {'token' if n == 1 else 'tokens'}"
 
 
+# a / b rounded to a whole number, a half up. Only whole numbers go in, so every language rounds the same way.
+def round_(a, b):
+    return (2 * a + b) // (2 * b)
+
+
 # The server: the requests and the queue they wait in.
 class Server:
     def __init__(self):
@@ -46,6 +52,7 @@ class Server:
         self.now = 0  # the clock, in ms. It moves only when you tick, never by itself.
         self.batch = []  # the requests on the model
         self.ends = -1  # the time the model's step ends, or -1 while the model is idle
+        self.busy = 0  # the ms the model worked, step by step
 
     # A caller sends a request. It waits in the queue for the model.
     def send(self, caller, tokens):
@@ -89,6 +96,7 @@ class Server:
     # tokens is done.
     def end(self, said):
         self.ends = -1
+        self.busy += STEP + EACH * len(self.batch)
         out = []
         for r in self.batch:
             r.sent += 1
@@ -99,6 +107,20 @@ class Server:
             out.append(f"{r.id} {r.sent}/{r.tokens}" + (" done" if r.state == "done" else ""))
         said.append(f"{self.now}ms: " + ", ".join(out))
         self.batch = [r for r in self.batch if r.state == "running"]
+
+    # The numbers of a model server: how much it serves, and later how long callers wait.
+    def report(self):
+        counts = {}
+        for r in self.requests:
+            counts[r.state] = counts.get(r.state, 0) + 1
+        said = [f"time {self.now}ms: " + (", ".join(f"{n} {state}" for state, n in counts.items()) or "no requests yet")]
+        if not self.now:
+            return "\n".join(said)
+        sent = sum(r.sent for r in self.requests)
+        said.append(f"tokens a second: {round_(sent * 1000, self.now)} in all, from {tokens_of(sent)} sent in {self.now}ms")
+        busy = f"the model was busy {self.busy}ms of {self.now}ms: {round_(self.busy * 100, self.now)}%"
+        said.append(busy)
+        return "\n".join(said)
 
 
 # Run one command, its name and then its words, and give back the answer.
@@ -112,6 +134,8 @@ def run(words):
         return "\n".join([*server.advance(server.now + ms), f"time {server.now}ms"]) if 1 <= ms <= 60000 else "usage: tick <ms>, from 1 to 60000"
     if name == "status":
         return server.status()
+    if name == "report":
+        return server.report()
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
