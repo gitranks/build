@@ -17,6 +17,7 @@ HELP = [
     "tokens <formula>    the tokens of a formula",
     "tree <formula>      the tree of a formula",
     "deps <cell>         what it reads, and what reads it",
+    "copy <from> <to>    copy a cell: its references move",
     "save <file>         write the cells to a file",
     "load <file>         read them back",
     "help                this list",
@@ -126,6 +127,8 @@ def parse(tokens):
                 tree.append(level(0))
             expect(")")
             return tree
+        if token == "#REF":
+            return ["error", token]
         if token != "(":
             raise Refused(f"expected a value but found {token}")
         tree = level(0)
@@ -155,6 +158,8 @@ def evaluate(tree):
         raise Err("#NAME")
     if kind == "range":
         raise Err("#VALUE")  # a range is for a function, such as SUM(A1:A3)
+    if kind == "error":
+        raise Err(a)
     x, y = evaluate(a), evaluate(b)
     compared = {"=": x == y, "<>": x != y, "<": x < y, ">": x > y, "<=": x <= y, ">=": x >= y}.get(kind)
     if compared is not None:
@@ -335,6 +340,29 @@ def grid():
         lines.append(str(r).rjust(label) + "".join("  " + each for each in cut))
     return "\n".join(line.rstrip() for line in lines)
 
+# Rewrite each reference, a cell or a range from a to b, with change.
+def rewrite(text, change):
+    if not text.startswith("="):
+        return text
+    return re.sub(r"(\$?[A-Z]+\$?[0-9]+)(?::(\$?[A-Z]+\$?[0-9]+))?", lambda m: change(m[1], m[2] or m[1]), text)
+
+# A reference at a new place, its $ kept; #REF when off the sheet.
+def moved(cell, column, row):
+    return "#REF" if column < 1 or row < 1 else re.sub(r"[A-Z]+(\$?)[0-9]+", rf"{letters(column)}\g<1>{row}", cell)
+def both(a, b):  # a range from its two new ends: when one is gone, it is gone
+    return "#REF" if "#REF" in (a, b) else a if a == b else f"{a}:{b}"
+
+# Copy a cell. A reference moves as far as the copy does, except a part with $.
+def copy(start, to):
+    if start not in cells:
+        raise Refused(f"{start} is empty")
+    (c1, r1), (c2, r2) = place(start), place(to)
+
+    def shift(a):
+        c, r = place(a)
+        return moved(a, c if a.startswith("$") else c + c2 - c1, r if re.search(r"[A-Z]\$", a) else r + r2 - r1)
+    return put(to, rewrite(cells[start]["input"], lambda a, b: both(shift(a), shift(b))))
+
 # Write each cell to a file: its address, a space, and what was typed.
 def save(file):
     if not cells:
@@ -396,6 +424,8 @@ def run(words):
         key = cell_of(first)
         reads = " ".join(in_order(cells[key]["reads"] if key in cells else [])) or "nothing"
         return f"{key} reads: {reads}\n{key} is read by: {' '.join(in_order(read_by.get(key, {}))) or 'nothing'}"
+    if name == "copy":
+        return copy(cell_of(first), cell_of(rest[0] if rest else None))
     if name == "save" and not first:
         return "usage: save <file>, such as save book.sheet"
     if name == "save":

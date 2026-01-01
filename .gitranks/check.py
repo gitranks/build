@@ -73,39 +73,18 @@ def run(folder, groups, head="read-commands"):
 
 
 groups = []  # each step's commands, all sent to one sheet, in order
-groups.append(("set-and-get", ["set a1 hello", f"set {pick(['B2', 'C7', 'D4'])} {pick(['one  two', 'Ada', '42 cats'])}", "get A1", "get Q9", "set B9", "get"]))
-groups.append(("cell-addresses", [f"get {pick(['AA10', 'AB3', 'ZZ1'])}", f"set {pick(['A0', '1A', 'ABCD1'])} x", f"get {pick(['A01', 'b'])}", "get"]))
-groups.append(("numbers-and-text", [f"set C1 {pick(['007', '2.50', '-0'])}", f"set C2 {pick(['0.123456', '1.99996', '-3.14159'])}", f"set C3 {pick(['12abc', '1,000', '1e5'])}", f"set C4 {pick(['0001234567890123456', '9007199254740993'])}"]))
-groups.append(("show-the-grid", [f"set AA{pick([1, 2])} {pick(['far', 'right'])}", "show"]))
-tokens = [f"tokens ={pick(['a1*(2+$B$3)', 'SUM(A1:B2)/-4.5', 'IF(A1>=2,1,0)'])}", f"tokens {pick(['1 + 2 # 3', '=A1 & B1', '=5%'])}"]
-groups.append(("cut-into-tokens", [*tokens, "tokens", f"set D1 ={pick(['1 + 2*3', '7 - 2 / 4'])}"]))
-groups.append(("parse-with-precedence", [f"tree ={pick(['1+2*3', '2*3-4/5', '8-4-2'])}", f"tree {pick(['1+', '2 3', '*4'])}"]))
-groups.append(("parentheses-and-minus", [f"tree ={pick(['(1+2)*3', '2*(3-4)/5', '8-(4-2)'])}", f"tree =-{pick([2, 7])}*-(3+4)", "tree =(1+2"]))
-E = [pick(["1+2*3", "2*-3+10", "-(4-6)*3"]), pick(["7/2", "1/3", "2/3"]), "0.1+0.2", pick(["1/0", "2/(1-1)"])]
-E += [pick(["99999999*99999999", "1000000*1000000000"]), pick(["1+", "(2*3"])]
-groups.append(("work-it-out", [f"set E{i + 1} ={formula}" for i, formula in enumerate(E)]))
-F = [f"set F{i + 2} {formula}" for i, formula in enumerate(["=F1+F1", "=F2+F2", "=F3+F3"])]
-groups.append(("read-other-cells", [f"set F1 {pick([2, 3, 5])}", *F, "get F4", "set F5 =A1*2", "set F6 =E4+1", f"set F7 ={pick(['G9', 'Z99'])}+1"]))
-groups.append(("keep-the-values", ["get F4", "get F4", f"set {pick(['H1', 'H2'])} 1", "get F4"]))
-groups.append(("who-reads-whom", ["deps F2", f"deps {pick(['F1', 'A1', 'E4'])}", f"deps {pick(['Q1', 'Z9'])}", "set F3 =F1*10", "deps F2", "set F3 =F2+F2", "set G1 =F1+1", "deps F1"]))
-groups.append(("recalculate-what-changed", [f"set F1 {pick([4, 6, 10])}", f"set {pick(['H1', 'H2'])} 2", "set G1 =F2+F3", "set F1 1"]))
-groups.append(("find-a-cycle", ["set I1 =I2+1", "set I2 =I1*2", "set I3 =I1+1", "set I5 =1/0+I2", f"set I1 {pick([5, 7])}", f"set I4 ={pick(['I4+1', 'I4*2'])}"]))
-SUM = ["SUM(1, 2*3, F1)", pick(["TOTAL(1)", "price*2", "SUMM(F1)"]), "SUM()", pick(["SUM(1,", "SUM(1 2)"])]
-groups.append(("call-a-function", [f"set M{i + 1} ={formula}" for i, formula in enumerate(SUM)]))
-L = [f"set L1 {pick([2, 3, 5])}", f"set L2 {pick([10, 20])}", "set L3 words", "set M5 =SUM(L1:L3)", f"set L3 {pick([1, 4])}"]
-groups.append(("sum-a-range", [*L, "set M6 =L1:L2"]))
-M = ["AVERAGE(L1:L3)", "MIN(L1:L3)+MAX(L1:L3)*10", "COUNT(L1:L3, A1:A3)", f"AVERAGE({pick(['N1:N3', 'Q5:Q9'])})", "IF(L1>L2, L1, L2)"]
-M.append(f"IF({pick(['L1<>L1', 'L1>=L2*100'])}, 1/0, {pick([42, 7])})")
-groups.append(("more-functions-and-if", [f"set M{i + 7} ={formula}" for i, formula in enumerate(M)]))
-file = pick(["book.sheet", "week.sheet", "my.sheet"])
-groups.append(("save-to-a-file", ["save", f"save {file}"]))
-groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
-run("main", groups)
-saved = os.path.join(root, "main", file)
-if os.path.exists(saved):
-    with open(saved, encoding="utf-8", newline="") as lines:
-        said.extend(("save-to-a-file", f"{file}: {line}") for line in lines.read().split("\n") if re.match(r"(C1|C4|D1|E2|M5) ", line))
-run("main", [("load-it-back", [f"load {pick(['missing.sheet', 'none.sheet'])}", f"load {file}", "get M5", "get C1"])], "setup")
+part = []  # the part's own commands, sent to another sheet
+os.makedirs(os.path.join(root, "part"))
+
+
+def write(name, lines):
+    with open(os.path.join(root, "part", name), "w", encoding="utf-8", newline="\n") as out:
+        out.write("\n".join(lines) + "\n")
+
+
+copies = [f"set K1 {pick([2, 3])}", f"set K2 {pick([5, 7])}", "set L1 =K1*$K$1", "copy L1 L2", "set L3 =SUM(K1:K2)", "copy L3 M3", "copy L1 A9"]
+part.append(("copy-a-formula", [*copies, f"copy {pick(['Q9', 'X1'])} P5"]))  # last: its cells are its own
+run("part", part, "setup")
 shutil.rmtree(root, ignore_errors=True)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
