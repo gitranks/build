@@ -108,7 +108,7 @@ class StandIn(http.server.BaseHTTPRequestHandler):
         except ValueError:
             ask = None
         embeds = self.path == "/v1/embeddings"
-        keyed = True
+        keyed = self.headers.get("Authorization") == f"Bearer {KEY}"
         status, answer = 404, None
         if not keyed:
             status, why = 401, "the key is missing or wrong"
@@ -198,7 +198,17 @@ session("read-the-notes", ["add", "add " + pick(["nothing", "my-notes", "docs"])
 session("split-by-heading", ["chunks"])
 session("embed-the-chunks", ["add notes", "chunks"])
 session("read-commands", ["exit", "help"])
+
+# No model server: notes says what went wrong, and goes on.
+with socket.socket() as spare:
+    spare.bind(("127.0.0.1", 0))
+    nowhere = f"http://127.0.0.1:{spare.getsockname()[1]}/v1"
+run([("when-the-server-fails", "started with no model server, sent: add notes", ["add notes"])], where=nowhere)
 run(cases)
+
+# Another embedding model: before save-the-store the stand-in does not have it.
+other = [("when-the-server-fails", "started with --embed-model stand-in-embed-2, sent: add notes", ["add notes"])]
+run(other, "stand-in-embed-2")
 shutil.rmtree(top, ignore_errors=True)  # the server's thread ends with the check
 
 # What this step adds is printed whole, and every other line goes into one line with a fingerprint (a hash). With

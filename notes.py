@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -18,6 +19,7 @@ def option(name, fallback):
 
 SERVER = option("--url", "http://127.0.0.1:11434/v1")
 EMBED = option("--embed-model", "nomic-embed-text")
+KEY = os.environ.get("NOTES_API_KEY", "")  # a paid server's key: sent, never printed
 
 # The commands you can type, as help shows them.
 HELP = "\n".join([
@@ -61,9 +63,30 @@ def split(file, text):
 # Send a request to the model server, and give back its answer.
 def post(path, body):
     headers = {"Content-Type": "application/json"}
+    if KEY:
+        headers["Authorization"] = f"Bearer {KEY}"
     request = urllib.request.Request(SERVER + path, json.dumps(body).encode(), headers)
-    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request) as response:
-        return json.load(response)
+    try:
+        response = urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request)
+    except urllib.error.HTTPError as error:
+        response = error  # a status of 400 or more: the server may say why
+    with response:
+        try:
+            answer = json.loads(response.read())
+        except ValueError:
+            answer = None
+    answer = answer if isinstance(answer, dict) else {}
+    if response.getcode() >= 400:
+        why = answer.get("error")
+        why = why.get("message") if isinstance(why, dict) else why
+        raise RuntimeError(f"the model server said: {why or f'status {response.getcode()}'}")
+    return answer
+
+# What to tell you when the model server gave no answer, or said no.
+def failed(error):
+    if not isinstance(error, urllib.error.URLError):
+        return str(error)
+    return "no answer from the model server. Is it running? README.md says how to start it."
 
 # The embedding of each text: a list of numbers, close together for texts that mean the same.
 def embed(texts):
@@ -110,5 +133,8 @@ while (said := line()) is not None:
     command, _, arg = text.partition(" ")
     if command == "exit":
         break
-    if text:
-        run(command, arg.strip())
+    try:
+        if text:
+            run(command, arg.strip())
+    except (urllib.error.URLError, RuntimeError) as error:
+        print(f"notes: {failed(error)}")
