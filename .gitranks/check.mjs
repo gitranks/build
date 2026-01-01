@@ -87,6 +87,7 @@ const many = pick([8, 9, 10]);
 groups.push(["a-limit-on-steps", [many, many + 2, many + 4, 30].map((count) => `steps (a+)+b ${"a".repeat(count)}`)]);
 groups.push(["a-limit-on-steps", [`steps a+b ${"a".repeat(30)}`, `find a*b ${"a".repeat(pick([100, 110]))}`, `find a* ${"a".repeat(130)}`, `find a*b ${"a".repeat(20000)}`]]);
 groups.push(["compile-to-a-program", [`program ${w}`, "program ^a.$", `program (${a})(${b})`, `program [${a}${b}]\\d`]]);
+groups.push(["split-into-two-ways", [`program ${a}|${b}`, `program ${p}|${q}|x`, `program (${a}|${b})c`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
