@@ -36,6 +36,7 @@ HELP = "\n".join([
     "/budget [n]      show or change the most tokens of history sent",
     "/save file       save the conversation",
     "/load file       load a saved conversation",
+    "/extract text    read a title, a date and people from the text",
     "/exit            stop the chat",
 ])
 # The conversation, sent whole with each new message. First the system prompt: what the model reads first.
@@ -94,7 +95,7 @@ def failed(error):
 
 # Send messages to the model, and give back its answer.
 # The answer comes in pieces as the model writes them, each printed at once.
-def ask(sent):
+def ask(sent, show=True):
     body = {**settings, "model": model, "messages": sent, "stream": True, "stream_options": {"include_usage": True}}
     text, done = "", False
     reason = ""
@@ -111,7 +112,8 @@ def ask(sent):
                 chunk = json.loads(line[5:])
                 choice = (chunk.get("choices") or [{}])[0]
                 words = (choice.get("delta") or {}).get("content") or ""
-                print(shown(words), end="", flush=True)
+                if show:
+                    print(shown(words), end="", flush=True)
                 text += words
                 reason = choice.get("finish_reason") or reason
                 # The last chunk has no words, only the counts.
@@ -121,7 +123,8 @@ def ask(sent):
         except (http.client.IncompleteRead, ConnectionError):
             pass  # the connection broke: the answer was cut off
         finally:
-            print()  # also when it stops half way
+            if show:
+                print()  # also when it stops half way
     if not done:
         raise RuntimeError("the answer was cut off: the stream ended before data: [DONE].")
     if reason == "length":
@@ -205,6 +208,21 @@ def shown(text):
     return re.sub("[\x00-\x08\x0b-\x1f\x7f-\x9f]", lambda found: f"\\x{ord(found.group()):02x}", text)
 
 
+# /extract: the model answers in JSON of a shape a program can use, not in words for you. This request is its own,
+# not part of the conversation.
+SHAPE = '{"title": a short string, "date": "YYYY-MM-DD" or null, "people": a list of names}'
+EXTRACT = f"Read the user's text and answer with JSON only, in this shape: {SHAPE}"
+
+
+def extract(text):
+    if not text:
+        print("chat: give the text, such as /extract lunch with Ada on 2026-12-03")
+        return
+    sent = [{"role": "system", "content": EXTRACT}, {"role": "user", "content": text}]
+    answer = ask(sent, False)
+    print("chat: the answer, not checked yet: " + shown(answer))
+
+
 def line():
     print("you> ", end="", flush=True)
     return sys.stdin.readline() or None
@@ -249,6 +267,11 @@ while (said := line()) is not None:
         print("chat: " + save(rest))
     elif command == "/load":
         print("chat: " + load(rest))
+    elif command == "/extract":
+        try:
+            extract(rest)
+        except Exception as error:
+            print("chat: " + shown(failed(error)))
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:

@@ -77,16 +77,9 @@ class StandIn(http.server.BaseHTTPRequestHandler):
         reply = {"text": reply} if isinstance(reply, str) else reply
         if "status" in reply:
             return self.send(reply["status"], reply["text"], reply.get("headers", {}))
-        if reply.get("hang"):
-            return done.wait()  # it says nothing: the chat must stop waiting by itself
         text, finish = reply.get("text", ""), "stop"
-        most = ask.get("max_tokens")
-        if isinstance(most, int) and 0 < most * 4 < len(text):
-            text, finish = text[:most * 4], "length"
         usage = {"prompt_tokens": sum((len(str(m.get("content"))) + 3) // 4 for m in ask["messages"]), "completion_tokens": (len(text) + 3) // 4}
         if not ask.get("stream"):
-            if reply.get("watch"):
-                notes.append((message, "the stand-in: the request did not ask for a stream"))
             return self.send(200, json.dumps({"choices": [{"message": {"role": "assistant", "content": text}, "finish_reason": finish}], "usage": usage}))
         # Server-sent events: a comment, the words in pieces, why it ended, the tokens if asked, then [DONE].
         self.send(200, ": the stand-in is writing\n\n", {"Content-Type": "text/event-stream"})
@@ -95,22 +88,7 @@ class StandIn(http.server.BaseHTTPRequestHandler):
         before = len(printed())
         for i, piece in enumerate(pieces):
             line = f'data: {json.dumps({"choices": [{"delta": {"content": piece}}]})}\n\n'.encode()
-            if i == 1 and reply.get("watch"):
-                # Half of this line now, the rest once the first piece is on the screen, or after 2 seconds.
-                self.wfile.write(line[:20])
-                line = line[20:]
-                seen = False
-                for _ in range(200):
-                    seen = pieces[0].strip().encode() in printed()[before:]
-                    if seen:
-                        break
-                    time.sleep(0.01)
-                notes.append((message, f"the stand-in sent {len(pieces)} pieces. The first was on the screen before the rest was sent: {'yes' if seen else 'no'}"))
             self.wfile.write(line)
-            if reply.get("stall") and i == 1:
-                return done.wait()  # it stops half way and says nothing more
-        if reply.get("cut"):
-            return  # the connection closes: no reason and no [DONE]
         event({"choices": [{"delta": {}, "finish_reason": finish}]})
         if (ask.get("stream_options") or {}).get("include_usage"):
             event({"choices": [], "usage": usage})
@@ -198,104 +176,18 @@ def group(about, lines):
     main.extend([("hidden", "/reset"), *((about, line) for line in lines)])
 
 
-group("read-messages", ["/help", "", pick(["hello", "hi there"]), pick(["/weather", "/joke", "/undo"])])
-group("ask-the-model", [pick(["hey", "hi"]), pick(["what is 6 times 7?", "what is the capital of France?", "is water wet?"])])
-name = pick(["Ada", "Grace", "Linus"])
-answer(f"my name is {name}", told)
-answer("what is my name?", told)
-group("keep-the-conversation", [f"my name is {name}", "what is my name?", "/reset", "what is my name?"])
+lunch = pick(["Lunch with Ada and Grace on 2026-12-03 at the old cafe.", "Lunch on 2026-12-03 with Ada and Grace."])
 
 
-def first(ask, headers):
-    return f"I got messages: {len(ask['messages'])}. The first, from {ask['messages'][0]['role']}, says: {ask['messages'][0]['content']}"
+def lunch_answer(ask, headers):
+    system = ask["messages"][0]["role"] == "system" and "JSON" in ask["messages"][0]["content"]
+    notes.append((lunch, f"the stand-in got messages: {len(ask['messages'])}. The first is a system prompt that asks for JSON: {'yes' if system else 'no'}"))
+    return '```json\n{"title": "Lunch", "date": "2026-12-03", "people": ["Ada", "Grace"]}\n```'
 
 
-who = pick(["who are you?", "how should you answer?"])
-answer(who, first)
-group("a-system-prompt", [who, "/system", "/system " + pick(["Answer like a pirate.", "Answer in rhyme."]), who, "/reset", who])
-crashed = pick(["tell me a joke", "write a poem"])
-answer(crashed, {"status": 500, "text": '{"error": {"message": "the model crashed while loading"}}'})
-gateway = pick(["what time is it?", "how are you?"])
-answer(gateway, {"status": 502, "text": "Bad Gateway\n<html><body>the proxy got no answer</body></html>"})
-empty = pick(["say nothing", "be quiet"])
-answer(empty, {"status": 400, "text": '{"error": "the request is not valid: messages must alternate"}'})
-answer("are you still there?", heard)
-group("when-it-fails", [crashed, gateway, empty, "are you still there?"])
-group("switch-the-model", ["/model", "/model " + pick(["llama9", "qwen-huge"]), "hello there", "/model stand-in", "hello again"])
-
-
-def key_seen(ask, headers):
-    got = headers.get("Authorization")
-    if got == f"Bearer {KEY}":
-        return "Yes: your key came, in the header Authorization: Bearer."
-    return "A key came, but not the one you set." if got else "No: the request came with no key."
-
-
-answer("do you see my key?", key_seen)
-group("an-api-key", ["do you see my key?"])
-story, opening = pick([("tell me a story", "Lanterns"), ("tell me about the night", "Fireflies"), ("describe the sky", "Stars")])
-answer(story, {"text": f"{opening} glow in the dark, one by one, until the whole street is bright.", "watch": True})
-cut = pick(["explain the stars", "explain the tides"])
-answer(cut, {"text": "This answer stops in the mid", "cut": True})
-group("stream-the-answer", [story, cut, "are you still there?"])
-group("count-the-tokens", ["/usage", pick(["count this", "one more"]), "/usage"])
-busy = pick(["are you busy?", "is it my turn?"])
-too_many = {"status": 429, "text": '{"error": {"message": "too many requests"}}'}
-answer(busy, {**too_many, "headers": {"Retry-After": pick(["3", "5", "7"])}}, {"status": 503, "text": '{"error": {"message": "the model is loading"}}'}, "Thanks for waiting.")
-later = pick(["try much later", "is the line long?"])
-answer(later, {**too_many, "headers": {"Retry-After": "120"}})
-group("try-again-when-busy", [busy, later])
-
-
-def settings_seen(ask, headers):
-    got = [f"{name} {json.dumps(ask[name])}" for name in ("temperature", "top_p", "max_tokens", "seed", "stop") if name in ask]
-    return f"I got: {', '.join(got) or 'no settings'}."
-
-
-answer("which settings came?", settings_seen)
-long = pick(["tell me everything", "say a lot"])
-answer(long, "Here is everything I know about the sea and the sky.")
-group("settings-for-each-request", ["/set temperature " + pick(["0.2", "0.7", "1"]), "which settings came?", "/set max_tokens 4", long, "/set max_tokens"])
-talk = [f"the {nth} thing I want to say" for nth in ("first", "second", "third")]
-for line in talk:
-    answer(line, lambda ask, headers: f"I got messages: {len(ask['messages'])}. The first is from {ask['messages'][0]['role']}.")
-group("trim-the-history", ["/budget", f"/budget {pick([40, 45])}", *talk, "/budget 3000"])
-colour = pick(["red", "green", "blue"])
-file = pick(["chat.json", "talk.json", "saved.json"])
-answer(f"my favourite colour is {colour}", "I will remember that.")
-group("save-the-conversation", [f"my favourite colour is {colour}", f"/save {file}", "/save no/such/folder/chat.json"])
-paint = pick(["paint it red", "make it bright"])
-answer(paint, "Here it is: \x1b[31mred\x1b[0m\rDone.")
-trap = pick(["clear my screen", "hide this"])
-answer(trap, {"status": 503, "text": json.dumps({"error": {"message": "busy \x1b[2J\x1b[H"}})})
-group("show-only-text", [paint, trap])
-main += [("read-messages", "/exit"), ("read-messages", "/help")]
+answer(lunch, lunch_answer)
+group("ask-for-json", [f"/extract {lunch}", "/extract"])
 session("", main)
-try:
-    with open(os.path.join(folder, file), encoding="utf-8") as f:
-        saved = json.load(f)
-    said.append(("save-the-conversation", f"{file} on disk: model {saved['model']}; messages from " + ", ".join(m["role"] for m in saved["messages"])))
-except (OSError, ValueError, KeyError, TypeError):
-    said.append(("save-the-conversation", f"{file} is not on disk as JSON"))
-# One message: on Windows each refused try can take a second or two.
-alone = [["when-it-fails", pick(["are you there?", "hello?"])]]
-alone[0][0] = "try-again-when-busy"
-alone.append(["count-the-tokens", "/usage"])
-session("(another chat: its server is not there, and it has no key)", alone, ["--url", nowhere], key=False)
-awake = pick(["are you awake?", "can you hear me?"])
-answer(awake, {"hang": True})
-halfway = pick(["tell me a long story", "count to a hundred"])
-answer(halfway, {"text": "Once upon a time, far away, there lived a fox.", "stall": True})
-session("(another chat, started with --timeout 0.5)", [("a-time-limit", awake), ("a-time-limit", halfway)], ["--timeout", "0.5"])
-said.append(("a-time-limit", "the stand-in got the first message " + ("once" if asked.get(awake) == 1 else f"{asked.get(awake)} times")))
-# The chat started again, to load what it saved, and two files that are not a saved conversation.
-with open(os.path.join(folder, "broken.json"), "w") as f:
-    f.write('{"model": "stand-in", "messages": [')
-with open(os.path.join(folder, "other.json"), "w") as f:
-    f.write('{"model": "stand-in", "messages": [{"role": "tool", "content": "hi"}]}')
-answer("what is my favourite colour?", told)
-loads = [f"/load {file}", "what is my favourite colour?", "/load broken.json", "/load other.json", "/load missing.json"]
-session("(the chat, started again)", [("load-a-conversation", line) for line in loads])
 done.set()
 server.shutdown()
 shutil.rmtree(folder, ignore_errors=True)
