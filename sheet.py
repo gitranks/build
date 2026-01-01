@@ -23,6 +23,10 @@ HELP = [
 class Refused(Exception):
     pass
 
+# An error value, such as #DIV/0: a formula that meets one stops with it.
+class Err(Exception):
+    pass
+
 # Every cell that holds something, under its address: a dict of its input and more.
 cells = {}
 
@@ -48,7 +52,7 @@ def value_of(text):
 
 # A value as shown: a whole number as it is, any other at 4 decimals, a half rounded away from zero.
 def show(value):
-    if isinstance(value, str):
+    if isinstance(value, (str, Err)):
         return str(value)
     whole = math.floor(abs(value))
     part = math.floor((abs(value) - whole) * 10000 + 0.5)  # the 4 decimals, as a whole number
@@ -106,9 +110,31 @@ def parse(tokens):
 def shape(tree):
     return show(tree[1]) if tree[0] == "num" else "(" + " ".join(shape(x) if isinstance(x, list) else x for x in tree) + ")"
 
+# Work out a tree's number. An error is raised, and stops it.
+def evaluate(tree):
+    kind, a, b = (tree + [None, None])[:3]
+    if kind == "num":
+        return a
+    if kind == "neg":
+        return -evaluate(a)
+    x, y = evaluate(a), evaluate(b)
+    if kind == "/" and y == 0:
+        raise Err("#DIV/0")
+    return x + y if kind == "+" else x - y if kind == "-" else x * y if kind == "*" else x / y
+
+# A formula's value: its number, or its error. A number too big to keep every digit is #NUM.
+def compute(tree):
+    try:
+        n = evaluate(tree)
+    except Err as error:
+        return error
+    return n if math.isfinite(n) and abs(n) < 1e15 else Err("#NUM")
+
 # A cell's value, or None when it is empty.
 def value(key):
     cell = cells.get(key)
+    if cell and cell["tree"]:
+        return compute(cell["tree"])  # worked out each time it is asked for
     return cell["value"] if cell else None
 
 # A cell as get says it.
@@ -117,14 +143,15 @@ def line(key):
     column, row = place(key)
     if not cell:
         return f"{key} is empty: column {column}, row {row}"
-    return f"{key} = {show(value(key))}"
+    return f"{key} = {show(value(key))}" + (f", from {cell['input']}" if cell["tree"] else "")
 
 # Put an input in a cell, and say what it holds now. A bad formula is refused first.
 def put(key, text):
     tokens = tokenize(text[1:]) if text.startswith("=") else None
     if tokens is not None:
         text = "=" + "".join(tokens)  # written the one way sheet keeps it: =A1*2
-    cells[key] = {"input": text, "value": value_of(text)}
+    tree = parse(tokens) if tokens is not None else None
+    cells[key] = {"input": text, "value": None if tree else value_of(text), "tree": tree}
     return line(key)
 
 # The letters of a column: 1 is A, 26 is Z, 27 is AA.

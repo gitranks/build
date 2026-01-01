@@ -81,6 +81,9 @@ tokens = [f"tokens ={pick(['a1*(2+$B$3)', 'SUM(A1:B2)/-4.5', 'IF(A1>=2,1,0)'])}"
 groups.append(("cut-into-tokens", [*tokens, "tokens", f"set D1 ={pick(['1 + 2*3', '7 - 2 / 4'])}"]))
 groups.append(("parse-with-precedence", [f"tree ={pick(['1+2*3', '2*3-4/5', '8-4-2'])}", f"tree {pick(['1+', '2 3', '*4'])}"]))
 groups.append(("parentheses-and-minus", [f"tree ={pick(['(1+2)*3', '2*(3-4)/5', '8-(4-2)'])}", f"tree =-{pick([2, 7])}*-(3+4)", "tree =(1+2"]))
+E = [pick(["1+2*3", "2*-3+10", "-(4-6)*3"]), pick(["7/2", "1/3", "2/3"]), "0.1+0.2", pick(["1/0", "2/(1-1)"])]
+E += [pick(["99999999*99999999", "1000000*1000000000"]), pick(["1+", "(2*3"])]
+groups.append(("work-it-out", [f"set E{i + 1} ={formula}" for i, formula in enumerate(E)]))
 groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
 run("main", groups)
 shutil.rmtree(root, ignore_errors=True)
