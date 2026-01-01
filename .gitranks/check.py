@@ -263,6 +263,16 @@ try:
     for name in ["main", feature]:
         go("checkout", name)
         tell(files())
+
+    about = "keep-changes-safe"
+    put(f"{word}.txt", [first, "a change of mine"])
+    go("checkout", "main")
+    tell(f"{word}.txt still holds the change: {'yes' if b'of mine' in read(f'{word}.txt') else 'no'}")
+    commit("keep my change")
+    go("checkout", "main")
+    put(f"{feature}.txt", ["not tracked here"])
+    go("checkout", feature)
+    os.remove(os.path.join(at, f"{feature}.txt"))
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

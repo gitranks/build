@@ -155,6 +155,12 @@ def changes():
     return found
 
 
+# Stop if a change would be lost: a changed file, or an untracked one in the way.
+def guard(next_files):
+    if any(code != "??" or path in next_files for code, path in changes()):
+        die("your changes would be lost: commit them first")
+
+
 # Make the folder and the index hold these files.
 def move_to(next_files):
     index = read_index()
@@ -291,6 +297,7 @@ elif command == "branch":
 elif command == "checkout":
     name = args[0] if args else ""
     next_files = snapshot(tip(name) or die(f"no branch named '{name}'"))
+    guard(next_files)
     move_to(next_files)
     save(f"{DIR}/HEAD", f"ref: refs/heads/{name}\n")
     print(f"switched to branch '{name}'")
