@@ -103,6 +103,7 @@ session("values-over-many-lines", ["[1,", f"  {a}]", '{"a":', "  1,", '  "b" ' +
 session("point-at-the-error", [f"[1, 2,, {a}]", '{"text": "' + "abcdefghij" * pick([4, 5, 6]) + '", "n": 1 2}', f'{{"emoji": "😀", "{word}" {a}}}'])
 session("limit-the-depth", ["deep 100", "deep 101", f"deep {pick([5000, 100000, 1000000])}", pick(["deep 0", "deep many"]), "9" * pick([101, 150, 400])])
 session("choose-the-parser", ["mode", "mode stack", f'"{word}"', f"{a} " + pick(["x", "1"]), "[1]", "mode " + pick(["fast", "loop"]), "mode recursive", "[1]"])
+session("arrays-on-a-stack", ["mode stack", f'[1, [{a}, "{word}"], []]', "[1, 2" + pick([",", " 3"]) + "]", '{"a": 1}', f"deep {pick([101, 500, 5000])}"])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
