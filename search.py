@@ -19,6 +19,7 @@ HELP = [
     "search <words>        the files with every word",
     "search <a> OR <b>     the files with either",
     'search "<words>"      the words side by side',
+    "search <start>*       any word that starts so",
     "words <text>          the words kept from a text",
     "rank <tf|tfidf|bm25>  how results are ordered",
     "stats                 how big the index is",
@@ -164,6 +165,21 @@ def starting_with(prefix):
     return list(itertools.takewhile(lambda word: word.startswith(prefix), sorted_words[low:]))
 
 
+# The words a query word stands for: ca* for each word that starts with ca.
+def expand(word):
+    start = word[:-1]
+    return starting_with(start) if word.endswith("*") else [word]
+
+
+# A query word's postings: for ca*, café's, cat's and catalog's merged.
+def postings(word):
+    merged = {}
+    for each in expand(word):
+        for file, places in index["words"].get(each, {}).items():
+            merged.setdefault(file, []).extend(places)
+    return merged
+
+
 # How well a file matches a query.
 # tf counts the words. tf-idf weighs each by its rarity: a word in every file counts nothing.
 # bm25: each repeat adds less, and a long file needs more of a word.
@@ -174,7 +190,7 @@ K1, B = 1.2, 0.75
 def score(file, words):
     total = 0
     for word in words:
-        files = index["words"].get(word, {})
+        files = postings(word)
         tf = len(files.get(file, []))
         if not tf:
             continue
@@ -199,16 +215,19 @@ def bm25(tf, df, length):
 # A term: a word, or a "phrase", each word with its place in it.
 def terms_of(group):
     terms = re.findall(r'"[^"]*"|[^\s"]+', group)
-    return [term for term in map(tokens, terms) if term]
+    def term_of(term):
+        return [(unicodedata.normalize("NFC", term).lower(), 0)] if term.endswith("*") else tokens(term)
+
+    return [term for term in map(term_of, terms) if term]
 
 
 # The files where a term's words stand one after the other. A word is a phrase of one.
 def holders(phrase):
     first, start = phrase[0]
     found = set()
-    for file, places in index["words"].get(first, {}).items():
+    for file, places in postings(first).items():
         def there(at):
-            return all(at + place - start in index["words"].get(word, {}).get(file, []) for word, place in phrase)
+            return all(at + place - start in postings(word).get(file, []) for word, place in phrase)
 
         if any(there(at) for at in places):
             found.add(file)
@@ -256,7 +275,10 @@ def run(name, rest):
         if not found:
             return f"no file holds {rest}"
         ranked = sorted(((score(file, words), file) for file in found), key=lambda pair: (-pair[0], pair[1]))
-        lines = [f"{i + 1}. {file} {value:.3f}: {snippet(file, words)}" for i, (value, file) in enumerate(ranked[:5])]
+        marked = [each for word in words for each in expand(word)]
+        lines = [f"{i + 1}. {file} {value:.3f}: {snippet(file, marked)}" for i, (value, file) in enumerate(ranked[:5])]
+        for word in [each for each in words if re.search(r"[*~]$", each)]:
+            lines.insert(0, f"{word} stands for {', '.join(expand(word))}")
         if len(ranked) > 5:
             lines.append(f"and {count(len(ranked) - 5, 'more file')}")
         return "\n".join([f"{count(len(found), 'file')}, ranked by {rank}:", *lines])
