@@ -157,12 +157,25 @@ def cosine(a, b):
     dot, aa, bb = sum(x * y for x, y in zip(a, b)), sum(x * x for x in a), sum(y * y for y in b)
     return dot / math.sqrt(aa * bb) if aa and bb else 0
 
-# The chunks closest to a question, the closest first.
+# The share of the question's words that the text has, word for word.
+STOP = set("the and for are was what when where which who how does should with from that this you your can".split())
+
+def words(text):
+    return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 2 and w not in STOP]
+
+def exact(question, text):
+    asked, there = list(dict.fromkeys(words(question))), set(words(text))
+    return sum(1 for w in asked if w in there) / len(asked) if asked else 0
+
+# The chunks closest to a question, the closest first: mostly by meaning, partly by the same words.
 TOP = 3
 
 def closest(question, k=TOP):
     vector = embed([question])[0]
-    scored = [{"c": c, "score": cosine(vector, c["vector"])} for c in chunks]
+    scored = []
+    for c in chunks:
+        meaning, same = cosine(vector, c["vector"]), exact(question, input_of(c))
+        scored.append({"c": c, "meaning": meaning, "same": same, "score": 0.7 * meaning + 0.3 * same})
     return sorted(scored, key=lambda f: -f["score"])[:k]
 
 # Print how close each chunk is to the words.
@@ -170,7 +183,7 @@ def search(question):
     if not ready("search", question):
         return
     for f in closest(question):
-        print(f"{fmt(f['score'])}  {source(f['c'])}")
+        print(f"{fmt(f['score'])}  {source(f['c'])}  (meaning {fmt(f['meaning'])}, words {fmt(f['same'])})")
 
 # Ask the chat model, and give back its words.
 def chat(messages):
