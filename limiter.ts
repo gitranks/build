@@ -92,12 +92,26 @@ function bucket(key: string, rule: Rule): Answer {
   return [true, left ? `${left / 1000} of ${rule.limit} tokens left` : "the bucket is empty now"];
 }
 
+// Leaky bucket: hits wait in a queue that lets one out every 2s, a steady flow. A full queue says no. For each key
+// it keeps one number: when its queue is empty again.
+const queues = new Map<string, number>();
+function leaky(key: string, rule: Rule): Answer {
+  const cost = 1; // what one hit costs
+  const gap = Math.floor(rule.window / rule.limit);
+  const out = Math.max(now, queues.get(key) ?? now); // when this hit goes out
+  const over = out - now + cost * gap - rule.limit * gap;
+  if (over > 0) return [false, `the queue is full, try again in ${secs(over)}`];
+  queues.set(key, out + cost * gap);
+  return [true, out === now ? "goes out now" : `waits in the queue, goes out at ${secs(out)}`];
+}
+
 // The algorithms by name, each with what it is called, and the one in use.
 const ALGORITHMS: Record<string, [string, (key: string, rule: Rule) => Answer]> = {
   fixed: ["the fixed window", fixed],
   log: ["the sliding window log", log],
   sliding: ["the sliding window counter", sliding],
   bucket: ["the token bucket", bucket],
+  leaky: ["the leaky bucket", leaky],
 };
 let using = "fixed";
 
@@ -125,6 +139,7 @@ function run(words: string[]): string {
     logs.clear();
     pairs.clear();
     buckets.clear();
+    queues.clear();
     return "the clock is at 0s, and every key is forgotten";
   }
   if (name === "hit") {
