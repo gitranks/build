@@ -26,6 +26,10 @@ def found(text, pos):
 LITERALS = [("true", True), ("false", False), ("null", None)]
 
 
+def is_digit(ch):
+    return ch != "" and "0" <= ch <= "9"  # only these ten: not "²" or "٣", which Python's isdigit() takes
+
+
 # Reads one JSON text by recursive descent: one method for each kind of value, and value() picks which.
 class Parser:
     def __init__(self, text):
@@ -53,18 +57,43 @@ class Parser:
 
     def value(self):
         self.space()
+        if self.at() == "-" or is_digit(self.at()):
+            return self.number()
         for word, value in LITERALS:
             if self.text.startswith(word, self.pos):
                 self.pos += len(word)
                 return value
         self.fail("a value")
 
+    def digits(self):
+        if not is_digit(self.at()):
+            self.fail("a digit")
+        while is_digit(self.at()):
+            self.pos += 1
+
+    # -? (0 | 1-9 digits*)
+    def number(self):
+        start = self.pos
+        if self.at() == "-":
+            self.pos += 1
+        if self.at() == "0":
+            self.pos += 1
+            if is_digit(self.at()):
+                raise JsonError("a number can not start with 0 and another digit", self.pos)
+        else:
+            self.digits()
+        text = self.text[start : self.pos]
+        return int(text)
+
 
 # The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
 def write(value):
     if value is None:
         return "null"
-    return "true" if value else "false"
+    if value is True or value is False:  # before int: in Python, True is an int too
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
 
 
 # Where the error is, and what is wrong there.
