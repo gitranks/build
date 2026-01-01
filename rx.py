@@ -15,7 +15,7 @@ HELP = [
     "tree <pattern>           show the tree the pattern is read into",
     "program <pattern>        show the program the machine runs",
     "ways <pattern>           show where the machine's ways wait at the start",
-    "race <pattern> <text>    find with the machine, and count its steps",
+    "race <pattern> <text>    find with backtracking and with the machine",
     "help                     this list",
     "exit                     stop rx",
 ]
@@ -428,11 +428,17 @@ def run(line):
     except RecursionError:  # groups inside groups, hundreds deep, can still use up the stack while the pattern is read
         return "too deep for the call stack"
 
-# The machine finds the pattern in the text, and counts its steps.
+# Both engines find the pattern in the text, each counting its own steps.
 def race(tree):
     program(tree)
-    found = machine()
-    return "machine " + (f"matched {span(found)}" if found else "no match") + f" after {steps} steps"
+    answers = []
+    for name in ("backtracking", "machine"):
+        try:
+            found = machine() if name == "machine" else (search(tree, True) or [None])[0]
+            answers.append(f"{name} " + (f"matched {span(found)}" if found else "no match") + f" after {steps} steps")
+        except GaveUp as error:
+            answers.append(f"{name} {error}")
+    return "; ".join(answers)
 
 print("rx: ready. Type help for the commands.")
 while True:
