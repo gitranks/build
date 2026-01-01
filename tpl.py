@@ -58,12 +58,38 @@ def expr(text):
     return {"path": m[1].split("."), "filters": [(name, a or b) for name, a, b in filters]}
 
 
+# Turn the tokens into a tree: an if or a for holds the nodes up to its end tag.
+def parse(tokens):
+    i = 0
+    def block(ends, opener=None):
+        nonlocal i
+        nodes = []
+        while i < len(tokens):
+            t, i = tokens[i], i + 1
+            word, *rest = t["text"].split() or [""]
+            if t["kind"] == "text":
+                nodes.append(t)
+            elif t["kind"] == "var":
+                nodes.append({"kind": "var", "e": expr(t["text"])})
+            elif word in ends:
+                return nodes, word
+            else:
+                fail(f"unknown tag: {t['text']}")
+        return nodes, ""
+
+    return block([])[0]
+
+
 def read(file):
     try:
         with open(file, encoding="utf-8", errors="replace", newline="") as f:
             return f.read()
     except (OSError, ValueError):
         fail(f"no file {file}")
+
+
+def load(file):
+    return parse(tokenize(read(file)))
 
 
 # The data: a JSON file of one object, or none.
@@ -158,17 +184,14 @@ def is_safe(e):
     return any(name == "safe" for name, _ in e["filters"])
 
 
-# Fill the page: each piece of text as it is, each {{ }} with its value.
+# The tree walker: do what each node says.
 def render(nodes, data):
     out = ""
     for n in nodes:
         if n["kind"] == "text":
             out += n["text"]
-        elif n["kind"] == "tag":
-            fail(f"unknown tag: {n['text']}")
-        else:
-            e = expr(n["text"])
-            out += print_(need(evaluate(e, data), ".".join(e["path"])), is_safe(e))
+        elif n["kind"] == "var":
+            out += print_(need(evaluate(n["e"], data), ".".join(n["e"]["path"])), is_safe(n["e"]))
     return out
 
 
@@ -191,7 +214,7 @@ def command(word, args):
         print("\n".join(HELP))
     elif word == "render" and len(args) > 0:
         data = read_data(args[1] if len(args) > 1 else None)
-        write(render(tokenize(read(args[0])), data))
+        write(render(load(args[0]), data))
     elif word == "tokens" and len(args) == 1:
         for t in tokenize(read(args[0])):
             print(t["kind"], json.dumps(t["text"], ensure_ascii=False))
