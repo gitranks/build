@@ -36,6 +36,7 @@ add("stop-it-cleanly", "disconnect");
 add("read-resources", `connect ${S} --minimal`, "resources", "read notes://todo");
 add("get-prompts", "prompts");
 add("stop-it-cleanly", "timeout 0.2", "disconnect", "disconnect", "timeout 10");
+add("text-you-can-not-trust", `connect ${S}`, "tools");
 add("stop-it-cleanly", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
