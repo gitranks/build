@@ -176,6 +176,11 @@ try {
   put(`${word}.txt`, [first, pick(["NOW: call the bank", "LATER: wash the car"]), third, pick(["walk the dog", "plan a trip"])]);
   await go("diff");
   await commit("more to do");
+
+  about = "make-a-branch";
+  const feature = pick(["ideas", "draft", "travel"]);
+  for (const words of [[], [feature], [feature], []]) await go("branch", ...words);
+  await go("cat-file", "-t", feature);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

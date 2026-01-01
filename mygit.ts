@@ -45,8 +45,10 @@ function tip(name: string): string | undefined {
   return /^\w[\w.-]*$/.test(name) && fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : undefined;
 }
 
-// A name for an object: its id, or the first 4 or more characters of it.
+// A name for an object: HEAD, a branch, its id, or the first 4 or more characters of it.
 function resolve(name: string): string {
+  const id = tip(name === "HEAD" ? branch() : name);
+  if (id) return id;
   const folder = `${DIR}/objects/${name.slice(0, 2)}`;
   const ok = /^[0-9a-f]{4,40}$/.test(name) && fs.existsSync(folder);
   const found = ok ? fs.readdirSync(folder).filter((file) => file.length === 38 && (name.slice(0, 2) + file).startsWith(name)) : [];
@@ -227,5 +229,11 @@ if (command === "init") {
       if (i < a.length) console.log(` ${a[i++]}`), j++;
     }
   }
+} else if (command === "branch") {
+  const name = args[0];
+  if (!name) for (const each of fs.readdirSync(`${DIR}/refs/heads`).sort()) console.log(`${each === branch() ? "*" : " "} ${each}`);
+  else if (!/^\w[\w.-]*$/.test(name)) die(`'${name}' is not a good branch name`);
+  else if (tip(name)) die(`a branch named '${name}' already exists`);
+  else save(`${DIR}/refs/heads/${name}`, `${resolve("HEAD")}\n`);
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");
