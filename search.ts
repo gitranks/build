@@ -7,6 +7,7 @@ import { createInterface } from "node:readline";
 // The commands, as help lists them.
 const HELP = [
   "index <folder>        read the .txt files of a folder",
+  "search <word>         the files with the word",
   "help                  this list",
   "exit                  stop search",
 ];
@@ -20,6 +21,9 @@ function filesOf(folder: string): string[] {
   return fs.readdirSync(folder).filter((name) => name.endsWith(".txt") && fs.statSync(join(folder, name)).isFile()).sort();
 }
 
+// The text of each file, by name.
+let texts = new Map<string, string>();
+
 // The prompt only at a terminal.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("search> ");
@@ -31,8 +35,16 @@ function run(name: string, rest: string): string {
     if (!rest) return "usage: index <folder>";
     const names = filesOf(rest);
     if (!names.length) return `no .txt files found in ${rest}`;
+    texts = new Map(names.map((file) => [file, fs.readFileSync(join(rest, file), "utf8")]));
     const bytes = names.reduce((sum, file) => sum + fs.statSync(join(rest, file)).size, 0);
     return `read ${rest}: ${count(names.length, "file")}, ${count(bytes, "byte")}`;
+  }
+  if (name === "search") {
+    if (!rest) return "usage: search <word>";
+    if (!texts.size) return "nothing is read yet: index a folder first";
+    // Read every file for the word.
+    const found = [...texts.keys()].filter((file) => texts.get(file)!.includes(rest));
+    return found.length ? `${count(found.length, "file")}: ${found.join(", ")}` : `no file holds ${rest}`;
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
