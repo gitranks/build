@@ -231,10 +231,12 @@ answer(story, {"text": f"{opening} glow in the dark, one by one, until the whole
 cut = pick(["explain the stars", "explain the tides"])
 answer(cut, {"text": "This answer stops in the mid", "cut": True})
 group("stream-the-answer", [story, cut, "are you still there?"])
+group("count-the-tokens", ["/usage", pick(["count this", "one more"]), "/usage"])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 # One message: on Windows each refused try can take a second or two.
 alone = [["when-it-fails", pick(["are you there?", "hello?"])]]
+alone.append(["count-the-tokens", "/usage"])
 session("(another chat: its server is not there, and it has no key)", alone, ["--url", nowhere], key=False)
 done.set()
 server.shutdown()

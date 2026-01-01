@@ -27,10 +27,12 @@ HELP = "\n".join([
     "/reset           forget the conversation",
     "/system [text]   show or change the system prompt",
     "/model [name]    show or change the model",
+    "/usage           the tokens used so far",
     "/exit            stop the chat",
 ])
 # The conversation, sent whole with each new message. First the system prompt: what the model reads first.
 messages = [{"role": "system", "content": "You are a helpful assistant. Answer in a few short sentences."}]
+used = {"prompt": 0, "completion": 0}  # the tokens the server counted, read and written
 
 
 # Send a request to the model server, and give back its response.
@@ -63,7 +65,7 @@ def failed(error):
 # Send messages to the model, and give back its answer.
 # The answer comes in pieces as the model writes them, each printed at once.
 def ask(sent):
-    body = {"model": model, "messages": sent, "stream": True}
+    body = {"model": model, "messages": sent, "stream": True, "stream_options": {"include_usage": True}}
     text, done = "", False
     with post(body) as response:
         try:
@@ -80,6 +82,10 @@ def ask(sent):
                 words = (choice.get("delta") or {}).get("content") or ""
                 print(words, end="", flush=True)
                 text += words
+                # The last chunk has no words, only the counts.
+                if chunk.get("usage"):
+                    used["prompt"] += chunk["usage"].get("prompt_tokens") or 0
+                    used["completion"] += chunk["usage"].get("completion_tokens") or 0
         except (http.client.IncompleteRead, ConnectionError):
             pass  # the connection broke: the answer was cut off
         finally:
@@ -124,6 +130,12 @@ while (said := line()) is not None:
         if rest:
             model = rest
         print(f"chat: the model is{' now' if rest else ''} {model}.")
+    elif command == "/usage":
+        everything = used["prompt"] + used["completion"]
+        if everything:
+            print(f"chat: so far {used['prompt']} tokens in and {used['completion']} out, {everything} in all.")
+        else:
+            print("chat: no tokens counted yet.")
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:
