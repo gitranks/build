@@ -156,6 +156,13 @@ try {
   tell("refs/heads/main holds:");
   show(".mygit/refs/heads/main");
   await go("commit", "-m", message);
+
+  about = "read-the-history";
+  const third = pick(["clean the bike", "send the forms", "read a book"]);
+  put(`${word}.txt`, [first, second, third]);
+  await quiet("add", `${word}.txt`);
+  await go("commit", "-m", `add ${third}`);
+  await go("log");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

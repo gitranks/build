@@ -149,5 +149,10 @@ if (command === "init") {
   const id = commitTree(tree, parent ? [parent] : [], args[1]);
   save(`${DIR}/refs/heads/${branch()}`, `${id}\n`);
   console.log(`[${branch()} ${id.slice(0, 7)}] ${args[1]}`);
+} else if (command === "log") {
+  // From the newest commit back, through each one's first parent.
+  for (let id = tip(branch()) ?? die("no commit yet"); id; id = readCommit(id).parents[0]) {
+    console.log(`${id.slice(0, 7)} ${readCommit(id).message}`);
+  }
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");
