@@ -12,6 +12,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "set <cell> <input>  a number, a text or a =formula",
     "get <cell>          what the cell holds",
+    "show                the grid",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -72,6 +73,32 @@ def put(key, text):
     cells[key] = {"input": text, "value": value_of(text)}
     return line(key)
 
+# The letters of a column: 1 is A, 26 is Z, 27 is AA.
+def letters(column):
+    text = ""
+    while column > 0:
+        column, digit = divmod(column - 1, 26)
+        text = chr(65 + digit) + text
+    return text
+
+# The grid as a text table of the rows and columns in use. Numbers go right, texts left.
+def grid():
+    if not cells:
+        return "the sheet is empty"
+    columns = sorted({place(key)[0] for key in cells})
+    rows = sorted({place(key)[1] for key in cells})
+
+    def text(c, r):
+        return show(value(letters(c) + str(r))) if letters(c) + str(r) in cells else ""
+
+    widths = [max([len(letters(c))] + [len(text(c, r)) for r in rows]) for c in columns]
+    label = len(str(rows[-1]))
+    lines = [" " * label + "".join("  " + letters(c).rjust(widths[i]) for i, c in enumerate(columns))]
+    for r in rows:
+        cut = [text(c, r).ljust(widths[i]) if isinstance(value(letters(c) + str(r)), str) else text(c, r).rjust(widths[i]) for i, c in enumerate(columns)]
+        lines.append(str(r).rjust(label) + "".join("  " + each for each in cut))
+    return "\n".join(line.rstrip() for line in lines)
+
 # Run one command and give back the answer.
 def run(words):
     name, first, rest = words[0], (words[1:2] or [None])[0], words[2:]
@@ -81,6 +108,8 @@ def run(words):
         return put(cell_of(first), " ".join(rest))
     if name == "get":
         return line(cell_of(first))
+    if name == "show":
+        return grid()
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
