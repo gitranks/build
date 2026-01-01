@@ -16,6 +16,33 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
+# Read a command's words from the line. A space ends a word, and \ keeps the next sign as it is.
+def read(line, i=0):
+    words, word, has = [], "", False
+    def add(text):
+        nonlocal word, has
+        word += text
+        has = True
+    def end():
+        nonlocal word, has
+        if not has:
+            return
+        words.append(word)
+        word, has = "", False
+    while i < len(line):
+        c = line[i]
+        if c == "\\":
+            i += 1
+            add(line[i : i + 1] or "\\")
+        elif c in " \t":
+            end()
+        else:
+            add(c)
+        i += 1
+    end()
+    return words
+
+
 # The commands minish runs itself. They write through out and err: the screen, for now.
 def echo(args, out, err):
     out(" ".join(args) + "\n")
@@ -29,10 +56,10 @@ def exit_(args, out, err):
 BUILTINS = {"echo": echo, "exit": exit_}
 
 
-# Split the line into words and run the command the first word names.
+# Read the line's words, then run the command the first word names.
 def run_line(line):
     global status
-    words = [word for word in line.replace("\t", " ").split(" ") if word]
+    words = read(line)
     if not words:
         return
     if words[0] in BUILTINS:

@@ -61,6 +61,12 @@ line("read-a-line", f"   {pick(['hello', 'stop', 'list'])}-there   ")
 line("echo-and-exit", f"echo {pick(['hello world', 'one   two    three', 'a b   c'])}")
 line("echo-and-exit", f"echo-all {pick(['hi', 'loud'])}")
 line("echo-and-exit", f"  echo   {pick(['spaces', 'gaps'])}   at   the   ends  ")
+w = pick(["red", "blue", "green"])
+w2 = pick(["sky", "sea", "sun"])
+line("escape-a-character", f"echo {w}\\ \\ \\ {w2}")
+sum_ = pick(["2\\*3", "a\\?b"])
+line("escape-a-character", f"echo back\\\\slash it\\'s {sum_}")
+line("escape-a-character", "echo end\\")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
