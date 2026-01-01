@@ -162,6 +162,9 @@ page("self.html", f'{word}{{% include "self.html" %}}')
 page("gone.html", f'{{% include "{pick(["nope.html", "missing.html"])}" %}}')
 page("ws.html", "A\n{% for t in one %}\n  {{ t }}\n{% endfor %}\nB\n{%- for t in two %}\n  {{ t }}\n{%- endfor %}\nC\n[ {{- name }} ] [ {{ name -}} ]\n")
 add("write-the-code", ["code tree.html", "code empty.html", "code plain.html"])
+page("code2.html", "{% for b in books %}{% for t in two %}{% if loop.first %}{{ b.title }}{% endif %}{% endfor %}{% endfor %}")
+page("inc.html", '{% include "item.html" %}')
+add("code-for-if-and-for", ["code code2.html", "code inc.html"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
