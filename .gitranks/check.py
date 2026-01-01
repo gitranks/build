@@ -105,6 +105,13 @@ put("main", "run-each-test", "04_run_check.py", [
     f'test("throws")(lambda: boom("{oops}"))',
     'test("still runs after a failure")(lambda: None)',
 ])
+a, b = pick([[2, 3], [7, 5], [40, 2]])
+word = pick(["tr", "kiwi", "node"])
+put("main", "expect-a-value", "05_expect_check.py", [
+    f'test("adds")(lambda: expect({a} + {b}).to_be({a + b}))',
+    f'test("is off by one")(lambda: expect({a} + {b}).to_be({a + b + 1}))',
+    f'test("shouts")(lambda: expect("{word}".upper()).to_be("{word}"))',
+])
 
 run(tail, "main", [])
 shutil.rmtree(folder, ignore_errors=True)

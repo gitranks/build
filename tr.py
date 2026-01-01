@@ -1,11 +1,16 @@
 # tr: a test runner, written from nothing, with no library.
 # It runs the tests of every file whose name ends in _check.py. Start it in a folder with: python tr.py
+import json
 import os
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 tests = []
+
+
+class Failure(Exception):
+    """A failure the runner reports itself, such as expect's: it is shown as its message alone."""
 
 
 # @test(name) adds the function below it to the list. A test file has test, and the rest, with no import.
@@ -16,9 +21,29 @@ def test(name):
     return add
 
 
+# A value as JSON, the same in both languages: "a" with its quotes, and [1,2].
+def show(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=repr)
+
+
+def same(got, want):
+    return got == want and isinstance(got, bool) == isinstance(want, bool)  # True is not 1, as in TypeScript
+
+
+# expect(got).to_be(want) raises a Failure that says what was expected and what came.
+class expect:
+    def __init__(self, got):
+        self.got = got
+
+    def to_be(self, want):
+        if not same(self.got, want):
+            raise Failure(f"expected {show(want)}, received {show(self.got)}")
+
+
 # What a test file can use with no import. Each file runs with its own copy of these names.
 given = {
     "test": test,
+    "expect": expect,
 }
 
 # Every file under this folder whose name ends in _check.py, with / between folders, sorted: the same order on every
@@ -45,7 +70,7 @@ def say(path, line):
 
 # Why a test failed, in one line.
 def why(error):
-    return f"{type(error).__name__}: {error}"
+    return str(error) if isinstance(error, Failure) else f"{type(error).__name__}: {error}"
 
 # Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for path in files:
