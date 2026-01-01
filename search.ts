@@ -14,6 +14,7 @@ const HELP = [
   "words <text>          the words kept from a text",
   "rank <tf|tfidf|bm25>  how results are ordered",
   "stats                 how big the index is",
+  "vocab <start>         the words that start so",
   "help                  this list",
   "exit                  stop search",
 ];
@@ -66,6 +67,7 @@ function save(): void {
   const saved = { folder: index.folder, files: Object.fromEntries(index.files), words: Object.fromEntries(words) };
   fs.writeFileSync(`${FILE}.new`, JSON.stringify(saved));
   fs.renameSync(`${FILE}.new`, FILE);
+  sorted = null;
 }
 
 // Read index.json back, if it is there.
@@ -117,6 +119,24 @@ function update(folder: string, names: string[]): string {
   }
   save();
   return `indexed ${folder}: ${Object.entries(counts).filter(([, n]) => n).map(([what, n]) => `${n} ${what}`).join(", ")}`;
+}
+
+// Every word of the index, sorted, so words that start alike stand together.
+let sorted: string[] | null = null;
+
+// A binary search finds the first word with the prefix; the others follow it.
+function startingWith(prefix: string): string[] {
+  sorted ??= [...index.words.keys()].sort();
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (sorted[middle] < prefix) low = middle + 1;
+    else high = middle;
+  }
+  const found: string[] = [];
+  while (sorted[low]?.startsWith(prefix)) found.push(sorted[low++]);
+  return found;
 }
 
 // How well a file matches a query.
@@ -227,6 +247,11 @@ function run(name: string, rest: string): string {
     const places = [...index.words.values()].reduce((sum, files) => sum + [...files.values()].flat().length, 0);
     const bytes = fs.existsSync(FILE) ? fs.statSync(FILE).size : 0;
     return `files ${index.files.size}, words ${index.words.size}, postings ${postings}, places ${places}, index.json ${bytes} bytes`;
+  }
+  if (name === "vocab") {
+    const found = startingWith(rest.normalize("NFC").toLowerCase());
+    if (!found.length) return `no word of the index starts with ${rest}`;
+    return `${count(found.length, "word")}: ${found.slice(0, 20).join(", ")}${found.length > 20 ? ", ..." : ""}`;
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
