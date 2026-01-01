@@ -11,6 +11,7 @@ const HELP = [
   "keys                  count the keys the limiter keeps",
   "compare [bursts]      the same bursts through every algorithm",
   "on <server> hit ...   send hit or hits through server a or b",
+  "store                 count what the shared store holds",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "reset                 set the clock back to 0s and forget every key",
@@ -167,15 +168,24 @@ function compare(bursts: string[]): string {
   return `allowed in each burst: ${said.join("; ")}`;
 }
 
+// A store that servers share, as Redis would be: counts by name, behind a few calls.
+class Store {
+  counts = new Map<string, number>();
+  get(name: string): number { return this.counts.get(name) ?? 0; }
+  set(name: string, value: number): void { this.counts.set(name, value); }
+  held(): number { return this.counts.size; }
+}
+
 // Two servers behind a load balancer, counting with a fixed window. One program plays both, so we choose the order.
-const SERVERS: Record<string, Map<string, number>> = { a: new Map(), b: new Map() }; // each counts in its own memory
+const shared = new Store();
+const SERVERS: Record<string, Store> = { a: shared, b: shared }; // one store for both
 let server = ""; // the server a hit goes through, or "" for the limiter's own algorithms
 
 // A hit on a server: read the count of the key's window, check it, and write it back.
 function hitOn(on: string, key: string, rule: Rule, cost: number): Answer {
   const start = now - (now % rule.window);
   const name = `${key} ${start}`; // a space, so no key typed at the prompt can make the same name
-  const count = (SERVERS[on].get(name) ?? 0) + cost;
+  const count = SERVERS[on].get(name) + cost;
   if (count > rule.limit) return [false, `try again in ${secs(start + rule.window - now)}`];
   SERVERS[on].set(name, count);
   return [true, `${count} of ${rule.limit} in the window ${secs(start)} to ${secs(start + rule.window)}`];
@@ -205,7 +215,7 @@ function run(words: string[]): string {
     buckets.clear();
     queues.clear();
     plans.clear();
-    for (const memory of Object.values(SERVERS)) memory.clear();
+    shared.counts.clear();
     return "the clock is at 0s, and every key is forgotten";
   }
   if (name === "hit") {
@@ -245,6 +255,10 @@ function run(words: string[]): string {
     const answer = run(words.slice(2));
     server = "";
     return `${word}: ${answer}`;
+  }
+  if (name === "store") {
+    const held = shared.held();
+    return held ? `the store holds ${held} ${held === 1 ? "count" : "counts"}` : "the store holds no counts";
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
