@@ -114,6 +114,23 @@ def holders(phrase):
     return found
 
 
+# A few words around the first match, each query word in [brackets].
+def snippet(file, words):
+    path = os.path.join(index["folder"], file)
+    text = unicodedata.normalize("NFC", read(path)) if os.path.exists(path) else ""
+    spans = list(WORD.finditer(text))
+    hits = {place for word, place in tokens(text) if word in words}
+    if not hits:
+        return "(the file changed since it was indexed)"
+    first = min(hits)
+    start, stop = max(0, first - 4), min(len(spans), first + 6)
+    line = "..." if start > 0 else ""
+    for i in range(start, stop):
+        between = text[spans[i - 1].end() : spans[i].start()] if i > start else ""
+        line += re.sub(r"\s+", " ", between) + (f"[{spans[i].group()}]" if i in hits else spans[i].group())
+    return line + ("..." if stop < len(spans) else "")
+
+
 # Run one command and give back the answer.
 def run(name, rest):
     global index
@@ -143,7 +160,7 @@ def run(name, rest):
         if not found:
             return f"no file holds {rest}"
         ranked = sorted(((score(file, words), file) for file in found), key=lambda pair: (-pair[0], pair[1]))
-        lines = [f"{i + 1}. {file} {value:.3f}" for i, (value, file) in enumerate(ranked[:5])]
+        lines = [f"{i + 1}. {file} {value:.3f}: {snippet(file, words)}" for i, (value, file) in enumerate(ranked[:5])]
         if len(ranked) > 5:
             lines.append(f"and {count(len(ranked) - 5, 'more file')}")
         return "\n".join([f"{count(len(found), 'file')}, ranked by {rank}:", *lines])
