@@ -11,10 +11,10 @@ function fail(message: string, code: number, err: Write = (text) => process.stde
   return code;
 }
 
-// Read a command's words from the line. A space ends a word, and \ keeps the next sign as it is.
+// Read a command's words from the line. A space ends a word; quotes and \ keep what they hold as it is.
 function read(line: string) {
   const words: string[] = [];
-  let word = "", has = false;
+  let word = "", has = false, quote = "";
   const add = (text: string) => {
     word += text;
     has = true;
@@ -27,10 +27,16 @@ function read(line: string) {
   };
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
-    if (c === "\\") add(line[++i] ?? "\\");
-    else if (c === " " || c === "\t") end();
+    if (c === quote) quote = "";
+    else if (quote === "'") add(c);
+    else if (c === "\\") add(line[++i] ?? "\\");
+    else if (c === "'") {
+      quote = c;
+      has = true;
+    } else if (c === " " || c === "\t") end();
     else add(c);
   }
+  if (quote) throw new Error("a quote is not closed");
   end();
   return words;
 }
@@ -46,7 +52,14 @@ const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => numbe
 
 // Read the line's words, then run the command the first word names.
 async function runLine(line: string) {
-  const [name, ...args] = read(line);
+  let words;
+  try {
+    words = read(line);
+  } catch (error) {
+    status = fail((error as Error).message, 2);
+    return;
+  }
+  const [name, ...args] = words;
   if (name === undefined) return;
   if (Object.hasOwn(BUILTINS, name)) status = BUILTINS[name](args, (text) => process.stdout.write(text), (text) => process.stderr.write(text));
   else status = fail(`${name}: command not found`, 127);
