@@ -136,7 +136,8 @@ class Server {
     this.queue = this.queue.filter((r) => r.state === "waiting");
     const joined: string[] = [];
     while (this.batch.length < this.size && this.queue.length) {
-      const r = this.queue.shift() as Request;
+      const r = this.nextToJoin();
+      this.queue = this.queue.filter((each) => each !== r);
       r.state = "running";
       this.batch.push(r);
       joined.push(r.id);
@@ -145,6 +146,15 @@ class Server {
     if (!this.batch.length) return;
     this.places = this.batch.length;
     this.ends = this.now + STEP + EACH * this.places;
+  }
+
+  // The next request to join: the oldest of the caller with the fewest requests on the model. So a caller who sends
+  // many requests at once cannot take every place while others wait.
+  nextToJoin(): Request {
+    const on = (caller: string) => this.batch.filter((r) => r.caller === caller).length;
+    let best = this.queue[0];
+    for (const r of this.queue) if (on(r.caller) < on(best.caller)) best = r;
+    return best;
   }
 
   // A step ends: each request on the model gets one more token, sent to its caller at once. A request with all its
