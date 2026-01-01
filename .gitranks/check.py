@@ -99,6 +99,7 @@ session("objects", [f'{{"name": "{word}", "age": {a}}}', "{}", '{"b": 1, "' + pi
 key = pick(["a", "id", "name"])
 session("refuse-duplicate-keys", [f'{{"{key}": 1, "{key}": 2}}', f'{{"x": {{"{key}": 1}}, "y": {{"{key}": 2}}}}', '{"é": 1, "\\u00' + pick(["e9", "E9"]) + '": 2}'])
 session("pretty-print", [f'pretty {{"name": "{word}", "langs": ["en", "' + pick(["fr", "uk", "ja"]) + '"], "x": {}}', "pretty " + pick(["[]", "42", '"one"'])])
+session("values-over-many-lines", ["[1,", f"  {a}]", '{"a":', "  1,", '  "b" ' + pick(["2", "true"]) + "}", "[", "", pick(["true", "null"])])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
