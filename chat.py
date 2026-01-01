@@ -224,6 +224,28 @@ def parse(answer):
         return NOT_JSON
 
 
+# What is wrong with an answer, by the shape, checked by hand: a field missing, of the wrong type, or one too many.
+def problems(found):
+    if not isinstance(found, dict):
+        return ["it is not a JSON object"]
+    wrong = [f"{key} is not in the shape" for key in found if key not in ("title", "date", "people")]
+    if not isinstance(found.get("title"), str) or not found["title"].strip():
+        wrong.append("title is not a string with words")
+    date = found.get("date", "")
+    if date is not None and not (isinstance(date, str) and re.fullmatch("[0-9]{4}-[0-9]{2}-[0-9]{2}", date)):
+        wrong.append("date is not YYYY-MM-DD or null")
+    if not isinstance(found.get("people"), list) or not all(isinstance(one, str) for one in found["people"]):
+        wrong.append("people is not a list of names")
+    return wrong
+
+
+# An answer that fits the shape, shown field by field. Its words are still the model's: data, shown as text.
+def show(found):
+    people = ", ".join(found["people"]) if found["people"] else "nobody"
+    date = "none" if found["date"] is None else found["date"]
+    print(shown(f"chat: title {found['title']}; date {date}; people {people}"))
+
+
 def extract(text):
     if not text:
         print("chat: give the text, such as /extract lunch with Ada on 2026-12-03")
@@ -234,7 +256,11 @@ def extract(text):
     if found is NOT_JSON:
         print("chat: the answer is not JSON, so it is not used.")
         return
-    print("chat: read as JSON: " + shown(json.dumps(found, separators=(",", ":"), ensure_ascii=False)))
+    wrong = problems(found)
+    if wrong:
+        print(f"chat: the answer does not fit the shape ({'; '.join(wrong)}), so it is not used.")
+        return
+    show(found)
 
 
 def line():
