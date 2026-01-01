@@ -13,6 +13,7 @@ HELP = [
     "hits <key> <count>    many requests from the key, all at the same moment",
     "use <algorithm>       count with another algorithm, such as use log",
     "plan <key> <plan>     put the key on a plan: free or pro",
+    "keys                  count the keys the limiter keeps",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
     "reset                 set the clock back to 0s and forget every key",
@@ -153,6 +154,26 @@ def take(key):
     return ALGORITHMS[using][1](key, rule_of(key))
 
 
+# Forget each key that is back to where a new key starts: keeping it would only use memory.
+def forget():
+    for key, w in list(windows.items()):
+        if now >= w["start"] + rule_of(key)["window"]:
+            del windows[key]
+    for key, times in list(logs.items()):
+        if all(time <= now - rule_of(key)["window"] for time in times):
+            del logs[key]
+    for key, p in list(pairs.items()):
+        if now >= p["start"] + 2 * rule_of(key)["window"]:
+            del pairs[key]
+    for key, b in list(buckets.items()):
+        rule = rule_of(key)
+        if b["units"] + (now - b["at"]) * rule["limit"] >= rule["limit"] * rule["window"]:
+            del buckets[key]
+    for key, out in list(queues.items()):
+        if out <= now:
+            del queues[key]
+
+
 # Run one command, its name and then its words, and give back the answer: always one line.
 def run(words):
     global now
@@ -163,6 +184,7 @@ def run(words):
         if ms is None:
             return "usage: wait <seconds>, such as wait 2.5"
         now += ms
+        forget()
         return f"the clock is at {secs(now)}"
     if name == "time":
         return f"the clock is at {secs(now)}"
@@ -196,6 +218,10 @@ def run(words):
             return "usage: plan <key> <plan>, a plan being free or pro"
         plans[word] = more
         return f"{word} is on {more}: {PLANS[more]['limit']} hits each {secs(PLANS[more]['window'])}"
+    if name == "keys":
+        kept = {"fixed": windows, "log": logs, "sliding": pairs, "bucket": buckets, "leaky": queues}
+        held = [f"{what} {len(keys)}" for what, keys in kept.items() if keys]
+        return "keys kept: " + ", ".join(held) if held else "no keys kept"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
