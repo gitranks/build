@@ -12,11 +12,31 @@ class JsonError(Exception):
     pass
 
 
-# For now, a JSON text is one of three words.
-def parse(text):
-    if text in ("true", "false", "null"):
-        return {"true": True, "false": False, "null": None}[text]
-    raise JsonError("expected a value")
+LITERALS = [("true", True), ("false", False), ("null", None)]
+
+
+# Reads one JSON text by recursive descent: one method for each kind of value, and value() picks which.
+class Parser:
+    def __init__(self, text):
+        self.text = text
+        self.pos = 0  # where the parser is in the text
+
+    def at(self):
+        return self.text[self.pos : self.pos + 1]  # the character at pos, or "" at the end
+
+    # The whole text is one value, with nothing after it.
+    def parse(self):
+        value = self.value()
+        if self.pos < len(self.text):
+            raise JsonError("expected the end")
+        return value
+
+    def value(self):
+        for word, value in LITERALS:
+            if self.text.startswith(word, self.pos):
+                self.pos += len(word)
+                return value
+        raise JsonError("expected a value")
 
 
 # The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
@@ -29,7 +49,7 @@ def write(value):
 # Read a text, and say what value it holds or what is wrong with it.
 def answer(text):
     try:
-        print(write(parse(text)))
+        print(write(Parser(text).parse()))
     except JsonError as error:
         print(f"error: {error}")
 
