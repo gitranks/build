@@ -147,6 +147,8 @@ put("main", "before-and-after-each", "11_hooks_check.py", [
     f'    before_each(lambda: boom("{setup}"))',
     '    test("never gets past its setup")(lambda: None)',
 ])
+put("main", "skip-and-only", "12_only_check.py", ['test("is left out")(lambda: expect(1).to_be(2))', 'test.only("runs alone")(lambda: None)'])
+put("main", "skip-and-only", "12_skip_check.py", ['test.skip("is not ready")(lambda: expect(1).to_be(2))', 'test("runs")(lambda: None)'])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

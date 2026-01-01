@@ -17,12 +17,16 @@ class Failure(Exception):
 
 
 # @test(name) adds the function below it to the list. A test file has test, and the rest, with no import.
-def test(name):
+def test(name, mode=""):
     def add(fn):
         names = [group["name"] for group in groups if group["name"]]
-        tests.append({"name": " > ".join(names + [name]), "fn": fn, "groups": list(groups)})
+        tests.append({"name": " > ".join(names + [name]), "fn": fn, "groups": list(groups), "mode": mode})
         return fn
     return add
+
+
+test.skip = lambda name: test(name, mode="skip")
+test.only = lambda name: test(name, mode="only")
 
 
 # with describe(name): names a group. The tests added inside carry the group's name before their own.
@@ -130,6 +134,7 @@ def why(error, path):
 
 passed = 0
 failed = 0
+skipped = 0
 
 # Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for path in files:
@@ -143,7 +148,12 @@ for path in files:
         failed += 1
         say(path, f"fail could not load: {why(error, path)}")
         continue
+    only = any(t["mode"] == "only" for t in tests)
     for t in tests:
+        if t["mode"] == "skip" or (only and t["mode"] != "only"):
+            skipped += 1
+            say(path, f"skip {t['name']}")
+            continue
         failure = ""
         try:
             for group in t["groups"]:
@@ -166,6 +176,6 @@ for path in files:
         say(path, f"fail {t['name']}: {failure}" if failure else f"pass {t['name']}")
 
 # The counts that are not zero, then an exit code a script or CI can read: 1 when a test failed or none ran.
-counts = [count for count in [f"{passed} passed", f"{failed} failed"] if not count.startswith("0 ")]
+counts = [count for count in [f"{passed} passed", f"{failed} failed", f"{skipped} skipped"] if not count.startswith("0 ")]
 print(", ".join(counts) or "no tests found")
-sys.exit(1 if failed or not passed else 0)
+sys.exit(1 if failed or not (passed or skipped) else 0)

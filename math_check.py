@@ -30,3 +30,8 @@ with describe("a basket"):
     def _():
         items.append("pear")
         expect(len(items)).to_be(2)
+
+
+@test.skip("not written yet")
+def _():
+    pass
