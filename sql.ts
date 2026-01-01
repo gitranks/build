@@ -109,12 +109,17 @@ function truth(e: Expr, row: Row): boolean {
   if (op === "or") return truth(a, row) || truth(b, row);
   const x = a[0] === "column" ? lookup(row, a[1]) : a[1];
   const y = b[0] === "column" ? lookup(row, b[1]) : b[1];
+  if (typeof x !== typeof y) fail(`can not compare ${show(x)} with ${show(y)}`);
   return op === "=" ? x === y : op === "!=" ? x !== y : op === "<" ? x < y : op === "<=" ? x <= y : op === ">" ? x > y : x >= y;
 }
 // Whether x sorts before y (-1), with it (0) or after it (1). NULL sorts first.
 const order = (x: Value, y: Value) => (x === y ? 0 : x === null || (y !== null && x < y) ? -1 : 1);
 function rowOf(t: Table, values: Value[]): Row {
   return new Map(t.columns.map((name, i) => [name, values[i]]));
+}
+function check(t: Table, i: number, v: Value): void {
+  const type = typeof v === "number" ? "INT" : "TEXT";
+  if (type !== t.types[i]) fail(`column ${t.columns[i]} is ${t.types[i]}, but ${show(v)} is ${type}`);
 }
 
 // Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
@@ -140,6 +145,7 @@ function createTable(): string {
   do {
     columns.push(name());
     types.push(name().toUpperCase());
+    if (!["INT", "TEXT"].includes(types.at(-1)!)) fail(`unknown type ${types.at(-1)}: use INT or TEXT`);
   } while (take(","));
   expect(")");
   done();
@@ -159,6 +165,7 @@ function insert(): string {
     do values.push(literal()); while (take(","));
     expect(")");
     if (values.length !== t.columns.length) fail(`${n} has ${count(t.columns.length, "column")}, but a row has ${count(values.length, "value")}`);
+    values.forEach((v, i) => check(t, i, v));
     rows.push(values);
   } while (take(","));
   done();
@@ -178,6 +185,7 @@ function update(): string {
     const i = column(t, name());
     expect("=");
     sets.set(i, literal());
+    check(t, i, sets.get(i)!);
   } while (take(","));
   const where = take("where") ? or() : undefined;
   done();
