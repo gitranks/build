@@ -2,6 +2,8 @@
 # Type index docs, then search fox. Start it with: python search.py
 import os
 import sys
+import re
+import unicodedata
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8")
@@ -11,6 +13,7 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 HELP = [
     "index <folder>        read the .txt files of a folder",
     "search <word>         the files with the word",
+    "words <text>          the words kept from a text",
     "help                  this list",
     "exit                  stop search",
 ]
@@ -37,6 +40,14 @@ def read(path):
 # The text of each file, by name.
 texts = {}
 
+# A word: letters and digits, in any alphabet.
+WORD = re.compile(r"[^\W_]+")
+
+
+# The words of a text, in NFC and lower case.
+def tokens(text):
+    return [word.lower() for word in WORD.findall(unicodedata.normalize("NFC", text))]
+
 
 # Run one command and give back the answer.
 def run(name, rest):
@@ -55,9 +66,12 @@ def run(name, rest):
             return "usage: search <word>"
         if not texts:
             return "nothing is read yet: index a folder first"
-        # Read every file for the word.
-        found = [file for file in texts if rest in texts[file]]
+        word = next(iter(tokens(rest)), "")
+        found = [file for file in texts if word in tokens(texts[file])]
         return f"{count(len(found), 'file')}: {', '.join(found)}" if found else f"no file holds {rest}"
+    if name == "words":
+        words = tokens(rest)
+        return f"{count(len(words), 'word')}: {' '.join(words)}" if words else "no words in that text"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
