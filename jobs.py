@@ -8,14 +8,42 @@ sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 # The commands jobs knows, as help shows them.
 HELP = [
+    "add <job>             add a job at the end of the queue",
+    "status                list every job and where it is",
     "help                  this list",
     "exit                  stop jobs",
 ]
 
+# A job, as the queue keeps it: a dict with
+#   id: j1, j2 and on, in the order the jobs came
+#   name: what to do, such as send email
+#   state: where it is now, such as ready or done
+jobs = {}  # every job by its id, the oldest first
+
+
+# Add a job at the end of the queue, with the next id.
+def add(name):
+    job = {"id": f"j{len(jobs) + 1}", "name": name, "state": "ready"}
+    jobs[job["id"]] = job
+    return f"added {job['id']}: {name}"
+
+
+# Every job, the oldest first, and where it is.
+def status():
+    said = []
+    for job in jobs.values():
+        said.append(f"{job['id']} {job['state']}: {job['name']}")
+    return "\n".join(said) or "no jobs yet"
+
 
 # Run one command, its name and then its words, and give back the answer.
 def run(words):
-    name = words[0]
+    name, rest = words[0], words[1:]
+    text = " ".join(rest)
+    if name == "add":
+        return add(text) if text else "usage: add <job>"
+    if name == "status":
+        return status()
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."

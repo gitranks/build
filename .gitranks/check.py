@@ -125,6 +125,9 @@ def run_all():
 
 session("what-you-will-build", [])
 session("read-commands", ["help", "", pick(["fly", "hello", "remember"]) + " away", "exit", "help"])
+first = pick(["send email", "resize photo", "make report"])
+second = pick(["backup files", "ping site", "clean cache"])
+session("add-a-job", ["status", f"add {first}", f"add {second}", "add", "status"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
