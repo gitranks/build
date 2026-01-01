@@ -78,7 +78,7 @@ const server = createServer((request, response) => {
     let [status, answer] = [200, null];
     if (!keyed) [status, answer] = no(401, "the key is missing or wrong");
     else if (!ask || !(embeds || request.url === "/v1/chat/completions")) [status, answer] = no(404, "no such API");
-    else if (!(embeds ? ["stand-in-embed"] : ["stand-in"]).includes(ask.model)) {
+    else if (!(embeds ? ["stand-in-embed", "stand-in-embed-2"] : ["stand-in"]).includes(ask.model)) {
       [status, answer] = no(404, `model "${ask.model}" not found, try pulling it first`);
     } else if (embeds) {
       const inputs = [ask.input].flat();
@@ -148,8 +148,10 @@ await new Promise((done) => spare.close(done));
 await run([["when-the-server-fails", "started with no model server, sent: add notes", ["add notes"]]], "stand-in-embed", nowhere);
 await run(cases);
 
-// Another embedding model: before save-the-store the stand-in does not have it.
-const other = [["when-the-server-fails", "started with --embed-model stand-in-embed-2, sent: add notes", ["add notes"]]];
+// Start again: the vectors come back from store.json. Then a note changes, and notes reads the folder again.
+const again = [["save-the-store", "started again, sent: search tyres", ["search tyres"]]];
+await run(again);
+const other = [["save-the-store", "started with another embedding model", []]];
 await run(other, "stand-in-embed-2");
 server.close();
 try {

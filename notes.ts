@@ -28,6 +28,7 @@ let chunks: Chunk[] = [];
 const NONE = "notes: no notes yet. Add a folder first, such as: add notes";
 const source = (c: Chunk) => (c.heading ? `${c.file} > ${c.heading}` : c.file);
 const input = (c: Chunk) => c.text; // what is embedded: the chunk's text
+const STORE = "store.json";
 // A score with 3 digits, by one rule that TypeScript and Python share.
 const fmt = (x: number) => (Math.floor(x * 1000 + 0.5) / 1000).toFixed(3);
 
@@ -97,6 +98,7 @@ async function add(folder: string) {
   const fresh = notes.flatMap((note) => split(note.file, note.text));
   for (const c of fresh) [c.vector] = await embed([input(c)]);
   chunks = [...chunks.filter((c) => !c.file.startsWith(`${folder}/`)), ...fresh];
+  fs.writeFileSync(STORE, JSON.stringify({ model: EMBED, chunks }));
   console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}: embedded ${count(fresh.length, "chunk")}, one call each`);
 }
 
@@ -143,6 +145,12 @@ async function line(): Promise<string | undefined> {
   return (await lines.next()).value;
 }
 
+// The chunks an earlier run saved, if the same embedding model made them.
+if (fs.existsSync(STORE)) {
+  const saved = JSON.parse(read(STORE));
+  if (saved.model === EMBED) chunks = saved.chunks;
+  console.log(saved.model === EMBED ? `notes: ${count(chunks.length, "chunk")} read from ${STORE}` : `notes: ${STORE} was made with ${saved.model}: add your notes again`);
+}
 console.log("notes: ready. Type help for the commands.");
 for (let said = await line(); said !== undefined; said = await line()) {
   const text = said.trim();
