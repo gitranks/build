@@ -19,10 +19,13 @@ HELP = [
     "help                     this list",
     "exit                     stop the client",
 ]
+# The versions of MCP this client speaks, newest first.
+VERSIONS = ["2025-11-25", "2025-06-18"]
 server = None
 lines = queue.Queue()  # the server's lines not read yet, and None once it stopped
 stopped = ""
 next_id = 1
+offers = {}
 
 
 def say(text):
@@ -76,7 +79,7 @@ def request(method, params=None):
 
 
 def connect(command):
-    global server, lines, stopped
+    global server, lines, stopped, offers
     words = [quoted or plain for quoted, plain in re.findall(r'"([^"]*)"|(\S+)', command)]
     if not words:
         return say("connect needs a command: connect python .gitranks/server.py")
@@ -92,7 +95,23 @@ def connect(command):
     server = child
     lines, stopped = queue.Queue(), ""
     threading.Thread(target=read_output, args=(child, lines), daemon=True).start()
-    say(f"started: {command}")
+    offers = {}
+    client_info = {"name": "my-client", "version": "1.0.0"}
+    try:
+        hello = request("initialize", {"protocolVersion": VERSIONS[0], "capabilities": {}, "clientInfo": client_info})
+    except Exception as error:
+        hello = {"failed": str(error)}
+    if "failed" in hello or hello.get("protocolVersion") not in VERSIONS:
+        say(hello.get("failed") or f"the server speaks MCP {hello.get('protocolVersion')}, which this client does not")
+        if server:
+            server.kill()
+        server = None
+        return
+    send({"method": "notifications/initialized"})
+    offers = hello.get("capabilities") or {}
+    info = hello.get("serverInfo") or {}
+    say(f"connected to {info.get('name', '?')} {info.get('version', '?')}, MCP {hello['protocolVersion']}")
+    say(f"it offers: {', '.join(offers) or 'nothing'}")
 
 
 def run(word, rest):
