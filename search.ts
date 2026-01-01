@@ -1,5 +1,6 @@
 // search: a search engine over a folder of text files, with no library.
 // Type index docs, then search fox. Start it with: node search.ts
+import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -54,7 +55,7 @@ const single = (word: string) => (/([^aeiouls])\1$/.test(word) ? word.slice(0, -
 
 // The index: for each word, its postings (each file that holds it, with the places).
 // For each file, its length in words.
-let index = { folder: "", files: new Map<string, { length: number }>(), words: new Map<string, Map<string, number[]>>() };
+let index = { folder: "", files: new Map<string, { hash: string; length: number }>(), words: new Map<string, Map<string, number[]>>() };
 
 // The index is kept in index.json, so a restart keeps it.
 const FILE = "index.json";
@@ -77,7 +78,7 @@ function load(): void {
 }
 
 // Put each word of a file in the index, with its places.
-function add(file: string, text: string): void {
+function add(file: string, text: string, hash: string): void {
   const words = tokens(text);
   for (const [word, place] of words) {
     if (!index.words.has(word)) index.words.set(word, new Map());
@@ -85,7 +86,28 @@ function add(file: string, text: string): void {
     if (!files.has(file)) files.set(file, []);
     files.get(file)!.push(place);
   }
-  index.files.set(file, { length: words.length });
+  index.files.set(file, { hash, length: words.length });
+}
+
+// Bring the index up to date: only a new or changed file is read in again.
+function update(folder: string, names: string[]): string {
+  index.folder = folder;
+  const counts = { new: 0, changed: 0, unchanged: 0 };
+  for (const file of names) {
+    const text = fs.readFileSync(join(folder, file), "utf8");
+    const hash = createHash("sha256").update(text).digest("hex").slice(0, 16);
+    const was = index.files.get(file);
+    const what = !was ? "new" : was.hash === hash ? "unchanged" : "changed";
+    counts[what]++;
+    if (what === "unchanged") continue;
+    if (was) {
+      // A changed file's old places go first, and a word no file holds goes too.
+      for (const [word, files] of index.words) if (files.delete(file) && !files.size) index.words.delete(word);
+    }
+    add(file, text, hash);
+  }
+  save();
+  return `indexed ${folder}: ${Object.entries(counts).filter(([, n]) => n).map(([what, n]) => `${n} ${what}`).join(", ")}`;
 }
 
 // How well a file matches a query.
@@ -160,11 +182,7 @@ function run(name: string, rest: string): string {
     if (!rest) return "usage: index <folder>";
     const names = filesOf(rest);
     if (!names.length) return `no .txt files found in ${rest}`;
-    index = { folder: rest, files: new Map(), words: new Map() };
-    for (const file of names) add(file, fs.readFileSync(join(rest, file), "utf8"));
-    save();
-    const words = [...index.files.values()].reduce((sum, file) => sum + file.length, 0);
-    return `indexed ${rest}: ${count(names.length, "file")}, ${count(words, "word")}`;
+    return update(rest, names);
   }
   if (name === "search") {
     if (!index.files.size) return "the index is empty: index a folder first";
