@@ -244,6 +244,8 @@ def evaluate(file):
         return f"{n or 'none'} of {every}"
     if ranks:
         print(", ".join(f"recall@{k} {of(sum(1 for r in ranks if r and r <= k), len(ranks))}" for k in (1, 3, 5)))
+    if ranks:
+        print(f"mean reciprocal rank {fmt(sum(1 / r if r else 0 for r in ranks) / len(ranks))}")
 
 # Do one command you typed.
 def run(command, arg):
