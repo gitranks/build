@@ -126,7 +126,7 @@ groups.append(("split-into-two-ways", [f"program {a}|{b}", f"program {p}|{q}|x",
 groups.append(("loop-back", [f"program {a}*", f"program {a}+{b}", f"program {a}?", f"program {a}{{2,3}}", f"program {a}*?", "program (a{100}){100}"]))
 groups.append(("follow-every-way", [f"ways {a}*{b}|c", f"ways ^{a}|{b}", f"ways ({a}|{b})*c", f"ways {a}?{b}?", f"ways ({a}*)*"]))
 race = [f"race {a}+ {a}{a}{a}", f"race {a}.*c|{b} {a}{b}c", "race (a+)+b " + "a" * pick([20, 25, 30]), f"race x+ {w}xx"]
-groups.append(("the-first-way-wins", [*race, f"race {a}+? {a}{a}{a}"]))
+groups.append(("race-the-two-engines", [*race, f"race \\d+ {w}" + pick(["123", "2026"]), "race a*b " + "a" * pick([300, 500]), f"race <.*?> <{a}><{b}>"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
