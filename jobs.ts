@@ -30,6 +30,7 @@ type Job = {
   error?: string; // why it failed last
 };
 const jobs = new Map<string, Job>(); // every job by its id, the oldest first
+const worked = new Set<string>(); // the ids of the jobs whose work is done: the work looks here first
 let now = 0; // the clock, in seconds. It moves only when you tick, never by itself.
 
 // Add a job at the end of the queue, with the next id.
@@ -79,7 +80,14 @@ function backoff(job: Job): number {
 // The worker does the job, then says how it went.
 // A worker that dies says nothing, and the job stays with it.
 function finish(job: Job, dies: boolean): string {
+  if (worked.has(job.id)) {
+    job.state = "done";
+    return "its work was done before, so it is only marked done";
+  }
   const error = perform(job);
+  if (!error) {
+    worked.add(job.id);
+  }
   if (dies) return `${error ? `failed (${error})` : "did the work"}, then the worker died before it said so`;
   job.error = error;
   if (!error) job.state = "done";
