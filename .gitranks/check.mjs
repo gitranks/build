@@ -131,6 +131,12 @@ page("err.html", `<h1>{{ name }}</h1>\n<p>\u{1F600} {{ name | ${pick(["shout", "
 page("err2.html", `line one\n${" ".repeat(pick([1, 2, 4]))}{% for x in tags %}{{ x }}\n`);
 page("err3.html", "<p>\n  {{ name }} {{ nobody }}\n</p>\n");
 add("point-at-the-error", ["render err.html d.json", "render err2.html d.json", "render err3.html d.json"]);
+page("home.html", '{% include "head.html" %}\n{% for t in tags %}{% include "item.html" %}{% endfor %}\n');
+page("head.html", "<h1>{{ name }}</h1>");
+page("item.html", "<li>{{ t }}</li>");
+page("self.html", `${word}{% include "self.html" %}`);
+page("gone.html", `{% include "${pick(["nope.html", "missing.html"])}" %}`);
+add("include-a-page", ["render home.html d.json", "tree home.html", "render self.html d.json", "render gone.html d.json"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
