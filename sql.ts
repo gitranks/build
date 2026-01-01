@@ -12,6 +12,7 @@ const HELP = [
   "  ... ORDER BY a DESC LIMIT 5",
   "UPDATE t SET b = 'z' WHERE ...",
   "DELETE FROM t WHERE ...",
+  "CREATE INDEX ON t (a)",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -23,6 +24,7 @@ type Table = {
   types: string[];
   rows: Map<number, Value[]>; // each row's id and its values
   next: number; // the id the next row gets
+  indexes: Map<string, Map<Value, Set<number>>>; // for an indexed column: each value and the ids of its rows
 };
 const tables = new Map<string, Table>();
 
@@ -125,13 +127,26 @@ function check(t: Table, i: number, v: Value): void {
 // Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
 function apply([op, name, a, b]: any[]): void {
   if (op === "create") {
-    if (!tables.has(name)) tables.set(name, { columns: a, types: b, rows: new Map(), next: 1 });
+    if (!tables.has(name)) tables.set(name, { columns: a, types: b, rows: new Map(), next: 1, indexes: new Map() });
     return;
   }
   const t = table(name);
+  if (op === "index") t.indexes.set(a, new Map()); // a new index starts with every row the table has
+  if (op === "index") return t.rows.forEach((_, id) => index(t, id, true));
+  index(t, a, false);
   if (op === "delete") t.rows.delete(a);
   else t.rows.set(a, b);
   t.next = Math.max(t.next, a + 1);
+  index(t, a, true);
+}
+// Take a row out of each index of its table, or put it in.
+function index(t: Table, id: number, put: boolean): void {
+  for (const [name, index] of t.rows.has(id) ? t.indexes : []) {
+    const v = t.rows.get(id)![t.columns.indexOf(name)];
+    const ids = index.get(v) ?? index.set(v, new Set()).get(v)!;
+    if (put) ids.add(id);
+    else ids.delete(id);
+  }
 }
 function write(change: any[]): void {
   apply(change);
@@ -203,6 +218,17 @@ function remove(): string {
   for (const id of ids) write(["delete", n, id]);
   return `deleted ${count(ids.length, "row")}`;
 }
+function createIndex(): string {
+  expect("on");
+  const n = name();
+  expect("(");
+  const c = name();
+  expect(")");
+  done();
+  column(table(n), c);
+  write(["index", n, c]);
+  return `created an index on ${n} (${c})`;
+}
 
 // A SELECT, read into its parts.
 type Query = {
@@ -258,7 +284,7 @@ function run(sql: string): string {
   return statement();
 }
 function statement(): string {
-  if (take("create")) return (expect("table"), createTable());
+  if (take("create")) return take("index") ? createIndex() : (expect("table"), createTable());
   if (take("insert")) return insert();
   if (take("select")) return select(query());
   if (take("update")) return update();
