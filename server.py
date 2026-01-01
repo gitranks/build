@@ -22,6 +22,7 @@ STEP = 40  # ms each step takes, however many requests it writes for
 EACH = 10  # ms more for each request in the step
 SIZE = 4  # the most requests the model takes at once
 WAIT = 100  # ms the oldest request waits for a full batch before a smaller one starts
+QUEUE = 40  # the most tokens the queue holds: a request that would go past it is refused
 
 
 # A request, as the server keeps it.
@@ -75,6 +76,10 @@ class Server:
     def send(self, caller, tokens):
         request = Request(id=f"r{len(self.requests) + 1}", caller=caller, tokens=tokens, state="waiting", at=self.now)
         self.requests.append(request)
+        waiting = sum(each.tokens for each in self.queue)
+        if waiting + tokens > QUEUE:
+            request.state = "refused"
+            return f"{request.id} from {caller} refused: {tokens_of(waiting)} wait already, {QUEUE} at most. Try again later."
         self.queue.append(request)
         return f"{request.id} from {caller}: {tokens_of(tokens)}, {len(self.queue)} waiting"
 
