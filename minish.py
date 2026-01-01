@@ -22,7 +22,7 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
-OPS = ["&&", "||", ">>", ";", "|", ">", "<"]
+OPS = ["&&", "||", ">>", "2>", ";", "|", ">", "<"]
 
 
 # Read one pipeline from the line, from position i, up to ; && || or the end.
@@ -46,12 +46,14 @@ def read(line, i=0):
             command.update(output=word, append=target == ">>")
         elif target == "<":
             command["input"] = word
+        elif target == "2>":
+            command["errors"] = word
         else:
             command["words"].append(word)
         word, has, target = "", False, ""
     while i < len(line):
         c = line[i]
-        op = None if quote else next((o for o in OPS if line.startswith(o, i)), None)
+        op = None if quote else next((o for o in OPS if line.startswith(o, i) and (o != "2>" or not has)), None)
         if c == quote:
             quote = ""
         elif quote == "'":
@@ -142,6 +144,8 @@ def start(command, incoming, last):
             files["in"] = open(command["input"], "rb")
         if "output" in command:
             files["out"] = open(command["output"], "ab" if command.get("append") else "wb")
+        if "errors" in command:
+            files["err"] = open(command["errors"], "wb")
     except OSError as error:
         for file in files.values():
             file.close()
@@ -152,22 +156,23 @@ def start(command, incoming, last):
     def to(file, other):
         return (lambda text: file.write(text.encode())) if file else other
 
+    err = to(files.get("err"), sys.stderr.write)
     output = ""
     if name in BUILTINS:
         if incoming is not None and not isinstance(incoming, str):
             incoming.close()  # a builtin reads nothing: close the pipe, so the writer stops
         text = []
-        child = BUILTINS[name](args, to(files.get("out"), sys.stdout.write if last else text.append), sys.stderr.write)
+        child = BUILTINS[name](args, to(files.get("out"), sys.stdout.write if last else text.append), err)
         output = "".join(text)
     else:
         stdin = files.get("in") or (subprocess.PIPE if isinstance(incoming, str) else incoming)
         try:
-            child = subprocess.Popen([name, *args], env=VARS, stdin=stdin, stdout=files.get("out") or (None if last else subprocess.PIPE))
+            child = subprocess.Popen([name, *args], env=VARS, stdin=stdin, stdout=files.get("out") or (None if last else subprocess.PIPE), stderr=files.get("err"))
             output = child.stdout
         except FileNotFoundError:
-            child = fail(f"{name}: command not found", 127)
+            child = fail(f"{name}: command not found", 127, err)
         except OSError:
-            child = fail(f"{name}: cannot run it", 126)
+            child = fail(f"{name}: cannot run it", 126, err)
         # The pipe is the program's now. Closing minish's end of it lets the writer stop when the reader stops.
         if incoming is not None and not isinstance(incoming, str):
             incoming.close()

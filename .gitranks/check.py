@@ -125,6 +125,10 @@ line("builtins-in-pipes", "cd nowhere | $PY tools/upper.py; echo $?")
 line("close-the-pipe", "$PY tools/yes.py | $PY tools/head.py")
 line("close-the-pipe", f"$PY tools/yes.py | echo {w}")
 line("close-the-pipe", "$PY tools/yes.py | nosuch; echo $?")
+line("errors-apart", f"cd {pick(['nowhere', 'lost'])} > o.txt", ["o.txt"])
+line("errors-apart", "$PY -c \"import sys; print('oops', file=sys.stderr); print('fine')\" 2> e.txt", ["e.txt"])
+line("errors-apart", "nosuch 2> e2.txt; echo $?", ["e2.txt"])
+line("errors-apart", "cd nowhere 2> e3.txt", ["e3.txt"])
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
