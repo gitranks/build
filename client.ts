@@ -10,11 +10,14 @@ const HELP = [
   "help                     this list",
   "exit                     stop the client",
 ];
+// The versions of MCP this client speaks, newest first.
+const VERSIONS = ["2025-11-25", "2025-06-18"];
 let server: ChildProcess | undefined;
 let inbox: (string | null)[] = []; // the server's lines not read yet, and null once it stopped
 let wake = () => {};
 let stopped = "";
 let nextId = 1;
+let offers: Record<string, unknown> = {};
 
 function say(text: string): void {
   console.log(text);
@@ -83,7 +86,20 @@ async function connect(command: string): Promise<void> {
     mine.push(null);
     wake();
   });
-  say(`started: ${command}`);
+  offers = {};
+  const clientInfo = { name: "my-client", version: "1.0.0" };
+  const asked = { protocolVersion: VERSIONS[0], capabilities: {}, clientInfo };
+  const hello = await request("initialize", asked).catch((error: Error) => ({ failed: error.message }));
+  if (hello.failed || !VERSIONS.includes(hello.protocolVersion)) {
+    say(hello.failed ?? `the server speaks MCP ${hello.protocolVersion}, which this client does not`);
+    server?.kill();
+    server = undefined;
+    return;
+  }
+  send({ method: "notifications/initialized" });
+  offers = hello.capabilities ?? {};
+  say(`connected to ${hello.serverInfo?.name ?? "?"} ${hello.serverInfo?.version ?? "?"}, MCP ${hello.protocolVersion}`);
+  say(`it offers: ${Object.keys(offers).join(", ") || "nothing"}`);
 }
 
 async function run(word: string, rest: string): Promise<void> {
