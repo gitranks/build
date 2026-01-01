@@ -15,6 +15,7 @@ HELP = [
     "show                the grid",
     "tokens <formula>    the tokens of a formula",
     "tree <formula>      the tree of a formula",
+    "deps <cell>         what it reads, and what reads it",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -29,6 +30,8 @@ class Err(Exception):
 
 # Every cell that holds something, under its address: a dict of its input and more.
 cells = {}
+# The dependency graph: for each cell, the formula cells that read it (a dict's keys).
+read_by = {}
 computed = 0  # how many formulas were worked out for one answer
 
 def count(n, what):
@@ -49,6 +52,10 @@ def cell_of(word=None):
     if not place((word or "").upper()):
         raise Refused(f"{word or 'nothing'} is not a cell, such as A1 or AA10")
     return word.upper().replace("$", "")
+
+# Addresses in the grid's order: row by row, left to right.
+def in_order(keys):
+    return sorted(keys, key=lambda key: place(key)[::-1])
 
 # 7 or -2.5 is a number (15 digits at most before the point); any other input is text.
 def value_of(text):
@@ -147,6 +154,21 @@ def number_in(key):
         raise Err("#VALUE")
     return 0.0 if v is None else v
 
+# The cells a tree reads, each once.
+def reads_of(tree):
+    if tree[0] == "cell":
+        return [tree[1]]
+    return list(dict.fromkeys(key for part in tree if isinstance(part, list) for key in reads_of(part)))
+
+# Add a cell's reads to the graph (on), or take them away (off).
+def link(key, on):
+    for read in cells[key]["reads"] if key in cells else []:
+        by = read_by.setdefault(read, {})
+        if on:
+            by[key] = True
+        else:
+            by.pop(key, None)
+
 # A cell's value, or None when it is empty.
 def value(key):
     global computed
@@ -170,9 +192,12 @@ def put(key, text):
     if tokens is not None:
         text = "=" + "".join(tokens)  # written the one way sheet keeps it: =A1*2
     tree = parse(tokens) if tokens is not None else None
-    cells[key] = {"input": text, "value": None if tree else value_of(text), "tree": tree}
     for cell in cells.values():
         cell["value"] = None if cell["tree"] else cell["value"]  # any change may change any formula
+    reads = reads_of(tree) if tree else []
+    link(key, False)
+    cells[key] = {"input": text, "value": None if tree else value_of(text), "tree": tree, "reads": reads}
+    link(key, True)
     return line(key)
 
 # The letters of a column: 1 is A, 26 is Z, 27 is AA.
@@ -222,6 +247,10 @@ def run(words):
         return " ".join(f"[{token}]" for token in tokenize(formula))
     if name == "tree":
         return shape(parse(tokenize(formula)))
+    if name == "deps":
+        key = cell_of(first)
+        reads = " ".join(in_order(cells[key]["reads"] if key in cells else [])) or "nothing"
+        return f"{key} reads: {reads}\n{key} is read by: {' '.join(in_order(read_by.get(key, {}))) or 'nothing'}"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
