@@ -232,6 +232,17 @@ function write(value: Json): string {
   return String(value); // null, true, false or an integer's digits
 }
 
+// The same, over many lines: each array item and each key on a line of its own, two spaces in for each level.
+function pretty(value: Json, indent = ""): string {
+  const inner = `${indent}  `;
+  if (Array.isArray(value) && value.length) return `[\n${value.map((item) => inner + pretty(item, inner)).join(",\n")}\n${indent}]`;
+  if (value instanceof Map && value.size) {
+    const lines = [...value].map(([key, item]) => `${inner}${writeString(key)}: ${pretty(item, inner)}`);
+    return `{\n${lines.join(",\n")}\n${indent}}`;
+  }
+  return write(value);
+}
+
 // Where the error is, and what is wrong there.
 function report(text: string, error: JsonError): void {
   const column = [...text.slice(0, error.pos)].length + 1; // a column counts characters: an emoji is one
@@ -239,9 +250,10 @@ function report(text: string, error: JsonError): void {
 }
 
 // Read a text, and say what value it holds or what is wrong with it.
-function answer(text: string): void {
+function answer(text: string, how: string): void {
   try {
-    console.log(write(new Parser(text).parse()));
+    const value = new Parser(text).parse();
+    console.log(how === "pretty" ? pretty(value) : write(value));
   } catch (error) {
     if (!(error instanceof JsonError)) throw error;
     report(text, error);
@@ -250,6 +262,7 @@ function answer(text: string): void {
 
 const HELP = [
   "<json>                read a JSON value and write it back on one line",
+  "pretty <json>         write it back over many lines",
   "help                  this list",
   "exit                  stop jp",
 ];
@@ -267,8 +280,9 @@ function repl(): void {
   ask();
   createInterface({ input: process.stdin }).on("line", (line) => {
     const [word] = line.trim().split(/\s+/);
+    const rest = line.trim().slice(word.length).trim();
     if (word === "exit") process.exit(0);
-    if (word && !command(word, line.trim().slice(word.length).trim())) answer(line);
+    if (word && !command(word, rest)) answer(word === "pretty" ? rest : line, word === "pretty" ? "pretty" : "show");
     ask();
   });
 }
