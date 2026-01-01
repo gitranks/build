@@ -97,8 +97,17 @@ function train(text: string, count: number): string {
   return `learned ${many(merges.length, "merge")}${early}, ${before} tokens became ${tokens(words)}. The last: ${last}`;
 }
 
+// One word to ids: each merge in the order learned. upTo uses only the first merges.
+function encodeWord(word: number[], upTo = merges.length): number[] {
+  let ids = word;
+  for (let m = 0; m < upTo; m++) {
+    ids = merge(ids, merges[m], 256 + m);
+  }
+  return ids;
+}
+
 // Text to token ids.
-const encode = (text: string) => toBytes(text);
+const encode = (text: string, upTo = merges.length) => encodeWord(toBytes(text), upTo);
 // Token ids to text: the bytes of each token joined, then read as text.
 const decode = (ids: number[]) => toText(ids.flatMap(piece));
 
