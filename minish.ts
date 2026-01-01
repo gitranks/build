@@ -8,6 +8,9 @@ import { createInterface } from "node:readline";
 const vars: Record<string, string | undefined> = { ...process.env, NODE: process.execPath };
 
 let status = 0; // the exit code of the last command: $?
+
+// A command as read from the line: its words.
+type Command = { words: string[] };
 type Write = (text: string) => void;
 
 // Write a message on the error stream and give back the exit code that goes with it.
@@ -16,12 +19,12 @@ function fail(message: string, code: number, err: Write = (text) => process.stde
   return code;
 }
 
-const OPS = [";"];
+const OPS = ["&&", "||", ";"];
 
-// Read one command from the line, from position i, up to a ; or the end.
+// Read one command from the line, from position i, up to ; && || or the end.
 // Variables are read now, so $? is the code of the command just before.
 function read(line: string, i: number) {
-  const words: string[] = [];
+  const command: Command = { words: [] };
   let word = "", has = false, quote = "";
   const add = (text: string) => {
     word += text;
@@ -29,8 +32,8 @@ function read(line: string, i: number) {
   };
   const end = () => {
     if (!has) return;
-    if (!words.length && !word) throw new Error("a command's name can not be empty");
-    words.push(word);
+    if (!command.words.length && !word) throw new Error("a command's name can not be empty");
+    command.words.push(word);
     word = "";
     has = false;
   };
@@ -52,12 +55,12 @@ function read(line: string, i: number) {
     } else if (c === " " || c === "\t") end();
     else if (op) {
       end();
-      return { words, op, next: i + op.length };
+      return { command, op, next: i + op.length };
     } else add(c);
   }
   if (quote) throw new Error("a quote is not closed");
   end();
-  return { words, op: "", next: line.length };
+  return { command, op: "", next: line.length };
 }
 
 // The commands minish runs itself. They write through out and err: the screen, for now.
@@ -94,8 +97,8 @@ const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => numbe
 };
 
 // Start one command: a builtin runs inside minish, any other as a program of its own. wait ends with its exit code.
-function start(words: string[]) {
-  const [name, ...args] = words;
+function start(command: Command) {
+  const [name, ...args] = command.words;
   if (Object.hasOwn(BUILTINS, name)) return { wait: Promise.resolve(BUILTINS[name](args, (text) => process.stdout.write(text), (text) => process.stderr.write(text))) };
   const child = spawn(name, args, { env: vars, stdio: "inherit" });
   const wait = new Promise<number>((done) => {
@@ -106,13 +109,14 @@ function start(words: string[]) {
 }
 
 // Run one command and wait for it to end.
-async function run(words: string[]) {
-  if (!words.length) return status;
-  return start(words).wait;
+async function run(command: Command) {
+  if (!command.words.length) return status;
+  return start(command).wait;
 }
 
-// Run a line: each command in turn, up to the end of the line.
+// Run a line: each pipeline in turn. After && the next one runs only if the last code was 0, after || only if not.
 async function runLine(line: string) {
+  let op = ";";
   for (let i = 0; i < line.length; ) {
     let part;
     try {
@@ -121,7 +125,9 @@ async function runLine(line: string) {
       status = fail((error as Error).message, 2);
       return;
     }
-    status = await run(part.words);
+    const skip = (op === "&&" && status !== 0) || (op === "||" && status === 0);
+    if (!skip) status = await run(part.command);
+    op = part.op;
     i = part.next;
   }
 }

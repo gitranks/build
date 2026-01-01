@@ -86,6 +86,10 @@ for (const file of ["b.txt", "a.txt", "ab.txt", "c.md", ".hidden.txt"]) {
 line("cd-and-pwd", `cd ${dir}; pwd; cd ..; pwd`);
 line("cd-and-pwd", `cd ${pick(["nowhere", "lost"])}; echo $?`);
 line("cd-and-pwd", `$NODE -e "process.chdir('${dir}')"; pwd`);
+line("and-and-or", "echo a && echo b || echo c");
+line("and-and-or", `nosuch || echo ${pick(["fallback", "plan b"])}`);
+line("and-and-or", `$NODE -e "process.exit(${code})" && echo yes || echo failed with $?`);
+line("and-and-or", 'echo one && $NODE -e "process.exit(2)" && echo never; echo code $?');
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
