@@ -162,22 +162,33 @@ function write(change: any[]): void {
 function save(file: string, records: any[][], flag: string): void {
   const fd = fs.openSync(file, flag);
   fs.writeSync(fd, records.map((record) => JSON.stringify(record) + "\n").join(""));
+  fs.fsyncSync(fd); // wait until the disk has it
   fs.closeSync(fd);
 }
 function commit(): void {
   if (pending.length) save("data.wal", [...pending, ["commit"]], "a");
   pending = [];
 }
-// Read a log back: apply each of its changes in turn. A commit record ends a statement's changes.
+// Read a log back: apply each transaction that reached its commit record, and no other.
 function replay(file: string): void {
   if (!fs.existsSync(file)) return;
   const log = fs.readFileSync(file);
   let start = 0;
+  let good = 0; // where the last commit record ends
+  let changes: any[][] = [];
   for (let end = log.indexOf("\n"); end >= 0; end = log.indexOf("\n", start)) {
     const record = JSON.parse(log.toString("utf8", start, end));
     start = end + 1;
-    if (record[0] !== "commit") apply(record);
+    if (record[0] !== "commit") changes.push(record);
+    else {
+      changes.forEach(apply);
+      changes = [];
+      good = start;
+    }
   }
+  if (good === log.length) return;
+  fs.truncateSync(file, good); // cut off what never committed
+  console.log(`sql: dropped a transaction that never committed, from ${file}`);
 }
 // Write every table to data.db, then empty the log: data.db holds its changes.
 function checkpoint(): string {

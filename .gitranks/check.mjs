@@ -94,8 +94,14 @@ const third = [["a-checkpoint", ["SELECT * FROM notes"]]]; // sql starts again: 
 const before = size(WAL);
 const word = pick(["draft", "maybe", "later"]);
 third.push(["transactions", ["BEGIN", `UPDATE notes SET text = '${word}' WHERE id = 1`, "ROLLBACK", "SELECT text FROM notes WHERE id = 1", "BEGIN", `UPDATE notes SET text = '${word}' WHERE id = 2`, "COMMIT", "COMMIT"]]);
+third.push(["survive-a-crash", ["BEGIN", "DELETE FROM notes"]]);
 run(third, { dir });
 linesOf("transactions", WAL, before);
+const whole = size(WAL);
+fs.appendFileSync(WAL, '["delete","notes",1]\n["delete","notes",2]'.slice(0, pick([25, 30, 35])));
+said.push(["survive-a-crash", "the check added to data.wal what a crash in a COMMIT leaves: a change, part of another, no commit"]);
+one("survive-a-crash", ["SELECT * FROM notes", `INSERT INTO notes VALUES (4, '${note}')`], { dir, quiet: true });
+linesOf("survive-a-crash", WAL, whole);
 try {
   fs.rmSync(root, { recursive: true, force: true });
 } catch {}
