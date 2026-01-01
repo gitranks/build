@@ -80,6 +80,7 @@ groups.append(("show-the-grid", [f"set AA{pick([1, 2])} {pick(['far', 'right'])}
 tokens = [f"tokens ={pick(['a1*(2+$B$3)', 'SUM(A1:B2)/-4.5', 'IF(A1>=2,1,0)'])}", f"tokens {pick(['1 + 2 # 3', '=A1 & B1', '=5%'])}"]
 groups.append(("cut-into-tokens", [*tokens, "tokens", f"set D1 ={pick(['1 + 2*3', '7 - 2 / 4'])}"]))
 groups.append(("parse-with-precedence", [f"tree ={pick(['1+2*3', '2*3-4/5', '8-4-2'])}", f"tree {pick(['1+', '2 3', '*4'])}"]))
+groups.append(("parentheses-and-minus", [f"tree ={pick(['(1+2)*3', '2*(3-4)/5', '8-(4-2)'])}", f"tree =-{pick([2, 7])}*-(3+4)", "tree =(1+2"]))
 groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
 run("main", groups)
 shutil.rmtree(root, ignore_errors=True)

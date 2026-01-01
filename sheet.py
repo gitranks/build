@@ -74,6 +74,10 @@ LEVELS = [["+", "-"], ["*", "/"]]
 
 # It takes the tokens from the front of the list.
 def parse(tokens):
+    def expect(symbol):
+        token = tokens.pop(0) if tokens else "the end"
+        if token != symbol:
+            raise Refused(f"expected {symbol} but found {token}")
     def level(n):
         if n == len(LEVELS):
             return atom()
@@ -86,7 +90,13 @@ def parse(tokens):
         token = tokens.pop(0) if tokens else "the end"
         if re.match(r"[0-9]", token):
             return ["num", float(token)]
-        raise Refused(f"expected a value but found {token}")
+        if token == "-":
+            return ["neg", atom()]
+        if token != "(":
+            raise Refused(f"expected a value but found {token}")
+        tree = level(0)
+        expect(")")
+        return tree
     tree = level(0)
     if tokens:
         raise Refused(f"unexpected {tokens[0]} after the formula")
