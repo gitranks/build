@@ -72,6 +72,8 @@ session("choose-the-parser", ["mode", "mode stack", `"${word}"`, `${a} ${pick(["
 session("arrays-on-a-stack", ["mode stack", `[1, [${a}, "${word}"], []]`, `[1, 2${pick([",", " 3"])}]`, '{"a": 1}', `deep ${pick([101, 500, 5000])}`]);
 session("objects-on-a-stack", ["mode stack", `{"${key}": [1, {"b": ${a}}], "c": {}}`, `{"${key}": 1, "${key}": 2}`, `{"${key}" 1}`, '{"a": 1,}']);
 session("watch-the-stack", [`events ${pick(['"x"', "null", "[]"])}`, "mode recursive", `events {"${key}": [${a}, true]}`]);
+const levels = pick([20000, 30000, 50000]);
+session("write-without-recursion", ["mode stack", `pretty {"${key}": [1, {"b": []}]}`, `${"[".repeat(levels)}${a}${"]".repeat(levels)}`]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;
