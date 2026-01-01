@@ -66,6 +66,10 @@ function tokenize(formula: string): string[] {
 const LEVELS = [["+", "-"], ["*", "/"]];
 // It takes the tokens from the front of the list.
 function parse(tokens: string[]): Tree {
+  const expect = (symbol: string) => {
+    const token = tokens.shift() ?? "the end";
+    if (token !== symbol) throw new Refused(`expected ${symbol} but found ${token}`);
+  };
   function level(n: number): Tree {
     if (n === LEVELS.length) return atom();
     let tree = level(n + 1);
@@ -75,7 +79,11 @@ function parse(tokens: string[]): Tree {
   function atom(): Tree {
     const token = tokens.shift() ?? "the end";
     if (/^[0-9]/.test(token)) return ["num", Number(token)];
-    throw new Refused(`expected a value but found ${token}`);
+    if (token === "-") return ["neg", atom()];
+    if (token !== "(") throw new Refused(`expected a value but found ${token}`);
+    const tree = level(0);
+    expect(")");
+    return tree;
   }
   const tree = level(0);
   if (tokens.length) throw new Refused(`unexpected ${tokens[0]} after the formula`);
