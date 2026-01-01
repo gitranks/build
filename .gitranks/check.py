@@ -88,6 +88,7 @@ session("say-where-it-is-wrong", [pick(["truex", "nulll"]), pick(["True", "[1]",
 session("skip-whitespace", ["  " + pick(["true", "null"]) + "   ", "\t" + pick(["false", "null"]), pick(["\u00a0true", "true\u00a0"]), "null " + pick(["x", "true"])])
 a = pick([7, 42, 1234])
 session("whole-numbers", [f"{a}", f"-{pick([3, 50, 999])}", pick(["007", "-01", "00"]), pick(["-", "+5", "12x"]), pick(["12345678901234567890", "-98765432109876543210"]), "-0"])
+session("fractions", [pick(["2.50", "0.1", "3.14159"]), "-0.0", pick(["1.", "1.x", "-1."]), pick([".5", "-.5"]), pick(["100.0", "0.0001", "12345678901234567.0"])])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False

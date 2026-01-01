@@ -71,7 +71,7 @@ class Parser:
         while is_digit(self.at()):
             self.pos += 1
 
-    # -? (0 | 1-9 digits*)
+    # -? (0 | 1-9 digits*) (. digits)?
     def number(self):
         start = self.pos
         if self.at() == "-":
@@ -82,8 +82,20 @@ class Parser:
                 raise JsonError("a number can not start with 0 and another digit", self.pos)
         else:
             self.digits()
+        is_float = False
+        if self.at() == ".":
+            self.pos += 1
+            self.digits()
+            is_float = True
         text = self.text[start : self.pos]
-        return int(text)
+        return float(text) if is_float else int(text)
+
+
+# A float written the same way in both languages: Python's own repr already writes the shortest digits that read
+# back as the same float, with .0 on a whole one, and an exponent when it is under 0.0001 or has more than 16
+# digits before the point.
+def write_float(x):
+    return repr(x)
 
 
 # The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
@@ -94,6 +106,8 @@ def write(value):
         return "true" if value else "false"
     if isinstance(value, int):
         return str(value)
+    if isinstance(value, float):
+        return write_float(value)
 
 
 # Where the error is, and what is wrong there.
