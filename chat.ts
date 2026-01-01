@@ -11,6 +11,7 @@ let model = option("--model", "qwen2.5:3b");
 // A key for a server that wants one, from the environment. Never printed.
 const KEY = process.env.CHAT_API_KEY ?? "";
 const QUICK = process.argv.includes("--quick"); // waits in milliseconds, not seconds: for the check
+const TIMEOUT = Number(option("--timeout", "60")); // the most seconds of silence
 
 const HELP = [
   "/help            this list",
@@ -26,6 +27,14 @@ type Message = { role: string; content: string }; // who said it, and what
 let messages: Message[] = [{ role: "system", content: "You are a helpful assistant. Answer in a few short sentences." }];
 const used = { prompt: 0, completion: 0 }; // the tokens the server counted, read and written
 
+// A server that says nothing for TIMEOUT seconds is given up on. wake() starts the wait again each time it speaks.
+let stop = new AbortController();
+let timer: ReturnType<typeof setTimeout> | undefined;
+function wake(): void {
+  clearTimeout(timer);
+  timer = setTimeout(() => stop.abort(), TIMEOUT * 1000);
+}
+
 // Send a request to the model server, and give back its response.
 // A busy server, or one that does not answer, is asked again after a wait: three tries.
 async function post(body: object): Promise<Response> {
@@ -34,7 +43,11 @@ async function post(body: object): Promise<Response> {
     let why = `no answer from the server at ${SERVER}. Is it running? README.md says how to start it.`;
     let wait = 2 ** (tries - 1);
     try {
-      const response = await fetch(`${SERVER}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
+      stop = new AbortController();
+      wake();
+      const response = await fetch(`${SERVER}/chat/completions`, {
+        method: "POST", headers, body: JSON.stringify(body), signal: stop.signal,
+      });
       if (response.ok) return response;
       why = await problem(response);
       if (![429, 500, 502, 503, 504].includes(response.status)) throw new Error(why);
@@ -62,6 +75,7 @@ async function problem(response: Response): Promise<string> {
 }
 
 function failed(error: Error): string {
+  if (error.name === "AbortError") return `no answer within ${TIMEOUT} s, so I stopped waiting. It was not sent again: the server may still be working on it.`;
   return error.message;
 }
 
@@ -74,6 +88,7 @@ async function ask(sent: Message[]): Promise<string> {
   let done = false;
   try {
     for await (const piece of response.body?.pipeThrough(new TextDecoderStream()) ?? []) {
+      wake();
       const lines = (rest + piece).split("\n");
       rest = lines.pop() ?? "";
       // Server-sent events: lines of "data: " and JSON, then "data: [DONE]".
@@ -95,6 +110,7 @@ async function ask(sent: Message[]): Promise<string> {
   } catch (error) {
     if ((error as Error).message !== "terminated") throw error; // the connection broke: the answer was cut off
   } finally {
+    clearTimeout(timer);
     console.log(""); // also when it stops half way
   }
   if (!done) throw new Error("the answer was cut off: the stream ended before data: [DONE].");

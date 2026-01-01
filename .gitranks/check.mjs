@@ -42,6 +42,7 @@ const server = createServer((request, response) => {
     reply = typeof reply === "function" ? reply(ask, request.headers) : reply;
     reply = typeof reply === "string" ? { text: reply } : reply;
     if (reply.status) return send(reply.status, reply.text, reply.headers);
+    if (reply.hang) return; // it says nothing: the chat must stop waiting by itself
     let text = reply.text ?? "";
     let finish = "stop";
     const tokens = (words) => Math.ceil(String(words).length / 4);
@@ -69,6 +70,7 @@ const server = createServer((request, response) => {
         notes.push([message, `the stand-in sent ${pieces.length} pieces. The first was on the screen before the rest was sent: ${seen ? "yes" : "no"}`]);
       }
       response.write(line);
+      if (reply.stall && i === 1) return; // it stops half way and says nothing more
     }
     // The connection closes once the pieces are out (Node may hold writes until later): no reason and no [DONE].
     if (reply.cut) return response.write(": cut\n\n", () => request.socket.end());
@@ -190,6 +192,12 @@ const alone = [["when-it-fails", pick(["are you there?", "hello?"])]];
 alone[0][0] = "try-again-when-busy";
 alone.push(["count-the-tokens", "/usage"]);
 await session("(another chat: its server is not there, and it has no key)", alone, { args: ["--url", nowhere], key: false });
+const awake = pick(["are you awake?", "can you hear me?"]);
+answer(awake, { hang: true });
+const halfway = pick(["tell me a long story", "count to a hundred"]);
+answer(halfway, { text: "Once upon a time, far away, there lived a fox.", stall: true });
+await session("(another chat, started with --timeout 0.5)", [["a-time-limit", awake], ["a-time-limit", halfway]], { args: ["--timeout", "0.5"] });
+said.push(["a-time-limit", `the stand-in got the first message ${asked.get(awake) === 1 ? "once" : `${asked.get(awake)} times`}`]);
 server.closeAllConnections();
 try {
   fs.rmSync(folder, { recursive: true, force: true });
