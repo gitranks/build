@@ -11,6 +11,10 @@ const HELP = [
   "exit                    stop server",
 ];
 
+// The stand-in model's made-up speed. Each step of the model writes one more token for every request on it.
+const STEP = 40; // ms each step takes, however many requests it writes for
+const EACH = 10; // ms more for each request in the step
+
 // A request, as the server keeps it.
 type Request = {
   id: string; // r1, r2 and on, in the order they came
@@ -28,6 +32,8 @@ class Server {
   requests: Request[] = []; // every request, in the order it came
   queue: Request[] = []; // the requests that wait for the model, the oldest first
   now = 0; // the clock, in ms. It moves only when you tick, never by itself.
+  batch: Request[] = []; // the requests on the model
+  ends = -1; // the time the model's step ends, or -1 while the model is idle
 
   // A caller sends a request. It waits in the queue for the model.
   send(caller: string, tokens: number): string {
@@ -48,8 +54,32 @@ class Server {
   // Move the clock on to the time `to`. Gives back what happened on the way, a line each.
   advance(to: number): string[] {
     const said: string[] = [];
+    for (;;) {
+      const at = this.ends >= 0 ? this.ends : this.queue.length ? this.now : Infinity;
+      if (at > to) break;
+      this.now = Math.max(this.now, at);
+      if (this.ends >= 0) this.end(said);
+      else this.begin(said);
+    }
     this.now = to;
     return said;
+  }
+
+  // The model takes the oldest request and writes its whole reply: one step for each token.
+  begin(said: string[]): void {
+    this.batch = this.queue.splice(0, 1);
+    this.batch[0].state = "running";
+    this.ends = this.now + (STEP + EACH) * this.batch[0].tokens;
+  }
+
+  // The reply is written, and its caller gets it whole.
+  end(said: string[]): void {
+    this.ends = -1;
+    for (const r of this.batch) {
+      r.state = "done";
+      said.push(`${this.now}ms: ${r.id} done: all ${tokensOf(r.tokens)} go to ${r.caller} at once, ${this.now - r.at}ms after it came`);
+    }
+    this.batch = [];
   }
 }
 

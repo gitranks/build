@@ -68,6 +68,8 @@ const [ana, bob, cy, dan] = pick([["ana", "bob", "cy", "dan"], ["eve", "fay", "g
 session("a-queue-of-requests", [`send ${ana} ${pick([3, 4, 7])}`, `send ${bob} 1`, "send", `send ${cy} ${pick(["0", "51", "two"])}`, `send ${cy} 2 more`, `send ${dan} 50`]);
 const gap = pick([20, 30, 45]);
 session("a-clock-of-its-own", ["status", `send ${ana} 3`, `tick ${gap}`, `send ${bob} 2`, "tick 25", "status", `tick ${pick(["0", "60001"])}`, "tick soon"]);
+const long = pick([2, 3, 4]);
+session("a-slow-model", [`send ${ana} ${long}`, `send ${bob} 2`, `tick ${long * 50 - 10}`, "status", "tick 200"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
