@@ -232,10 +232,17 @@ cut = pick(["explain the stars", "explain the tides"])
 answer(cut, {"text": "This answer stops in the mid", "cut": True})
 group("stream-the-answer", [story, cut, "are you still there?"])
 group("count-the-tokens", ["/usage", pick(["count this", "one more"]), "/usage"])
+busy = pick(["are you busy?", "is it my turn?"])
+too_many = {"status": 429, "text": '{"error": {"message": "too many requests"}}'}
+answer(busy, {**too_many, "headers": {"Retry-After": pick(["3", "5", "7"])}}, {"status": 503, "text": '{"error": {"message": "the model is loading"}}'}, "Thanks for waiting.")
+later = pick(["try much later", "is the line long?"])
+answer(later, {**too_many, "headers": {"Retry-After": "120"}})
+group("try-again-when-busy", [busy, later])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 # One message: on Windows each refused try can take a second or two.
 alone = [["when-it-fails", pick(["are you there?", "hello?"])]]
+alone[0][0] = "try-again-when-busy"
 alone.append(["count-the-tokens", "/usage"])
 session("(another chat: its server is not there, and it has no key)", alone, ["--url", nowhere], key=False)
 done.set()

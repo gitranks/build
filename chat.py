@@ -3,6 +3,7 @@ import http.client
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -21,6 +22,7 @@ SERVER = option("--url", "http://127.0.0.1:11434/v1")
 model = option("--model", "qwen2.5:3b")
 # A key for a server that wants one, from the environment. Never printed.
 KEY = os.environ.get("CHAT_API_KEY", "")
+QUICK = "--quick" in sys.argv  # waits in milliseconds, not seconds: for the check
 
 HELP = "\n".join([
     "/help            this list",
@@ -36,13 +38,30 @@ used = {"prompt": 0, "completion": 0}  # the tokens the server counted, read and
 
 
 # Send a request to the model server, and give back its response.
+# A busy server, or one that does not answer, is asked again after a wait: three tries.
 def post(body):
     headers = {"Content-Type": "application/json", **({"Authorization": f"Bearer {KEY}"} if KEY else {})}
     request = urllib.request.Request(SERVER + "/chat/completions", json.dumps(body).encode(), headers)
-    try:
-        return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request)
-    except urllib.error.HTTPError as error:
-        raise RuntimeError(problem(error.code, error.read().decode("utf-8", "replace"))) from None
+    for tries in range(1, 4):
+        why = f"no answer from the server at {SERVER}. Is it running? README.md says how to start it."
+        wait = 2 ** (tries - 1)
+        try:
+            return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request)
+        except urllib.error.HTTPError as error:
+            why = problem(error.code, error.read().decode("utf-8", "replace"))
+            if error.code not in (429, 500, 502, 503, 504):
+                raise RuntimeError(why) from None
+            after = (error.headers.get("Retry-After") or "").strip()
+            if after.isascii() and after.isdigit() and int(after) > 0:
+                wait = int(after)
+        except urllib.error.URLError:
+            pass
+        if wait > 30:
+            raise RuntimeError(f"{why}, and it asks to wait {wait} s: send your message again later.")
+        if tries == 3:
+            raise RuntimeError(why)
+        print(f"chat: trying again in {wait} s: {why}")
+        time.sleep(wait / 1000 if QUICK else wait)
 
 
 # What the server said: its JSON error's message, or its text's first line.
@@ -57,8 +76,6 @@ def problem(status, body):
 
 
 def failed(error):
-    if isinstance(error, urllib.error.URLError):
-        return f"no answer from the server at {SERVER}. Is it running? README.md says how to start it."
     return str(error)
 
 
