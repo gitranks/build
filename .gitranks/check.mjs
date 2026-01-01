@@ -1,0 +1,63 @@
+// The quiet check of a step: it runs sql with statements made from the seed and prints what sql answered.
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import * as fs from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const step = process.argv[2] ?? "";
+let n = 1;
+for (const ch of process.argv[3] ?? "1") n = (n * 31 + ch.charCodeAt(0)) % 2147483647;
+const pick = (list) => list[(n = (n * 48271) % 2147483647 || 1) % list.length];
+const said = []; // each line to print, with the step it is about, "setup" or "always"
+const root = fs.mkdtempSync(join(tmpdir(), "sql-check-"));
+let folders = 0;
+const folder = () => fs.mkdirSync(join(root, String(++folders)), { recursive: true });
+const SQL = resolve("sql.ts");
+
+// One run of sql: the setup, then each group of statements after .check, whose error says whose answers follow
+// (a plain run: one group, no .check). All the runs get 20 s, 10 under the replay's; a sql that does not stop ends it.
+const deadline = Date.now() + 20000;
+let stopped = false;
+function run(groups, { setup = [], dir = folder(), quiet = false, plain = false, files = [], head = "setup" } = {}) {
+  const timeout = Math.min(5000, deadline - Date.now());
+  if (stopped || timeout < 500) {
+    if (!stopped) said.push(["always", "the check ran out of time: sql took too long to answer"]);
+    return (stopped = true);
+  }
+  for (const file of files) if (fs.existsSync(file)) fs.copyFileSync(file, join(dir, file));
+  if (setup.length) said.push(["setup", `set up: ${setup.join(" | ")}`]);
+  const sent = (g) => said.push([groups[g][0], `sent: ${groups[g][1].join(" | ")}`]);
+  const input = [...setup, ...groups.flatMap(([, lines]) => (plain ? lines : [".check", ...lines])), ""].join("\n");
+  const out = spawnSync(process.execPath, [SQL], { cwd: dir, input, encoding: "utf8", timeout });
+  let g = plain ? 0 : -1;
+  if (plain) sent(0);
+  for (const line of (out.stdout ?? "").split("\n")) {
+    if (!plain && line.startsWith("error: unknown command .check") && g < groups.length - 1) sent(++g);
+    else if (line.trim()) said.push([g < 0 ? head : quiet && line.startsWith("sql: ready") ? "setup" : groups[g][0], line.trimEnd()]);
+  }
+  for (g++; g < groups.length; g++) said.push([groups[g][0], `sent: ${groups[g][1].join(" | ")}`], [groups[g][0], "sql stopped before these statements"]);
+  const crash = (out.stderr ?? "").split("\n").find((line) => /^[A-Za-z]*Error\b/.test(line));
+  const cut = (line) => line.replace(/(['"])[^'"]*[\\/]([^\\/'"]*)\1/g, "$1$2$1").replace(/(?:[A-Za-z]:)?[\\/]\S*[\\/]([^\\/\s]+)/g, "$1");
+  if (crash) said.push(["always", `sql crashed: ${cut(crash.trim())}`]);
+  if (out.status === null) said.push(["always", "sql did not stop when its input ended, so the check stopped there"]);
+  else if (out.status !== 0) said.push(["always", `sql stopped with code ${out.status}`]);
+  stopped = out.status === null;
+}
+const one = (about, lines, options) => run([[about, lines]], { plain: true, ...options });
+
+one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT)", "DROP TABLE t"]), ".exit", "SELECT 1"]);
+try {
+  fs.rmSync(root, { recursive: true, force: true });
+} catch {}
+
+// This step's lines, then the others folded into one line with a fingerprint; --all prints every line.
+const every = process.argv[4] === "--all";
+const shown = ([about]) => every || about === "always" || about === step;
+if (every) console.log("all lines, printed with --all: never send this print, send the one without --all");
+for (const line of said) if (shown(line)) console.log(line[1]);
+const other = said.filter((line) => !shown(line)).map(([, text]) => text);
+if (other.length) {
+  const digest = createHash("sha256").update(other.join("\n"), "utf8").digest("hex").slice(0, 8);
+  console.log(`${other.length} more lines (earlier steps' answers and the logs), fingerprint ${digest}: to see them, add --all at the end of the check command`);
+}
