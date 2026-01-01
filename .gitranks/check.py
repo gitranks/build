@@ -32,6 +32,8 @@ def add(about, *commands):
 
 S = f"python .gitranks/server.py --seed {seed}"
 
+add("read-commands", "help", "", f"{pick(['fly', 'hello', 'list'])} away")
+add("read-commands", "exit", "help")
 
 
 # Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
