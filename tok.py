@@ -203,12 +203,37 @@ def encode_word(word, up_to=None):
         ids = merge(ids, merges[m], 256 + m)
     return ids
 
+# The same ids with less work: a heap holds each pair that has a merge, the earliest learned first, then the
+# left one. A merge offers the pairs beside it, and a stale entry is skipped. The work: each entry taken off.
+def encode_by_rank(word):
+    rank, ids, heap = {tuple(pair): m for m, pair in enumerate(merges)}, list(word), []
+    after, before = list(range(1, len(ids) + 1)), list(range(-1, len(ids) - 1))
+    def pair_at(i):
+        return rank.get((ids[i], ids[after[i]])) if i >= 0 and after[i] < len(ids) else None
+    def offer(i):
+        if pair_at(i) is not None:
+            heapq.heappush(heap, (pair_at(i), i))
+    for i in range(len(ids)):
+        offer(i)
+    while heap:
+        r, i = heapq.heappop(heap)
+        work["looked"] += 1
+        if ids[i] is not None and pair_at(i) == r:
+            j = after[i]
+            ids[i], ids[j], after[i] = 256 + r, None, after[j]
+            if after[j] < len(ids):
+                before[after[j]] = i
+            offer(before[i])
+            offer(i)
+    return [token for token in ids if token is not None]
+
 # Text to token ids.
 # Each part between special tokens on its own, each word of a part on its own.
 def encode(text, up_to=None):
     ids = []
     for i, part in enumerate(text.split(END)):
-        ids += ([len(vocab)] if i else []) + [token for word in split(to_bytes(part)) for token in encode_word(word, up_to)]
+        each = [encode_by_rank(word) if up_to is None else encode_word(word, up_to) for word in split(to_bytes(part))]
+        ids += ([len(vocab)] if i else []) + [token for word in each for token in word]
     return ids
 
 # Token ids to text: the bytes of each token joined, then read as text.
@@ -227,7 +252,10 @@ def race(text, count):
     work["looked"] = 0
     ids = [token for word, _ in words_of(text) for token in encode_word(word)]
     encoded = f"Encode each different word: looked at {work['looked']} pairs"
-    return f"{many(len(merges), 'merge')}, {same}. {plain}, {fast}. {encoded}, {len(ids)} tokens"
+    work["looked"] = 0
+    by_rank = [token for word, _ in words_of(text) for token in encode_by_rank(word)]
+    same_ids = "the same ids" if ids == by_rank else "NOT the same ids"
+    return f"{many(len(merges), 'merge')}, {same}. {plain}, {fast}. {encoded}, by rank {work['looked']}, {same_ids}"
 
 # Answer one command with one line. The first word is the command, the rest its text.
 def run(line):
