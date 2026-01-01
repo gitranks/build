@@ -113,7 +113,11 @@ main.append(("list-the-vocabulary", ["vocab"]))
 said3 = pick(["the cat sat on the mat", "the rat ran to the hat", "the boat was red"])
 main.append(("encode-with-the-merges", [f"encode {said3}", "encode " + pick(["zebra", "jumps", "quiz"]), "decode 256 257 258"]))
 main.append(("the-round-trip", [f"roundtrip {u}", f"roundtrip the {e}", "roundtrip"]))
+file = ".gitranks/check.merges"
+main.append(("save-and-load", [f"save {file}", "load text.txt", "load " + pick(["old", "mine", "saved"]) + ".merges", "save"]))
 session(main)
+# A new tok reads back the merges the first one saved, and encodes the same text.
+session([("save-and-load", [f"load {file}", f"encode {said3}"])])
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 # print stays short. With --all, every line is printed, after a first line that says this print is only to look at.

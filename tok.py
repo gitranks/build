@@ -15,6 +15,8 @@ HELP = [
     "train <file> <merges>  learn up to this many merges from a file",
     "vocab                  the tokens tok knows",
     "roundtrip <text>       encode, decode, and compare",
+    "save <file>            write the merges to a file",
+    "load <file>            read the merges from a file",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -129,6 +131,7 @@ def decode(ids):
 
 # Answer one command with one line. The first word is the command, the rest its text.
 def run(line):
+    global merges, vocab
     name, _, rest = line.partition(" ")
     if name == "help":
         return "\n".join(HELP)
@@ -178,6 +181,31 @@ def run(line):
         parts = sum(1 for token in ids if to_bytes(to_text(piece(token))) != piece(token))
         cut = f", {parts} of them only part of a character" if parts else ""
         return ("the same text" if back == rest else "NOT the same text") + f": {quote(back)}, from {many(len(ids), 'token')}{cut}"
+    if name in ("save", "load"):
+        if len(words) != 1:
+            return f"usage: {name} <file>"
+        if name == "save":
+            if not merges:
+                return "nothing to save: train first"
+            try:
+                with open(words[0], "w", encoding="utf-8", newline="\n") as file:
+                    file.write("\n".join(["tok 1"] + [f"{a} {b}" for a, b in merges]) + "\n")
+            except (OSError, ValueError):
+                return f"can not write the file {words[0]}"
+            return f"saved {many(len(merges), 'merge')} to {words[0]}"
+        try:
+            with open(words[0], encoding="utf-8", errors="replace", newline="") as file:
+                lines = [line for line in file.read().split("\n") if line]
+        except (OSError, ValueError):
+            return f"can not read the file {words[0]}"
+        pairs = [read_ids(line) or [] for line in lines[1:]]
+        # Each line is a pair of ids tok knows by then: a byte, or a token an earlier line made.
+        if lines[:1] != ["tok 1"] or not pairs or any(len(ids) != 2 or any(token >= 256 + m for token in ids) for m, ids in enumerate(pairs)):
+            return f"{words[0]} is not a file of merges that tok saved"
+        merges, vocab = pairs, vocab[:256]
+        for a, b in merges:
+            vocab.append(vocab[a] + vocab[b])
+        return f"loaded {many(len(merges), 'merge')} from {words[0]}"
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")
