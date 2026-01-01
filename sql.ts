@@ -8,7 +8,7 @@ const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
   "INSERT INTO t VALUES (1, 'x')",
   "SELECT a, b FROM t",
-  "  ... WHERE a > 1",
+  "  ... WHERE a > 1 AND b != 'x' OR a = 7",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -73,8 +73,18 @@ function table(name: string): Table {
   return tables.get(name) ?? fail(`no such table: ${name}`);
 }
 
-// A condition is a tree: ["<", left, right], where each side is ["column", name] or ["value", v].
+// A condition is a tree: ["or", a, b], ["and", a, b], or ["<", left, right] of columns and values.
 type Expr = any[];
+function or(): Expr {
+  let e = and();
+  while (take("or")) e = ["or", e, and()];
+  return e;
+}
+function and(): Expr {
+  let e = compare();
+  while (take("and")) e = ["and", e, compare()];
+  return e;
+}
 function compare(): Expr {
   const left = operand();
   const op = take("=", "!=", "<", "<=", ">", ">=") ?? fail(`expected =, !=, <, <=, > or >= but found ${shown(tokens[at])}`);
@@ -88,6 +98,8 @@ function lookup(row: Row, name: string): Value {
 }
 function truth(e: Expr, row: Row): boolean {
   const [op, a, b] = e;
+  if (op === "and") return truth(a, row) && truth(b, row);
+  if (op === "or") return truth(a, row) || truth(b, row);
   const x = a[0] === "column" ? lookup(row, a[1]) : a[1];
   const y = b[0] === "column" ? lookup(row, b[1]) : b[1];
   return op === "=" ? x === y : op === "!=" ? x !== y : op === "<" ? x < y : op === "<=" ? x <= y : op === ">" ? x > y : x >= y;
@@ -155,7 +167,7 @@ function query(): Query {
   if (!take("*")) do items.push(name()); while (take(","));
   expect("from");
   const q: Query = { items, from: name() };
-  if (take("where")) q.where = compare();
+  if (take("where")) q.where = or();
   done();
   return q;
 }
