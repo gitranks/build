@@ -7,15 +7,39 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 
+# A mistake in a page or a file: tpl prints it and waits for the next command.
+class TplError(Exception):
+    pass
+
+
+def fail(message):
+    raise TplError(message)
+
+
+def read(file):
+    try:
+        with open(file, encoding="utf-8", errors="replace", newline="") as f:
+            return f.read()
+    except (OSError, ValueError):
+        fail(f"no file {file}")
+
+
 HELP = [
+    "render <page>          print the page",
     "help                   this list",
     "exit                   stop tpl",
 ]
 
 
+def write(text):  # a page, with one line end at its end
+    print(text, end="" if text.endswith("\n") else "\n")
+
+
 def command(word, args):
     if word == "help":
         print("\n".join(HELP))
+    elif word == "render" and len(args) == 1:
+        write(read(args[0]))
     else:
         usage = [line for line in HELP if line.startswith(word + " ")]
         print(f"usage: {usage[0]}" if usage else f"unknown command: {word}. Type help for the list.")
@@ -31,8 +55,11 @@ def repl():
         word, *args = line.split() or [""]
         if word == "exit":
             break
-        if word:
-            command(word, args)
+        try:
+            if word:
+                command(word, args)
+        except TplError as e:
+            print(f"error: {e}")
 
 
 repl()
