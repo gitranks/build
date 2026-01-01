@@ -20,6 +20,7 @@ HELP = [
     "urgent <job>          add a job that goes before the others",
     "race                  two workers take a job at the same time",
     "every <seconds> <job> add the job again and again, every so many seconds",
+    "schedules             list the schedules and when each one runs next",
     "help                  this list",
     "exit                  stop jobs",
 ]
@@ -225,9 +226,14 @@ def tick(seconds):
 def due():
     said = []
     for each in schedules.values():
-        while each["next"] <= now:
-            said.append(f"{each['id']}: " + add(f"{each['name']} at {each['next']}s", 0, False))
-            each["next"] += each["every"]
+        if each["next"] > now:
+            continue
+        # The runs missed while the clock jumped are skipped: only the latest one that was due is added.
+        missed = (now - each["next"]) // each["every"]
+        each["next"] += missed * each["every"]
+        skipped = f", and skipped {missed} older " + ("runs" if missed > 1 else "run") if missed else ""
+        said.append(f"{each['id']}: " + add(f"{each['name']} at {each['next']}s", 0, False) + skipped)
+        each["next"] += each["every"]
     return said
 
 
@@ -277,6 +283,9 @@ def run(words):
         each = {"id": f"s{len(schedules) + 1}", "name": " ".join(rest[1:]), "every": seconds, "next": now + seconds}
         schedules[each["id"]] = each
         return f"{each['id']}: {each['name']}, every {seconds}s, first at {each['next']}s"
+    if name == "schedules":
+        said = [f"{each['id']} every {each['every']}s, next at {each['next']}s: {each['name']}" for each in schedules.values()]
+        return "\n".join(said) or "no schedules"
     if name == "race":
         return race()
     if name == "help":
