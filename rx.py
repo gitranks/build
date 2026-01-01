@@ -58,6 +58,10 @@ def parse_atom():
         raise PatternError(f"nothing to repeat at {at - 1}")
     if c == ".":
         return {"t": "any"}
+    if c == "^":
+        return {"t": "start"}
+    if c == "$":
+        return {"t": "end"}
     return {"t": "char", "c": c}
 
 # The tree as one line, such as seq('a', rep(0, many, 'b')).
@@ -81,6 +85,10 @@ def m(node, i, k):
         return i < len(text) and text[i] == node["c"] and k(i + 1)
     if t == "any":
         return i < len(text) and k(i + 1)
+    if t == "start":
+        return i == 0 and k(i)
+    if t == "end":
+        return i == len(text) and k(i)
     if t == "rep":
         return rep(node, 0, i, k)
     return seq(node["items"], 0, i, k)
