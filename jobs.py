@@ -20,6 +20,7 @@ HELP = [
 ]
 
 TRIES = 3  # a job that fails this many times goes to the dead letters
+LEASE = 30  # the seconds a worker has to say how it went before its job comes back
 
 # A job, as the queue keeps it: a dict with
 #   id: j1, j2 and on, in the order the jobs came
@@ -28,6 +29,7 @@ TRIES = 3  # a job that fails this many times goes to the dead letters
 #   tries: how many times a worker took it
 #   at: the time from which it may run
 #   worker: the worker that took it last
+#   until: the time by which that worker must say how it went
 #   error: why it failed last
 jobs = {}  # every job by its id, the oldest first
 now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
@@ -51,7 +53,7 @@ def look():
 
 # A worker claims a job: it is running from now on.
 def claim(job, worker):
-    job.update(state="running", worker=worker, tries=job["tries"] + 1)
+    job.update(state="running", worker=worker, until=now + LEASE, tries=job["tries"] + 1)
 
 
 # What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
@@ -102,10 +104,19 @@ def finish(job, dies):
 
 
 # The clock moves on.
+# A job whose worker said nothing for the whole lease comes back, for another worker, unless that was its
+# last try: a job that kills every worker that takes it goes to the dead letters.
 def tick(seconds):
     global now
     now += seconds
-    return f"time {now}s"
+    said = [f"time {now}s"]
+    for job in jobs.values():
+        if job["state"] != "running" or job["until"] > now:
+            continue
+        last = job["tries"] >= TRIES
+        job.update(state="dead" if last else "ready", error=f"{job['worker']} said nothing for {LEASE}s")
+        said.append(f"{job['id']} " + ("moved to the dead letters" if last else "came back") + f": {job['error']}")
+    return "\n".join(said)
 
 
 # Every job, the oldest first, and where it is.
@@ -116,7 +127,7 @@ def status():
         if state == "ready" and job["at"] > now:
             state = f"waits until {job['at']}s"
         elif state == "running":
-            state = f"running on {job['worker']}"
+            state = f"running on {job['worker']} until {job['until']}s"
         said.append(f"{job['id']} {state}: {job['name']}")
     return "\n".join(said) if len(said) > 1 else f"time {now}s, no jobs yet"
 

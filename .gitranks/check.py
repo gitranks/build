@@ -141,6 +141,8 @@ before = ["mail ada", "mail bob"][: pick([0, 1, 2])]
 session("back-off-with-jitter", [f"add {job}" for job in before] + [f"add flaky {thing}", f"add broken {third}"] + ["work"] * (len(before) + 2) + ["tick 40", "work", "work"])
 worker = pick(["w2", "w4", "w8"])
 session("a-worker-dies", [f"add {first}", f"add {second}", f"crash {worker}", "work", "status", "tick 60", "work"])
+early = pick([20, 25])
+session("a-visibility-timeout", [f"add {first}", f"crash {worker}", f"tick {early}", "status", f"tick {30 - early}", "crash", "tick 30", "crash", "tick 30"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
