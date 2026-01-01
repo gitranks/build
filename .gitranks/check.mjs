@@ -67,6 +67,7 @@ later.push(["filter-with-where", [`${W} age > ${age}`, `SELECT name, age FROM pe
 later.push(["and-and-or", [`${W} city = '${place}' AND age > ${age} OR id = ${id}`, `${W} id = 1 OR id = ${id} AND age > 100`]]);
 later.push(["order-and-limit", [`SELECT name, age FROM people ORDER BY age${pick([" DESC", ""])} LIMIT ${pick([2, 3])}`, `${W} age < 40 ORDER BY name`, "SELECT name FROM people LIMIT 'all'"]]);
 later.push(["update-rows", [`UPDATE people SET age = ${pick([50, 60, 70])} WHERE id = ${id}`, "UPDATE people SET city = 'Oslo' WHERE age > 1000", "UPDATE people SET phone = 1", "SELECT * FROM people"]]);
+later.push(["delete-rows", [`DELETE FROM people WHERE age > ${pick([55, 65, 80])}`, "SELECT name, age FROM people", "DELETE people"]]);
 run(later, { files: ["people.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });

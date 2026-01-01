@@ -11,6 +11,7 @@ const HELP = [
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
   "  ... ORDER BY a DESC LIMIT 5",
   "UPDATE t SET b = 'z' WHERE ...",
+  "DELETE FROM t WHERE ...",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -123,7 +124,8 @@ function apply([op, name, a, b]: any[]): void {
     return;
   }
   const t = table(name);
-  t.rows.set(a, b);
+  if (op === "delete") t.rows.delete(a);
+  else t.rows.set(a, b);
   t.next = Math.max(t.next, a + 1);
 }
 function write(change: any[]): void {
@@ -182,6 +184,16 @@ function update(): string {
   const ids = matching(t, where);
   for (const id of ids) write(["update", n, id, t.rows.get(id)!.map((v, i) => (sets.has(i) ? sets.get(i)! : v))]);
   return `updated ${count(ids.length, "row")}`;
+}
+function remove(): string {
+  expect("from");
+  const n = name();
+  const t = table(n);
+  const where = take("where") ? or() : undefined;
+  done();
+  const ids = matching(t, where);
+  for (const id of ids) write(["delete", n, id]);
+  return `deleted ${count(ids.length, "row")}`;
 }
 
 // A SELECT, read into its parts.
@@ -242,6 +254,7 @@ function statement(): string {
   if (take("insert")) return insert();
   if (take("select")) return select(query());
   if (take("update")) return update();
+  if (take("delete")) return remove();
   fail(`unknown statement ${shown(tokens[at])}`);
 }
 // A line that starts with a dot is a command for sql itself.
