@@ -84,6 +84,7 @@ const f = pick(["seven", "answer", "get_it"]);
 groups.push(["compile-functions", [`run fn ${f}() { return ${a} } ${f}()`, `run fn ${f}() { k = ${b}; return k * 2 } ${f}() + 1`, `dis fn ${f}() { return ${x} } ${f}()`, `run fn ${f}() { ${a} } ${f}()`, `run return ${a}`]]);
 const fib = "fn fib(n) { if n < 2 { return n } return fib(n - 1) + fib(n - 2) }";
 groups.push(["arguments-and-recursion", [`run fn sq(n) { return n * n } sq(${a})`, `run ${fib} fib(${pick([10, 12, 15])})`, `run fn minus(a, b) { return a - b } minus(${a}, ${b})`, `run fn one(a) { return a } one(${a}, ${b})`, "dis fn sub(a, b) { return a - b } sub(1, 2)", `run fn deep(n) { return 1 + deep(n + 1) } deep(${a})`]]);
+groups.push(["count-the-instructions", [`stats ${a} + ${b} * 2`, `stats i = 0; while i < ${top} { i = i + 1 }`, `stats ${fib} fib(${pick([5, 6, 7])})`, "stats fn f() { return 1 }", "stats"]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);

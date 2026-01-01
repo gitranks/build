@@ -323,12 +323,25 @@ function trace(p: Program, said: string[]): void {
   });
 }
 
+// The instructions a run takes, by name, the most used first.
+function stats(p: Program): string {
+  const counts = new Map<string, number>();
+  let total = 0;
+  execute(p, [], (name) => {
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+    total++;
+  });
+  const list = [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return total ? `instructions run ${total}: ${list.map(([name, n]) => `${name} ${n}`).join(", ")}` : "nothing ran";
+}
+
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
   asm: (text, said) => execute(assemble(text), said),
   run: (text, said) => execute(compile(text), said),
   bytes: (text) => bytes(compile(text)),
   dis: (text) => dis(compile(text)),
   trace: (text, said) => trace(compile(text), said),
+  stats: (text) => stats(compile(text)),
 };
 
 // Answer one line typed at the prompt, with one line.
