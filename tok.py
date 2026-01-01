@@ -18,6 +18,7 @@ HELP = [
     "save <file>            write the merges to a file",
     "load <file>            read the merges from a file",
     "count <text>           characters, bytes and tokens",
+    "compare <text>         the tokens with fewer merges",
     "help                   this list",
     "exit                   stop tok",
 ]
@@ -243,6 +244,12 @@ def run(line):
             return "usage: count <text>"
         counts = f"{many(len(rest), 'character')}, {many(len(to_bytes(rest)), 'byte')}, {many(len(encode(rest)), 'token')}"
         return counts
+    if name == "compare":
+        if not rest:
+            return "usage: compare <text>"
+        # Every first part of the list of merges is a smaller tokenizer of its own.
+        sizes = sorted({m for m in (0, 10, 50, 100, 200, 500, len(merges)) if m <= len(merges)})
+        return ", ".join(f"{256 + m} ids: {many(len(encode(rest, m)), 'token')}" for m in sizes)
     return f"unknown command: {name}. Type help for the list."
 
 print("tok: ready. Type help for the commands.")

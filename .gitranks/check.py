@@ -118,6 +118,7 @@ main.append(("save-and-load", [f"save {file}", "load text.txt", "load " + pick([
 main.append(("split-into-words", [f"train text.txt {m}", f"encode {said3}", "pairs a cat"]))
 main.append(("special-tokens", [f"encode {w}<|end|>{w}", f"train text.txt {m}", "vocab", f"decode {256 + m}"]))
 main.append(("count-the-tokens", [f"count {said3}", f"count {u}", "count <|end|>", "count"]))
+main.append(("smaller-vocabularies", ["train text.txt 50", f"compare {said3}", "compare " + pick(["zebra", "jumps", "quiz"])]))
 session(main)
 # A new tok reads back the merges the first one saved, and encodes the same text.
 session([("save-and-load", [f"load {file}", f"encode {said3}"])])
