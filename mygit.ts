@@ -136,10 +136,11 @@ function commitTree(tree: string, parents: string[], message: string): string {
   const text = [`tree ${tree}`, ...parents.map((id) => `parent ${id}`), `author ${who}`, `committer ${who}`, "", message, ""];
   return hashObject("commit", Buffer.from(text.join("\n")), true);
 }
-function readCommit(id: string): { tree: string; parents: string[]; message: string } {
+function readCommit(id: string): { tree: string; parents: string[]; date: number; message: string } {
   const text = readObject(id).content.toString("utf8");
   const parents = [...text.matchAll(/^parent (\w+)$/gm)].map((match) => match[1]);
-  return { tree: text.slice(5, 45), parents, message: text.slice(text.indexOf("\n\n") + 2).trim() };
+  const date = Number(text.match(/^committer .* (\d+) \S+$/m)?.[1]);
+  return { tree: text.slice(5, 45), parents, date, message: text.slice(text.indexOf("\n\n") + 2).trim() };
 }
 
 // Each path that differs, with git's letters: index against last commit, folder against index.
@@ -297,9 +298,15 @@ if (command === "init") {
   fs.rmSync(`${DIR}/MERGE_HEAD`, { force: true });
   console.log(`[${branch()} ${id.slice(0, 7)}] ${args[1]}`);
 } else if (command === "log") {
-  // From the newest commit back, through each one's first parent.
-  for (let id = tip(branch()) ?? die("no commit yet"); id; id = readCommit(id).parents[0]) {
-    console.log(`${id.slice(0, 7)} ${readCommit(id).message}`);
+  const seen = new Set<string>();
+  const todo = new Map([[resolve("HEAD"), readCommit(resolve("HEAD"))]]);
+  while (todo.size) {
+    // Newest first, as git log shows them; the id breaks a tie.
+    const [id, commit] = [...todo].sort(([a, x], [b, y]) => y.date - x.date || (a < b ? -1 : 1))[0];
+    todo.delete(id);
+    seen.add(id);
+    console.log(`${id.slice(0, 7)} ${commit.message}`);
+    for (const parent of commit.parents) if (!seen.has(parent)) todo.set(parent, readCommit(parent));
   }
 } else if (command === "status") {
   const found = changes();

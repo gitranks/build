@@ -150,6 +150,20 @@ try {
   await fork("list.txt", ["one", "two", "three"], top, ["ONE", "two", `three on ${top}`], ["one", "two", "three on main"]);
   await go("merge", top);
   show("list.txt");
+
+  about = "history-is-a-graph";
+  at = join(folder, "graph");
+  fs.mkdirSync(at);
+  await quiet("init");
+  put("a.txt", ["a"]);
+  await commit("a on main");
+  await quiet("branch", "side");
+  for (const [file, name] of [["b", "side"], ["c", "main"], ["d", "side"], ["d", "main"]]) {
+    await quiet("checkout", name);
+    if (file === "d" && name === "main") await quiet("merge", "side");
+    else put(`${file}.txt`, [file]), await commit(`${file} on ${name}`);
+  }
+  await go("log");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
