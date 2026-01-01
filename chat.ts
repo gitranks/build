@@ -7,12 +7,13 @@ function option(name: string, fallback: string): string {
   return at > 0 && process.argv[at + 1] ? process.argv[at + 1] : fallback;
 }
 const SERVER = option("--url", "http://127.0.0.1:11434/v1");
-const MODEL = option("--model", "qwen2.5:3b");
+let model = option("--model", "qwen2.5:3b");
 
 const HELP = [
   "/help            this list",
   "/reset           forget the conversation",
   "/system [text]   show or change the system prompt",
+  "/model [name]    show or change the model",
   "/exit            stop the chat",
 ].join("\n");
 
@@ -46,7 +47,7 @@ function failed(error: Error): string {
 
 // Send messages to the model, and give back its answer.
 async function ask(sent: Message[]): Promise<string> {
-  const response = await post({ model: MODEL, messages: sent });
+  const response = await post({ model, messages: sent });
   const answer = await response.json();
   return answer.choices[0].message.content;
 }
@@ -68,7 +69,7 @@ async function line(): Promise<string | undefined> {
   return (await lines.next()).value;
 }
 
-console.log(`chat: ready, model ${MODEL}. Type a message, or /help for the commands.`);
+console.log(`chat: ready, model ${model}. Type a message, or /help for the commands.`);
 for (let said = await line(); said !== undefined; said = await line()) {
   const text = said.trim();
   const command = text.split(" ")[0];
@@ -82,6 +83,10 @@ for (let said = await line(); said !== undefined; said = await line()) {
   else if (command === "/system") {
     if (rest) messages[0].content = rest;
     console.log(`chat: the system prompt is${rest ? " now" : ""}: ${messages[0].content}`);
+  }
+  else if (command === "/model") {
+    if (rest) model = rest;
+    console.log(`chat: the model is${rest ? " now" : ""} ${model}.`);
   }
   else if (command.startsWith("/")) console.log(`chat: there is no command ${command}. Type /help for the list.`);
   else if (text) await turn(text);

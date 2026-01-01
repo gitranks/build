@@ -150,6 +150,7 @@ const empty = pick(["say nothing", "be quiet"]);
 answer(empty, { status: 400, text: '{"error": "the request is not valid: messages must alternate"}' });
 answer("are you still there?", heard);
 group("when-it-fails", [crashed, gateway, empty, "are you still there?"]);
+group("switch-the-model", ["/model", `/model ${pick(["llama9", "qwen-huge"])}`, "hello there", "/model stand-in", "hello again"]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 // One message: on Windows each refused try can take a second or two.
