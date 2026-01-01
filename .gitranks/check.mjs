@@ -66,6 +66,8 @@ session("what-you-will-build", []);
 session("read-commands", ["help", "", pick(["fly", "hello", "batch"]) + " now", "exit", "help"]);
 const [ana, bob, cy, dan] = pick([["ana", "bob", "cy", "dan"], ["eve", "fay", "gus", "hal"], ["ivy", "jon", "kim", "lee"]]);
 session("a-queue-of-requests", [`send ${ana} ${pick([3, 4, 7])}`, `send ${bob} 1`, "send", `send ${cy} ${pick(["0", "51", "two"])}`, `send ${cy} 2 more`, `send ${dan} 50`]);
+const gap = pick([20, 30, 45]);
+session("a-clock-of-its-own", ["status", `send ${ana} 3`, `tick ${gap}`, `send ${bob} 2`, "tick 25", "status", `tick ${pick(["0", "60001"])}`, "tick soon"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
