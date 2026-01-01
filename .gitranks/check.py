@@ -144,6 +144,7 @@ add("edit-distance", ["distance " + pick(["kitten sitting", "flaw lawn", "book b
 typo = {"fox": "foks", "wolf": "wolv", "bear": "beer"}[animal]
 add("did-you-mean", [f"search {animal} OR {typo}", f"search {typo}", "search " + pick(["mouce", "gardn", "wods"]), f"search {typo} " + pick(["snoww", "nigth"]) + " than", "search mousezzz"])
 add("search-with-typos", [f"search {typo}~", "search " + pick(["gardn", "farmerr", "watchs"]) + "~"])
+add("fewer-comparisons", [f"search {typo}", f"search {typo}~", f"search {home}"])
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
 run()

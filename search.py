@@ -205,11 +205,18 @@ def distance(a, b):
     return row[len(b)]
 
 
+compared = 0  # words measured by the last search
+
 
 # The words of the index at most most edits away, each with its distance.
 def near(word, most):
+    global compared
     found = []
     for each in index["words"]:
+        # An edit changes the length by 1 at most, so skip a word too long or too short.
+        if abs(len(each) - len(word)) > most:
+            continue
+        compared += 1
         d = distance(word, each)
         if d <= most:
             found.append((each, d))
@@ -308,6 +315,7 @@ def snippet(file, words):
 # Run one command and give back the answer.
 def run(name, rest):
     global rank
+    global compared
     if name == "index":
         if not rest:
             return "usage: index <folder>"
@@ -322,18 +330,24 @@ def run(name, rest):
         if not groups:
             return "usage: search <words>. Stop words such as the are left out."
         expanded.clear()
+        compared = 0
         words = list(dict.fromkeys(word for terms in groups for term in terms for word, _ in term))
         found = set()
         for terms in groups:
             each = [holders(term) for term in terms]
             found |= set.intersection(*each)
+        def measured():
+            return f"\nmeasured the distance to {count(compared, 'word')} of {len(index['words'])}" if compared else ""
+
         if not found:
-            return f"no file holds {rest}{suggest(words)}"
+            return f"no file holds {rest}{suggest(words)}{measured()}"
         ranked = sorted(((score(file, words), file) for file in found), key=lambda pair: (-pair[0], pair[1]))
         marked = [each for word in words for each in expand(word)]
         lines = [f"{i + 1}. {file} {value:.3f}: {snippet(file, marked)}" for i, (value, file) in enumerate(ranked[:5])]
         for word in [each for each in words if re.search(r"[*~]$", each)]:
             lines.insert(0, f"{word} stands for {', '.join(expand(word))}")
+        if compared:
+            lines.insert(0, measured().strip())
         if len(ranked) > 5:
             lines.append(f"and {count(len(ranked) - 5, 'more file')}")
         return "\n".join([f"{count(len(found), 'file')}, ranked by {rank}:", *lines])
