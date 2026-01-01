@@ -32,7 +32,6 @@ class Err(Exception):
 cells = {}
 # The dependency graph: for each cell, the formula cells that read it (a dict's keys).
 read_by = {}
-computed = 0  # how many formulas were worked out for one answer
 
 def count(n, what):
     return f"{n} {what}{'' if n == 1 else 's'}"
@@ -169,13 +168,32 @@ def link(key, on):
         else:
             by.pop(key, None)
 
+# Recalculate the cells a change reaches, each after the cells it reads: Kahn's topological order.
+def recalculate(start):
+    reach, seen = list(dict.fromkeys(start)), set(start)  # seen: the same cells, to ask quickly if one is in
+    for key in reach:  # the list grows as the loop goes
+        reach += [by for by in read_by.get(key, {}) if by not in seen]
+        seen.update(reach)
+    # For each cell, how many of the cells it reads are not worked out yet.
+    waiting = {key: len([read for read in cells[key]["reads"] if read in seen]) if key in cells else 0 for key in reach}
+    ready = in_order([key for key in reach if waiting[key] == 0])
+    done = []
+    for key in ready:
+        if key in cells and cells[key]["tree"]:
+            cells[key]["value"] = compute(cells[key]["tree"])
+            done.append(key)
+        for by in in_order(read_by.get(key, {})):
+            waiting[by] -= 1
+            if waiting[by] == 0:
+                ready.append(by)
+    lines = [f"recalculated {count(len(done), 'cell')}: {' '.join(done)}"] if done else []
+    return lines
+
 # A cell's value, or None when it is empty.
 def value(key):
-    global computed
     cell = cells.get(key)
     if cell and cell["tree"] and cell["value"] is None:
-        computed += 1
-        cell["value"] = compute(cell["tree"])  # kept, until a change clears it
+        cell["value"] = compute(cell["tree"])
     return cell["value"] if cell else None
 
 # A cell as get says it.
@@ -186,19 +204,22 @@ def line(key):
         return f"{key} is empty: column {column}, row {row}"
     return f"{key} = {show(value(key))}" + (f", from {cell['input']}" if cell["tree"] else "")
 
-# Put an input in a cell, and say what it holds now. A bad formula is refused first.
+# Put an input in a cell, and say what the cell holds now.
 def put(key, text):
+    store(key, text)
+    lines = recalculate([key])
+    return "\n".join([line(key)] + lines)
+
+# Keep an input in a cell, its tree and its reads. A bad formula is refused first.
+def store(key, text):
     tokens = tokenize(text[1:]) if text.startswith("=") else None
     if tokens is not None:
         text = "=" + "".join(tokens)  # written the one way sheet keeps it: =A1*2
     tree = parse(tokens) if tokens is not None else None
-    for cell in cells.values():
-        cell["value"] = None if cell["tree"] else cell["value"]  # any change may change any formula
     reads = reads_of(tree) if tree else []
     link(key, False)
     cells[key] = {"input": text, "value": None if tree else value_of(text), "tree": tree, "reads": reads}
     link(key, True)
-    return line(key)
 
 # The letters of a column: 1 is A, 26 is Z, 27 is AA.
 def letters(column):
@@ -234,10 +255,7 @@ def run(words):
     if name == "set":
         return put(cell_of(first), " ".join(rest))
     if name == "get":
-        global computed
-        computed = 0
-        answer = line(cell_of(first))
-        return f"{answer}\nworked out {count(computed, 'formula')} for this answer" if computed else answer
+        return line(cell_of(first))
     if name == "show":
         return grid()
     formula = re.sub(r"^=", "", " ".join(words[1:]))  # the formula after the command, with no =

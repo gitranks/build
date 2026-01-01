@@ -88,6 +88,7 @@ F = [f"set F{i + 2} {formula}" for i, formula in enumerate(["=F1+F1", "=F2+F2", 
 groups.append(("read-other-cells", [f"set F1 {pick([2, 3, 5])}", *F, "get F4", "set F5 =A1*2", "set F6 =E4+1", f"set F7 ={pick(['G9', 'Z99'])}+1"]))
 groups.append(("keep-the-values", ["get F4", "get F4", f"set {pick(['H1', 'H2'])} 1", "get F4"]))
 groups.append(("who-reads-whom", ["deps F2", f"deps {pick(['F1', 'A1', 'E4'])}", f"deps {pick(['Q1', 'Z9'])}", "set F3 =F1*10", "deps F2", "set F3 =F2+F2", "set G1 =F1+1", "deps F1"]))
+groups.append(("recalculate-what-changed", [f"set F1 {pick([4, 6, 10])}", f"set {pick(['H1', 'H2'])} 2", "set G1 =F2+F3", "set F1 1"]))
 groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
 run("main", groups)
 shutil.rmtree(root, ignore_errors=True)
