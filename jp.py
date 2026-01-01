@@ -323,6 +323,34 @@ def parse_with_stack(parser, event=lambda text: None):
             event(top.close)
 
 
+# write and pretty with no recursion: a list of work to do, where a string is text to add and a pair is a value
+# to write at an indent. An array or object puts its parts on the list, the last one first, so the first comes off.
+def write_with_stack(value, many):
+    out = []
+    work = [(value, "")]
+    while work:
+        part = work.pop()
+        if isinstance(part, str):
+            out.append(part)
+            continue
+        item, indent = part
+        inner = indent + "  " if many else ""
+        line = "\n" if many else ""
+        entries = []
+        if isinstance(item, list):
+            entries = [("", v) for v in item]
+        if isinstance(item, dict):
+            entries = [(write_string(k) + (": " if many else ":"), v) for k, v in item.items()]
+        if not entries:
+            out.append(write(item))
+            continue
+        out.append("[" if isinstance(item, list) else "{")
+        work.append(line + indent + ("]" if isinstance(item, list) else "}"))
+        for i in range(len(entries) - 1, -1, -1):
+            work += [(entries[i][1], inner), ("," if i else "") + line + inner + entries[i][0]]
+    return "".join(out)
+
+
 # Where the error is, and what is wrong there.
 def report(text, error):
     before = text[: error.pos]
@@ -343,7 +371,7 @@ def answer(text, how, more):
     try:
         events = print if how == "events" else None
         value = parse_with_stack(parser, events or (lambda text: None)) if mode == "stack" or events else parser.parse()  # events come from the stack parser
-        print(pretty(value) if how == "pretty" else write(value))
+        print(write_with_stack(value, how == "pretty") if mode == "stack" or how == "events" else pretty(value) if how == "pretty" else write(value))
     except JsonError as error:
         if more and how != "events" and parser.depth > 0 and error.pos == len(text):  # events reads one line
             return False
