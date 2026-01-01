@@ -291,15 +291,14 @@ type Query = {
   from: string;
   where?: Expr;
   group: string[];
-  order?: string;
-  desc: boolean;
+  order: [string, boolean][]; // each column to sort by, and whether it is DESC
   limit?: number;
 };
 function query(): Query {
   const items: Item[] = [];
   if (!take("*")) do items.push(item()); while (take(","));
   expect("from");
-  const q: Query = { items, from: name(), group: [], desc: false };
+  const q: Query = { items, from: name(), group: [], order: [] };
   if (take("where")) q.where = or();
   if (take("group")) {
     expect("by");
@@ -307,8 +306,7 @@ function query(): Query {
   }
   if (take("order")) {
     expect("by");
-    q.order = name();
-    q.desc = take("desc", "asc") === "desc";
+    do q.order.push([item().label, take("desc", "asc") === "desc"]); while (take(","));
   }
   if (take("limit")) {
     const n = literal();
@@ -344,8 +342,12 @@ function select(q: Query): string {
   let rows = plan(q).ids.map((id) => rowOf(t, t.rows.get(id)!));
   if (q.where) rows = rows.filter((row) => truth(q.where, row));
   if (q.group.length || q.items.some((item) => item.agg)) rows = group(q, rows);
-  const key = q.order;
-  if (key) rows.sort((a, b) => order(lookup(a, key), lookup(b, key)) * (q.desc ? -1 : 1));
+  for (const [key] of q.order) if (rows.length) lookup(rows[0], key); // a column that is not there is an error
+  // Sort by the first column; where two rows are equal there, by the next, and on.
+  rows.sort((a, b) => {
+    for (const [key, desc] of q.order) if (order(lookup(a, key), lookup(b, key))) return order(lookup(a, key), lookup(b, key)) * (desc ? -1 : 1);
+    return 0;
+  });
   if (q.limit !== undefined) rows = rows.slice(0, q.limit);
   let labels = t.columns;
   if (q.items.length) labels = q.items.map((item) => item.label);
