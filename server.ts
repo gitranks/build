@@ -17,6 +17,7 @@ const STEP = 40; // ms each step takes, however many requests it writes for
 const EACH = 10; // ms more for each request in the step
 const SIZE = 4; // the most requests the model takes at once
 const WAIT = 100; // ms the oldest request waits for a full batch before a smaller one starts
+const QUEUE = 40; // the most tokens the queue holds: a request that would go past it is refused
 
 // A request, as the server keeps it.
 type Request = {
@@ -68,6 +69,11 @@ class Server {
   send(caller: string, tokens: number): string {
     const request: Request = { id: `r${this.requests.length + 1}`, caller, tokens, state: "waiting", at: this.now, sent: 0 };
     this.requests.push(request);
+    const waiting = this.queue.reduce((sum, each) => sum + each.tokens, 0);
+    if (waiting + tokens > QUEUE) {
+      request.state = "refused";
+      return `${request.id} from ${caller} refused: ${tokensOf(waiting)} wait already, ${QUEUE} at most. Try again later.`;
+    }
     this.queue.push(request);
     return `${request.id} from ${caller}: ${tokensOf(tokens)}, ${this.queue.length} waiting`;
   }
