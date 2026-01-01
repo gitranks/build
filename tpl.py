@@ -231,10 +231,15 @@ def scopes(items, name, data, where):
     return [{**data, name: x, "loop": {"index": k + 1, "first": k == 0, "last": k == n - 1}} for k, x in enumerate(items)]
 
 
+visits = 0  # the nodes the renderer looked at, to decide what to do with each
+
+
 # The tree walker: do what each node says.
 def render(nodes, data, depth=0):
+    global visits
     out = ""
     for n in nodes:
+        visits += 1
         if n["kind"] == "text":
             out += n["text"]
         elif n["kind"] == "var":
@@ -266,8 +271,10 @@ def gen_need(e, d):
 
 
 def gen(nodes, d, pad, depth=0):  # pad: the spaces in front of each line
+    global visits
     code = ""
     for n in nodes:
+        visits += 1
         if n["kind"] == "text":
             code += f"{pad}out.append({lit(n['text'])})\n"
         elif n["kind"] == "var":
@@ -305,6 +312,7 @@ HELP = [
     "code <page>            the code of the page",
     "mode walk|compile      how render works",
     "compare <page> [data]  do both ways render the same?",
+    "count <page> [data]    the nodes looked at in 100 renders",
     "help                   this list",
     "exit                   stop tpl",
 ]
@@ -337,7 +345,7 @@ def write(text):  # a page, with one line end at its end
 
 
 def command(word, args):
-    global strict, mode
+    global strict, mode, visits
     if word == "help":
         print("\n".join(HELP))
     elif word == "render" and len(args) > 0:
@@ -361,6 +369,19 @@ def command(word, args):
         data = read_data(args[1] if len(args) > 1 else None)
         nodes = load(args[0])
         print("they agree" if render(nodes, data) == compile_(nodes)(data, helpers) else "they differ")
+    elif word == "count" and len(args) > 0:
+        data = read_data(args[1] if len(args) > 1 else None)
+        nodes = load(args[0])
+        if not nodes:
+            return print("an empty page")
+        visits = 0
+        for _ in range(100):
+            render(nodes, data)
+        walked, visits = visits, 0
+        run = compile_(nodes)
+        for _ in range(100):
+            run(data, helpers)
+        print(f"walker: {walked} node visits; compiled: {visits}, all while compiling")
     else:
         usage = [line for line in HELP if line.startswith(word + " ")]
         print(f"usage: {usage[0]}" if usage else f"unknown command: {word}. Type help for the list.")
