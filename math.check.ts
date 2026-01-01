@@ -9,7 +9,10 @@ test("compares lists item by item", () => {
   expect([1, 2, { three: 3 }]).toEqual([1, 2, { three: 3 }]);
 });
 describe("a basket", () => {
-  const items = ["apple"];
+  let items: string[] = [];
+  beforeEach(() => {
+    items = ["apple"];
+  });
   test("starts with one item", () => {
     expect(items.length).toBe(1);
   });

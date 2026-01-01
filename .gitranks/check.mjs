@@ -98,6 +98,19 @@ put("main", "group-with-describe", "10-describe.check.ts", [
   '    test("fails", () => expect("x").toBe("y")); }); });',
   'test("is outside every group", () => {});',
 ]);
+const setup = pick(["the setup broke", "no test user", "the fixture is missing"]);
+put("main", "before-and-after-each", "11-hooks.check.ts", [
+  "const boom = (message) => { throw new TypeError(message); };",
+  "const log = [];",
+  'beforeEach(() => log.push("before"));',
+  'afterEach(() => log.push("after"));',
+  'test("sees one before", () => expect(log).toEqual(["before"]));',
+  `test("fails", () => expect(log.length).toBe(${pick([5, 7, 9])}));`,
+  'test("sees the after of a failed test", () => expect(log).toEqual(["before", "after", "before", "after", "before"]));',
+  'describe("a group", () => {',
+  `  beforeEach(() => boom("${setup}"));`,
+  '  test("never gets past its setup", () => {}); });',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

@@ -28,6 +28,9 @@ function describe(name: string, body: Fn) {
     groups.pop();
   }
 }
+// A hook runs before or after each test of its group, and of every group inside it.
+const beforeEach = (fn: Fn) => groups.at(-1)?.before.push(fn);
+const afterEach = (fn: Fn) => groups.at(-1)?.after.push(fn);
 
 // A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
 const show = (value: unknown) => (value === undefined ? "nothing" : (JSON.stringify(value) ?? String(value)));
@@ -62,6 +65,8 @@ Object.assign(globalThis, {
   test,
   expect,
   describe,
+  beforeEach,
+  afterEach,
 });
 
 // Every file under this folder whose name ends in .check.ts, with / between folders, sorted: the same order on every
@@ -100,7 +105,7 @@ let failed = 0;
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
   tests.length = 0;
-  groups = [];
+  groups = [{ name: "", before: [], after: [] }];
   try {
     await import(pathToFileURL(resolve(path)).href);
   } catch (error) {
@@ -111,9 +116,20 @@ for (const path of files) {
   for (const t of tests) {
     let failure = "";
     try {
+      for (const group of t.groups) for (const hook of group.before) hook();
       t.fn();
     } catch (error) {
       failure = why(error, path);
+    }
+    // The after hooks run even when the test failed, the innermost group's first.
+    for (const group of t.groups.toReversed()) {
+      for (const hook of group.after) {
+        try {
+          hook();
+        } catch (error) {
+          failure ||= why(error, path);
+        }
+      }
     }
     if (failure) failed++;
     else passed++;
