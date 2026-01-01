@@ -71,7 +71,7 @@ class Parser:
         while is_digit(self.at()):
             self.pos += 1
 
-    # -? (0 | 1-9 digits*) (. digits)?
+    # -? (0 | 1-9 digits*) (. digits)? ((e | E) (+ | -)? digits)?
     def number(self):
         start = self.pos
         if self.at() == "-":
@@ -87,8 +87,18 @@ class Parser:
             self.pos += 1
             self.digits()
             is_float = True
+        if self.at() in ("e", "E"):
+            self.pos += 1
+            if self.at() in ("+", "-"):
+                self.pos += 1
+            self.digits()
+            is_float = True
         text = self.text[start : self.pos]
-        return float(text) if is_float else int(text)
+        if not is_float:
+            return int(text)
+        if float(text) in (float("inf"), float("-inf")):
+            raise JsonError("number too big for a float", start)
+        return float(text)
 
 
 # A float written the same way in both languages: Python's own repr already writes the shortest digits that read

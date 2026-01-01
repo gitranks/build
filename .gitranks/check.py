@@ -89,6 +89,7 @@ session("skip-whitespace", ["  " + pick(["true", "null"]) + "   ", "\t" + pick([
 a = pick([7, 42, 1234])
 session("whole-numbers", [f"{a}", f"-{pick([3, 50, 999])}", pick(["007", "-01", "00"]), pick(["-", "+5", "12x"]), pick(["12345678901234567890", "-98765432109876543210"]), "-0"])
 session("fractions", [pick(["2.50", "0.1", "3.14159"]), "-0.0", pick(["1.", "1.x", "-1."]), pick([".5", "-.5"]), pick(["100.0", "0.0001", "12345678901234567.0"])])
+session("exponents", [pick(["1e3", "1E-7", "2.5e+20"]), pick(["1e", "1e+", "1ex"]), pick(["1e400", "-2e999"]), pick(["1e16", "1e-5", "6.02e23"])])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
