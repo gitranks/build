@@ -80,6 +80,10 @@ const first = pick(["send email", "resize photo", "make report"]);
 const second = pick(["backup files", "ping site", "clean cache"]);
 session("add-a-job", ["status", `add ${first}`, `add ${second}`, "add", "status"]);
 session("work-a-job", [`add ${first}`, `add ${second}`, "work", `work ${pick(["w2", "w3", "w7"])}`, "work", "status"]);
+const third = pick(["call home", "print bill", "sync notes"]);
+const thing = pick(["upload", "invoice", "export"]);
+session("a-job-that-fails", [`add broken ${thing}`, `add ${third}`, "work", "work", "work", "status"]);
+session("a-job-that-fails", [`add flaky ${thing}`, "work", "work", "work"]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.

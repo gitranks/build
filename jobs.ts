@@ -16,12 +16,13 @@ type Job = {
   id: string; // j1, j2 and on, in the order the jobs came
   name: string; // what to do, such as send email
   state: string; // where it is now, such as ready or done
+  tries: number; // how many times a worker took it
 };
 const jobs = new Map<string, Job>(); // every job by its id, the oldest first
 
 // Add a job at the end of the queue, with the next id.
 function add(name: string): string {
-  const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready" };
+  const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready", tries: 0 };
   jobs.set(job.id, job);
   return `added ${job.id}: ${name}`;
 }
@@ -35,13 +36,24 @@ function look(): Job | undefined {
 
 // A worker claims a job: it is running from now on.
 function claim(job: Job): void {
-  job.state = "running";
+  Object.assign(job, { state: "running", tries: job.tries + 1 });
+}
+
+// What a job does. This queue has no real work, so a job's name says how it goes: a name with flaky fails its
+// first two tries, a name with broken fails every time, and any other job works.
+function perform(job: Job): string {
+  if (job.name.includes("broken")) return "it is broken";
+  if (job.name.includes("flaky") && job.tries <= 2) return "the service did not answer";
+  return "";
 }
 
 // The worker does the job, then says how it went.
 function finish(job: Job): string {
-  job.state = "done";
-  return "did the work, done";
+  const error = perform(job);
+  if (!error) job.state = "done";
+  else job.state = "ready";
+  if (!error) return "did the work, done";
+  return `failed (${error}), try ${job.tries}: back in the queue`;
 }
 
 // Every job, the oldest first, and where it is.
