@@ -91,6 +91,7 @@ groups.append(("check-the-operands", [f"asm push {a}; push {b}; add; print", "as
 groups.append(("push-add-and-print", [f"asm push {a}; push {b}; add; print", f"asm push {a}; print; push -{b}; print", f"asm push {a}; {pick(['add', 'print; print'])}", "asm"]))
 x, y = pick([[7, 2], [9, 4], [17, 5], [29, 4]])
 groups.append(("compile-a-number", [f"run {a}", f"run 00{b}", f"run {a} {b}", f"run {pick(['x', '+', '('])}", "run"]))
+groups.append(("compile-a-sum", [f"run {a} + {b} - 1", f"run {x}-{y}+{a}", f"run {y} - {x} - {a}", f"run {a} +", f"run {a} {pick(['@', '?', '&'])} {b}"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]

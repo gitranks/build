@@ -13,8 +13,12 @@ class VmError(Exception):
 # Each instruction's fixed number, its opcode. An opcode from WIDE up has an operand.
 CODES = {
     "add": 1, "print": 5, "push": 100,
+    "sub": 2,
 }
 WIDE = 100
+SYMBOLS = {  # each operator and its instruction
+    "+": "add", "-": "sub",
+}
 LIMIT = 2**53 - 1  # the largest whole number a JavaScript number holds exactly
 
 # A program for the machine.
@@ -65,6 +69,16 @@ def compile(source):
         nonlocal i
         i += 1
         return tokens[i - 1]
+
+    # An operand, then each operator of ops and the operand after it, left to right.
+    def binary(ops, operand):
+        operand()
+        while peek() in ops:
+            op = SYMBOLS[take()]
+            operand()
+            emit(p, op)
+    def expression():
+        binary(["+", "-"], primary)
     def primary():
         token = take()
         if token[0] in "0123456789":
@@ -72,7 +86,7 @@ def compile(source):
         else:
             raise VmError(f"expected a value but found {token}")
 
-    primary()
+    expression()
     if peek() != "the end":
         raise VmError(f"expected the end but found {peek()}")
     emit(p, "print")
@@ -82,6 +96,8 @@ def compile(source):
 def operate(name, a, b):
     if name == "add":
         return checked(a + b)
+    if name == "sub":
+        return checked(a - b)
 
 # The machine: it runs the instructions one after another, on a stack of numbers.
 def execute(p, said):
