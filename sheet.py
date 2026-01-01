@@ -84,7 +84,7 @@ def tokenize(formula):
     return tokens
 
 # The parser makes a tree of lists, with a level for each kind of operator, the loosest first.
-LEVELS = [["+", "-"], ["*", "/"]]
+LEVELS = [["=", "<>", "<=", ">=", "<", ">"], ["+", "-"], ["*", "/"]]  # a comparison gives 1 or 0
 
 # It takes the tokens from the front of the list.
 def parse(tokens):
@@ -153,6 +153,9 @@ def evaluate(tree):
     if kind == "range":
         raise Err("#VALUE")  # a range is for a function, such as SUM(A1:A3)
     x, y = evaluate(a), evaluate(b)
+    compared = {"=": x == y, "<>": x != y, "<": x < y, ">": x > y, "<=": x <= y, ">=": x >= y}.get(kind)
+    if compared is not None:
+        return float(compared)
     if kind == "/" and y == 0:
         raise Err("#DIV/0")
     return x + y if kind == "+" else x - y if kind == "-" else x * y if kind == "*" else x / y
@@ -182,11 +185,17 @@ def area(start, end):
     rows, columns = range(min(r1, r2), max(r1, r2) + 1), range(min(c1, c2), max(c1, c2) + 1)
     return [letters(c) + str(r) for r in rows for c in columns]
 
+FUNCTIONS = ["SUM", "MIN", "MAX", "AVERAGE", "COUNT", "IF"]
+
 # A function's number, from its arguments.
 # In a range, empty cells and texts are left out.
 def call(name, args):
-    if name != "SUM":
+    if name not in FUNCTIONS:
         raise Err("#NAME")
+    if name == "IF" and len(args) != 3:
+        raise Err("#VALUE")
+    if name == "IF":  # only the one it picks is worked out
+        return evaluate(args[1]) if evaluate(args[0]) != 0 else evaluate(args[2])
     numbers = []
     for arg in args:
         if arg[0] != "range":
@@ -201,7 +210,17 @@ def call(name, args):
     total = 0.0
     for n in numbers:  # one at a time, from the first, in both languages: sum() adds in another way
         total += n
-    return total
+    if name == "SUM":
+        return total
+    if name == "COUNT":
+        return float(len(numbers))
+    if name == "AVERAGE" and not numbers:
+        raise Err("#DIV/0")
+    if name == "AVERAGE":
+        return total / len(numbers)
+    if not numbers:
+        return 0.0
+    return min(numbers) if name == "MIN" else max(numbers)
 
 # The cells a tree reads, each once.
 def reads_of(tree):

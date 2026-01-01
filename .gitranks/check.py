@@ -94,6 +94,9 @@ SUM = ["SUM(1, 2*3, F1)", pick(["TOTAL(1)", "price*2", "SUMM(F1)"]), "SUM()", pi
 groups.append(("call-a-function", [f"set M{i + 1} ={formula}" for i, formula in enumerate(SUM)]))
 L = [f"set L1 {pick([2, 3, 5])}", f"set L2 {pick([10, 20])}", "set L3 words", "set M5 =SUM(L1:L3)", f"set L3 {pick([1, 4])}"]
 groups.append(("sum-a-range", [*L, "set M6 =L1:L2"]))
+M = ["AVERAGE(L1:L3)", "MIN(L1:L3)+MAX(L1:L3)*10", "COUNT(L1:L3, A1:A3)", f"AVERAGE({pick(['N1:N3', 'Q5:Q9'])})", "IF(L1>L2, L1, L2)"]
+M.append(f"IF({pick(['L1<>L1', 'L1>=L2*100'])}, 1/0, {pick([42, 7])})")
+groups.append(("more-functions-and-if", [f"set M{i + 7} ={formula}" for i, formula in enumerate(M)]))
 groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
 run("main", groups)
 shutil.rmtree(root, ignore_errors=True)
