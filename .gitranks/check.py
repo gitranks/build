@@ -174,6 +174,13 @@ page("nest.html", "{% if user %}{% if user.admin %}admin{% else %}{{ user.name }
 page("noend.html", f"a {{% if {pick(['yes', 'no'])} %}}b\n")
 page("stray.html", f"a {{% {pick(['endif', 'else'])} %}} b\n")
 add("if-and-else", ["render if.html d.json", "render nest.html d.json", "tree nest.html", "render noend.html d.json", "render stray.html d.json"])
+page("loop.html", "{% for t in tags %}{{ loop.index }}:{{ t }}{% if loop.first %}(first){% endif %}{% if loop.last %}(last){% endif %} {% endfor %}| {% for t in emptylist %}never{% endfor %}| {{ name }}\n")
+page("loops.html", "{% for b in books %}{{ b.title }}: {% for t in tags %}{{ t }} {{ b.title }}; {% endfor %}{% endfor %}\n")
+page("leak.html", "{% for t in tags %}{% endfor %}{{ t }}\n")
+page("forobj.html", f"{{% for x in {pick(['obj', 'name', 'n'])} %}}x{{% endfor %}}\n")
+page("endfor.html", "a {% endfor %}\n")
+add("loop-over-a-list", ["render loop.html d.json", "render loops.html d.json", "render leak.html d.json", "render forobj.html d.json",
+    "render endfor.html d.json"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
