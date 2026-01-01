@@ -145,6 +145,8 @@ def start(command, incoming, last):
     except OSError as error:
         for file in files.values():
             file.close()
+        if incoming is not None and not isinstance(incoming, str):
+            incoming.close()  # nobody reads it now: close it, so the writer stops
         return fail(f"cannot open {error.filename}", 1), ""
 
     def to(file, other):
@@ -152,6 +154,8 @@ def start(command, incoming, last):
 
     output = ""
     if name in BUILTINS:
+        if incoming is not None and not isinstance(incoming, str):
+            incoming.close()  # a builtin reads nothing: close the pipe, so the writer stops
         text = []
         child = BUILTINS[name](args, to(files.get("out"), sys.stdout.write if last else text.append), sys.stderr.write)
         output = "".join(text)
@@ -164,6 +168,9 @@ def start(command, incoming, last):
             child = fail(f"{name}: command not found", 127)
         except OSError:
             child = fail(f"{name}: cannot run it", 126)
+        # The pipe is the program's now. Closing minish's end of it lets the writer stop when the reader stops.
+        if incoming is not None and not isinstance(incoming, str):
+            incoming.close()
         if isinstance(incoming, str) and not isinstance(child, int) and child.stdin:
             try:
                 child.stdin.write(incoming.encode())

@@ -122,6 +122,9 @@ line("pipes", f"$PY -c \"print('{w2}')\" | $PY tools/upper.py")
 line("pipes", f"echo x {pick(['|', '| | echo y'])}")
 line("builtins-in-pipes", f"echo {a} {w2} | $PY tools/head.py | $PY tools/upper.py")
 line("builtins-in-pipes", "cd nowhere | $PY tools/upper.py; echo $?")
+line("close-the-pipe", "$PY tools/yes.py | $PY tools/head.py")
+line("close-the-pipe", f"$PY tools/yes.py | echo {w}")
+line("close-the-pipe", "$PY tools/yes.py | nosuch; echo $?")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
