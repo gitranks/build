@@ -168,6 +168,9 @@ try {
   put(`${word}.txt`, [first, third]);
   fs.rmSync(join(at, `docs/${doc}.md`));
   await go("status");
+
+  about = "staged-or-not";
+  for (const words of [["add", `${word}.txt`], ["status"], ["add", "."], ["commit", "-m", "tidy up"], ["status"]]) await go(...words);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

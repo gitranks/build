@@ -99,6 +99,16 @@ function readTree(id: string): { mode: string; name: string; id: string }[] {
   return entries;
 }
 
+// Every file of a commit: path to blob id.
+function snapshot(commit: string | undefined, tree = commit && readCommit(commit).tree, folder = ""): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const entry of tree ? readTree(tree) : []) {
+    if (entry.mode === "40000") for (const [path, id] of snapshot(undefined, entry.id, `${folder}${entry.name}/`)) found.set(path, id);
+    else found.set(folder + entry.name, entry.id);
+  }
+  return found;
+}
+
 // A commit: its tree, its parents, who made it and when, then the message.
 function commitTree(tree: string, parents: string[], message: string): string {
   const env = process.env;
@@ -113,15 +123,19 @@ function readCommit(id: string): { tree: string; parents: string[]; message: str
   return { tree: text.slice(5, 45), parents, message: text.slice(text.indexOf("\n\n") + 2).trim() };
 }
 
-// Each path that differs, with git's letters: here the folder against the index.
+// Each path that differs, with git's letters: index against last commit, folder against index.
 function changes(): [string, string][] {
+  const last = snapshot(tip(branch()));
   const index = readIndex();
   const work = new Map(files("").map((path) => [path, hashObject("blob", fs.readFileSync(path), false)]));
   const found: [string, string][] = [];
-  for (const path of [...new Set([...index.keys(), ...work.keys()])].sort()) {
-    const [staged, now] = [index.get(path), work.get(path)];
-    if (!staged) found.push(["??", path]);
-    else if (staged !== now) found.push([now ? " M" : " D", path]);
+  for (const path of [...new Set([...last.keys(), ...index.keys(), ...work.keys()])].sort()) {
+    const [was, staged, now] = [last.get(path), index.get(path), work.get(path)];
+    if (!was && !staged) found.push(["??", path]);
+    const x = was === staged ? " " : !was ? "A" : !staged ? "D" : "M";
+    const y = !staged || staged === now ? " " : !now ? "D" : "M";
+    if (staged && x + y !== "  ") found.push([x + y, path]);
+    else if (!staged && was) found.push([`${x} `, path]);
   }
   return found;
 }
@@ -151,8 +165,11 @@ if (command === "init") {
   const index = readIndex();
   for (const arg of args) {
     const path = arg.replaceAll("\\", "/").replace(/^\.(\/|$)/, "").replace(/\/$/, "");
-    const found = fs.existsSync(path) && fs.statSync(path).isFile() ? [path] : [];
-    if (!found.length) die(`pathspec '${arg}' did not match any files`);
+    const found = !path || fs.existsSync(path) ? (fs.statSync(path || ".").isDirectory() ? files(path) : [path]) : [];
+    // A file in the index that is gone from the folder is staged as deleted.
+    const inside = (file: string) => !path || file === path || file.startsWith(`${path}/`);
+    if (!found.length && ![...index.keys()].some(inside)) die(`pathspec '${arg}' did not match any files`);
+    for (const file of index.keys()) if (inside(file) && !fs.existsSync(file)) index.delete(file);
     for (const file of found) index.set(file, hashObject("blob", fs.readFileSync(file), true));
   }
   writeIndex(index);
