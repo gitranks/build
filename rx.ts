@@ -76,12 +76,13 @@ function parseAtom(): Node {
     return { t: "group", x, n };
   }
   if (c === "[") return parseClass();
+  if (c === "\\") return escape();
   return { t: "char", c };
 }
 
 // [abc], [a-z0-9], [^ab]: one character that is, or with ^ is not, in the class.
-type Piece = Extract<Node, { t: "char" }>;
-const item = (): Piece => ({ t: "char", c: pat[at++] });
+type Piece = Extract<Node, { t: "char" | "class" }>; // a character, or a shorthand such as \d
+const item = (): Piece => (pat[at] === "\\" ? (at++, escape()) : { t: "char", c: pat[at++] });
 function parseClass(): Node {
   const from = at - 1;
   const not = pat[at] === "^";
@@ -90,12 +91,31 @@ function parseClass(): Node {
   while (pat[at] !== "]") {
     if (at >= pat.length) throw new PatternError(`missing ] at ${from}`);
     const lo = item();
+    if (lo.t === "class") {
+      ranges.push(...lo.ranges); // \d in a class brings every range of \d
+      continue;
+    }
     const hi = pat[at] === "-" && at + 1 < pat.length && pat[at + 1] !== "]" ? (at++, item()) : lo;
     if (hi.t !== "char" || cp(hi.c) < cp(lo.c)) throw new PatternError(`bad range at ${at - 1}`);
     ranges.push([lo.c, hi.c]);
   }
   at++;
   return { t: "class", ranges, not };
+}
+
+// \d a digit, \w a letter, digit or _, \s a space or a tab. \ before any other sign is that sign: \. is a dot.
+const ESCAPES: Record<string, string[][]> = {
+  d: [["0", "9"]],
+  w: [["a", "z"], ["A", "Z"], ["0", "9"], ["_", "_"]],
+  s: [[" ", " "], ["\t", "\t"]],
+};
+function escape(): Piece {
+  const c = pat[at++];
+  if (c === undefined) throw new PatternError(`nothing after \\ at ${at - 2}`);
+  if (Object.hasOwn(ESCAPES, c)) return { t: "class", ranges: ESCAPES[c], not: false };
+  const word = (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9");
+  if (word) throw new PatternError(`bad escape \\${c} at ${at - 2}`);
+  return { t: "char", c };
 }
 
 // The tree as one line, such as seq('a', rep(0, many, 'b')).
