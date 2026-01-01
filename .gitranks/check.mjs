@@ -132,6 +132,8 @@ async function session(title, lines, { args = [], key = true } = {}) {
 // The main chat: each step's lines in turn, each after a /reset the print leaves out.
 const main = [];
 const group = (about, lines) => main.push(["hidden", "/reset"], ...lines.map((line) => [about, line]));
+group("read-messages", ["/help", "", pick(["hello", "hi there"]), pick(["/weather", "/joke", "/undo"])]);
+main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 server.closeAllConnections();
 try {
