@@ -251,9 +251,7 @@ def render(nodes, data, depth=0):
 
 
 # The compiler: write, once, the code of a function that renders the page, then run it each time.
-# A literal for the code, by hand: the text between two quotes, its line ends written as \n.
-def lit(text):
-    return '"' + text.replace("\n", "\\n") + '"'
+lit = repr  # a literal by repr: quotes, backslashes and line ends escaped
 
 
 def gen_expr(e, d):
