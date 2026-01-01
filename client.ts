@@ -8,6 +8,8 @@ const HELP = [
   "connect <command>        start an MCP server: connect node .gitranks/server.mjs",
   "tools                    list the server's tools",
   'call <tool> [json]       call a tool: call add {"a": 2, "b": 3}',
+  "resources                list the server's resources",
+  "read <uri>               read a resource: read notes://todo",
   "request <method> [json]  send any request: request ping",
   "timeout <seconds>        how long to wait for an answer: 10 at first",
   "help                     this list",
@@ -16,7 +18,7 @@ const HELP = [
 // The versions of MCP this client speaks, newest first.
 const VERSIONS = ["2025-11-25", "2025-06-18"];
 // What each list holds, by the command that lists it.
-const LISTS: Record<string, string> = { tools: "tool" };
+const LISTS: Record<string, string> = { tools: "tool", resources: "resource" };
 let server: ChildProcess | undefined;
 let inbox: (string | null)[] = []; // the server's lines not read yet, and null once it stopped
 let wake = () => {};
@@ -163,9 +165,9 @@ async function list(what: string): Promise<any[]> {
 // A piece of content: text is printed line by line, and anything else is named.
 function show(block: any): void {
   if (typeof block?.text === "string") for (const line of block.text.split(/\r?\n/)) say(line);
-  else if (block?.data) {
-    const bytes = Buffer.from(String(block.data), "base64").length;
-    say(`[${block.type} ${block.mimeType ?? "?"}, ${bytes} bytes]`);
+  else if (block?.data ?? block?.blob) {
+    const bytes = Buffer.from(String(block.data ?? block.blob), "base64").length;
+    say(`[${block.type ?? "blob"} ${block.mimeType ?? "?"}, ${bytes} bytes]`);
   } else say(`[${block?.type} ${block?.uri ?? ""}]`);
 }
 
@@ -184,7 +186,7 @@ async function run(word: string, rest: string): Promise<void> {
     const items = await list(word);
     for (const item of items) {
       const names = Object.keys(item.inputSchema?.properties ?? {});
-      say(`${item.name}(${names.join(", ")}): ${item.description ?? ""}`);
+      say(item.uri ? `${item.uri} (${item.mimeType ?? "?"})` : `${item.name}(${names.join(", ")}): ${item.description ?? ""}`);
     }
     say(items.length === 1 ? `1 ${LISTS[word]}` : `${items.length || "no"} ${LISTS[word]}s`);
   }
@@ -193,6 +195,10 @@ async function run(word: string, rest: string): Promise<void> {
     const result = await request("tools/call", { name, arguments: args(json) });
     if (result.isError) say("the tool failed:");
     (result.content ?? []).forEach(show);
+  }
+  else if (word === "read") {
+    if (!Object.hasOwn(offers, "resources")) return say("this server offers no resources");
+    ((await request("resources/read", { uri: rest })).contents ?? []).forEach(show);
   }
   else say(`unknown command: ${word}. Type help for the list.`);
 }

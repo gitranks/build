@@ -28,6 +28,9 @@ add("pictures-and-links", `call draw {"shape": "${pick(["star", "moon", "cat"])}
 add("when-a-tool-fails", `call add {"a": "${pick(["two", "2", "x"])}", "b": 2}`, `call ${pick(["subtract", "ad", "Add"])} {}`);
 add("a-time-limit", "timeout 0.2", "call sleep", `timeout ${pick(["5", "10", "20"])}`, "call heard", `timeout ${pick(["soon", "0", "-1"])}`);
 add("messages-from-the-server", `call countdown {"from": ${pick([2, 3, 4])}}`, "call launch", "call heard");
+add("read-resources", "resources", "read notes://todo", "read pictures://dot", `read notes://${pick(["done", "old", "x"])}`);
+// A server with tools alone, that does not stop when its input ends.
+add("read-resources", `connect ${S} --minimal`, "resources", "read notes://todo");
 add("read-commands", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
