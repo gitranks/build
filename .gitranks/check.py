@@ -100,6 +100,8 @@ groups.append(("trace-the-stack", [f"trace {a} + {b} * 2", f"trace {x} / ({y} - 
 v = pick(["x", "count", "total_2"])
 groups.append(("variables-in-slots", [f"run {v} = {a}; y = {v} * 2; {v} + y", f"run {v} = {a}; {v} = {v} + {b}; {v}", f"run {pick(['y', 'size', 'Count'])} + 1", f"dis {v} = {a}; {v} + 1", f"asm push {b}; store 3; load 3; load 3; mul; print", "asm load 300"]))
 groups.append(("compare-two-numbers", [f"run {a} < {b}; {b} < {a}", f"run {a} == {a}; {a} != {a}", "run 1 + 2 < 2 * 2", f"dis {v} = {a}; {v} >= {b}", "run 3 <= 3; 4 >= 5; 2 > 1"]))
+w = pick([0, 1])
+groups.append(("jump-in-the-bytecode", [f"asm push {w}; jump_if_false 10; push {a}; print; push {b}; print", f"asm jump 7; push {a}; print; push {b}; print", f"asm push {x}; jump 1", f"asm push {x}; jump 5", "asm jump 0", "asm jump 2"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
