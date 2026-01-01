@@ -325,13 +325,27 @@ def usable(e, t):
 # A row with each column's name twice: name, and table.name.
 def named(n, values):
     return {k: v for c, v in zip(table(n)["columns"], values) for k in (c, f"{n}.{c}")}
-# Join each row with each row of the other table that ON matches: a nested loop.
+# For ON a = b, with b written table.name of the joined table and both of one type: the two columns.
+def pair(q):
+    op, a, b = q["join"]["on"]
+    def type_of(n, side):
+        found = [i for i, c in enumerate(table(n)["columns"]) if side[0] == "column" and side[1] in (c, f"{n}.{c}")]
+        return found and table(n)["types"][found[0]]
+    for x, y in ((a, b), (b, a)):
+        if op == "=" and str(y[1]).startswith(q["join"]["table"] + ".") and type_of(q["from"], x) and type_of(q["from"], x) == type_of(q["join"]["table"], y):
+            return x[1], y[1]
+    return None
+# Join each row with the rows of the other table that ON matches.
 def join(q, rows):
     t = table(q["join"]["table"])
     every = [named(q["join"]["table"], values) for values in t["rows"].values()]
+    outer, inner = pair(q) or (None, None)
+    hash_table = {}  # each value of the inner column, and its rows
+    for row in every if inner else []:
+        hash_table.setdefault(row[inner], []).append(row)
     out = []
     for row in rows:
-        found = [other for other in every if truth(q["join"]["on"], {**other, **row})]
+        found = hash_table.get(row[outer], []) if inner else [other for other in every if truth(q["join"]["on"], {**other, **row})]
         out += [{**other, **row} for other in found]
     return out
 def select(q):
@@ -389,6 +403,8 @@ def statement():
         if not q.get("join"):
             return first
         n = len(table(q["join"]["table"])["rows"])
+        if pair(q):
+            return f"{first}\nHASH JOIN {q['join']['table']} ON {pair(q)[1]}: reads {count(n, 'row')} once"
         return f"{first}\nNESTED LOOP JOIN {q['join']['table']}: {count(n, 'row')} for each, {n * len(ids) or 'none'} in all"
     if take("update"):
         return update()
