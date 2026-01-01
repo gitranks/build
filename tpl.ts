@@ -25,7 +25,7 @@ function fail(message: string, where = ""): never {
 let strict = true; // a missing name is an error; with strict off it prints nothing
 const MAX_DEPTH = 10; // includes inside includes
 
-// Split a page into text, {{ }} and {% %}.
+// Split a page into text, {{ }} and {% %}. A - inside the braces takes the white space beside it away.
 function tokenize(file: string, src: string): Token[] {
   const tokens: Token[] = [];
   const where = (at: number) => {
@@ -33,17 +33,26 @@ function tokenize(file: string, src: string): Token[] {
     return `${file}, line ${lines.length}, column ${[...lines[lines.length - 1]].length + 1}`;
   };
   let at = 0;
+  let trim = false;
   while (at < src.length) {
     const open = /\{\{|\{%/g;
     open.lastIndex = at;
     const start = open.exec(src)?.index ?? src.length;
-    const text = src.slice(at, start);
+    let text = src.slice(at, start);
+    if (trim) {
+      const kept = text.replace(/^[ \t\r\n]+/, "");
+      at += text.length - kept.length; // the text starts after it
+      text = kept;
+    }
+    if (src[start + 2] === "-") text = text.replace(/[ \t\r\n]+$/, "");
     if (text) tokens.push({ kind: "text", text, where: where(at) });
     if (start === src.length) break;
     const close = src[start + 1] === "{" ? "}}" : "%}";
     const end = src.indexOf(close, start + 2);
     if (end < 0) fail(`${src.slice(start, start + 2)} is never closed with ${close}`, where(start));
-    tokens.push({ kind: close === "}}" ? "var" : "tag", text: src.slice(start + 2, end).trim(), where: where(start) });
+    const inner = src.slice(start + 2, end);
+    trim = inner.endsWith("-");
+    tokens.push({ kind: close === "}}" ? "var" : "tag", text: inner.replace(/^-|-$/g, "").trim(), where: where(start) });
     at = end + 2;
   }
   return tokens;
