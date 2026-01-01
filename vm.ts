@@ -12,6 +12,8 @@ const CODES: Record<string, number> = {
   mul: 3, div: 4,
 };
 const WIDE = 100;
+const NAMES: Record<number, string> = {}; // each opcode back to its name
+for (const name in CODES) NAMES[CODES[name]] = name;
 const SYMBOLS: Record<string, string> = { // each operator and its instruction
   "+": "add", "-": "sub",
   "*": "mul", "/": "div",
@@ -20,7 +22,6 @@ const LIMIT = 2 ** 53 - 1; // the largest whole number a JavaScript number holds
 
 // A program for the machine.
 class Program {
-  list: [string, number][] = []; // instructions, each a name and an operand
   code: number[] = []; // its bytecode: numbers from 0 to 255
   constants: number[] = []; // the numbers push puts on the stack
   places = new Map<number, number>(); // each number's place in constants
@@ -46,7 +47,6 @@ function constant(p: Program, value: number): number {
 
 // Add one instruction to the program.
 function emit(p: Program, op: string, arg = 0): void {
-  p.list.push([op, arg]);
   p.code.push(CODES[op]);
   if (CODES[op] >= WIDE) p.code.push(...two(arg));
 }
@@ -125,6 +125,18 @@ function operate(name: string, a: number, b: number): number {
   return Math.floor(a / b); // rounded down, as in Python: 7 / 2 is 3, and -7 / 2 is -4
 }
 
+// The instruction at offset pc: its name, its operand, and the next offset.
+function decode(code: number[], pc: number): [string, number, number] {
+  const name = NAMES[code[pc]];
+  return CODES[name] < WIDE ? [name, 0, pc + 1] : [name, code[pc + 1] * 256 + code[pc + 2], pc + 3];
+}
+
+// An instruction as text, as the assembler reads it.
+function show(p: Program, name: string, arg: number): string {
+  if (name === "push") return `push ${p.constants[arg]}`;
+  return CODES[name] >= WIDE ? `${name} ${arg}` : name;
+}
+
 // The machine: it runs the instructions one after another, on a stack of numbers.
 function execute(p: Program, said: string[]): void {
   const stack: number[] = [];
@@ -132,7 +144,10 @@ function execute(p: Program, said: string[]): void {
     if (!stack.length) throw new VmError("the stack is empty");
     return stack.pop() as number;
   };
-  for (const [name, arg] of p.list) {
+  let pc = 0;
+  while (pc < p.code.length) {
+    const [name, arg, next] = decode(p.code, pc);
+    pc = next;
     if (name === "push") stack.push(p.constants[arg]);
     else if (name === "print") said.push(String(pop()));
     else {
@@ -148,10 +163,22 @@ function bytes(p: Program): string {
   return `constants ${p.constants.join(" ") || "none"}, code ${hex}`;
 }
 
+// The disassembler: the bytes back as instructions, each after its offset.
+function dis(p: Program): string {
+  const lines: string[] = [];
+  for (let pc = 0; pc < p.code.length; ) {
+    const [name, arg, next] = decode(p.code, pc);
+    lines.push(`${pc} ${show(p, name, arg)}`);
+    pc = next;
+  }
+  return lines.join(", ") || "no instructions";
+}
+
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
   asm: (text, said) => execute(assemble(text), said),
   run: (text, said) => execute(compile(text), said),
   bytes: (text) => bytes(compile(text)),
+  dis: (text) => dis(compile(text)),
 };
 
 // Answer one line typed at the prompt, with one line.
