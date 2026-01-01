@@ -170,6 +170,15 @@ try:
     go("init")
     tell(f".mygit holds: {', '.join(listing('.mygit/'))}")
     tell(f"HEAD says: {read('.mygit/HEAD').decode().strip()}")
+
+    about = "hash-a-file"
+    word = pick(["notes", "plan", "todo"])
+    first, second = pick(["buy milk", "call Sam", "fix the door"]), pick(["pay rent", "book a table", "walk"])
+    put(f"{word}.txt", [first, second])
+    put("copy.txt", [first, second])
+    put("hello.txt", ["hello"])
+    for file in [f"{word}.txt", "hello.txt", "copy.txt", "missing.txt"]:
+        go("hash-object", file)
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

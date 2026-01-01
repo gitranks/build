@@ -1,5 +1,6 @@
 # mygit: a version control system like Git, written from nothing, with no library.
 # Run it in a folder: python mygit.py <command>
+import hashlib
 import os
 import sys
 
@@ -18,6 +19,11 @@ def save(file, data):
         out.write(data if isinstance(data, bytes) else data.encode())
 
 
+# An object is its type, its size, a zero byte and its content. Its id is the SHA-1 of those bytes.
+def hash_object(kind, content):
+    return hashlib.sha1(f"{kind} {len(content)}\0".encode() + content).hexdigest()
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -28,6 +34,12 @@ if command == "init":
         os.makedirs(f"{DIR}/refs/heads")
         save(f"{DIR}/HEAD", "ref: refs/heads/main\n")
         print("Initialized empty mygit repository in .mygit")
+elif command == "hash-object":
+    file = args[-1] if args else None
+    if not file or not os.path.isfile(file):
+        die(f"could not read {file or 'a file'}")
+    with open(file, "rb") as f:
+        print(hash_object("blob", f.read()))
 elif command:
     die(f"'{command}' is not a mygit command")
 else:
