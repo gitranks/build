@@ -14,10 +14,12 @@ class VmError(Exception):
 CODES = {
     "add": 1, "print": 5, "push": 100,
     "sub": 2,
+    "mul": 3, "div": 4,
 }
 WIDE = 100
 SYMBOLS = {  # each operator and its instruction
     "+": "add", "-": "sub",
+    "*": "mul", "/": "div",
 }
 LIMIT = 2**53 - 1  # the largest whole number a JavaScript number holds exactly
 
@@ -69,6 +71,20 @@ def compile(source):
         nonlocal i
         i += 1
         return tokens[i - 1]
+    def accept(token):
+        return peek() == token and take() == token
+    def expect(token):
+        if not accept(token):
+            raise VmError(f"expected {token} but found {peek()}")
+
+    depth = 0
+    def nested(inner):
+        nonlocal depth
+        depth += 1
+        if depth > 40:
+            raise VmError("too deeply nested")
+        inner()
+        depth -= 1
 
     # An operand, then each operator of ops and the operand after it, left to right.
     def binary(ops, operand):
@@ -78,11 +94,16 @@ def compile(source):
             operand()
             emit(p, op)
     def expression():
-        binary(["+", "-"], primary)
+        binary(["+", "-"], product)
+    def product():
+        binary(["*", "/"], primary)
     def primary():
         token = take()
         if token[0] in "0123456789":
             emit(p, "push", number(token))
+        elif token == "(":
+            nested(expression)
+            expect(")")
         else:
             raise VmError(f"expected a value but found {token}")
 
@@ -98,6 +119,11 @@ def operate(name, a, b):
         return checked(a + b)
     if name == "sub":
         return checked(a - b)
+    if name == "mul":
+        return checked(a * b)
+    if b == 0:
+        raise VmError("division by zero")
+    return a // b  # rounded down: 7 / 2 is 3, and -7 / 2 is -4
 
 # The machine: it runs the instructions one after another, on a stack of numbers.
 def execute(p, said):
