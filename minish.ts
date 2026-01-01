@@ -29,20 +29,25 @@ function read(line: string, i: number) {
   const pipeline: Command[] = [{ words: [] }];
   let word = "", has = false, quote = "";
   let target = ""; // the sign the next word is the file of
-  const add = (text: string) => {
+  let pattern = "", wild = false; // the word as a pattern, and whether it has a * or ? out of quotes
+  const add = (text: string, star = false) => {
     word += text;
+    pattern += star ? (text === "*" ? ".*" : ".") : text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+    wild ||= star;
     has = true;
   };
   const end = () => {
     if (!has) return;
     const command = pipeline[pipeline.length - 1];
     if (!target && !command.words.length && !word) throw new Error("a command's name can not be empty");
+    const re = new RegExp(`^${pattern}$`, "s");
+    const names = wild ? fs.readdirSync(".").filter((name) => !name.startsWith(".") && re.test(name)).sort() : [];
     if (target === ">" || target === ">>") Object.assign(command, { output: word, append: target === ">>" });
     else if (target === "<") command.input = word;
     else if (target === "2>") command.errors = word;
-    else command.words.push(word);
-    word = target = "";
-    has = false;
+    else command.words.push(...(names.length ? names : [word]));
+    word = pattern = target = "";
+    has = wild = false;
   };
   for (; i < line.length; i++) {
     const c = line[i];
@@ -67,7 +72,7 @@ function read(line: string, i: number) {
       if (op === ";" || op === "&&" || op === "||") return { pipeline, op, next: i + 1 };
       if (op === "|") pipeline.push({ words: [] });
       else target = op;
-    } else add(c);
+    } else add(c, c === "*" || c === "?");
   }
   if (quote) throw new Error("a quote is not closed");
   end();
