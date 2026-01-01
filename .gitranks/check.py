@@ -178,6 +178,10 @@ def group(about, lines):
 
 group("read-messages", ["/help", "", pick(["hello", "hi there"]), pick(["/weather", "/joke", "/undo"])])
 group("ask-the-model", [pick(["hey", "hi"]), pick(["what is 6 times 7?", "what is the capital of France?", "is water wet?"])])
+name = pick(["Ada", "Grace", "Linus"])
+answer(f"my name is {name}", told)
+answer("what is my name?", told)
+group("keep-the-conversation", [f"my name is {name}", "what is my name?", "/reset", "what is my name?"])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 done.set()

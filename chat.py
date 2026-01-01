@@ -19,8 +19,10 @@ MODEL = option("--model", "qwen2.5:3b")
 
 HELP = "\n".join([
     "/help            this list",
+    "/reset           forget the conversation",
     "/exit            stop the chat",
 ])
+messages = []  # the conversation, sent whole with each new message
 
 
 # Send a request to the model server, and give back its response.
@@ -36,6 +38,13 @@ def ask(sent):
         return json.load(response)["choices"][0]["message"]["content"]
 
 
+def turn(text):
+    messages.append({"role": "user", "content": text})
+    answer = ask(messages)
+    messages.append({"role": "assistant", "content": answer})
+    print(answer)
+
+
 def line():
     print("you> ", end="", flush=True)
     return sys.stdin.readline() or None
@@ -49,7 +58,10 @@ while (said := line()) is not None:
         break
     if command == "/help":
         print(HELP)
+    elif command == "/reset":
+        messages = []
+        print("chat: the conversation is forgotten.")
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:
-        print(ask([{"role": "user", "content": text}]))
+        turn(text)
