@@ -81,6 +81,21 @@ def session(sections):
 
 
 
+# The files to search. notes.txt writes café as e and an accent mark (NFD).
+animal = pick(["fox", "wolf", "bear"])
+pet = pick(["cat", "hen", "pig"])
+color = pick(["red", "grey", "brown"])
+place = pick(["farm", "field", "lake"])
+trap = {"cat": "Each cat is in our catalog.", "hen": "Then a hen laid an egg.", "pig": "A pigeon sat on a pig."}[pet]
+Pet = pet[0].upper() + pet[1:]
+write(f"docs/{animal}.txt", f"The {color} {animal} hunts at night. A {animal} can hear a mouse under the snow, and then the {animal} jumps.\n")
+write(f"docs/{place}.txt", f"Life on the {place} starts early, and the farmer feeds the goats. Last week a {animal} came to the barn. The dog saw the {animal} and barked, and the {animal} ran into the woods. The farmer fixed the fence that same day, and since then no {animal} has come back to the {place}, but the dog still watches the woods every night.\n")
+write(f"docs/{pet}s.txt", f"{Pet}s sleep for most of the day. Our black {pet} sat by the window and watched the birds. {trap}\n")
+write("docs/notes.txt", f"Notes: the cafe\u0301 opens at seven. A {pet} sat on the black mat by the door.\n")
+write("docs/garden.txt", f"A small mouse lives in the garden. It runs under the leaves and hides when the {animal} or the {pet} comes running.\n")
+write("empty/readme.md", "No text here.\n")
+
+
 # The next run's sections, one step's commands each.
 sections = []
 
@@ -95,6 +110,7 @@ def run():
 
 
 add(("what-you-will-build", "save-the-index"), [])
+add("read-a-folder", ["index docs", "index " + pick(["notes", "nowhere", "papers"]), "index empty", "index"])
 run()
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
