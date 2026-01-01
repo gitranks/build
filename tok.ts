@@ -17,6 +17,9 @@ const HELP = [
   "exit                   stop tok",
 ];
 
+// A special token: tok never splits it, and it gets the id after the last merge.
+const END = "<|end|>";
+
 // The tokens tok knows, by id: the bytes of each. Ids 0 to 255 are the 256 bytes.
 let vocab: number[][] = Array.from({ length: 256 }, (_, id) => [id]);
 let merges: number[][] = []; // the merges learned, in order: merge 0 made token 256, merge 1 made 257, and so on
@@ -28,8 +31,8 @@ const toBytes = (text: string) => [...new TextEncoder().encode(text)];
 // A token's bytes in brackets: printable ASCII as it is, any other byte as \x and two hex digits.
 const show = (bytes: number[]) =>
   `[${bytes.map((b) => (b === 92 ? "\\\\" : b >= 32 && b < 127 ? String.fromCharCode(b) : `\\x${b.toString(16).padStart(2, "0")}`)).join("")}]`;
-// The bytes of one token.
-const piece = (id: number) => vocab[id];
+// The bytes of one token. The special token's id is the one after the last merge.
+const piece = (id: number) => (id === vocab.length ? toBytes(END) : vocab[id]);
 // Bytes back to text. Bytes that are not a whole character become �.
 const toText = (bytes: number[]) => new TextDecoder().decode(Uint8Array.from(bytes));
 // Text in quotes: a backslash doubled, and a control character, such as a line end, as \x and two hex digits.
@@ -62,7 +65,8 @@ function split(bytes: number[]): number[][] {
 // The words of a text, each with how often it appears.
 function wordsOf(text: string): [number[], number][] {
   const seen = new Map<string, [number[], number]>();
-  for (const word of split(toBytes(text))) {
+  // A special token splits the text, and is never part of a word.
+  for (const word of text.split(END).flatMap((part) => split(toBytes(part)))) {
     const entry = seen.get(word.join(" "));
     if (entry) entry[1]++;
     else seen.set(word.join(" "), [word, 1]);
@@ -134,7 +138,10 @@ function encodeWord(word: number[], upTo = merges.length): number[] {
 }
 
 // Text to token ids.
-const encode = (text: string, upTo = merges.length) => split(toBytes(text)).flatMap((word) => encodeWord(word, upTo));
+// Each part between special tokens on its own, each word of a part on its own.
+function encode(text: string, upTo = merges.length): number[] {
+  return text.split(END).flatMap((part, i) => [...(i ? [vocab.length] : []), ...split(toBytes(part)).flatMap((word) => encodeWord(word, upTo))]);
+}
 // Token ids to text: the bytes of each token joined, then read as text.
 const decode = (ids: number[]) => toText(ids.flatMap(piece));
 
@@ -150,7 +157,7 @@ function run(line: string): string {
   }
   if (name === "decode") {
     const ids = readIds(rest);
-    if (!ids || ids.some((id) => id >= vocab.length)) return `usage: decode <ids>, each a number from 0 to ${vocab.length - 1}`;
+    if (!ids || ids.some((id) => id > vocab.length)) return `usage: decode <ids>, each a number from 0 to ${vocab.length}`;
     return quote(decode(ids));
   }
   if (name === "pairs") {
@@ -179,7 +186,7 @@ function run(line: string): string {
   if (name === "vocab") {
     const first = merges.slice(0, 10).map((_, m) => `${256 + m} ${show(vocab[256 + m])}`).join(", ");
     const learned = merges.length ? `${many(merges.length, "merge")}. The first: ${first}` : "no merges yet: train to learn some";
-    return `${many(vocab.length, "token")}: 256 bytes and ${learned}`;
+    return `${many(vocab.length + 1, "token")}: 256 bytes, the special ${END} as ${vocab.length}, and ${learned}`;
   }
   if (name === "roundtrip") {
     if (!rest) return "usage: roundtrip <text>";
