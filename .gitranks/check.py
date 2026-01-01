@@ -203,6 +203,12 @@ try:
     tell("the index holds:")
     show(".mygit/index")
     go("add", "nothing.txt")
+
+    about = "write-a-tree"
+    put("docs.md", ["# docs"])
+    go("add", "docs.md")
+    root = (go("write-tree") or ["none"])[0]
+    go("write-tree")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

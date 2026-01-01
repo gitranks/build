@@ -59,6 +59,21 @@ def write_index(index):
     save(f"{DIR}/index", "".join(f"{index[path]} {path}\n" for path in sorted(index)))
 
 
+# Write the tree of a folder of the index, after the trees of the folders in it. Gives its id.
+def write_tree(index, folder=""):
+    entries = {}
+    for path, oid in index.items():
+        if not path.startswith(folder):
+            continue
+        name = path[len(folder) :].split("/")[0]
+        if name == path[len(folder) :]:
+            entries[name] = f"100644 {name}\0".encode() + bytes.fromhex(oid)
+        elif f"{name}/" not in entries:
+            entries[f"{name}/"] = f"40000 {name}\0".encode() + bytes.fromhex(write_tree(index, f"{folder}{name}/"))
+    # Git sorts a folder as its name with a / after it.
+    return hash_object("tree", b"".join(entries[key] for key in sorted(entries)), True)
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -96,6 +111,8 @@ elif command == "add":
         for file in found:
             index[file] = hash_object("blob", open(file, "rb").read(), True)
     write_index(index)
+elif command == "write-tree":
+    print(write_tree(read_index()))
 elif command:
     die(f"'{command}' is not a mygit command")
 else:
