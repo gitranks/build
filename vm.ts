@@ -15,6 +15,7 @@ const CODES: Record<string, number> = {
   jump: 103, jump_if_false: 104,
   ret: 13, call: 105,
   pop: 6,
+  add_const: 106,
 };
 const WIDE = 100;
 const NAMES: Record<number, string> = {}; // each opcode back to its name
@@ -192,7 +193,9 @@ function compile(source: string): Program {
       const mid = p.code.length;
       operand();
       if (fold(start, mid, op)) continue;
-      emit(p, op);
+      // push k, add becomes add_const k: one dispatch, not two.
+      if (faster && op === "add" && p.code.length - mid === 3 && p.code[mid] === CODES.push) p.code[mid] = CODES.add_const;
+      else emit(p, op);
     }
   }
   // Constant folding: two known numbers are worked out once, at compile time.
@@ -281,6 +284,7 @@ function decode(code: number[], pc: number): [string, number, number] {
 // An instruction as text, as the assembler reads it.
 function show(p: Program, name: string, arg: number): string {
   if (name === "push") return `push ${p.constants[arg]}`;
+  if (name === "add_const") return `add_const ${p.constants[arg]}`;
   return CODES[name] >= WIDE ? `${name} ${arg}` : name;
 }
 
@@ -322,6 +326,7 @@ function execute(p: Program, said: string[], watch?: Watch): void {
     // back to the return address, and the frame is gone. At the top level, the end.
     else if (name === "ret") pc = frames.length > 1 ? (frames.pop() as Frame).ret : p.code.length;
     else if (name === "pop") pop();
+    else if (name === "add_const") stack.push(operate("add", pop(), pooled(arg)));
     else {
       const b = pop();
       stack.push(operate(name, pop(), b));
