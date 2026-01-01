@@ -10,6 +10,7 @@ const HELP = [
   "SELECT a, b FROM t",
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
   "  ... ORDER BY a DESC LIMIT 5",
+  "UPDATE t SET b = 'z' WHERE ...",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -72,6 +73,10 @@ function done(): void {
 }
 function table(name: string): Table {
   return tables.get(name) ?? fail(`no such table: ${name}`);
+}
+function column(t: Table, name: string): number {
+  const i = t.columns.indexOf(name);
+  return i >= 0 ? i : fail(`no such column: ${name}`);
 }
 
 // A condition is a tree: ["or", a, b], ["and", a, b], or ["<", left, right] of columns and values.
@@ -158,6 +163,26 @@ function insert(): string {
   for (const values of rows) write(["insert", n, t.next, values]);
   return `inserted ${count(rows.length, "row")}`;
 }
+// The ids of the rows that match the WHERE, in the table's order.
+function matching(t: Table, where?: Expr): number[] {
+  return [...t.rows].filter(([, values]) => !where || truth(where, rowOf(t, values))).map(([id]) => id);
+}
+function update(): string {
+  const n = name();
+  const t = table(n);
+  const sets = new Map<number, Value>();
+  expect("set");
+  do {
+    const i = column(t, name());
+    expect("=");
+    sets.set(i, literal());
+  } while (take(","));
+  const where = take("where") ? or() : undefined;
+  done();
+  const ids = matching(t, where);
+  for (const id of ids) write(["update", n, id, t.rows.get(id)!.map((v, i) => (sets.has(i) ? sets.get(i)! : v))]);
+  return `updated ${count(ids.length, "row")}`;
+}
 
 // A SELECT, read into its parts.
 type Query = {
@@ -216,6 +241,7 @@ function statement(): string {
   if (take("create")) return (expect("table"), createTable());
   if (take("insert")) return insert();
   if (take("select")) return select(query());
+  if (take("update")) return update();
   fail(`unknown statement ${shown(tokens[at])}`);
 }
 // A line that starts with a dot is a command for sql itself.

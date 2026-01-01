@@ -66,6 +66,7 @@ const [age, place, id] = [pick([30, 40, 50]), pick(["London", "Kyiv", "Helsinki"
 later.push(["filter-with-where", [`${W} age > ${age}`, `SELECT name, age FROM people WHERE city = '${place}'`, `${W} age 30`]]);
 later.push(["and-and-or", [`${W} city = '${place}' AND age > ${age} OR id = ${id}`, `${W} id = 1 OR id = ${id} AND age > 100`]]);
 later.push(["order-and-limit", [`SELECT name, age FROM people ORDER BY age${pick([" DESC", ""])} LIMIT ${pick([2, 3])}`, `${W} age < 40 ORDER BY name`, "SELECT name FROM people LIMIT 'all'"]]);
+later.push(["update-rows", [`UPDATE people SET age = ${pick([50, 60, 70])} WHERE id = ${id}`, "UPDATE people SET city = 'Oslo' WHERE age > 1000", "UPDATE people SET phone = 1", "SELECT * FROM people"]]);
 run(later, { files: ["people.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });
