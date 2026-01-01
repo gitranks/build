@@ -151,9 +151,9 @@ def number_in(key):
 def value(key):
     global computed
     cell = cells.get(key)
-    if cell and cell["tree"]:
+    if cell and cell["tree"] and cell["value"] is None:
         computed += 1
-        return compute(cell["tree"])  # worked out each time it is asked for
+        cell["value"] = compute(cell["tree"])  # kept, until a change clears it
     return cell["value"] if cell else None
 
 # A cell as get says it.
@@ -171,6 +171,8 @@ def put(key, text):
         text = "=" + "".join(tokens)  # written the one way sheet keeps it: =A1*2
     tree = parse(tokens) if tokens is not None else None
     cells[key] = {"input": text, "value": None if tree else value_of(text), "tree": tree}
+    for cell in cells.values():
+        cell["value"] = None if cell["tree"] else cell["value"]  # any change may change any formula
     return line(key)
 
 # The letters of a column: 1 is A, 26 is Z, 27 is AA.
