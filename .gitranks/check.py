@@ -162,6 +162,8 @@ joins = [("name-the-table", [f"SELECT people.name, age FROM people WHERE people.
 joins.append(("join-two-tables", [f"SELECT people.name, pets.name {J}", "SELECT * FROM pets JOIN people ON owner = id WHERE " + pick(["owner > 1", "pets.name != 'Rex'", "id = 1"])]))
 joins.append(("explain-a-join", [f"EXPLAIN SELECT * {J}", "SELECT people.name, pets.name FROM people JOIN pets ON id > owner WHERE people.id " + pick(["< 3", "= 3", "= 4"])]))
 joins.append(("a-hash-join", [f"EXPLAIN SELECT * {J}", "EXPLAIN SELECT * FROM people JOIN pets ON " + pick(["id > owner", "id < owner", "pets.owner = 'x'"]), f"SELECT people.name, pets.name {J}"]))
+LEFT = "FROM people LEFT JOIN pets ON id = owner"
+joins.append(("a-left-join", [f"SELECT people.name, pets.name {LEFT} WHERE people.id < 4", f"SELECT people.name {LEFT} WHERE pets.name != '{pick(['Rex', 'Tom', 'Kit'])}'"]))
 run(joins, setup=[".read people.sql", ".read pets.sql"], files=["people.sql", "pets.sql"])
 shutil.rmtree(root, ignore_errors=True)
 

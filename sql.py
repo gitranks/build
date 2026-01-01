@@ -17,7 +17,7 @@ HELP = [
     "CREATE TABLE t (a INT, b TEXT)",
     "INSERT INTO t VALUES (1, 'x')",
     "SELECT a, b FROM t",
-    "  ... t JOIN u ON t.a = u.b",
+    "  ... t JOIN u ON t.a = u.b, LEFT JOIN",
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
     "  ... ORDER BY a DESC LIMIT 5",
     "UPDATE t SET b = 'z' WHERE ...",
@@ -117,6 +117,8 @@ def truth(e, row):
         return truth(a, row) or truth(b, row)
     x = lookup(row, a[1]) if a[0] == "column" else a[1]
     y = lookup(row, b[1]) if b[0] == "column" else b[1]
+    if x is None or y is None:
+        return False  # NULL matches nothing, not even NULL
     if type(x) is not type(y):
         fail(f"can not compare {show(x)} with {show(y)}")
     return x == y if op == "=" else x != y if op == "!=" else x < y if op == "<" else x <= y if op == "<=" else x > y if op == ">" else x >= y
@@ -290,10 +292,13 @@ def query():
             items.append(name())
     expect("from")
     q = {"items": items, "from": name(), "where": None, "order": None, "desc": False, "limit": None}
-    if take("join"):
+    left = take("left") is not None
+    if left:
+        expect("join")
+    if left or take("join"):
         other = name()
         expect("on")
-        q["join"] = {"table": other, "on": compare(), "left": False}
+        q["join"] = {"table": other, "on": compare(), "left": left}
     if take("where"):
         q["where"] = or_()
     if take("order"):
@@ -343,9 +348,12 @@ def join(q, rows):
     hash_table = {}  # each value of the inner column, and its rows
     for row in every if inner else []:
         hash_table.setdefault(row[inner], []).append(row)
+    empty = named(q["join"]["table"], [None for c in t["columns"]])  # a row of NULLs, for LEFT JOIN
     out = []
     for row in rows:
         found = hash_table.get(row[outer], []) if inner else [other for other in every if truth(q["join"]["on"], {**other, **row})]
+        if not found and q["join"]["left"]:
+            found = [empty]
         out += [{**other, **row} for other in found]
     return out
 def select(q):
