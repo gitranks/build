@@ -68,6 +68,8 @@ class Server:
         self.batch = []  # the requests on the model
         self.ends = -1  # the time the model's step ends, or -1 while the model is idle
         self.busy = 0  # the ms the model worked, step by step
+        self.paid = 0  # the places of every step: one for each request a step was started for
+        self.used = 0  # the places that wrote a token
 
     # A caller sends a request. It waits in the queue for the model.
     def send(self, caller, tokens):
@@ -121,6 +123,7 @@ class Server:
     def end(self, said):
         self.ends = -1
         self.busy += STEP + EACH * len(self.batch)
+        self.paid += len(self.batch)
         out = []
         for r in self.batch:
             if r.state != "running":
@@ -132,6 +135,10 @@ class Server:
                 r.state = "done"
                 r.done = self.now
             out.append(f"{r.id} {r.sent}/{r.tokens}" + (" done" if r.state == "done" else ""))
+        self.used += len(out)
+        empty = len(self.batch) - len(out)
+        if empty:
+            out.append(f"{empty} of {len(self.batch)} places empty")
         said.append(f"{self.now}ms: " + ", ".join(out))
         if all(r.state == "done" for r in self.batch):
             self.batch = []
@@ -147,7 +154,7 @@ class Server:
         sent = sum(r.sent for r in self.requests)
         said.append(f"tokens a second: {round_(sent * 1000, self.now)} in all, from {tokens_of(sent)} sent in {self.now}ms")
         busy = f"the model was busy {self.busy}ms of {self.now}ms: {round_(self.busy * 100, self.now)}%"
-        said.append(busy)
+        said.append(f"{busy}, for {self.paid} places in its steps, {self.used} of them used")
         done = [r for r in self.requests if r.state == "done"]
         if not done:
             return "\n".join(said)
