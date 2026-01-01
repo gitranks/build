@@ -234,13 +234,30 @@ function search(tree: Node, anywhere: boolean): number[][] | null {
 // The machine: the tree compiled into a program, then run on every way at once, so it never backtracks. Each
 // instruction is a leaf to fit, a split into two ways (x first), a jump, or the match.
 type Ins =
+  | { op: "split"; x: number; y: number }
+  | { op: "jmp"; x: number }
   | { op: "leaf"; node: Node }
   | { op: "match" };
 let prog: Ins[] = [];
+function emit<T extends Ins>(ins: T): T {
+  prog.push(ins);
+  return ins;
+}
 function compile(node: Node): void {
   if (node.t === "seq") node.items.forEach(compile);
   else if (node.t === "group") compile(node.x); // the machine finds where a match is, not its groups
-  else prog.push({ op: "leaf", node });
+  else if (node.t === "alt") either(node.options);
+  else emit({ op: "leaf", node });
+}
+// a|b|c: split to a or to the rest, and a jumps over the rest.
+function either(options: Node[]): void {
+  if (options.length === 1) return compile(options[0]);
+  const split = emit({ op: "split", x: prog.length + 1, y: 0 });
+  compile(options[0]);
+  const jump = emit({ op: "jmp", x: 0 });
+  split.y = prog.length;
+  either(options.slice(1));
+  jump.x = prog.length;
 }
 function program(tree: Node): Ins[] {
   prog = [];
@@ -250,6 +267,8 @@ function program(tree: Node): Ins[] {
 }
 function showIns(ins: Ins, n: number): string {
   if (ins.op === "leaf") return `${n} ${show(ins.node)}`;
+  if (ins.op === "split") return `${n} split ${ins.x} ${ins.y}`;
+  if (ins.op === "jmp") return `${n} jmp ${ins.x}`;
   return `${n} match`;
 }
 
