@@ -104,6 +104,7 @@ one("survive-a-crash", ["SELECT * FROM notes", `INSERT INTO notes VALUES (4, '${
 linesOf("survive-a-crash", WAL, whole);
 const sums = [["count-the-rows", ["SELECT COUNT(*) FROM people", `SELECT COUNT(*) FROM people WHERE age > ${age}`, "SELECT name, COUNT(*) FROM people"]]];
 sums.push(["sum-min-and-max", [`SELECT SUM(age), MIN(age), MAX(name) FROM people WHERE city != '${place}'`, "SELECT COUNT(*), MIN(age) FROM people WHERE age > 1000", `SELECT SUM(${pick(["name", "city"])}) FROM people`]]);
+sums.push(["group-the-rows", [`SELECT city, COUNT(*), ${pick(["MAX(age)", "MIN(name)", "SUM(age)"])} FROM people WHERE age < ${pick([40, 50, 90])} GROUP BY city`, "SELECT name FROM people GROUP BY city"]]);
 run(sums, { setup: [".read people.sql"], files: ["people.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });

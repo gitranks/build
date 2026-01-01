@@ -9,6 +9,7 @@ const HELP = [
   "INSERT INTO t VALUES (1, 'x')",
   "SELECT a, COUNT(*), SUM(a), MIN(a), MAX(a) FROM t",
   "  ... WHERE a > 1 AND b != 'x' OR a = 7",
+  "  ... GROUP BY b",
   "  ... ORDER BY a DESC LIMIT 5",
   "UPDATE t SET b = 'z' WHERE ...",
   "DELETE FROM t WHERE ...",
@@ -289,6 +290,7 @@ type Query = {
   items: Item[];
   from: string;
   where?: Expr;
+  group: string[];
   order?: string;
   desc: boolean;
   limit?: number;
@@ -297,8 +299,12 @@ function query(): Query {
   const items: Item[] = [];
   if (!take("*")) do items.push(item()); while (take(","));
   expect("from");
-  const q: Query = { items, from: name(), desc: false };
+  const q: Query = { items, from: name(), group: [], desc: false };
   if (take("where")) q.where = or();
+  if (take("group")) {
+    expect("by");
+    do q.group.push(name()); while (take(","));
+  }
   if (take("order")) {
     expect("by");
     q.order = name();
@@ -337,7 +343,7 @@ function select(q: Query): string {
   const t = table(q.from);
   let rows = plan(q).ids.map((id) => rowOf(t, t.rows.get(id)!));
   if (q.where) rows = rows.filter((row) => truth(q.where, row));
-  if (q.items.some((item) => item.agg)) rows = group(q, rows);
+  if (q.group.length || q.items.some((item) => item.agg)) rows = group(q, rows);
   const key = q.order;
   if (key) rows.sort((a, b) => order(lookup(a, key), lookup(b, key)) * (q.desc ? -1 : 1));
   if (q.limit !== undefined) rows = rows.slice(0, q.limit);
@@ -345,14 +351,23 @@ function select(q: Query): string {
   if (q.items.length) labels = q.items.map((item) => item.label);
   return grid(labels, rows.map((row) => labels.map((label) => lookup(row, label))));
 }
-// With COUNT, SUM, MIN or MAX, all the rows make one group, and the answer is one row.
+// Put the rows in groups, one for each value of the GROUP BY columns, and give back one row for each group.
 function group(q: Query, rows: Row[]): Row[] {
-  const out: Row = new Map();
-  for (const { label, column, agg } of q.items) {
-    if (!agg) fail(`${column} must be inside COUNT, SUM, MIN or MAX, as the other columns are`);
-    out.set(label, aggregate(agg, column, rows));
+  const groups = new Map<string, Row[]>();
+  if (!q.group.length) groups.set("[]", []); // with no GROUP BY, all the rows are one group, even with no rows
+  for (const row of rows) {
+    const key = JSON.stringify(q.group.map((name) => lookup(row, name)));
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(row);
   }
-  return [out];
+  return [...groups.values()].map((members) => {
+    const out: Row = new Map(q.group.map((name) => [name, lookup(members[0], name)]));
+    for (const { label, column, agg } of q.items) {
+      if (!agg && !q.group.includes(column)) fail(`${column} must be in GROUP BY, or inside COUNT, SUM, MIN or MAX`);
+      if (agg) out.set(label, aggregate(agg, column, members));
+    }
+    return out;
+  });
 }
 function aggregate(agg: string, column: string, rows: Row[]): Value {
   if (agg === "count") return rows.length;
