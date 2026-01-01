@@ -369,13 +369,15 @@ function fill(inputs: Map<string, string>): string[] {
 
 // Insert (by 1) or delete (by -1) row or column n (axis 1 or 0): the cells after it move, and references too.
 function move(axis: number, n: number, by: number): string {
-  const end = (a: string) => {
-    const p = place(a)!;
-    if (by < 0 && p[axis] === n) return "#REF"; // the cell it read is deleted
-    if (p[axis] > n || (by > 0 && p[axis] === n)) p[axis] += by;
-    return moved(a, p[0], p[1]);
+  // A reference from a to b, as a range (a cell is a range of one): its low end moves when after n, its high end
+  // when at n or after. So a range grows or shrinks, and is gone when all of it is deleted.
+  const change = (a: string, b: string) => {
+    const [pa, pb] = [place(a)!, place(b)!];
+    const [low, high] = pa[axis] <= pb[axis] ? [pa, pb] : [pb, pa];
+    if (low[axis] > n || (by > 0 && low[axis] === n)) low[axis] += by;
+    if (high[axis] >= n) high[axis] += by;
+    return low[axis] > high[axis] ? "#REF" : both(moved(a, pa[0], pa[1]), moved(b, pb[0], pb[1]));
   };
-  const change = (a: string, b: string) => both(end(a), end(b));
   const lines = [`${by > 0 ? "inserted" : "deleted"} row ${n}`];
   const inputs = new Map<string, string>();
   for (const key of inOrder([...cells.keys()])) {
