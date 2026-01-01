@@ -118,6 +118,9 @@ groups.append(("escapes-and-shorthands", ["find \\d+ room " + pick(["42", "7", "
 groups.append(("capture-groups", ["groups (\\d+)-(\\d+) call " + pick(["555-0199", "12-34", "7-8"]) + " now", f"groups ({a})|({b}) {b}", f"groups ({a}+)({b}*) {a}{a}", "groups x(y)? x", f"groups ({a}){b}|{a}c {a}c", f"groups (({a})|{b})+ {a}{b}"]))
 groups.append(("counted-repeats", [f"find {a}{{2,3}} {a * pick([1, 4, 5])}", "find \\d{3} 12 345", f"tree {a}{{2,}}", f"tree {a}{{" + pick(["3,1", ",2", "2"]), f"find ({g}){{2}} {g}{g}{g}", f"tree {a}{{101}}"]))
 groups.append(("lazy-repeats", ["find <.*> <a><b>", "find <.*?> <a><b>", f"tree {a}+?", f"find {a}{{2,4}}? {a}{a}{a}{a}", f"find {a}??{b} {a}{b}"]))
+many = pick([8, 9, 10])
+groups.append(("a-limit-on-steps", [f"steps (a+)+b {'a' * count}" for count in (many, many + 2, many + 4, 30)]))
+groups.append(("a-limit-on-steps", [f"steps a+b {'a' * 30}", "find a* " + "a" * pick([100, 110]), "find a* " + "a" * 130, f"find a*b {'a' * 20000}"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
