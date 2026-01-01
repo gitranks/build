@@ -35,6 +35,8 @@ def parse_atom():
     global at
     c = pat[at]
     at += 1
+    if c == ".":
+        return {"t": "any"}
     return {"t": "char", "c": c}
 
 # The tree as one line, such as seq('a', rep(0, many, 'b')).
@@ -42,7 +44,29 @@ def show(node):
     t = node["t"]
     if t == "seq":
         return "seq(" + ", ".join(map(show, node["items"])) + ")"
-    return f"'{node['c']}'"
+    if t == "char":
+        return f"'{node['c']}'"
+    return t
+
+# The matcher tries a node at text[i], then calls k, the rest of the match, with where the node ended. When the
+# rest fails, it comes back and tries another way, if the node has one: that is backtracking.
+
+def m(node, i, k):
+    t = node["t"]
+    if t == "char":
+        return i < len(text) and text[i] == node["c"] and k(i + 1)
+    if t == "any":
+        return i < len(text) and k(i + 1)
+    return seq(node["items"], 0, i, k)
+
+# A sequence: the first item, then the rest of the sequence, then k.
+def seq(items, n, i, k):
+    return k(i) if n == len(items) else m(items[n], i, lambda j: seq(items, n + 1, j, k))
+
+# Match the tree at the start of the text: where it matched, or None.
+def search(tree):
+    ends = []  # k notes where the match ended, and says yes
+    return [0, ends[0]] if m(tree, 0, lambda j: ends.append(j) or True) else None
 
 def span(s):
     return f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
@@ -60,10 +84,12 @@ def run(line):
         return f"unknown command: {name}. Type help for the list."
     if not pattern:
         return "usage: " + helps[0].split("  ")[0]
+    tree = parse(pattern)
     if name == "tree":
-        return show(parse(pattern))
+        return show(tree)
     text = said
-    return f"matched {span([0, len(pattern)])}" if said.startswith(pattern) else "no match"
+    found = search(tree)
+    return f"matched {span(found)}" if found else "no match"
 
 print("rx: ready. Type help for the commands.")
 while True:

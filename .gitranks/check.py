@@ -100,6 +100,8 @@ alone("read-commands", ["help", "", pick(["fly", "grep", "parse"]) + " away", "e
 w = pick(["cat", "sun", "map"])
 groups.append(("match-a-literal", [f"match {w} {w}s and more", f"match {w} the {w}", f"match {w}s {w}", "match"]))
 groups.append(("read-the-pattern", [f"tree {w}", "tree " + pick(["x", "7", "Q"]), "tree", "tree " + pick(["a b", "ab cd"])]))
+x, y = pick([["a", "b"], ["n", "o"], ["s", "t"]])
+groups.append(("match-any-character", [f"match {x}.{y} {x}{y}{y}", f"match {x}.{y} {x}😀{y}", f"match ... {x}{y}", f"tree {x}.{y}"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
