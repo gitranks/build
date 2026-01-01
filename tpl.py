@@ -198,10 +198,26 @@ def render(nodes, data):
 HELP = [
     "render <page> [data]   fill the page with a JSON file of data",
     "tokens <page>          the pieces of the page",
+    "tree <page>            the tree of the page",
     "strict on|off          a missing name: an error, or nothing",
     "help                   this list",
     "exit                   stop tpl",
 ]
+
+
+# The tree, a node a line, what an if or a for holds moved two spaces in.
+def expr_text(e):
+    return " | ".join([".".join(e["path"])] + [f'{name}("{arg}")' if arg else name for name, arg in e["filters"]])
+
+
+def tree(nodes, indent=""):
+    lines = []
+    for n in nodes:
+        if n["kind"] == "text":
+            lines.append(f"{indent}text {json.dumps(n['text'], ensure_ascii=False)}")
+        elif n["kind"] == "var":
+            lines.append(f"{indent}var {expr_text(n['e'])}")
+    return lines
 
 
 def write(text):  # a page, with one line end at its end
@@ -218,6 +234,8 @@ def command(word, args):
     elif word == "tokens" and len(args) == 1:
         for t in tokenize(read(args[0])):
             print(t["kind"], json.dumps(t["text"], ensure_ascii=False))
+    elif word == "tree" and len(args) == 1:
+        print("\n".join(tree(load(args[0]))) or "an empty page")
     elif word == "strict" and args[:1] in (["on"], ["off"]):
         strict = args[0] == "on"
         print(f"strict: {args[0]}")
