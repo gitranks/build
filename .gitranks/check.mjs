@@ -123,6 +123,15 @@ try {
 
   about = "read-an-object";
   for (const words of [["-t", blob.slice(0, 6)], ["-p", blob.slice(0, 6)], ["-p", "0000"]]) await go("cat-file", ...words);
+
+  about = "stage-files";
+  const doc = pick(["guide", "faq", "ideas"]);
+  fs.mkdirSync(join(at, "docs"));
+  put(`docs/${doc}.md`, [`# ${doc}`]);
+  await go("add", `${word}.txt`, `docs/${doc}.md`);
+  tell("the index holds:");
+  show(".mygit/index");
+  await go("add", "nothing.txt");
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }

@@ -45,6 +45,15 @@ function resolve(name: string): string {
   return name.slice(0, 2) + found[0];
 }
 
+// The index: the next commit's files, a line each: blob id and path. Git's own index is binary.
+function readIndex(): Map<string, string> {
+  const text = fs.existsSync(`${DIR}/index`) ? fs.readFileSync(`${DIR}/index`, "utf8") : "";
+  return new Map(text.split("\n").filter((line) => line).map((line) => [line.slice(41), line.slice(0, 40)]));
+}
+function writeIndex(index: Map<string, string>): void {
+  save(`${DIR}/index`, [...index.keys()].sort().map((path) => `${index.get(path)} ${path}\n`).join(""));
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -64,5 +73,15 @@ if (command === "init") {
   const { type, content } = readObject(id);
   if (args[0] === "-t") console.log(type);
   else process.stdout.write(content);
+} else if (command === "add") {
+  if (!args.length) die("usage: mygit add <path>...");
+  const index = readIndex();
+  for (const arg of args) {
+    const path = arg.replaceAll("\\", "/").replace(/^\.(\/|$)/, "").replace(/\/$/, "");
+    const found = fs.existsSync(path) && fs.statSync(path).isFile() ? [path] : [];
+    if (!found.length) die(`pathspec '${arg}' did not match any files`);
+    for (const file of found) index.set(file, hashObject("blob", fs.readFileSync(file), true));
+  }
+  writeIndex(index);
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");
