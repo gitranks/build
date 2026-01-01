@@ -100,6 +100,8 @@ add("sorted-words", [`vocab ${pick(["ca", "s", "th"])}`, `vocab ${animal.toUpper
 add("search-by-prefix", [`search ${animal.slice(0, 2)}*`, `search ${pick(["mo", "wo", "sn"])}* OR ${thing}`]);
 add("complete-as-you-type", ["complete t", "complete", "complete zz"]);
 add("edit-distance", [`distance ${pick(["kitten sitting", "flaw lawn", "book back"])}`, `distance ${animal} ${pick(["fix", "bowl", "elf"])}`, "distance one"]);
+const typo = { fox: "foks", wolf: "wolv", bear: "beer" }[animal];
+add("did-you-mean", [`search ${animal} OR ${typo}`, `search ${typo}`, `search ${pick(["mouce", "gardn", "wods"])}`, `search ${typo} ${pick(["snoww", "nigth"])} than`, "search mousezzz"]);
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
 run();
