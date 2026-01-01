@@ -325,7 +325,7 @@ def usable(e, t):
 # A row with each column's name twice: name, and table.name.
 def named(n, values):
     return {k: v for c, v in zip(table(n)["columns"], values) for k in (c, f"{n}.{c}")}
-# Join each row with each row of the other table that ON matches: a loop inside a loop.
+# Join each row with each row of the other table that ON matches: a nested loop.
 def join(q, rows):
     t = table(q["join"]["table"])
     every = [named(q["join"]["table"], values) for values in t["rows"].values()]
@@ -383,8 +383,13 @@ def statement():
         return select(query())
     if take("explain"):
         expect("select")
-        how, ids = plan(query())
-        return f"{how}: reads {count(len(ids), 'row')}"
+        q = query()
+        how, ids = plan(q)
+        first = f"{how}: reads {count(len(ids), 'row')}"
+        if not q.get("join"):
+            return first
+        n = len(table(q["join"]["table"])["rows"])
+        return f"{first}\nNESTED LOOP JOIN {q['join']['table']}: {count(n, 'row')} for each, {n * len(ids) or 'none'} in all"
     if take("update"):
         return update()
     if take("delete"):
