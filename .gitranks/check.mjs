@@ -99,6 +99,7 @@ add("notice-deleted-files", ["index shelf", "search window", "stats"]);
 add("sorted-words", [`vocab ${pick(["ca", "s", "th"])}`, `vocab ${animal.toUpperCase()}`, "vocab zz"]);
 add("search-by-prefix", [`search ${animal.slice(0, 2)}*`, `search ${pick(["mo", "wo", "sn"])}* OR ${thing}`]);
 add("complete-as-you-type", ["complete t", "complete", "complete zz"]);
+add("edit-distance", [`distance ${pick(["kitten sitting", "flaw lawn", "book back"])}`, `distance ${animal} ${pick(["fix", "bowl", "elf"])}`, "distance one"]);
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
 run();
