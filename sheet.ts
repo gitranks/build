@@ -368,13 +368,21 @@ function fill(inputs: Map<string, string>): string[] {
 
 // Insert (by 1) or delete (by -1) row or column n (axis 1 or 0): the cells after it move, and references too.
 function move(axis: number, n: number, by: number): string {
+  const end = (a: string) => {
+    const p = place(a)!;
+    if (p[axis] >= n) p[axis] += by;
+    return moved(a, p[0], p[1]);
+  };
+  const change = (a: string, b: string) => both(end(a), end(b));
   const lines = [`inserted row ${n}`];
   const inputs = new Map<string, string>();
   for (const key of inOrder([...cells.keys()])) {
     const p = place(key)!;
     if (p[axis] >= n) p[axis] += by;
     const to = cellOf(letters(p[0]) + p[1]); // refused when it would go past the sheet's last row
-    inputs.set(to, cells.get(key)!.input);
+    const input = rewrite(cells.get(key)!.input, change);
+    if (input !== cells.get(key)!.input) lines.push(`${key} ${cells.get(key)!.input} is now ${to} ${input}`);
+    inputs.set(to, input);
   }
   return [...lines, ...fill(inputs)].join("\n");
 }
