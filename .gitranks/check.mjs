@@ -52,6 +52,8 @@ const early = [];
 early.push(["split-into-tokens", [`.tokens SELECT name FROM t WHERE age >= ${pick([-7, -30])} AND name != 'it''s';`, ".tokens SELECT 'Ada", `.tokens a ${pick(["#", "@", "?"])} b`, "hello world"]]);
 const t = pick(["books", "songs", "cities"]);
 early.push(["read-a-statement", [`CREATE TABLE ${t} (id INT, name TEXT)`, pick(["CREATE TABLE t id INT", "CREATE t (id INT)"]), "CREATE TABLE t (id INT,"]]);
+const P = "CREATE TABLE people (id INT, name TEXT, city TEXT, age INT)";
+early.push(["create-a-table", [P, `CREATE TABLE ${t} (id INT)`, "CREATE TABLE people (id INT)", `CREATE TABLE x (a INT) ${pick(["extra", ";;"])}`]]);
 early.push(["read-commands", commands]); // last: its .exit stops sql
 run(early);
 try {

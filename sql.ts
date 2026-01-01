@@ -4,16 +4,23 @@ import { createInterface } from "node:readline";
 
 // What sql knows, as .help shows it.
 const HELP = [
+  "CREATE TABLE t (a INT, b TEXT)",
   ".tokens <statement>  .help  .exit",
 ];
 
 type Value = number | string | null; // a number, a text, or NULL: no value at all
+type Table = {
+  columns: string[];
+  types: string[];
+};
+const tables = new Map<string, Table>();
 
 // An error in what was typed: sql says it and goes on. Any other error is a bug, and it stops sql.
 class SqlError extends Error {}
 function fail(message: string): never {
   throw new SqlError(message);
 }
+const count = (n: number, what: string) => (n === 0 ? `no ${what}s` : n === 1 ? `1 ${what}` : `${n} ${what}s`);
 const show = (v: Value) => (v === null ? "NULL" : typeof v === "string" ? `'${v}'` : String(v));
 
 // The tokenizer cuts a statement into numbers, 'texts', words and symbols.
@@ -49,6 +56,21 @@ function token(kinds: string[], what: string): Value {
   return tokens[at++].value;
 }
 const name = () => token(["word"], "a name") as string;
+function done(): void {
+  take(";");
+  if (at < tokens.length) fail(`unexpected ${shown(tokens[at])} after the statement`);
+}
+
+// Every change is a record, such as ["insert", "people", 1, [1, "Ada"]], made by apply.
+function apply([op, name, a, b]: any[]): void {
+  if (op === "create") {
+    if (!tables.has(name)) tables.set(name, { columns: a, types: b });
+    return;
+  }
+}
+function write(change: any[]): void {
+  apply(change);
+}
 
 function createTable(): string {
   const n = name();
@@ -60,7 +82,10 @@ function createTable(): string {
     types.push(name().toUpperCase());
   } while (take(","));
   expect(")");
-  return `read: a table ${n}, with ${columns.map((c, i) => `${c} ${types[i]}`).join(", ")}. It is not kept yet.`;
+  done();
+  if (tables.has(n)) fail(`table ${n} already exists`);
+  write(["create", n, columns, types]);
+  return `created table ${n} with ${count(columns.length, "column")}`;
 }
 
 // Run one statement, and give back the answer.
