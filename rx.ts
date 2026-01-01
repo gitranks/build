@@ -19,7 +19,7 @@ let text: string[] = [];
 // A pattern read into a tree: each node is one piece of the pattern.
 type Node =
   | { t: "seq"; items: Node[] }
-  | { t: "rep"; x: Node; min: number; max: number }
+  | { t: "rep"; x: Node; min: number; max: number; lazy: boolean }
   | { t: "group"; x: Node; n: number }
   | { t: "alt"; options: Node[] }
   | { t: "class"; ranges: string[][]; not: boolean }
@@ -63,7 +63,9 @@ function parseRep(): Node {
   if (c === "{") [min, max] = parseCount();
   else if (min >= 0) at++;
   if (min < 0) return x;
-  return { t: "rep", x, min, max };
+  const lazy = pat[at] === "?"; // x*? and the like: as few times as will do
+  if (lazy) at++;
+  return { t: "rep", x, min, max, lazy };
 }
 // {3} is 3 times, {2,} at least 2, {2,5} from 2 to 5, and no number over 100.
 function parseCount(): [number, number] {
@@ -142,7 +144,7 @@ function show(node: Node): string {
   if (node.t === "seq") return `seq(${node.items.map(show).join(", ")})`;
   if (node.t === "rep") {
     const max = node.max === MANY ? "many" : node.max;
-    return `rep(${node.min}, ${max}, ${show(node.x)})`;
+    return `${node.lazy ? "lazy" : "rep"}(${node.min}, ${max}, ${show(node.x)})`;
   }
   if (node.t === "group") return `group(${node.n}, ${show(node.x)})`;
   if (node.t === "alt") return `alt(${node.options.map(show).join(", ")})`;
@@ -188,9 +190,12 @@ function seq(items: Node[], n: number, i: number, k: (j: number) => boolean): bo
 }
 // The heart of the classic question: at x*, take one more x and stay on x*, or stop. Greedy: one more first, and
 // stop only when that fails. A pass of x that matched nothing ends the repeat, or x* could go round for ever.
+// Lazy: stop first, and one more x only when the rest fails.
 function rep(node: Node & { t: "rep" }, count: number, i: number, k: (j: number) => boolean): boolean {
   const again = (j: number) => (j === i && count >= node.min ? k(j) : rep(node, count + 1, j, k));
-  return (count < node.max && m(node.x, i, again)) || (count >= node.min && k(i));
+  const more = () => count < node.max && m(node.x, i, again);
+  const stop = () => count >= node.min && k(i);
+  return node.lazy ? stop() || more() : more() || stop();
 }
 
 // Try the tree at each start in turn: the first start where it matches wins. match tries only the start of the text.
