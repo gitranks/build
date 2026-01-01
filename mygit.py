@@ -172,6 +172,13 @@ elif command == "commit":
     oid = commit_tree(tree, [parent] if parent else [], args[1])
     save(f"{DIR}/refs/heads/{branch()}", f"{oid}\n")
     print(f"[{branch()} {oid[:7]}] {args[1]}")
+elif command == "log":
+    # From the newest commit back, through each one's first parent.
+    oid = tip(branch()) or die("no commit yet")
+    while oid:
+        commit = read_commit(oid)
+        print(f"{oid[:7]} {commit['message']}")
+        oid = (commit["parents"] or [None])[0]
 elif command:
     die(f"'{command}' is not a mygit command")
 else:

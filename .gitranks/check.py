@@ -227,6 +227,13 @@ try:
     tell("refs/heads/main holds:")
     show(".mygit/refs/heads/main")
     go("commit", "-m", message)
+
+    about = "read-the-history"
+    third = pick(["clean the bike", "send the forms", "read a book"])
+    put(f"{word}.txt", [first, second, third])
+    quiet("add", f"{word}.txt")
+    go("commit", "-m", f"add {third}")
+    go("log")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
