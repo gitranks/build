@@ -180,9 +180,13 @@ function distance(a: string, b: string): number {
 }
 
 // The words of the index at most max edits away, each with its distance.
+let compared = 0; // words measured by the last search
 function near(word: string, max: number): [string, number][] {
   const found: [string, number][] = [];
   for (const each of index.words.keys()) {
+    // An edit changes the length by 1 at most, so skip a word too long or too short.
+    if (Math.abs([...each].length - [...word].length) > max) continue;
+    compared++;
     const d = distance(word, each);
     if (d <= max) found.push([each, d]);
   }
@@ -285,18 +289,21 @@ function run(name: string, rest: string): string {
     const groups = rest.split(/\s+OR\s+/).map(termsOf).filter((terms) => terms.length);
     if (!groups.length) return "usage: search <words>. Stop words such as the are left out.";
     expanded.clear();
+    compared = 0;
     const words = [...new Set(groups.flat(2).map(([word]) => word))];
     const found = new Set<string>();
     for (const terms of groups) {
       const each = terms.map(holders);
       for (const file of each[0]) if (each.every((files) => files.has(file))) found.add(file);
     }
-    if (!found.size) return `no file holds ${rest}${suggest(words)}`;
+    const measured = () => (compared ? `\nmeasured the distance to ${count(compared, "word")} of ${index.words.size}` : "");
+    if (!found.size) return `no file holds ${rest}${suggest(words)}${measured()}`;
     const ranked = [...found].map((file) => ({ file, score: score(file, words) }));
     ranked.sort((a, b) => b.score - a.score || (a.file < b.file ? -1 : 1));
     const marked = words.flatMap(expand);
     const lines = ranked.slice(0, 5).map(({ file, score }, i) => `${i + 1}. ${file} ${score.toFixed(3)}: ${snippet(file, marked)}`);
     for (const word of words.filter((each) => /[*~]$/.test(each))) lines.unshift(`${word} stands for ${expand(word).join(", ")}`);
+    if (compared) lines.unshift(measured().trim());
     if (ranked.length > 5) lines.push(`and ${count(ranked.length - 5, "more file")}`);
     return [`${count(found.size, "file")}, ranked by ${rank}:`, ...lines].join("\n");
   }

@@ -104,6 +104,7 @@ add("edit-distance", [`distance ${pick(["kitten sitting", "flaw lawn", "book bac
 const typo = { fox: "foks", wolf: "wolv", bear: "beer" }[animal];
 add("did-you-mean", [`search ${animal} OR ${typo}`, `search ${typo}`, `search ${pick(["mouce", "gardn", "wods"])}`, `search ${typo} ${pick(["snoww", "nigth"])} than`, "search mousezzz"]);
 add("search-with-typos", [`search ${typo}~`, `search ${pick(["gardn", "farmerr", "watchs"])}~`]);
+add("fewer-comparisons", [`search ${typo}`, `search ${typo}~`, `search ${home}`]);
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
 run();
