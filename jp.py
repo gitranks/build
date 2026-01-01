@@ -58,6 +58,12 @@ class Parser:
 
     def value(self):
         self.space()
+        if self.at() == "[":
+            return self.array()
+        return self.scalar()
+
+    # A value that holds no other value: a string, a number, true, false or null.
+    def scalar(self):
         if self.at() == '"':
             return self.string()
         if self.at() == "-" or is_digit(self.at()):
@@ -154,6 +160,26 @@ class Parser:
             raise JsonError(f"expected a low surrogate after {name}", self.pos - 6)
         return chr(0x10000 + (code - 0xD800) * 0x400 + (low - 0xDC00))
 
+    # The items of an array or the members of an object: read one, then a comma and another, up to the close.
+    def commas(self, close, read):
+        self.pos += 1  # the [ or {
+        self.space()
+        if self.at() != close:
+            while True:
+                read()
+                self.space()
+                if self.at() == close:
+                    break
+                if self.at() != ",":
+                    self.fail(", or " + close)
+                self.pos += 1
+        self.pos += 1
+
+    def array(self):
+        items = []
+        self.commas("]", lambda: items.append(self.value()))
+        return items
+
 
 # A float written the same way in both languages: Python's own repr already writes the shortest digits that read
 # back as the same float, with .0 on a whole one, and an exponent when it is under 0.0001 or has more than 16
@@ -185,6 +211,8 @@ def write(value):
         return write_float(value)
     if isinstance(value, str):
         return write_string(value)
+    if isinstance(value, list):
+        return "[" + ",".join(write(item) for item in value) + "]"
 
 
 # Where the error is, and what is wrong there.
