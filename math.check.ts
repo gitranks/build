@@ -32,3 +32,7 @@ test("a mock records its calls", () => {
   send("hi", 2);
   expect(send).toHaveBeenCalledWith("hi", 2);
 });
+test("a mock answers what you tell it to", () => {
+  const price = mock().returns(5);
+  expect(price("pear")).toBe(5);
+});

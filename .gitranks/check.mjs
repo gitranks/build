@@ -172,6 +172,14 @@ put("main", "expect-the-calls", "19-calls.check.ts", [
   "const quiet = mock();",
   'test("is called at all", () => expect(quiet).toHaveBeenCalledWith(1));',
 ]);
+const [price, other] = pick([[5, 9], [12, 3], [7, 8]]);
+put("main", "fake-answers", "20-answers.check.ts", [
+  `const price = mock().returns(${price});`,
+  `test("answers what it was told", () => expect(price("pear")).toBe(${price}));`,
+  `const broken = mock().throws(new TypeError("${pick(["out of stock", "no such item", "the shop is shut"])}"));`,
+  'test("throws what it was told", () => broken());',
+  `test("can change its answer", () => expect(price.returns(${other})("pear")).toBe(${other}));`,
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

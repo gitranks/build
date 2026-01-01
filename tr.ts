@@ -40,7 +40,11 @@ function mock(impl: (...args: unknown[]) => unknown = () => undefined) {
     fake.calls.push(args);
     return fake.impl.apply(this, args);
   }, { calls: [] as unknown[][], impl });
-  return fake;
+  const answers = {
+    returns: (value: unknown) => Object.assign(fake, { impl: () => value }),
+    throws: (error: unknown) => Object.assign(fake, { impl: () => { throw error; } }),
+  };
+  return Object.assign(fake, answers);
 }
 
 // A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
