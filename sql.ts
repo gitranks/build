@@ -336,7 +336,7 @@ function usable(e: Expr, t: Table): [string, Value] | undefined {
 function named(n: string, values: Value[]): Row {
   return new Map(table(n).columns.flatMap((c, i) => [[c, values[i]], [`${n}.${c}`, values[i]]]));
 }
-// Join each row with each row of the other table that ON matches: a loop inside a loop.
+// Join each row with each row of the other table that ON matches: a nested loop.
 function join(q: Query, rows: Row[]): Row[] {
   const t = table(q.join!.table);
   const all = [...t.rows.values()].map((values) => named(q.join!.table, values));
@@ -381,8 +381,12 @@ function statement(): string {
   if (take("select")) return select(query());
   if (take("explain")) {
     expect("select");
-    const { how, ids } = plan(query());
-    return `${how}: reads ${count(ids.length, "row")}`;
+    const q = query();
+    const { how, ids } = plan(q);
+    const first = `${how}: reads ${count(ids.length, "row")}`;
+    if (!q.join) return first;
+    const n = table(q.join.table).rows.size;
+    return `${first}\nNESTED LOOP JOIN ${q.join.table}: ${count(n, "row")} for each, ${n * ids.length || "none"} in all`;
   }
   if (take("update")) return update();
   if (take("delete")) return remove();
