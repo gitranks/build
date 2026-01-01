@@ -54,6 +54,7 @@ function alone(about, lines) {
 }
 
 alone("what-you-will-build", []);
+alone("read-commands", ["help", `${pick(["fly", "jump", "go"])} away`, "exit", "help"]);
 
 // This step's lines are printed whole, and the others folded into one line with a fingerprint. --all prints all.
 const every = process.argv[4] === "--all";
