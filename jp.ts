@@ -252,6 +252,11 @@ function report(text: string, error: JsonError): void {
   const line = before.split("\n").length;
   const column = [...before.slice(before.lastIndexOf("\n") + 1)].length + 1; // a column counts characters: an emoji is one
   console.log(`error at line ${line}, column ${column}: ${error.message}`);
+  // The line itself, cut to 30 characters on each side of the error, and a ^ under the place.
+  const chars = [...text.split("\n")[line - 1]].map((ch) => (ch < " " ? " " : ch));
+  const from = Math.max(0, column - 31);
+  console.log(`  ${chars.slice(from, column + 30).join("")}`);
+  console.log(`  ${" ".repeat(column - 1 - from)}^`);
 }
 
 // Read a text, and say what value it holds or what is wrong with it. Returns false when an array or object is
