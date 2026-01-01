@@ -5,15 +5,28 @@ import { resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 type Fn = () => unknown;
-type Test = { name: string; fn: Fn };
+type Group = { name: string; before: Fn[]; after: Fn[] };
+type Test = { name: string; fn: Fn; groups: Group[] };
 const tests: Test[] = [];
+let groups: Group[] = [];
 
 // A failure the runner reports itself, such as expect's: it is shown as its message alone.
 class Failure extends Error {}
 
 // test(name, fn) adds a test to the list. It is a global, so a test file needs no import.
 function test(name: string, fn: Fn) {
-  tests.push({ name, fn });
+  const names = groups.map((group) => group.name).filter(Boolean);
+  tests.push({ name: [...names, name].join(" > "), fn, groups: [...groups] });
+}
+
+// describe(name, body) names a group: the tests that body adds carry the group's name before their own.
+function describe(name: string, body: Fn) {
+  groups.push({ name, before: [], after: [] });
+  try {
+    body();
+  } finally {
+    groups.pop();
+  }
 }
 
 // A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
@@ -48,6 +61,7 @@ function expect(got: any) {
 Object.assign(globalThis, {
   test,
   expect,
+  describe,
 });
 
 // Every file under this folder whose name ends in .check.ts, with / between folders, sorted: the same order on every
@@ -86,6 +100,7 @@ let failed = 0;
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
   tests.length = 0;
+  groups = [];
   try {
     await import(pathToFileURL(resolve(path)).href);
   } catch (error) {

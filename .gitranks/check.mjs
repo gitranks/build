@@ -90,6 +90,14 @@ put("main", "equal-all-the-way-down", "08-equal.check.ts", [
 ]);
 put("main", "a-file-that-breaks", "09-broken.check.ts", ['test("never runs", () => {});', `throw new TypeError("${pick(["no config", "the database is down", "a missing file"])}");`]);
 put("main", "a-file-that-breaks", "09-next.check.ts", ['test("runs after a broken file", () => {});']);
+const [outer, nested] = pick([["a cart", "when empty"], ["login", "with a bad password"], ["the parser", "on a blank line"]]);
+put("main", "group-with-describe", "10-describe.check.ts", [
+  `describe("${outer}", () => {`,
+  '  test("passes", () => expect(1).toBe(1));',
+  `  describe("${nested}", () => {`,
+  '    test("fails", () => expect("x").toBe("y")); }); });',
+  'test("is outside every group", () => {});',
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");

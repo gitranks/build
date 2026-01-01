@@ -8,3 +8,13 @@ test("fails on purpose, so you see a failure", () => {
 test("compares lists item by item", () => {
   expect([1, 2, { three: 3 }]).toEqual([1, 2, { three: 3 }]);
 });
+describe("a basket", () => {
+  const items = ["apple"];
+  test("starts with one item", () => {
+    expect(items.length).toBe(1);
+  });
+  test("takes another", () => {
+    items.push("pear");
+    expect(items.length).toBe(2);
+  });
+});
