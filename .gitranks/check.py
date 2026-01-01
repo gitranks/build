@@ -1,0 +1,117 @@
+# The quiet check: what search answers to files and commands made from the seed.
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unicodedata
+
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+step = sys.argv[1] if len(sys.argv) > 1 else ""
+n = 1
+for ch in sys.argv[2] if len(sys.argv) > 2 else "1":
+    n = (n * 31 + ord(ch)) % 2147483647
+
+
+def pick(options):
+    global n
+    n = (n * 48271) % 2147483647 or 1
+    return options[n % len(options)]
+
+
+said = []  # each line to print, with its step or "always"
+program = os.path.join(os.getcwd(), "search.py")
+folder = tempfile.mkdtemp(prefix="search-check-")
+
+
+def write(path, text, mode="wb"):
+    os.makedirs(os.path.dirname(os.path.join(folder, path)), exist_ok=True)
+    with open(os.path.join(folder, path), mode) as file:
+        file.write(text.encode())
+
+
+# One run of search; the answer to a line ~next between two sections starts the next.
+deadline = time.monotonic() + 20
+stopped = False
+
+
+def session(sections):
+    global stopped
+    if stopped or not sections:
+        return
+    timeout = min(10, deadline - time.monotonic())
+    if timeout < 0.5:
+        stopped = True
+        said.append(("always", "the check ran out of time: search took too long to answer"))
+        return
+    sent = "".join(("~next\n" if i else "") + "".join(command + "\n" for command in commands) for i, (_, commands) in enumerate(sections)).encode()
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    # Files, not pipes: a child left running can not hold the check.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        try:
+            code = subprocess.run([sys.executable, program], cwd=folder, input=sent, stdout=out, stderr=err, timeout=timeout, env=env).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+        out.seek(0)
+        err.seek(0)
+        stdout, stderr = out.read().decode("utf-8", "replace"), err.read().decode("utf-8", "replace")
+    # NFC, so the sent line can be copied back as it is printed.
+    lines = [["sent: " + (unicodedata.normalize("NFC", " | ".join(commands)) or "nothing")] for _, commands in sections]
+    at = 0
+    for line in stdout.split("\n"):
+        if "~next" in line:
+            at = min(at + 1, len(sections) - 1)
+        elif line.strip():
+            lines[at].append(line.rstrip())
+    for (about, _), each in zip(sections, lines):
+        said.extend((about, line) for line in each)
+    # A crash's line, paths cut to file names.
+    crash = [line for line in stderr.splitlines() if line[:1].isalpha() and "Error" in line.split(":")[0]]
+    if crash:
+        said.append(("always", "search crashed: " + re.sub(r"""(['"])[^'"]*[\\/]([^\\/'"]*)\1""", r"\1\2\1", crash[-1].strip())))
+    if code is None:
+        stopped = True
+        said.append(("always", "search did not stop when its input ended, so the check stopped there"))
+    elif code != 0:
+        said.append(("always", f"search stopped with code {code}"))
+
+
+
+
+# The next run's sections, one step's commands each.
+sections = []
+
+
+def add(about, commands):
+    sections.append((about, commands))
+
+
+def run():
+    session(sections)
+    sections.clear()
+
+
+add(("what-you-will-build", "save-the-index"), [])
+run()
+
+shutil.rmtree(folder, ignore_errors=True)
+
+# A crash or hang first, this step's lines, the rest folded. --all prints all.
+every = sys.argv[3:4] == ["--all"]
+def seen(about):
+    return every or about in ("always", step) or (isinstance(about, tuple) and step in about)
+
+
+said.sort(key=lambda line: line[0] != "always")
+shown = [text for about, text in said if seen(about)]
+other = [text for about, text in said if not seen(about)]
+if every:
+    print("all lines, printed with --all: never send this print, send the one without --all")
+for text in shown:
+    print(text)
+if other:
+    digest = hashlib.sha256("\n".join(other).encode()).hexdigest()[:8]
+    print(f"{len(other)} more lines (earlier steps' answers and the logs), fingerprint {digest}: to see them, add --all at the end of the check command")
