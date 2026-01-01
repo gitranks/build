@@ -14,6 +14,7 @@ type Node =
   | { kind: "var"; e: Expr }
   | { kind: "if"; e: Expr; yes: Node[]; no: Node[] }
   | { kind: "for"; name: string; e: Expr; body: Node[] }
+  | { kind: "include"; file: string; where: string }
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
@@ -22,6 +23,7 @@ function fail(message: string, where = ""): never {
 }
 
 let strict = true; // a missing name is an error; with strict off it prints nothing
+const MAX_DEPTH = 10; // includes inside includes
 
 // Split a page into text, {{ }} and {% %}.
 function tokenize(file: string, src: string): Token[] {
@@ -74,6 +76,8 @@ function parse(tokens: Token[]): Node[] {
       } else if (word === "for" && /^[A-Za-z_]\w*$/.test(rest[0] ?? "") && rest[1] === "in") {
         const e = expr(rest.slice(2).join(" "), t.where);
         nodes.push({ kind: "for", name: rest[0], e, body: block(["endfor"], t)[0] });
+      } else if (word === "include" && /^"[^"]+"$/.test(rest.join(" "))) {
+        nodes.push({ kind: "include", file: rest.join(" ").slice(1, -1), where: t.where });
       } else if (["else", "endif", "endfor"].includes(word)) {
         fail(`${word} without ${word === "endfor" ? "for" : "if"}`, t.where);
       } else fail(`unknown tag: ${t.text}`, t.where);
@@ -84,14 +88,17 @@ function parse(tokens: Token[]): Node[] {
   return block([])[0];
 }
 
-function read(file: string): string {
+function read(file: string, where = ""): string {
   try {
     return readFileSync(file, "utf8");
   } catch {
-    return fail(`no file ${file}`);
+    return fail(`no file ${file}`, where);
   }
 }
-const load = (file: string) => parse(tokenize(file, read(file)));
+function load(file: string, where = "", depth = 0): Node[] {
+  if (depth > MAX_DEPTH) fail(`includes go deeper than ${MAX_DEPTH}: does a page include itself?`, where);
+  return parse(tokenize(file, read(file, where)));
+}
 
 // The data: a JSON file of one object, or none.
 function readData(file: string | undefined): Data {
@@ -170,16 +177,16 @@ function scopes(list: Value, name: string, data: Data, where: string): Data[] {
 }
 
 // The tree walker: do what each node says.
-function render(nodes: Node[], data: Data): string {
+function render(nodes: Node[], data: Data, depth = 0): string {
   let out = "";
   for (const n of nodes) {
     if (n.kind === "text") out += n.text;
     else if (n.kind === "var") out += print(need(evaluate(n.e, data), n.e.path.join("."), n.e.where), isSafe(n.e));
-    else if (n.kind === "if") out += render(truthy(evaluate(n.e, data)) ? n.yes : n.no, data);
+    else if (n.kind === "if") out += render(truthy(evaluate(n.e, data)) ? n.yes : n.no, data, depth);
     else if (n.kind === "for") {
       const list = need(evaluate(n.e, data), n.e.path.join("."), n.e.where);
-      for (const scope of scopes(list, n.name, data, n.e.where)) out += render(n.body, scope);
-    }
+      for (const scope of scopes(list, n.name, data, n.e.where)) out += render(n.body, scope, depth);
+    } else out += render(load(n.file, n.where, depth + 1), data, depth + 1);
   }
   return out;
 }
@@ -199,6 +206,7 @@ function tree(nodes: Node[], indent = ""): string[] {
   return nodes.flatMap((n): string[] => {
     if (n.kind === "text") return [`${indent}text ${JSON.stringify(n.text)}`];
     if (n.kind === "var") return [`${indent}var ${exprText(n.e)}`];
+    if (n.kind === "include") return [`${indent}include "${n.file}"`];
     if (n.kind === "for") return [`${indent}for ${n.name} in ${exprText(n.e)}`, ...tree(n.body, `${indent}  `)];
     const no = n.no.length ? [`${indent}else`, ...tree(n.no, `${indent}  `)] : [];
     return [`${indent}if ${exprText(n.e)}`, ...tree(n.yes, `${indent}  `), ...no];
