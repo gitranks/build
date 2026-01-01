@@ -25,6 +25,7 @@ function found(text: string, pos: number): string {
 const LITERALS: [string, Json][] = [["true", true], ["false", false], ["null", null]];
 const isDigit = (ch: string | undefined) => ch !== undefined && ch >= "0" && ch <= "9";
 const ESCAPES = new Map([['"', '"'], ["\\", "\\"], ["/", "/"], ["b", "\b"], ["f", "\f"], ["n", "\n"], ["r", "\r"], ["t", "\t"]]);
+const isHex = (ch: string | undefined) => ch !== undefined && /^[0-9a-fA-F]$/.test(ch);
 
 // Reads one JSON text by recursive descent: one method for each kind of value, and value() picks which.
 class Parser {
@@ -116,10 +117,35 @@ class Parser {
   escape(): string {
     this.pos++; // the \
     const ch = this.text[this.pos];
+    if (ch === "u") return this.unicode();
     const short = ESCAPES.get(ch);
-    if (short === undefined) this.fail('an escape: one of " \\ / b f n r t');
+    if (short === undefined) this.fail('an escape: one of " \\ / b f n r t u');
     this.pos++;
     return short;
+  }
+
+  // Four hex digits after \u: a code from 0000 to ffff.
+  hex(): number {
+    this.pos++; // the u
+    for (let i = 0; i < 4; i++) {
+      if (!isHex(this.text[this.pos])) this.fail("a hex digit");
+      this.pos++;
+    }
+    return parseInt(this.text.slice(this.pos - 4, this.pos), 16);
+  }
+
+  // A character past ffff, such as an emoji, is written as two codes, a high surrogate and a low one.
+  unicode(): string {
+    const start = this.pos - 1;
+    const code = this.hex();
+    const name = `\\u${code.toString(16).padStart(4, "0")}`;
+    if (code >= 0xdc00 && code <= 0xdfff) throw new JsonError(`${name} is a low surrogate with no high one before it`, start);
+    if (code < 0xd800 || code > 0xdbff) return String.fromCodePoint(code);
+    if (!this.text.startsWith("\\u", this.pos)) this.fail(`\\u and a low surrogate after ${name}`);
+    this.pos++;
+    const low = this.hex();
+    if (low < 0xdc00 || low > 0xdfff) throw new JsonError(`expected a low surrogate after ${name}`, this.pos - 6);
+    return String.fromCodePoint(0x10000 + (code - 0xd800) * 0x400 + (low - 0xdc00));
   }
 }
 

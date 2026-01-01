@@ -59,6 +59,7 @@ session("exponents", [pick(["1e3", "1E-7", "2.5e+20"]), pick(["1e", "1e+", "1ex"
 const word = pick(["hello", "jp", "Ada"]);
 session("strings", [`"${word}"`, `"${pick(["café", "кіт", "😀 ok"])}"`, '""', `"${pick(["no end", "half"])}`, `"a\t${word}"`]);
 session("escapes", [`"say \\"${word}\\""`, `"one\\ntwo"`, `"a\\/b\\\\c"`, `"bad \\${pick(["x", "a", "0"])}"`]);
+session("unicode-escapes", [`"caf\\u00${pick(["e9", "E9"])}"`, `"\\ud83d\\ude${pick(["00", "0d", "4b"])}"`, `"\\u12${pick(["g4", "\"", "z"])}"`, `"\\ud83d${pick(["", "x", "\\u0041"])}"`, `"\\ude00"`, `"\\u0001"`]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;
@@ -80,6 +81,8 @@ for (const [about, lines] of cases) {
   keep(about, (helped ? part.slice(0, -help.length) : part).join("\n"));
 }
 said.push(...run.end);
+// A \u code on a sent line is shown as \u+ and its four hex digits: copied into a message, \u00e9 could turn into é.
+for (const line of said) if (line[1].startsWith("sent: ")) line[1] = line[1].replace(/\\u(?=[0-9a-fA-F]{4})/g, "\\u+");
 
 // What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 // print stays short. With --all, every line is printed, after a first line that says this print is only to look at.
