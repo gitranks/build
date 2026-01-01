@@ -106,6 +106,8 @@ groups.append(("if-and-else", [f"run {v} = {a}; if {v} > {b} {{ 1 }} else {{ 2 }
 top = pick([3, 4, 5])
 groups.append(("while-loops", [f"run i = 0; while i < {top} {{ i = i + 1; i }}", f"run n = {top}; s = 0; while n > 0 {{ s = s + n; n = n - 1 }} s", f"dis i = 0; while i < {top} {{ i = i + 1 }}", "run while 1 { }"]))
 groups.append(("call-and-return", [f"asm jump 7; push {a}; ret; call 3; print", f"asm jump 7; push {a}; ret; call 3; call 3; add; print", f"asm ret; push {a}; print", "asm call 0"]))
+f = pick(["seven", "answer", "get_it"])
+groups.append(("compile-functions", [f"run fn {f}() {{ return {a} }} {f}()", f"run fn {f}() {{ k = {b}; return k * 2 }} {f}() + 1", f"dis fn {f}() {{ return {x} }} {f}()", f"run fn {f}() {{ {a} }} {f}()", f"run return {a}"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
