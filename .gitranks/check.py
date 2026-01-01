@@ -216,6 +216,15 @@ put("main", "fake-answers", "20_answers_check.py", [
     'test("throws what it was told")(lambda: broken())',
     f'test("can change its answer")(lambda: expect(price.returns({other})("pear")).to_be({other}))',
 ])
+x, y = pick([[2, 3], [10, 5], [4, 4]])
+put("main", "spy-on-a-method", "21_spy_check.py", [
+    "from types import SimpleNamespace",
+    "shop = SimpleNamespace(total=lambda a, b: a + b)",
+    f'def adds(): spy = spy_on(shop, "total"); expect(shop.total({x}, {y})).to_be({x + y}); expect(spy).to_have_been_called_with({x}, {y})',
+    'test("calls the real method and records it")(adds)',
+    'def wrong(): spy = spy_on(shop, "total"); shop.total(1, 1); expect(spy).to_have_been_called_with(1, 2)',
+    'test("says which calls it saw")(wrong)',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

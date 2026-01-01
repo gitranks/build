@@ -1,5 +1,6 @@
 # Example tests: tr finds this file because its name ends in _check.py.
 import asyncio
+import math
 
 @test("adds two numbers")
 def _():
@@ -60,3 +61,10 @@ def _():
 def _():
     price = mock().returns(5)
     expect(price("pear")).to_be(5)
+
+
+@test("a spy records math.floor and still calls it")
+def _():
+    floor = spy_on(math, "floor")
+    expect(math.floor(2.7)).to_be(2)
+    expect(floor).to_have_been_called_with(2.7)

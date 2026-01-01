@@ -76,6 +76,14 @@ class mock:
         return self
 
 
+# A spy: the object's method becomes a mock that calls the real method, so each call is recorded.
+def spy_on(thing, name):
+    real = getattr(thing, name)
+    spy = mock(real)
+    setattr(thing, name, spy)
+    return spy
+
+
 # A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
 MISSING = object()
 
@@ -139,6 +147,7 @@ given = {
     "before_each": before_each,
     "after_each": after_each,
     "mock": mock,
+    "spy_on": spy_on,
 }
 
 # The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.
