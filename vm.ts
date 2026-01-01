@@ -26,6 +26,7 @@ class Program {
   constants: number[] = []; // the numbers push puts on the stack
   places = new Map<number, number>(); // each number's place in constants
 }
+let place = ""; // where the machine is, for an error: the offset and the instruction
 
 // A whole number, from its digits.
 function number(text: string): number {
@@ -138,7 +139,9 @@ function show(p: Program, name: string, arg: number): string {
 }
 
 // The machine: it runs the instructions one after another, on a stack of numbers.
-function execute(p: Program, said: string[]): void {
+// watch, when given, sees each instruction and the stack after it.
+type Watch = (name: string, arg: number, stack: number[]) => void;
+function execute(p: Program, said: string[], watch?: Watch): void {
   const stack: number[] = [];
   const pop = (): number => {
     if (!stack.length) throw new VmError("the stack is empty");
@@ -146,7 +149,9 @@ function execute(p: Program, said: string[]): void {
   };
   let pc = 0;
   while (pc < p.code.length) {
+    place = `at ${pc}`;
     const [name, arg, next] = decode(p.code, pc);
+    place += ` ${name}`;
     pc = next;
     if (name === "push") stack.push(p.constants[arg]);
     else if (name === "print") said.push(String(pop()));
@@ -154,6 +159,7 @@ function execute(p: Program, said: string[]): void {
       const b = pop();
       stack.push(operate(name, pop(), b));
     }
+    watch?.(name, arg, stack);
   }
 }
 
@@ -174,24 +180,35 @@ function dis(p: Program): string {
   return lines.join(", ") || "no instructions";
 }
 
+// The stack after each instruction: the first 12, then how many more.
+function trace(p: Program, said: string[]): void {
+  let more = 0;
+  execute(p, [], (name, arg, stack) => {
+    if (said.length < 12) said.push(`${show(p, name, arg)} [${stack.join(" ")}]`);
+    else said[12] = `and ${++more} more`;
+  });
+}
+
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
   asm: (text, said) => execute(assemble(text), said),
   run: (text, said) => execute(compile(text), said),
   bytes: (text) => bytes(compile(text)),
   dis: (text) => dis(compile(text)),
+  trace: (text, said) => trace(compile(text), said),
 };
 
 // Answer one line typed at the prompt, with one line.
 function answer(line: string): string {
   const command = line.split(" ")[0];
   const said: string[] = []; // what the program printed, or its trace
+  place = "";
   try {
     if (command === "help") return `commands: ${[...Object.keys(COMMANDS), "help", "exit"].join(", ")}`;
     if (!Object.hasOwn(COMMANDS, command)) throw new VmError(`unknown command ${command}, type help`);
     return COMMANDS[command](line.slice(command.length), said) || said.join(", ") || "nothing printed";
   } catch (error) {
     if (!(error instanceof VmError)) throw error;
-    return [...said, `error: ${error.message}`].join(", ");
+    return [...said, `error: ${error.message}${place ? ` (${place})` : ""}`].join(", "); // with where the machine was
   }
 }
 
