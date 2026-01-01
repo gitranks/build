@@ -114,6 +114,8 @@ def add(about, lines):
     cases.append((about, lines))
 
 
+page("plain.html", f"<h1>{word} & co</h1>\n<p>{{ not a name }} and < > stay</p>\n")
+add("render-a-page", ["render plain.html", f"render {pick(['gone', 'nope'])}.html", "render"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
