@@ -66,6 +66,7 @@ groups.push(["push-add-and-print", [`asm push ${a}; push ${b}; add; print`, `asm
 const [x, y] = pick([[7, 2], [9, 4], [17, 5], [29, 4]]);
 groups.push(["compile-a-number", [`run ${a}`, `run 00${b}`, `run ${a} ${b}`, `run ${pick(["x", "+", "("])}`, "run"]]);
 groups.push(["compile-a-sum", [`run ${a} + ${b} - 1`, `run ${x}-${y}+${a}`, `run ${y} - ${x} - ${a}`, `run ${a} +`, `run ${a} ${pick(["@", "?", "&"])} ${b}`]]);
+groups.push(["precedence-and-brackets", ["run 2 + 3 * 4", `run (${a} + ${b}) * 2`, `run ${a} - ${x} / ${y}`, `run (0 - ${x}) / ${y}`, `run ${a} / (${b} - ${b})`, "run 999999999 * 999999999 * 99", `run (${a} + 1`, `run ${"(".repeat(41)} 1 ${")".repeat(41)}`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
@@ -81,6 +82,9 @@ if (printed) {
     said.push(["always", `vm printed ${answers.length - sent.length} lines more than the commands it was sent: each answer is one line`]);
   }
 }
+// Ten or more of one character in a row, such as (((( or 9999, is shown as the character, × and how many: a long run
+// is easy to miscount when the print is copied.
+for (const line of said) line[1] = line[1].replace(/(\S)\1{9,}/gu, (run, ch) => `${ch}×${[...run].length}`);
 
 // This step's lines are printed whole, and the others folded into one line with a fingerprint. --all prints all.
 const every = process.argv[4] === "--all";
