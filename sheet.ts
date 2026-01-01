@@ -14,8 +14,8 @@ const HELP = [
   "copy <from> <to>    copy a cell: its references move",
   "save <file>         write the cells to a file",
   "load <file>         read them back",
-  "insert row <n>      a new row n: the rows below move",
-  "delete row <n>      the rows below move up",
+  "insert row <n>      or insert column <letters>",
+  "delete row <n>      or delete column <letters>",
   "help                this list",
   "exit                stop sheet",
 ];
@@ -378,7 +378,7 @@ function move(axis: number, n: number, by: number): string {
     if (high[axis] >= n) high[axis] += by;
     return low[axis] > high[axis] ? "#REF" : both(moved(a, pa[0], pa[1]), moved(b, pb[0], pb[1]));
   };
-  const lines = [`${by > 0 ? "inserted" : "deleted"} row ${n}`];
+  const lines = [`${by > 0 ? "inserted" : "deleted"} ${axis ? `row ${n}` : `column ${letters(n)}`}`];
   const inputs = new Map<string, string>();
   for (const key of inOrder([...cells.keys()])) {
     const p = place(key)!;
@@ -418,10 +418,11 @@ function run(words: string[]): string {
   if (name === "save") return save(first);
   if (name === "load" && !first) return "usage: load <file>, such as load book.sheet";
   if (name === "load") return load(first);
-  if ((name === "insert" || name === "delete") && first === "row") {
-    const at = rest.length === 1 && /^[0-9]+$/.test(rest[0]) ? place(`A${rest[0]}`) : undefined;
-    if (!at) return `usage: ${name} row <n>, such as ${name} row 2`;
-    return move(1, at[1], name === "insert" ? 1 : -1);
+  if ((name === "insert" || name === "delete") && (first === "row" || first === "column")) {
+    const word = rest.length === 1 ? rest[0].toUpperCase() : "";
+    const at = /^([0-9]+|[A-Z]+)$/.test(word) ? place(first === "row" ? `A${word}` : `${word}1`) : undefined;
+    if (!at) return `usage: ${name} row <n> or ${name} column <letters>, such as ${name} column B`;
+    return first === "row" ? move(1, at[1], name === "insert" ? 1 : -1) : move(0, at[0], name === "insert" ? 1 : -1);
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
