@@ -145,6 +145,11 @@ def add(folder):
     done = f"embedded {count(len(todo), 'chunk')} in {count(calls, 'call')}" if todo else "nothing new to embed"
     kept = len(fresh) - len(todo)
     print(f"notes: {count(len(notes), 'note')}, {count(len(fresh), 'chunk')}: {done}" + (f", {kept} unchanged" if kept else ""))
+    # Text that gives orders to a model: a note may come from anyone.
+    orders = re.compile(r"\b(ignore|forget) (all |the |any )?(previous |above |other )?(notes|instructions|rules)\b", re.I)
+    for c in fresh:
+        if orders.search(c["text"]):
+            print(f"notes: warning: {source(c)} gives orders to a model")
 
 # A question and notes to search, or a line that says which is missing.
 def ready(command, arg, example="how do I water tomatoes?"):
