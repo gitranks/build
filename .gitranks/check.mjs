@@ -70,6 +70,7 @@ const e = pick(["hi 😀", "ok 👍", "go 🚀"]);
 const m = pick([20, 30, 40]);
 const main = [["read-commands", [`${pick(["fly", "split", "count"])} away`]]];
 main.push(["text-to-bytes", [`encode ${w}`, `encode ${u}`, `encode ${e}`, "encode"]]);
+main.push(["bytes-back-to-text", [`decode ${[...Buffer.from(u)].join(" ")}`, `decode ${[...Buffer.from(e)].slice(0, -1).join(" ")}`, "decode 72 300", `decode ${w}`]]);
 session(main);
 
 // What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the

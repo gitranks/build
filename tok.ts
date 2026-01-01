@@ -4,6 +4,7 @@
 // The commands tok knows, as help shows them.
 const HELP = [
   "encode <text>          text to token ids, and each token's bytes",
+  "decode <ids>           token ids back to text",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -20,9 +21,22 @@ const show = (bytes: number[]) =>
   `[${bytes.map((b) => (b === 92 ? "\\\\" : b >= 32 && b < 127 ? String.fromCharCode(b) : `\\x${b.toString(16).padStart(2, "0")}`)).join("")}]`;
 // The bytes of one token.
 const piece = (id: number) => vocab[id];
+// Bytes back to text. Bytes that are not a whole character become �.
+const toText = (bytes: number[]) => new TextDecoder().decode(Uint8Array.from(bytes));
+// Text in quotes: a backslash doubled, and a control character, such as a line end, as \x and two hex digits.
+const quote = (text: string) =>
+  `"${[...text].map((c) => (c === "\\" ? "\\\\" : c < " " || c === "\x7f" ? `\\x${c.charCodeAt(0).toString(16).padStart(2, "0")}` : c)).join("")}"`;
+// The ids of a line such as 104 105, or null when a word is not a whole number from 0 to 9999999.
+function readIds(text: string): number[] | null {
+  const words = text.split(" ").filter((word) => word);
+  if (!words.length || !words.every((word) => word.length <= 7 && [...word].every((c) => c >= "0" && c <= "9"))) return null;
+  return words.map(Number);
+}
 
 // Text to token ids.
 const encode = (text: string) => toBytes(text);
+// Token ids to text: the bytes of each token joined, then read as text.
+const decode = (ids: number[]) => toText(ids.flatMap(piece));
 
 // Answer one command with one line. The first word is the command, the rest its text.
 function run(line: string): string {
@@ -33,6 +47,11 @@ function run(line: string): string {
     if (!rest) return "usage: encode <text>";
     const ids = encode(rest);
     return `${many(ids.length, "token")}: ${ids.join(" ")} | ${ids.map((id) => show(piece(id))).join("")}`;
+  }
+  if (name === "decode") {
+    const ids = readIds(rest);
+    if (!ids || ids.some((id) => id >= vocab.length)) return `usage: decode <ids>, each a number from 0 to ${vocab.length - 1}`;
+    return quote(decode(ids));
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
