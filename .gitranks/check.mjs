@@ -79,6 +79,7 @@ add("rank-by-count", [`search the ${animal}`, `search ${pick(["black", "mouse", 
 add("rank-by-rarity", [`search the ${animal}`, "rank tf", `search the ${animal}`, `rank ${pick(["best", "bm25", "idf"])}`]);
 add("match-a-phrase", ["rank bm25", `search black ${pet}`, `search "black ${pet}"`, `search "${pet} black"`, `search "${color} ${animal}" OR "black mat"`]);
 add("show-a-snippet", [`search ${animal}`, `search ${pick(["mouse", "snow", "door"])}`]);
+add("skip-stop-words", [`words ${pick(["The cat sat on the mat", "A fox is at the door", "It was the end of it"])}`, "index docs", "search the", `search the ${pet}`]);
 run();
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
