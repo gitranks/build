@@ -137,6 +137,8 @@ page("item.html", "<li>{{ t }}</li>");
 page("self.html", `${word}{% include "self.html" %}`);
 page("gone.html", `{% include "${pick(["nope.html", "missing.html"])}" %}`);
 add("include-a-page", ["render home.html d.json", "tree home.html", "render self.html d.json", "render gone.html d.json"]);
+page("ws.html", "A\n{% for t in one %}\n  {{ t }}\n{% endfor %}\nB\n{%- for t in two %}\n  {{ t }}\n{%- endfor %}\nC\n[ {{- name }} ] [ {{ name -}} ]\n");
+add("control-whitespace", ["render ws.html d.json"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
