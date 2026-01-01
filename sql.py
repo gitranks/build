@@ -20,6 +20,7 @@ HELP = [
     "UPDATE t SET b = 'z' WHERE ...",
     "DELETE FROM t WHERE ...",
     "CREATE INDEX ON t (a)",
+    "EXPLAIN SELECT ...",
     ".tokens <statement>  .help  .exit",
     ".read people.sql",
 ]
@@ -246,9 +247,26 @@ def query():
         q["limit"] = n if isinstance(n, int) and n >= 0 else fail(f"LIMIT needs a whole number, not {show(n)}")
     done()
     return q
+# The plan: which rows to read. An index gives them when WHERE asks for one value of its column.
+def plan(q):
+    t = table(q["from"])
+    use = q["where"] and usable(q["where"], t)
+    if not use:
+        return f"SCAN {q['from']}", list(t["rows"])
+    ids = sorted(t["indexes"][use[0]].get(use[1], []))
+    return f"SEARCH {q['from']} USING INDEX ON {use[0]} ({use[0]} = {show(use[1])})", ids
+# An indexed column = a value of its type, at the top of WHERE or inside an AND.
+def usable(e, t):
+    if e[0] == "and":
+        return usable(e[1], t) or usable(e[2], t)
+    if e[0] != "=" or e[1][0] != "column" or e[2][0] != "value" or e[1][1] not in t["indexes"]:
+        return None
+    if isinstance(e[2][1], int) == (t["types"][t["columns"].index(e[1][1])] == "INT"):
+        return e[1][1], e[2][1]
+    return None  # a value of another type: WHERE says why
 def select(q):
     t = table(q["from"])
-    rows = [row_of(t, values) for values in t["rows"].values()]
+    rows = [row_of(t, t["rows"][i]) for i in plan(q)[1]]
     if q["where"]:
         rows = [row for row in rows if truth(q["where"], row)]
     key = q["order"]
@@ -285,6 +303,10 @@ def statement():
         return insert()
     if take("select"):
         return select(query())
+    if take("explain"):
+        expect("select")
+        how, ids = plan(query())
+        return f"{how}: reads {count(len(ids), 'row')}"
     if take("update"):
         return update()
     if take("delete"):

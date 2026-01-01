@@ -116,6 +116,9 @@ later.append(("update-rows", [f"UPDATE people SET age = {pick([50, 60, 70])} WHE
 later.append(("delete-rows", [f"DELETE FROM people WHERE age > {pick([55, 65, 80])}", "SELECT name, age FROM people", "DELETE people"]))
 later.append(("check-the-types", ["INSERT INTO people VALUES ('six', 'Eve', 'Oslo', 30)", "INSERT INTO people VALUES (6, 'Eve', 'Oslo', '30')", "UPDATE people SET name = 7", f"{W} age > '{age}'", "CREATE TABLE t (a FLOAT)"]))
 later.append(("an-index", ["CREATE INDEX ON people (city)", "CREATE INDEX ON people (town)", "CREATE INDEX ON folks (city)", f"{W} city = '{place}'"]))
+E = "EXPLAIN SELECT * FROM people WHERE"
+changes = [f"INSERT INTO people VALUES (6, 'Eve', '{place}', 30)", f"UPDATE people SET city = '{place}' WHERE id = 1", "DELETE FROM people WHERE id = 5"]
+later.append(("use-the-index", [f"{E} city = '{place}'", f"{E} age = {age} AND city = '{place}'", f"{E} age = {age}", *changes, f"SELECT id, name FROM people WHERE city = '{place}'"]))
 run(later, files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 
