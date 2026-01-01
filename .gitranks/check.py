@@ -89,6 +89,13 @@ def run(about, box, words, label=""):
 
 
 tail = "what-you-will-build"
+deeper = pick(["deeper", "inner", "more"])
+put("main", "find-the-test-files", "02_find_check.py", ['test("is found at the top")(lambda: None)'])
+put("main", "find-the-test-files", f"02_find/{deeper}_check.py", ['test("is found in a folder")(lambda: None)'])
+decoy = ['raise ValueError("tr must not load this file")']
+for path in ["02_notes.py", ".cache/02_hidden_check.py", "__pycache__/02_cached_check.py"]:
+    put("main", "find-the-test-files", path, decoy)
+put("main", "find-the-test-files", pick(["02_find_check.txt", "02_find_check.py.bak", "test_02_find.py"]), decoy)
 
 run(tail, "main", [])
 shutil.rmtree(folder, ignore_errors=True)
