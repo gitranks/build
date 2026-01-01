@@ -73,8 +73,17 @@ def parse(tokens):
                 nodes.append({"kind": "var", "e": expr(t["text"])})
             elif word in ends:
                 return nodes, word
+            elif word == "if":
+                e = expr(" ".join(rest))
+                yes, end = block(["else", "endif"], t)
+                no = block(["endif"], t)[0] if end == "else" else []
+                nodes.append({"kind": "if", "e": e, "yes": yes, "no": no})
+            elif word in ("else", "endif"):
+                fail(f"{word} without {'for' if word == 'endfor' else 'if'}")
             else:
                 fail(f"unknown tag: {t['text']}")
+        if opener:
+            fail(f"{opener['text'].split()[0]} is never closed with {ends[-1]}")
         return nodes, ""
 
     return block([])[0]
@@ -158,6 +167,11 @@ FILTERS = {
 }
 
 
+# In an if: false, null, a missing name, 0, "", [] and {} are false, all else true.
+def truthy(v):
+    return v is not MISSING and bool(v)
+
+
 # A missing name skips all filters but default.
 def filter_(name, v, arg):
     return v if v is MISSING and name != "default" else FILTERS[name](v, arg)
@@ -192,6 +206,8 @@ def render(nodes, data):
             out += n["text"]
         elif n["kind"] == "var":
             out += print_(need(evaluate(n["e"], data), ".".join(n["e"]["path"])), is_safe(n["e"]))
+        elif n["kind"] == "if":
+            out += render(n["yes"] if truthy(evaluate(n["e"], data)) else n["no"], data)
     return out
 
 
@@ -217,6 +233,9 @@ def tree(nodes, indent=""):
             lines.append(f"{indent}text {json.dumps(n['text'], ensure_ascii=False)}")
         elif n["kind"] == "var":
             lines.append(f"{indent}var {expr_text(n['e'])}")
+        else:
+            lines += [f"{indent}if {expr_text(n['e'])}", *tree(n["yes"], indent + "  ")]
+            lines += [f"{indent}else", *tree(n["no"], indent + "  ")] if n["no"] else []
     return lines
 
 
