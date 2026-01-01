@@ -15,8 +15,10 @@ function fail(message: string, code: number, err: Write = (text) => process.stde
   return code;
 }
 
-// Read a command's words from the line. A space ends a word; quotes and \ keep what they hold as it is.
-function read(line: string) {
+const OPS = [";"];
+
+// Read one command from the line, from position i, up to a ; or the end.
+function read(line: string, i: number) {
   const words: string[] = [];
   let word = "", has = false, quote = "";
   const add = (text: string) => {
@@ -30,8 +32,9 @@ function read(line: string) {
     word = "";
     has = false;
   };
-  for (let i = 0; i < line.length; i++) {
+  for (; i < line.length; i++) {
     const c = line[i];
+    const op = quote ? undefined : OPS.find((o) => line.startsWith(o, i));
     if (c === quote) quote = "";
     else if (quote === "'") add(c);
     else if (c === "\\" && (!quote || '"\\$'.includes(line[i + 1]))) add(line[++i] ?? "\\");
@@ -45,11 +48,14 @@ function read(line: string) {
       quote = c;
       has = true;
     } else if (c === " " || c === "\t") end();
-    else add(c);
+    else if (op) {
+      end();
+      return { words, op, next: i + op.length };
+    } else add(c);
   }
   if (quote) throw new Error("a quote is not closed");
   end();
-  return words;
+  return { words, op: "", next: line.length };
 }
 
 // The commands minish runs itself. They write through out and err: the screen, for now.
@@ -87,16 +93,19 @@ async function run(words: string[]) {
   return start(words).wait;
 }
 
-// Read the line's words, then run the command the first word names.
+// Run a line: each command in turn, up to the end of the line.
 async function runLine(line: string) {
-  let words;
-  try {
-    words = read(line);
-  } catch (error) {
-    status = fail((error as Error).message, 2);
-    return;
+  for (let i = 0; i < line.length; ) {
+    let part;
+    try {
+      part = read(line, i);
+    } catch (error) {
+      status = fail((error as Error).message, 2);
+      return;
+    }
+    status = await run(part.words);
+    i = part.next;
   }
-  status = await run(words);
 }
 
 // Read a line, run it, and again. The prompt $ shows only when a person types at a terminal.
