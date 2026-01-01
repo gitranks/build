@@ -47,14 +47,30 @@ function start(lines) {
   return (run.stdout ?? "").split("\n").filter((line) => line.trim()).map((line) => line.trimEnd());
 }
 
-// A run whose every printed line is shown as it is, after the lines it was sent.
-function alone(about, lines) {
-  const printed = start(lines);
+// One run for every step: each command answers one line, shown beside it. Then exit, and a help that must get
+// no answer.
+// An answer is cut at 300 characters.
+const clip = (text) => ([...text].length > 300 ? `${[...text].slice(0, 300).join("")}...` : text);
+function session(groups) {
+  const sent = groups.flatMap(([, lines]) => lines);
+  const printed = start([...sent, "exit", "help"]);
   if (!printed) return;
-  said.push([about, `sent: ${lines.join(" | ") || "nothing"}`]);
-  for (const line of printed.slice(0, 12)) said.push([about, line]);
+  const answers = printed.filter((line) => line !== "tok: ready. Type help for the commands.");
+  groups.forEach(([about, lines], g) => {
+    const first = groups.slice(0, g).reduce((sum, [, before]) => sum + before.length, 0);
+    lines.forEach((line, i) => said.push([about, `${line} -> ${clip(answers[first + i] ?? "(no answer)")}`]));
+  });
+  if (answers.length > sent.length)
+    said.push(["always", `tok printed ${answers.length - sent.length} lines more than the commands it was sent: each answer is one line`]);
 }
-alone("read-commands", ["help", "", `${pick(["fly", "split", "count"])} away`, "exit", "help"]);
+
+const w = pick(["hello", "banana", "rattle"]);
+const u = pick(["héllo", "naïve", "café"]);
+const e = pick(["hi 😀", "ok 👍", "go 🚀"]);
+const m = pick([20, 30, 40]);
+const main = [["read-commands", [`${pick(["fly", "split", "count"])} away`]]];
+main.push(["text-to-bytes", [`encode ${w}`, `encode ${u}`, `encode ${e}`, "encode"]]);
+session(main);
 
 // What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
 // print stays short. With --all, every line is printed, after a first line that says this print is only to look at.

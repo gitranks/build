@@ -3,14 +3,37 @@
 
 // The commands tok knows, as help shows them.
 const HELP = [
+  "encode <text>          text to token ids, and each token's bytes",
   "help                   this list",
   "exit                   stop tok",
 ];
 
+// The tokens tok knows, by id: the bytes of each. Ids 0 to 255 are the 256 bytes.
+let vocab: number[][] = Array.from({ length: 256 }, (_, id) => [id]);
+
+// "1 token", "2 tokens": a count and its word.
+const many = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+// Text to UTF-8 bytes: 1 for a, 2 for é, 4 for 😀. Every text has bytes, so none is unknown.
+const toBytes = (text: string) => [...new TextEncoder().encode(text)];
+// A token's bytes in brackets: printable ASCII as it is, any other byte as \x and two hex digits.
+const show = (bytes: number[]) =>
+  `[${bytes.map((b) => (b === 92 ? "\\\\" : b >= 32 && b < 127 ? String.fromCharCode(b) : `\\x${b.toString(16).padStart(2, "0")}`)).join("")}]`;
+// The bytes of one token.
+const piece = (id: number) => vocab[id];
+
+// Text to token ids.
+const encode = (text: string) => toBytes(text);
+
 // Answer one command with one line. The first word is the command, the rest its text.
 function run(line: string): string {
   const name = line.split(" ")[0];
+  const rest = line.slice(name.length + 1);
   if (name === "help") return HELP.join("\n");
+  if (name === "encode") {
+    if (!rest) return "usage: encode <text>";
+    const ids = encode(rest);
+    return `${many(ids.length, "token")}: ${ids.join(" ")} | ${ids.map((id) => show(piece(id))).join("")}`;
+  }
   return `unknown command: ${name}. Type help for the list.`;
 }
 
