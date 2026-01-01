@@ -54,8 +54,11 @@ def tip(name):
         return f.read().strip()
 
 
-# A name for an object: its id, or the first 4 or more characters of it.
+# A name for an object: HEAD, a branch, its id, or the first 4 or more characters of it.
 def resolve(name):
+    oid = tip(branch() if name == "HEAD" else name)
+    if oid:
+        return oid
     folder = f"{DIR}/objects/{name[:2]}"
     ok = re.fullmatch(r"[0-9a-f]{4,40}", name) and os.path.exists(folder)
     found = [f for f in os.listdir(folder) if len(f) == 38 and (name[:2] + f).startswith(name)] if ok else []
@@ -254,6 +257,17 @@ elif command == "diff":
             out += [f"-{line}" for line in a[i:x]] + [f"+{line}" for line in b[j:y]] + [f" {line}" for line in a[x : x + 1]]
             i, j = x + 1, y + 1
         print("\n".join(out))
+elif command == "branch":
+    name = args[0] if args else ""
+    if not name:
+        for each in sorted(os.listdir(f"{DIR}/refs/heads")):
+            print(f"{'*' if each == branch() else ' '} {each}")
+    elif not re.fullmatch(r"\w[\w.-]*", name, re.ASCII):
+        die(f"'{name}' is not a good branch name")
+    elif tip(name):
+        die(f"a branch named '{name}' already exists")
+    else:
+        save(f"{DIR}/refs/heads/{name}", f"{resolve('HEAD')}\n")
 elif command:
     die(f"'{command}' is not a mygit command")
 else:

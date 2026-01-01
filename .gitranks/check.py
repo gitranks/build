@@ -248,6 +248,12 @@ try:
     put(f"{word}.txt", [first, pick(["NOW: call the bank", "LATER: wash the car"]), third, pick(["walk the dog", "plan a trip"])])
     go("diff")
     commit("more to do")
+
+    about = "make-a-branch"
+    feature = pick(["ideas", "draft", "travel"])
+    for words in [[], [feature], [feature], []]:
+        go("branch", *words)
+    go("cat-file", "-t", feature)
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
