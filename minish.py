@@ -31,17 +31,21 @@ def read(line, i=0):
     pipeline = [{"words": []}]
     word, has, quote = "", False, ""
     target = ""  # the sign the next word is the file of
-    def add(text):
-        nonlocal word, has
+    pattern, wild = "", False  # the word as a pattern, and whether it has a * or ? out of quotes
+    def add(text, star=False):
+        nonlocal word, has, pattern, wild
         word += text
+        pattern += (".*" if text == "*" else ".") if star else re.escape(text)
+        wild = wild or star
         has = True
     def end():
-        nonlocal word, has, target
+        nonlocal word, has, target, pattern, wild
         if not has:
             return
         command = pipeline[-1]
         if not target and not command["words"] and not word:
             raise ValueError("a command's name can not be empty")
+        names = sorted(name for name in os.listdir(".") if not name.startswith(".") and re.fullmatch(pattern, name, re.S)) if wild else []
         if target in (">", ">>"):
             command.update(output=word, append=target == ">>")
         elif target == "<":
@@ -49,8 +53,8 @@ def read(line, i=0):
         elif target == "2>":
             command["errors"] = word
         else:
-            command["words"].append(word)
-        word, has, target = "", False, ""
+            command["words"] += names or [word]
+        word, has, target, pattern, wild = "", False, "", "", False
     while i < len(line):
         c = line[i]
         op = None if quote else next((o for o in OPS if line.startswith(o, i) and (o != "2>" or not has)), None)
@@ -86,7 +90,7 @@ def read(line, i=0):
             else:
                 target = op
         else:
-            add(c)
+            add(c, c in "*?")
         i += 1
     if quote:
         raise ValueError("a quote is not closed")

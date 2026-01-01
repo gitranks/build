@@ -129,6 +129,10 @@ line("errors-apart", f"cd {pick(['nowhere', 'lost'])} > o.txt", ["o.txt"])
 line("errors-apart", "$PY -c \"import sys; print('oops', file=sys.stderr); print('fine')\" 2> e.txt", ["e.txt"])
 line("errors-apart", "nosuch 2> e2.txt; echo $?", ["e2.txt"])
 line("errors-apart", "cd nowhere 2> e3.txt", ["e3.txt"])
+line("wildcards", f"cd {folder_name}; echo *.txt; echo ?.txt; echo *.{pick(['csv', 'png'])}; cd ..")
+line("wildcards", f"cd {folder_name}; echo '*.txt' \"?.md\" \\*; cd ..")
+line("wildcards", f'export P="*.md"; cd {folder_name}; echo $P; cd ..')
+line("wildcards", f'cd {folder_name}; $PY -c "import sys; print(len(sys.argv) - 1)" *; cd ..')
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
