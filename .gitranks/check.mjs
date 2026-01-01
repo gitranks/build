@@ -37,7 +37,6 @@ const cases = [];
 const exits = [];
 const line = (about, text, files = []) => cases.push({ about, text, files });
 const MARK = "echo check-mark-4417"; // the line after each case: what it prints says the case's answer ended
-exits.push({ about: "read-a-line", text: "exit" }, { about: "read-a-line", text: "echo after" });
 line("read-a-line", `${pick(["fly", "jump", "sing"])}-now ${pick(["away", "high", "fast"])}`);
 line("read-a-line", "   ");
 line("read-a-line", `   ${pick(["hello", "stop", "list"])}-there   `);
@@ -73,6 +72,12 @@ line("several-commands", `echo one; echo two;echo ${pick(["three", "more"])}`);
 line("several-commands", `echo "a;b" c\\;d 'e;f'`);
 line("several-commands", `$NODE -e "console.log('first')"; echo then`);
 line("several-commands", `echo ${w};;echo ${w2};`);
+const code = pick([3, 5, 42]);
+exits.push({ about: "exit-codes", text: `exit ${pick([3, 7, 42])}` }, { about: "exit-codes", text: "echo after" });
+line("exit-codes", `$NODE -e "process.exit(${code})"; echo $?`);
+line("exit-codes", "nosuch; echo $?");
+line("exit-codes", "echo ok; echo $?");
+line("exit-codes", `exit ${pick(["abc", "3x", "-1"])}; echo $?`);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

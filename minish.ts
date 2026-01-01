@@ -6,7 +6,7 @@ import { createInterface } from "node:readline";
 // The shell's variables. Each one goes to the programs it starts. $NODE is the runtime that runs minish.
 const vars: Record<string, string | undefined> = { ...process.env, NODE: process.execPath };
 
-let status = 0; // the exit code of the last command
+let status = 0; // the exit code of the last command: $?
 type Write = (text: string) => void;
 
 // Write a message on the error stream and give back the exit code that goes with it.
@@ -18,6 +18,7 @@ function fail(message: string, code: number, err: Write = (text) => process.stde
 const OPS = [";"];
 
 // Read one command from the line, from position i, up to a ; or the end.
+// Variables are read now, so $? is the code of the command just before.
 function read(line: string, i: number) {
   const words: string[] = [];
   let word = "", has = false, quote = "";
@@ -39,8 +40,8 @@ function read(line: string, i: number) {
     else if (quote === "'") add(c);
     else if (c === "\\" && (!quote || '"\\$'.includes(line[i + 1]))) add(line[++i] ?? "\\");
     else if (c === "$") {
-      const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(line.slice(i + 1))?.[0];
-      const value = name ? (vars[name] ?? "") : "$";
+      const name = /^(\?|[A-Za-z_][A-Za-z0-9_]*)/.exec(line.slice(i + 1))?.[0];
+      const value = name === "?" ? String(status) : name ? (vars[name] ?? "") : "$";
       if (value) add(value);
       i += name?.length ?? 0;
     } else if (quote) add(c);
@@ -64,7 +65,10 @@ const BUILTINS: Record<string, (args: string[], out: Write, err: Write) => numbe
     out(args.join(" ") + "\n");
     return 0;
   },
-  exit: () => process.exit(status),
+  exit: (args, out, err) => {
+    if (args.length && !/^[0-9]+$/.test(args[0])) return fail(`exit: not a number: ${args[0]}`, 2, err);
+    process.exit(args.length ? Number(args[0]) % 256 : status);
+  },
   export: (args, out, err) => {
     for (const arg of args) {
       const [, name, value] = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s.exec(arg) ?? [];
