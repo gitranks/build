@@ -201,8 +201,8 @@ function render(nodes: Node[], data: Data, depth = 0): string {
 }
 
 // The compiler: write, once, the code of a function that renders the page, then run it each time.
-// A literal for the code, by hand: the text between two quotes, its line ends written as \n.
-const lit = (text: string) => `"${text.replace(/\n/g, "\\n")}"`;
+// A literal for the code, by JSON.stringify: every quote, backslash and line end escaped.
+const lit = (text: string) => JSON.stringify(text);
 const genExpr = (e: Expr, d: number) =>
   e.filters.reduce((code, f) => `h.filter(${lit(f.name)}, ${code}, ${lit(f.arg)})`, `h.get(d${d}, [${e.path.map(lit).join(", ")}])`);
 const genNeed = (e: Expr, d: number) => `h.need(${genExpr(e, d)}, ${lit(e.path.join("."))}, ${lit(e.where)})`;
