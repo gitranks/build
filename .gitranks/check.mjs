@@ -151,6 +151,12 @@ answer(empty, { status: 400, text: '{"error": "the request is not valid: message
 answer("are you still there?", heard);
 group("when-it-fails", [crashed, gateway, empty, "are you still there?"]);
 group("switch-the-model", ["/model", `/model ${pick(["llama9", "qwen-huge"])}`, "hello there", "/model stand-in", "hello again"]);
+answer("do you see my key?", (ask, headers) => {
+  const got = headers.authorization;
+  if (got === `Bearer ${KEY}`) return "Yes: your key came, in the header Authorization: Bearer.";
+  return got ? "A key came, but not the one you set." : "No: the request came with no key.";
+});
+group("an-api-key", ["do you see my key?"]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 // One message: on Windows each refused try can take a second or two.

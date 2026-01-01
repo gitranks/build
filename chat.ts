@@ -8,6 +8,8 @@ function option(name: string, fallback: string): string {
 }
 const SERVER = option("--url", "http://127.0.0.1:11434/v1");
 let model = option("--model", "qwen2.5:3b");
+// A key for a server that wants one, from the environment. Never printed.
+const KEY = process.env.CHAT_API_KEY ?? "";
 
 const HELP = [
   "/help            this list",
@@ -23,7 +25,7 @@ let messages: Message[] = [{ role: "system", content: "You are a helpful assista
 
 // Send a request to the model server, and give back its response.
 async function post(body: object): Promise<Response> {
-  const headers = { "Content-Type": "application/json" };
+  const headers = { "Content-Type": "application/json", ...(KEY ? { Authorization: `Bearer ${KEY}` } : {}) };
   const response = await fetch(`${SERVER}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
   if (!response.ok) throw new Error(await problem(response));
   return response;
@@ -69,7 +71,8 @@ async function line(): Promise<string | undefined> {
   return (await lines.next()).value;
 }
 
-console.log(`chat: ready, model ${model}. Type a message, or /help for the commands.`);
+const key = KEY ? "a key from CHAT_API_KEY" : "no key";
+console.log(`chat: ready, model ${model}, ${key}. Type a message, or /help for the commands.`);
 for (let said = await line(); said !== undefined; said = await line()) {
   const text = said.trim();
   const command = text.split(" ")[0];
