@@ -21,6 +21,7 @@ const HELP = [
   "chunks           list the chunks of the notes",
   "search <words>   the chunks closest to the words",
   "ask <question>   an answer from your notes",
+  "eval <file>      how often search finds the right note",
   "exit             stop notes",
 ].join("\n");
 const count = (n: number, word: string) => `${n || "no"} ${word}${n === 1 ? "" : "s"}`;
@@ -191,6 +192,20 @@ async function ask(question: string) {
   if (!cited.length) console.log("  the answer cites no note: check it against your notes");
 }
 
+// Run each question of a file through search, and say where the note it names came.
+async function evaluate(file: string) {
+  if (!ready("eval", file, "eval.txt")) return;
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return console.log(`notes: there is no file ${file}`);
+  const tests = read(file).split("\n").filter((line) => line.includes("|"));
+  const ranks: number[] = []; // for each question with an answer: its note's rank, or 0
+  for (const [question, want] of tests.map((test) => test.split("|").map((part) => part.trim()))) {
+    const found = await closest(question, 5);
+    const rank = found.findIndex((f) => source(f.c).startsWith(want)) + 1;
+    ranks.push(rank);
+    console.log(`${rank ? `rank ${rank}` : "missed"}  ${question}${rank === 1 ? "" : `  (first: ${source(found[0].c)})`}`);
+  }
+}
+
 // Do one command you typed.
 async function run(command: string, arg: string) {
   if (command === "help") console.log(HELP);
@@ -198,6 +213,7 @@ async function run(command: string, arg: string) {
   else if (command === "chunks") console.log(chunks.map((c) => `${source(c)}: ${count(c.text.split(" ").length, "word")}, ${count(c.vector.length, "number")}`).join("\n") || NONE);
   else if (command === "search") await search(arg);
   else if (command === "ask") await ask(arg);
+  else if (command === "eval") await evaluate(arg);
   else console.log(`notes: unknown command ${command}. Type help for the commands.`);
 }
 

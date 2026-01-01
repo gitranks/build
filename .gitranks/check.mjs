@@ -147,6 +147,19 @@ session("say-i-dont-know", [`ask ${pick(["what time does the bakery open?", "who
 session("add-a-keyword-score", [`search what tyres does ${name} need?`]);
 session("spot-orders-in-notes", ["add web", "ask how long should I bake the bread?"]);
 session("notes-are-data", ["ask how long should I bake the bread?"]);
+fs.writeFileSync(join(top, "eval.txt"), [
+  "when do I sow tomato seeds? | notes/garden.md > Sowing",
+  "how warm should the room be? | notes/garden.md > Sowing",
+  "how often do tomatoes need water? | notes/garden.md > Watering",
+  "what goes on the chain? | notes/bike.md > Chain",
+  "how hot is the oven for bread? | notes/kitchen.md > Bread",
+  `when is ${name}'s birthday? | notes/friends.md > ${name}`,
+  "what does Ana cook? | notes/friends.md > Ana",
+  "will it rain tomorrow? | -",
+  "what time does the bakery open? | -",
+  "how much does a new bike cost? | -",
+].join("\n"));
+session("a-set-of-questions", ["eval", "eval missing.txt", "eval eval.txt"]);
 session("read-commands", ["exit", "help"]);
 
 // No model server: notes says what went wrong, and goes on.
