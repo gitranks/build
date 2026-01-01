@@ -2,7 +2,7 @@
 // Run it in a folder: node mygit.ts <command>
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
-import { deflateSync } from "node:zlib";
+import { deflateSync, inflateSync } from "node:zlib";
 
 const [command, ...args] = process.argv.slice(2);
 const DIR = ".mygit";
@@ -30,6 +30,21 @@ function hashObject(type: string, content: Buffer, write: boolean): string {
   return id;
 }
 
+// Read an object: unzip it and split the header from the content.
+function readObject(id: string): { type: string; content: Buffer } {
+  const data = inflateSync(fs.readFileSync(`${DIR}/objects/${id.slice(0, 2)}/${id.slice(2)}`));
+  return { type: data.toString("utf8", 0, data.indexOf(32)), content: data.subarray(data.indexOf(0) + 1) };
+}
+
+// A name for an object: its id, or the first 4 or more characters of it.
+function resolve(name: string): string {
+  const folder = `${DIR}/objects/${name.slice(0, 2)}`;
+  const ok = /^[0-9a-f]{4,40}$/.test(name) && fs.existsSync(folder);
+  const found = ok ? fs.readdirSync(folder).filter((file) => file.length === 38 && (name.slice(0, 2) + file).startsWith(name)) : [];
+  if (found.length !== 1) die(found.length ? `short id ${name} is ambiguous` : `not a valid object name: ${name}`);
+  return name.slice(0, 2) + found[0];
+}
+
 if (command && command !== "init" && !fs.existsSync(DIR)) die("not a mygit repository: run mygit init first");
 if (command === "init") {
   if (fs.existsSync(DIR)) console.log("a mygit repository is already here");
@@ -43,5 +58,11 @@ if (command === "init") {
   const file = args[args.length - 1];
   if (!file || !fs.existsSync(file) || fs.statSync(file).isDirectory()) die(`could not read ${file ?? "a file"}`);
   console.log(hashObject("blob", fs.readFileSync(file), args[0] === "-w"));
+} else if (command === "cat-file") {
+  if (!["-t", "-p"].includes(args[0]) || !args[1]) die("usage: mygit cat-file (-t | -p) <object>");
+  const id = resolve(args[1]);
+  const { type, content } = readObject(id);
+  if (args[0] === "-t") console.log(type);
+  else process.stdout.write(content);
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");

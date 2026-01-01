@@ -120,6 +120,9 @@ try {
   } catch {}
   const [head, body] = [data.subarray(0, data.indexOf(0)), data.subarray(data.indexOf(0) + 1)];
   tell(`unzipped: "${head}", a zero byte, then ${body.equals(read(`${word}.txt`)) ? `the bytes of ${word}.txt` : "other bytes"}`);
+
+  about = "read-an-object";
+  for (const words of [["-t", blob.slice(0, 6)], ["-p", blob.slice(0, 6)], ["-p", "0000"]]) await go("cat-file", ...words);
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
