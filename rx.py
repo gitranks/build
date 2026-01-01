@@ -13,6 +13,7 @@ HELP = [
     "steps <pattern> <text>   find, and count the steps it took",
     "groups <pattern> <text>  find, and show what each group matched",
     "tree <pattern>           show the tree the pattern is read into",
+    "program <pattern>        show the program the machine runs",
     "help                     this list",
     "exit                     stop rx",
 ]
@@ -274,6 +275,31 @@ def search(tree, anywhere):
             return spans
     return None
 
+# The machine: the tree compiled into a program, then run on every way at once, so it never backtracks. Each
+# instruction is a dict: a leaf to fit, a split into two ways (x first), a jump, or the match.
+prog = []
+
+def compile_node(node):
+    t = node["t"]
+    if t == "seq":
+        for x in node["items"]:
+            compile_node(x)
+    elif t == "group":
+        compile_node(node["x"])  # the machine finds where a match is, not its groups
+    else:
+        prog.append({"op": "leaf", "node": node})
+
+def program(tree):
+    prog.clear()
+    compile_node(tree)
+    prog.append({"op": "match"})
+    return prog
+
+def show_ins(n, ins):
+    if ins["op"] == "leaf":
+        return f"{n} {show(ins['node'])}"
+    return f"{n} match"
+
 def span(s):
     return "none" if s[0] < 0 else f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
 
@@ -294,6 +320,8 @@ def run(line):
         tree = parse(pattern)
         if name == "tree":
             return show(tree)
+        if name == "program":
+            return ", ".join(show_ins(n, ins) for n, ins in enumerate(program(tree)))
         text = said
         found = search(tree, name != "match")
         if name == "steps":

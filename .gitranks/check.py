@@ -121,6 +121,7 @@ groups.append(("lazy-repeats", ["find <.*> <a><b>", "find <.*?> <a><b>", f"tree 
 many = pick([8, 9, 10])
 groups.append(("a-limit-on-steps", [f"steps (a+)+b {'a' * count}" for count in (many, many + 2, many + 4, 30)]))
 groups.append(("a-limit-on-steps", [f"steps a+b {'a' * 30}", "find a* " + "a" * pick([100, 110]), "find a* " + "a" * 130, f"find a*b {'a' * 20000}"]))
+groups.append(("compile-to-a-program", [f"program {w}", "program ^a.$", f"program ({a})({b})", f"program [{a}{b}]\\d"]))
 
 # Send every group's commands in one run, then match each command with the line it was answered with.
 sent = [line for _, lines in groups for line in lines]
