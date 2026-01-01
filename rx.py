@@ -14,6 +14,7 @@ HELP = [
     "groups <pattern> <text>  find, and show what each group matched",
     "tree <pattern>           show the tree the pattern is read into",
     "program <pattern>        show the program the machine runs",
+    "ways <pattern>           show where the machine's ways wait at the start",
     "help                     this list",
     "exit                     stop rx",
 ]
@@ -336,6 +337,29 @@ def show_ins(n, ins):
         return f"{n} jmp {ins['x']}"
     return f"{n} match"
 
+# A thread is one way through the program: the instruction it waits at, and where its match started. add follows
+# jumps, splits and anchors at once, until each way waits at a leaf or at the match. A way that comes to an
+# instruction another way reached first is dropped: from there it would only do the same again.
+def add(threads, seen, first, i):
+    global steps
+    todo = [first]
+    while todo:
+        pc, start = todo.pop()
+        if pc in seen:
+            continue
+        seen.add(pc)
+        steps += 1
+        ins = prog[pc]
+        if ins["op"] == "jmp":
+            todo.append((ins["x"], start))
+        elif ins["op"] == "split":
+            todo += [(ins["y"], start), (ins["x"], start)]  # x on top of the pile, so x goes first
+        elif ins["op"] == "leaf" and ins["node"]["t"] in ("start", "end"):
+            if fit(ins["node"], i, lambda j: True):
+                todo.append((pc + 1, start))
+        else:
+            threads.append((pc, start))  # a leaf to fit at text[i], or the match
+
 def span(s):
     return "none" if s[0] < 0 else f'"{text[s[0]:s[1]]}" at {s[0]} to {s[1]}'
 
@@ -359,6 +383,11 @@ def run(line):
         if name == "program":
             return ", ".join(show_ins(n, ins) for n, ins in enumerate(program(tree)))
         text = said
+        if name == "ways":
+            ways = []
+            program(tree)
+            add(ways, set(), (0, 0), 0)
+            return ", ".join(show_ins(pc, prog[pc]) for pc, _ in ways)
         found = search(tree, name != "match")
         if name == "steps":
             return (f"matched {span(found[0])}" if found else "no match") + f" after {steps} steps"
