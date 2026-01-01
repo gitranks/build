@@ -209,6 +209,11 @@ try:
     go("add", "docs.md")
     root = (go("write-tree") or ["none"])[0]
     go("write-tree")
+
+    about = "read-a-tree"
+    go("cat-file", "-t", root)
+    entries = go("cat-file", "-p", root)
+    go("cat-file", "-p", next((line.split(" ")[2] for line in entries if line.endswith(" docs")), "none"))
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")

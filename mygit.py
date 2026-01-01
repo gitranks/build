@@ -74,6 +74,16 @@ def write_tree(index, folder=""):
     return hash_object("tree", b"".join(entries[key] for key in sorted(entries)), True)
 
 
+# A tree's entries: a mode, a space, a name, a zero byte, then the id as 20 bytes.
+def read_tree(oid):
+    data, at, entries = read_object(oid)[1], 0, []
+    while at < len(data):
+        space, zero = data.index(b" ", at), data.index(b"\0", at)
+        entries.append((data[at:space].decode(), data[space + 1 : zero].decode(), data[zero + 1 : zero + 21].hex()))
+        at = zero + 21
+    return entries
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -97,6 +107,9 @@ elif command == "cat-file":
     kind, content = read_object(oid)
     if args[0] == "-t":
         print(kind)
+    elif kind == "tree":
+        for mode, name, each in read_tree(oid):
+            print(f"{mode:0>6} {'tree' if mode == '40000' else 'blob'} {each} {name}")
     else:
         sys.stdout.buffer.write(content)
 elif command == "add":
