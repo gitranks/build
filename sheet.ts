@@ -8,12 +8,14 @@ const HELP = [
   "get <cell>          what the cell holds",
   "show                the grid",
   "tokens <formula>    the tokens of a formula",
+  "tree <formula>      the tree of a formula",
   "help                this list",
   "exit                stop sheet",
 ];
 
 // An input sheet does not take: it says why and goes on.
 class Refused extends Error {}
+type Tree = any[]; // a formula read into a tree, such as ["+", ["num", 1], ["cell", "A1"]]
 type Value = number | string;
 type Cell = { input: string; value?: Value };
 
@@ -59,6 +61,28 @@ function tokenize(formula: string): string[] {
   if (tokens.length > 200) throw new Refused("a formula holds 200 tokens at most");
   return tokens;
 }
+
+// The parser makes a tree, with a level for each kind of operator, the loosest first.
+const LEVELS = [["+", "-"], ["*", "/"]];
+// It takes the tokens from the front of the list.
+function parse(tokens: string[]): Tree {
+  function level(n: number): Tree {
+    if (n === LEVELS.length) return atom();
+    let tree = level(n + 1);
+    while (LEVELS[n].includes(tokens[0])) tree = [tokens.shift(), tree, level(n + 1)];
+    return tree;
+  }
+  function atom(): Tree {
+    const token = tokens.shift() ?? "the end";
+    if (/^[0-9]/.test(token)) return ["num", Number(token)];
+    throw new Refused(`expected a value but found ${token}`);
+  }
+  const tree = level(0);
+  if (tokens.length) throw new Refused(`unexpected ${tokens[0]} after the formula`);
+  return tree;
+}
+// A tree as text, each operator first: (+ 1 (* 2 3)).
+const shape = (t: Tree): string => (t[0] === "num" ? show(t[1]) : `(${t.map((x) => (Array.isArray(x) ? shape(x) : x)).join(" ")})`);
 
 // A cell's value, or undefined when it is empty.
 function value(key: string): Value | undefined {
@@ -124,6 +148,7 @@ function run(words: string[]): string {
   const formula = [first, ...rest].join(" ").replace(/^=/, ""); // the formula after the command, with no =
   if (name === "tokens" && !first) return "usage: tokens <formula>, such as tokens =1+2*3";
   if (name === "tokens") return tokenize(formula).map((token) => `[${token}]`).join(" ");
+  if (name === "tree") return shape(parse(tokenize(formula)));
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

@@ -47,6 +47,7 @@ add("numbers-and-text", `set C1 ${pick(["007", "2.50", "-0"])}`, `set C2 ${pick(
 add("show-the-grid", `set AA${pick([1, 2])} ${pick(["far", "right"])}`, "show");
 const tokens = [`tokens =${pick(["a1*(2+$B$3)", "SUM(A1:B2)/-4.5", "IF(A1>=2,1,0)"])}`, `tokens ${pick(["1 + 2 # 3", "=A1 & B1", "=5%"])}`];
 add("cut-into-tokens", ...tokens, "tokens", `set D1 =${pick(["1 + 2*3", "7 - 2 / 4"])}`);
+add("parse-with-precedence", `tree =${pick(["1+2*3", "2*3-4/5", "8-4-2"])}`, `tree ${pick(["1+", "2 3", "*4"])}`);
 add("read-commands", "help", "", `${pick(["fly", "hello", "sum"])} away`, "exit", "help"); // last: exit stops sheet
 run("main", groups);
 try {
