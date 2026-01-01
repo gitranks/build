@@ -74,6 +74,7 @@ const sentence = pick(["The CAFÉ, the Cafe\u0301 and the café!", "Don't STOP: 
 add("split-into-words", [`words ${sentence}`, `search ${pet}`, `search ${Pet}s`, "search café"]);
 add("an-inverted-index", ["index docs", `search ${animal}`, `search ${pick(["Mouse", "SNOW", "woods"])}`, `search ${pick(["zebra", "moon", "piano"])}`]);
 add("and-or-queries", [`search ${animal} mouse`, `search ${animal} OR ${pet}`, `search ${pet} black OR ${animal} snow`, "search OR"]);
+add("rank-by-count", [`search the ${animal}`, `search ${pick(["black", "mouse", "dog"])}`]);
 run();
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
