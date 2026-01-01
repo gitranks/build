@@ -62,6 +62,8 @@ session("escapes", [`"say \\"${word}\\""`, `"one\\ntwo"`, `"a\\/b\\\\c"`, `"bad 
 session("unicode-escapes", [`"caf\\u00${pick(["e9", "E9"])}"`, `"\\ud83d\\ude${pick(["00", "0d", "4b"])}"`, `"\\u12${pick(["g4", "\"", "z"])}"`, `"\\ud83d${pick(["", "x", "\\u0041"])}"`, `"\\ude00"`, `"\\u0001"`]);
 session("arrays", [`[${a}, "${word}", true]`, "[ ]", `[[1, 2], [${pick(["3", "[]", "null"])}]]`, `[1, 2${pick([",", ", ,"])}]`, `[1 ${pick(["2", "true"])}]`, "["]);
 session("objects", [`{"name": "${word}", "age": ${a}}`, "{}", `{"b": 1, "${pick(["2", "a", "10"])}": [true]}`, `{${pick(["name", "'name'", "1"])}: 1}`, '{"a" 1}', '{"a": 1,}']);
+const key = pick(["a", "id", "name"]);
+session("refuse-duplicate-keys", [`{"${key}": 1, "${key}": 2}`, `{"x": {"${key}": 1}, "y": {"${key}": 2}}`, `{"é": 1, "\\u00${pick(["e9", "E9"])}": 2}`]);
 
 let help = []; // the lines help prints, taken off the end of each case's answers
 let stop = false;
