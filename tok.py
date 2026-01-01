@@ -57,10 +57,33 @@ def read_ids(text):
         return None
     return [int(word) for word in words]
 
+# A byte's kind: 1 a letter (or any byte beyond ASCII), 2 a digit, 3 a space or line end, 4 the rest.
+def kind(b):
+    return 1 if 97 <= (b | 32) <= 122 or b >= 128 else 2 if 48 <= b <= 57 else 3 if b in (9, 10, 13, 32) else 4
+
+# Split bytes into words: a run of one kind, with the space before it, so no token crosses a word.
+def split(data):
+    def before(j):
+        return data[j] == 32 and j + 1 < len(data) and kind(data[j + 1]) != 3
+
+    words, i = [], 0
+    while i < len(data):
+        start = i
+        if before(i):
+            i += 1
+        k = kind(data[i])
+        i += 1
+        while i < len(data) and kind(data[i]) == k and not (k == 3 and before(i)):
+            i += 1
+        words.append(data[start:i])
+    return words
+
 # The words of a text, each with how often it appears.
-# For now the whole text is one word.
 def words_of(text):
-    return [[to_bytes(text), 1]]
+    seen = {}
+    for word in split(to_bytes(text)):
+        seen[tuple(word)] = seen.get(tuple(word), 0) + 1
+    return [[list(word), n] for word, n in seen.items()]
 
 # How often each pair sits side by side, a word counted as often as it appears.
 def count_pairs(words):
@@ -123,7 +146,7 @@ def encode_word(word, up_to=None):
 
 # Text to token ids.
 def encode(text, up_to=None):
-    return encode_word(to_bytes(text), up_to)
+    return [token for word in split(to_bytes(text)) for token in encode_word(word, up_to)]
 
 # Token ids to text: the bytes of each token joined, then read as text.
 def decode(ids):
