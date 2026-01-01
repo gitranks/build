@@ -84,11 +84,11 @@ def run(about, box, words, label=""):
     if code is None:
         stopped = True
         said.append(("always", "tr did not stop, so the check stopped there"))
-    elif code != 0:
-        said.append(("always", f"tr stopped with code {code}"))
+    else:
+        said.append((about, f"exit code {code}"))
 
 
-tail = "what-you-will-build"
+tail = "a-summary-and-an-exit-code"
 deeper = pick(["deeper", "inner", "more"])
 put("main", "find-the-test-files", "02_find_check.py", ['test("is found at the top")(lambda: None)'])
 put("main", "find-the-test-files", f"02_find/{deeper}_check.py", ['test("is found in a folder")(lambda: None)'])
@@ -112,8 +112,11 @@ put("main", "expect-a-value", "05_expect_check.py", [
     f'test("is off by one")(lambda: expect({a} + {b}).to_be({a + b + 1}))',
     f'test("shouts")(lambda: expect("{word}".upper()).to_be("{word}"))',
 ])
+put("green", "a-summary-and-an-exit-code", "06_green_check.py", ['test("passes")(lambda: None)', 'test("passes too")(lambda: None)'])
 
 run(tail, "main", [])
+run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")
+run("a-summary-and-an-exit-code", "green", [], "tr in a folder where every test passes:")
 shutil.rmtree(folder, ignore_errors=True)
 
 # This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.

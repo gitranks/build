@@ -53,8 +53,6 @@ for folder, folders, names in os.walk("."):
     folders[:] = [name for name in folders if not name.startswith((".", "__"))]
     files += [os.path.relpath(os.path.join(folder, name)).replace(os.sep, "/") for name in names if name.endswith("_check.py")]
 files.sort()
-if not files:
-    print("no test files found")
 
 # Print a line under its file's path, which comes once, before the file's first line.
 shown = ""
@@ -72,6 +70,10 @@ def say(path, line):
 def why(error):
     return str(error) if isinstance(error, Failure) else f"{type(error).__name__}: {error}"
 
+
+passed = 0
+failed = 0
+
 # Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for path in files:
     tests.clear()
@@ -84,4 +86,13 @@ for path in files:
             t["fn"]()
         except Exception as error:
             failure = why(error)
+        if failure:
+            failed += 1
+        else:
+            passed += 1
         say(path, f"fail {t['name']}: {failure}" if failure else f"pass {t['name']}")
+
+# The counts that are not zero, then an exit code a script or CI can read: 1 when a test failed or none ran.
+counts = [count for count in [f"{passed} passed", f"{failed} failed"] if not count.startswith("0 ")]
+print(", ".join(counts) or "no tests found")
+sys.exit(1 if failed or not passed else 0)
