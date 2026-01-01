@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 const HELP = [
   "set <cell> <input>  a number, a text or a =formula",
   "get <cell>          what the cell holds",
+  "show                the grid",
   "help                this list",
   "exit                stop sheet",
 ];
@@ -66,6 +67,33 @@ function put(key: string, input: string): string {
   return line(key);
 }
 
+// The letters of a column: 1 is A, 26 is Z, 27 is AA.
+function letters(column: number): string {
+  let text = "";
+  for (let n = column; n > 0; n = Math.floor((n - 1) / 26)) text = String.fromCharCode(65 + ((n - 1) % 26)) + text;
+  return text;
+}
+// The grid as a text table of the rows and columns in use. Numbers go right, texts left.
+function grid(): string {
+  if (!cells.size) return "the sheet is empty";
+  const places = [...cells.keys()].map((key) => place(key)!);
+  const columns = [...new Set(places.map((p) => p[0]))].sort((a, b) => a - b);
+  const rows = [...new Set(places.map((p) => p[1]))].sort((a, b) => a - b);
+  const text = (c: number, r: number) => (cells.has(letters(c) + r) ? show(value(letters(c) + r)!) : "");
+  const widths = columns.map((c) => Math.max(letters(c).length, ...rows.map((r) => [...text(c, r)].length)));
+  const pad = (s: string, width: number, right: boolean) => {
+    const space = " ".repeat(width - [...s].length);
+    return right ? space + s : s + space;
+  };
+  const label = String(rows.at(-1)).length;
+  const lines = [" ".repeat(label) + columns.map((c, i) => "  " + pad(letters(c), widths[i], true)).join("")];
+  for (const r of rows) {
+    const right = (c: number) => typeof value(letters(c) + r) !== "string";
+    lines.push(pad(String(r), label, true) + columns.map((c, i) => "  " + pad(text(c, r), widths[i], right(c))).join(""));
+  }
+  return lines.map((line) => line.trimEnd()).join("\n");
+}
+
 // The prompt sheet> shows only at a terminal, not when a program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("sheet> ");
@@ -77,6 +105,7 @@ function run(words: string[]): string {
   if (name === "set" && !rest.length) return "usage: set <cell> <input>, such as set A1 5";
   if (name === "set") return put(cellOf(first), rest.join(" "));
   if (name === "get") return line(cellOf(first));
+  if (name === "show") return grid();
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
