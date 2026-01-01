@@ -105,6 +105,7 @@ saved = os.path.join(root, "main", file)
 if os.path.exists(saved):
     with open(saved, encoding="utf-8", newline="") as lines:
         said.extend(("save-to-a-file", f"{file}: {line}") for line in lines.read().split("\n") if re.match(r"(C1|C4|D1|E2|M5) ", line))
+run("main", [("load-it-back", [f"load {pick(['missing.sheet', 'none.sheet'])}", f"load {file}", "get M5", "get C1"])], "setup")
 shutil.rmtree(root, ignore_errors=True)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the

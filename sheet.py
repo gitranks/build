@@ -18,6 +18,7 @@ HELP = [
     "tree <formula>      the tree of a formula",
     "deps <cell>         what it reads, and what reads it",
     "save <file>         write the cells to a file",
+    "load <file>         read them back",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -350,6 +351,29 @@ def on_file(file, action):
     except (OSError, UnicodeError):
         raise Refused(f"can not use the file {file}") from None
 
+# Read the cells back from a file, in place of the sheet.
+def load(file):
+    if not Path(file).exists():
+        raise Refused(f"there is no file {file}")
+    content = on_file(file, lambda: Path(file).read_bytes().decode("utf-8-sig"))
+    inputs = {}
+    for text in re.split(r"\r?\n", content):
+        key, *words = text.split(" ")
+        if text.strip():
+            inputs[cell_of(key)] = " ".join(words)
+    if not inputs:
+        raise Refused(f"{file} holds no cells")
+    return "\n".join([f"loaded {count(len(inputs), 'cell')} from {file}"] + fill(inputs))
+
+# Put these inputs in place of every cell, and recalculate them all. A bad formula is refused first.
+def fill(inputs):
+    [reads_of(parse(tokenize(text[1:]))) for text in inputs.values() if text.startswith("=")]
+    cells.clear()
+    read_by.clear()
+    for key, text in inputs.items():
+        store(key, text)
+    return recalculate(list(cells))
+
 # Run one command and give back the answer.
 def run(words):
     name, first, rest = words[0], (words[1:2] or [None])[0], words[2:]
@@ -376,6 +400,10 @@ def run(words):
         return "usage: save <file>, such as save book.sheet"
     if name == "save":
         return save(first)
+    if name == "load" and not first:
+        return "usage: load <file>, such as load book.sheet"
+    if name == "load":
+        return load(first)
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
