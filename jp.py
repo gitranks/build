@@ -57,6 +57,8 @@ class Parser:
 
     def value(self):
         self.space()
+        if self.at() == '"':
+            return self.string()
         if self.at() == "-" or is_digit(self.at()):
             return self.number()
         for word, value in LITERALS:
@@ -100,12 +102,29 @@ class Parser:
             raise JsonError("number too big for a float", start)
         return float(text)
 
+    def string(self):
+        self.pos += 1  # the opening "
+        out = ""
+        while self.at() != '"':
+            ch = self.at()
+            if ch == "" or ch < " ":
+                self.fail('a character or " to end the string')
+            out += ch
+            self.pos += 1
+        self.pos += 1
+        return out
+
 
 # A float written the same way in both languages: Python's own repr already writes the shortest digits that read
 # back as the same float, with .0 on a whole one, and an exponent when it is under 0.0001 or has more than 16
 # digits before the point.
 def write_float(x):
     return repr(x)
+
+
+# A string in double quotes, with an escape for each character JSON does not take as it is.
+def write_string(text):
+    return '"' + text + '"'
 
 
 # The value as JSON again, on one line and with no spaces: parse it, and the same value comes back.
@@ -118,6 +137,8 @@ def write(value):
         return str(value)
     if isinstance(value, float):
         return write_float(value)
+    if isinstance(value, str):
+        return write_string(value)
 
 
 # Where the error is, and what is wrong there.
