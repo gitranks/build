@@ -266,6 +266,27 @@ def pretty(value, indent=""):
     return write(value)
 
 
+# The stack parser: the same grammar with no recursion. Each array or object being read waits on a stack of our
+# own, so how deep a text may go is not set by the size of the language's call stack.
+mode = "recursive"  # which parser reads the text: recursive or stack
+
+
+def parse_with_stack(parser):
+    stack = []  # the arrays and objects open, the innermost last
+    while True:
+        parser.space()
+        if parser.at() in ("[", "{"):
+            raise JsonError("the stack parser reads no arrays or objects yet", parser.pos)
+        value = parser.scalar()
+        # A value is read: it goes into the array or object on top of the stack, and each one that ends there is closed.
+        while True:
+            if not stack:
+                parser.space()
+                if parser.pos < len(parser.text):
+                    parser.fail("the end")
+                return value
+
+
 # Where the error is, and what is wrong there.
 def report(text, error):
     before = text[: error.pos]
@@ -284,7 +305,7 @@ def report(text, error):
 def answer(text, how, more):
     parser = Parser(text)
     try:
-        value = parser.parse()
+        value = parse_with_stack(parser) if mode == "stack" else parser.parse()
         print(pretty(value) if how == "pretty" else write(value))
     except JsonError as error:
         if more and parser.depth > 0 and error.pos == len(text):
@@ -300,7 +321,7 @@ def deep(rest):
         return
     parser = Parser("[" * int(rest) + "]" * int(rest))
     try:
-        parser.parse()
+        parse_with_stack(parser) if mode == "stack" else parser.parse()
         print(f"read {rest} arrays inside each other")
     except JsonError as error:
         report(parser.text, error)
@@ -310,6 +331,7 @@ HELP = [
     "<json>                read a JSON value and write it back on one line",
     "pretty <json>         write it back over many lines",
     "deep <n>              read n arrays inside each other",
+    "mode stack|recursive  which parser reads: with a stack, or by recursion",
     "help                  this list",
     "exit                  stop jp",
 ]
@@ -317,10 +339,14 @@ HELP = [
 
 # A command, such as help: True when the line was one.
 def command(word, rest):
+    global mode
     if word == "help":
         print("\n".join(HELP))
     elif word == "deep":
         deep(rest)
+    elif word == "mode":
+        mode = rest if rest in ("stack", "recursive") else mode
+        print(f"mode: {mode}")
     else:
         return False
     return True
