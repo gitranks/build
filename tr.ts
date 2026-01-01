@@ -73,6 +73,20 @@ Object.assign(globalThis, {
 
 // The words after tr that are not flags, such as tr adds: only tests whose full name holds them run.
 const args = process.argv.slice(2);
+// --seed 42 shuffles the tests of each file: the same seed gives the same order, here and in Python.
+const at = args.indexOf("--seed");
+const seed = at < 0 ? "" : (args.splice(at, 2)[1] ?? "");
+if (at >= 0 && !/^[1-9][0-9]{0,8}$/.test(seed)) {
+  console.log("usage: --seed <a whole number, such as 42>");
+  process.exit(2);
+}
+let n = Number(seed);
+function shuffle() {
+  for (let i = tests.length - 1; i > 0; i--) {
+    const j = (n = (n * 48271) % 2147483647) % (i + 1);
+    [tests[i], tests[j]] = [tests[j], tests[i]];
+  }
+}
 const wanted = args.filter((arg) => !arg.startsWith("--")).join(" ");
 const bail = args.includes("--bail");
 
@@ -122,6 +136,7 @@ async function within(fn: Fn, ms: number) {
 let passed = 0;
 let failed = 0;
 let skipped = 0;
+if (seed) console.log(`shuffled with seed ${seed}`);
 
 // Load each file: it adds its tests to the list, which then holds that file's tests alone.
 for (const path of files) {
@@ -135,6 +150,7 @@ for (const path of files) {
     say(path, `fail could not load: ${why(error, path)}`);
     continue;
   }
+  if (seed) shuffle();
   const only = tests.some((t) => t.mode === "only");
   for (const t of tests) {
     if (bail && failed) break;

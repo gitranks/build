@@ -145,6 +145,13 @@ put("main", "a-time-limit", "16-time.check.ts", [
   "const quick = async () => { await null; };",
   'test("ends in time", quick, 50);',
 ]);
+const team = pick(["ana", "bo", "cy"]);
+put("order", "shuffle-with-a-seed", "17-order.check.ts", [
+  'const state = { "user": "" };',
+  `test("signs in", () => { state.user = "${team}"; });`,
+  `test("reads the name", () => expect(state.user).toBe("${team}"));`,
+  "test(\"signs out\", () => { state.user = \"\"; });",
+]);
 
 run(tail, "main", []);
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:");
@@ -152,6 +159,10 @@ run("a-summary-and-an-exit-code", "green", [], "tr in a folder where every test 
 const words = pick([[fruit], [fruit, "two"], ["in", "a", "group"]]);
 run("pick-tests-by-name", "green", words, `tr ${words.join(" ")}:`);
 run("stop-at-the-first-failure", "bail", ["--bail"], "tr --bail:");
+const seed = pick(["7", "42", "2026", "31337"]);
+run("shuffle-with-a-seed", "order", ["--seed", seed], `tr --seed ${seed}:`);
+const bad = pick(["x", "0", "-3", "1e3"]);
+run("shuffle-with-a-seed", "order", ["--seed", bad], `tr --seed ${bad}:`);
 fs.rmSync(folder, { recursive: true, force: true });
 
 // This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
