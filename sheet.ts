@@ -89,6 +89,10 @@ function parse(tokens: string[]): Tree {
     const token = tokens.shift() ?? "the end";
     if (/^[0-9]/.test(token)) return ["num", Number(token)];
     if (token === "-") return ["neg", atom()];
+    if (/[0-9]$/.test(token) && tokens[0] === ":") {
+      tokens.shift();
+      return ["range", cellOf(token), cellOf(tokens.shift())];
+    }
     if (/[0-9]$/.test(token)) return ["cell", cellOf(token)];
     if (/^[A-Z]+$/.test(token) && tokens[0] !== "(") return ["name", token];
     if (/^[A-Z]+$/.test(token)) {
@@ -121,6 +125,7 @@ function evaluate(tree: Tree): number {
   if (kind === "cell") return numberIn(a);
   if (kind === "call") return call(a, tree.slice(2));
   if (kind === "name") throw new Err("#NAME");
+  if (kind === "range") throw new Err("#VALUE"); // a range is for a function, such as SUM(A1:A3)
   const [x, y] = [evaluate(a), evaluate(b)];
   if (kind === "/" && y === 0) throw new Err("#DIV/0");
   return kind === "+" ? x + y : kind === "-" ? x - y : kind === "*" ? x * y : x / y;
@@ -143,10 +148,30 @@ function numberIn(key: string): number {
   return v ?? 0;
 }
 
+// The cells of a range such as A1:B3, row by row: 10000 at most.
+function area(from: string, to: string): string[] {
+  const [[c1, r1], [c2, r2]] = [place(from)!, place(to)!];
+  if ((Math.abs(c1 - c2) + 1) * (Math.abs(r1 - r2) + 1) > 10000) throw new Refused("a range holds 10000 cells at most");
+  const keys: string[] = [];
+  for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++)
+    for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) keys.push(letters(c) + r);
+  return keys;
+}
+
 // A function's number, from its arguments.
+// In a range, empty cells and texts are left out.
 function call(name: string, args: Tree[]): number {
   if (name !== "SUM") throw new Err("#NAME");
-  const numbers = args.map(evaluate);
+  const numbers: number[] = [];
+  for (const arg of args) {
+    if (arg[0] !== "range") numbers.push(evaluate(arg));
+    else
+      for (const key of area(arg[1], arg[2])) {
+        const v = value(key);
+        if (v instanceof Err) throw v;
+        if (typeof v === "number") numbers.push(v);
+      }
+  }
   let total = 0;
   for (const n of numbers) total += n; // one at a time, from the first, in both languages
   return total;
@@ -155,6 +180,7 @@ function call(name: string, args: Tree[]): number {
 // The cells a tree reads, each once.
 function readsOf(tree: Tree): string[] {
   if (tree[0] === "cell") return [tree[1]];
+  if (tree[0] === "range") return area(tree[1], tree[2]);
   return [...new Set(tree.filter(Array.isArray).flatMap(readsOf))];
 }
 // Add a cell's reads to the graph (on), or take them away (off).
