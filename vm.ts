@@ -12,6 +12,7 @@ const CODES: Record<string, number> = {
   mul: 3, div: 4,
   load: 101, store: 102,
   lt: 7, le: 8, gt: 9, ge: 10, eq: 11, ne: 12,
+  jump: 103, jump_if_false: 104,
 };
 const WIDE = 100;
 const NAMES: Record<number, string> = {}; // each opcode back to its name
@@ -22,6 +23,7 @@ const SYMBOLS: Record<string, string> = { // each operator and its instruction
   "<": "lt", "<=": "le", ">": "gt", ">=": "ge", "==": "eq", "!=": "ne",
 };
 const LIMIT = 2 ** 53 - 1; // the largest whole number a JavaScript number holds exactly
+const MOST = 100000; // instructions a run may take: an endless loop stops
 
 // A program for the machine.
 class Program {
@@ -161,6 +163,8 @@ function operate(name: string, a: number, b: number): number {
 // The instruction at offset pc: its name, its operand, and the next offset.
 function decode(code: number[], pc: number): [string, number, number] {
   const name = NAMES[code[pc]];
+  if (!name) throw new VmError(`bad opcode ${code[pc]}`);
+  if (CODES[name] >= WIDE && pc + 3 > code.length) throw new VmError("the operand is cut short");
   return CODES[name] < WIDE ? [name, 0, pc + 1] : [name, code[pc + 1] * 256 + code[pc + 2], pc + 3];
 }
 
@@ -180,16 +184,25 @@ function execute(p: Program, said: string[], watch?: Watch): void {
     return stack.pop() as number;
   };
   const locals: Record<number, number> = {}; // the top level's frame: its slots, each 0 until it is stored
+  // A constant from the pool. Bytecode by hand can point past its end.
+  const pooled = (k: number): number => {
+    if (k >= p.constants.length) throw new VmError(`bad operand ${k}`);
+    return p.constants[k];
+  };
+  let ran = 0;
   let pc = 0;
   while (pc < p.code.length) {
     place = `at ${pc}`;
     const [name, arg, next] = decode(p.code, pc);
     place += ` ${name}`;
     pc = next;
-    if (name === "push") stack.push(p.constants[arg]);
+    if (++ran > MOST) throw new VmError(`stopped after ${MOST} instructions`);
+    if (name === "push") stack.push(pooled(arg));
     else if (name === "print") said.push(String(pop()));
     else if (name === "load") stack.push(locals[arg] ?? 0);
     else if (name === "store") locals[arg] = pop();
+    else if (name === "jump") pc = arg;
+    else if (name === "jump_if_false") pc = pop() === 0 ? arg : pc;
     else {
       const b = pop();
       stack.push(operate(name, pop(), b));
