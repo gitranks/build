@@ -115,6 +115,7 @@ later.append(("order-and-limit", [f"SELECT name, age FROM people ORDER BY age{pi
 later.append(("update-rows", [f"UPDATE people SET age = {pick([50, 60, 70])} WHERE id = {id}", "UPDATE people SET city = 'Oslo' WHERE age > 1000", "UPDATE people SET phone = 1", "SELECT * FROM people"]))
 later.append(("delete-rows", [f"DELETE FROM people WHERE age > {pick([55, 65, 80])}", "SELECT name, age FROM people", "DELETE people"]))
 later.append(("check-the-types", ["INSERT INTO people VALUES ('six', 'Eve', 'Oslo', 30)", "INSERT INTO people VALUES (6, 'Eve', 'Oslo', '30')", "UPDATE people SET name = 7", f"{W} age > '{age}'", "CREATE TABLE t (a FLOAT)"]))
+later.append(("an-index", ["CREATE INDEX ON people (city)", "CREATE INDEX ON people (town)", "CREATE INDEX ON folks (city)", f"{W} city = '{place}'"]))
 run(later, files=["people.sql"])
 shutil.rmtree(root, ignore_errors=True)
 

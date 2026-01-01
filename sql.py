@@ -19,6 +19,7 @@ HELP = [
     "  ... ORDER BY a DESC LIMIT 5",
     "UPDATE t SET b = 'z' WHERE ...",
     "DELETE FROM t WHERE ...",
+    "CREATE INDEX ON t (a)",
     ".tokens <statement>  .help  .exit",
     ".read people.sql",
 ]
@@ -128,14 +129,26 @@ def apply(change):
     op, name, a, b = (change + [None, None])[:4]
     if op == "create":
         if name not in tables:
-            tables[name] = {"columns": a, "types": b, "rows": {}, "next": 1}
+            tables[name] = {"columns": a, "types": b, "rows": {}, "next": 1, "indexes": {}}
         return
     t = table(name)
+    if op == "index":
+        t["indexes"][a] = {}  # a new index starts with every row the table has
+        for i in t["rows"]:
+            index(t, i, True)
+        return
+    index(t, a, False)
     if op == "delete":
         t["rows"].pop(a, None)
     else:
         t["rows"][a] = b
     t["next"] = max(t["next"], a + 1)
+    index(t, a, True)
+# Take a row out of each index of its table, or put it in.
+def index(t, i, put):
+    for name, idx in t["indexes"].items() if i in t["rows"] else []:
+        ids = idx.setdefault(t["rows"][i][t["columns"].index(name)], set())
+        ids.add(i) if put else ids.discard(i)
 def write(change):
     apply(change)
 def create_table():
@@ -203,6 +216,16 @@ def remove():
     for i in ids:
         write(["delete", n, i])
     return f"deleted {count(len(ids), 'row')}"
+def create_index():
+    expect("on")
+    n = name()
+    expect("(")
+    c = name()
+    expect(")")
+    done()
+    column(table(n), c)
+    write(["index", n, c])
+    return f"created an index on {n} ({c})"
 
 # A SELECT, read into its parts: a dict.
 def query():
@@ -254,6 +277,8 @@ def run(sql):
     return statement()
 def statement():
     if take("create"):
+        if take("index"):
+            return create_index()
         expect("table")
         return create_table()
     if take("insert"):
