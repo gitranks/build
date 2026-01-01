@@ -314,19 +314,23 @@ function machine(): number[] | null {
   steps = 0;
   let threads: Thread[] = [];
   let seen = new Set<number>();
+  let found: number[] | null = null;
   for (let i = 0; i <= text.length; i++) {
-    add(threads, seen, { pc: 0, start: i }, i); // a new way, for a match that starts here
+    if (!found) add(threads, seen, { pc: 0, start: i }, i); // a new way, for a match that starts here
     const next: Thread[] = [];
     const nextSeen = new Set<number>();
     for (const th of threads) {
       const ins = prog[th.pc];
-      if (ins.op === "match") return [th.start, i]; // the first way to reach the match
+      if (ins.op === "match") {
+        found = [th.start, i]; // the ways after this one are less preferred, so they stop here
+        break;
+      }
       steps++; // a leaf tried at text[i]: fit, not m, so the backtracker's limits do not apply
       if (ins.op === "leaf" && fit(ins.node, i, () => true)) add(next, nextSeen, { pc: th.pc + 1, start: th.start }, i + 1);
     }
     [threads, seen] = [next, nextSeen];
   }
-  return null;
+  return found;
 }
 
 const span = ([a, b]: number[]) => (a < 0 ? "none" : `"${text.slice(a, b).join("")}" at ${a} to ${b}`);
