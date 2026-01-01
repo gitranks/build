@@ -18,6 +18,7 @@ HELP = [
     "  ... WHERE a > 1 AND b != 'x' OR a = 7",
     "  ... ORDER BY a DESC LIMIT 5",
     "UPDATE t SET b = 'z' WHERE ...",
+    "DELETE FROM t WHERE ...",
     ".tokens <statement>  .help  .exit",
     ".read people.sql",
 ]
@@ -124,7 +125,10 @@ def apply(change):
             tables[name] = {"columns": a, "types": b, "rows": {}, "next": 1}
         return
     t = table(name)
-    t["rows"][a] = b
+    if op == "delete":
+        t["rows"].pop(a, None)
+    else:
+        t["rows"][a] = b
     t["next"] = max(t["next"], a + 1)
 def write(change):
     apply(change)
@@ -178,6 +182,16 @@ def update():
     for i in ids:
         write(["update", n, i, [sets.get(c, v) for c, v in enumerate(t["rows"][i])]])
     return f"updated {count(len(ids), 'row')}"
+def remove():
+    expect("from")
+    n = name()
+    t = table(n)
+    where = or_() if take("where") else None
+    done()
+    ids = matching(t, where)
+    for i in ids:
+        write(["delete", n, i])
+    return f"deleted {count(len(ids), 'row')}"
 
 # A SELECT, read into its parts: a dict.
 def query():
@@ -237,6 +251,8 @@ def statement():
         return select(query())
     if take("update"):
         return update()
+    if take("delete"):
+        return remove()
     fail(f"unknown statement {shown(peek())}")
 
 # A line that starts with a dot is a command for sql itself.
