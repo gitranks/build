@@ -7,4 +7,33 @@ sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 
-print("jp: started. It does nothing yet.")
+HELP = [
+    "help                  this list",
+    "exit                  stop jp",
+]
+
+
+# A command, such as help: True when the line was one.
+def command(word, rest):
+    if word == "help":
+        print("\n".join(HELP))
+    else:
+        return False
+    return True
+
+
+# The prompt: read a line, answer it, and again, until exit or the end of the input.
+def repl():
+    while True:
+        try:
+            line = input("jp> " if sys.stdin.isatty() else "")  # a prompt only for a person at a terminal
+        except EOFError:  # the input has ended
+            break
+        word = line.split()[0] if line.split() else ""
+        if word == "exit":
+            break
+        if word and not command(word, line.strip()[len(word) :].strip()):
+            print(f"jp reads no JSON yet: {line.strip()}")
+
+
+repl()

@@ -81,9 +81,18 @@ def session(about, lines):
 
 
 session("what-you-will-build", [])
+session("read-lines", ["help", "", pick(["[1, 2]", "true", "hello"]), "exit", "help"])
 
 help_lines = []  # the lines help prints, taken off the end of each case's answers
 stop = False
+# exit stops jp, so its case has a run of its own. It starts with help, which gives the lines help prints.
+exit_about, exit_lines = cases.pop(1)  # the case of read-lines
+said.append((exit_about, "sent: " + " | ".join(shown(line) for line in exit_lines)))
+first_out, first_end = start(exit_lines)
+keep(exit_about, first_out)
+said.extend(first_end)
+stop = len(first_end) > 0
+help_lines = first_out.split("\n")[: first_out.split("\n").index(MARK) + 1] if MARK in first_out.split("\n") else []
 run_out, run_end = ("", []) if stop else start([line for _, lines in cases for line in lines + ["", "help"]])
 answers = run_out.split("\n")
 for about, lines in cases:
