@@ -8,6 +8,7 @@ const HELP = [
   "CREATE TABLE t (a INT, b TEXT)",
   "INSERT INTO t VALUES (1, 'x')",
   "SELECT a, b FROM t",
+  "  ... WHERE a > 1",
   ".tokens <statement>  .help  .exit",
   ".read people.sql",
 ];
@@ -71,8 +72,25 @@ function done(): void {
 function table(name: string): Table {
   return tables.get(name) ?? fail(`no such table: ${name}`);
 }
+
+// A condition is a tree: ["<", left, right], where each side is ["column", name] or ["value", v].
+type Expr = any[];
+function compare(): Expr {
+  const left = operand();
+  const op = take("=", "!=", "<", "<=", ">", ">=") ?? fail(`expected =, !=, <, <=, > or >= but found ${shown(tokens[at])}`);
+  return [op, left, operand()];
+}
+function operand(): Expr {
+  return tokens[at]?.kind === "word" ? ["column", name()] : ["value", literal()];
+}
 function lookup(row: Row, name: string): Value {
   return row.has(name) ? (row.get(name) as Value) : fail(`no such column: ${name}`);
+}
+function truth(e: Expr, row: Row): boolean {
+  const [op, a, b] = e;
+  const x = a[0] === "column" ? lookup(row, a[1]) : a[1];
+  const y = b[0] === "column" ? lookup(row, b[1]) : b[1];
+  return op === "=" ? x === y : op === "!=" ? x !== y : op === "<" ? x < y : op === "<=" ? x <= y : op === ">" ? x > y : x >= y;
 }
 function rowOf(t: Table, values: Value[]): Row {
   return new Map(t.columns.map((name, i) => [name, values[i]]));
@@ -130,18 +148,21 @@ function insert(): string {
 type Query = {
   items: string[];
   from: string;
+  where?: Expr;
 };
 function query(): Query {
   const items: string[] = [];
   if (!take("*")) do items.push(name()); while (take(","));
   expect("from");
   const q: Query = { items, from: name() };
+  if (take("where")) q.where = compare();
   done();
   return q;
 }
 function select(q: Query): string {
   const t = table(q.from);
   let rows = [...t.rows.values()].map((values) => rowOf(t, values));
+  if (q.where) rows = rows.filter((row) => truth(q.where, row));
   let labels = t.columns;
   if (q.items.length) labels = q.items;
   return grid(labels, rows.map((row) => labels.map((label) => lookup(row, label))));

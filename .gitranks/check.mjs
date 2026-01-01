@@ -61,6 +61,9 @@ early.push(["read-commands", commands]); // last: its .exit stops sql
 run(early);
 const later = [];
 later.push(["pick-the-columns", [".read people.sql", `SELECT ${pick(["name, age", "city, name", "age, id, name"])} FROM people`, `.read ${pick(["missing.sql", "peeple.sql"])}`, "SELECT phone FROM people"]]);
+const W = "SELECT name FROM people WHERE";
+const [age, place, id] = [pick([30, 40, 50]), pick(["London", "Kyiv", "Helsinki"]), pick([2, 3, 4])];
+later.push(["filter-with-where", [`${W} age > ${age}`, `SELECT name, age FROM people WHERE city = '${place}'`, `${W} age 30`]]);
 run(later, { files: ["people.sql"] });
 try {
   fs.rmSync(root, { recursive: true, force: true });
