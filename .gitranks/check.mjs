@@ -139,6 +139,11 @@ answer(lunch, (ask) => {
   return '```json\n{"title": "Lunch", "date": "2026-12-03", "people": ["Ada", "Grace"]}\n```';
 });
 group("ask-for-json", [`/extract ${lunch}`, "/extract"]);
+const standup = pick(["Standup with Lin tomorrow.", "A quick standup with Lin."]);
+answer(standup, 'Sure! Here is what I found: {"title": "Standup"');
+const call = pick(["Call Sam about the trip.", "A call with Sam."]);
+answer(call, '```\n{"title": "Call", "date": null, "people": ["Sam"]}\n```');
+group("read-the-json", [`/extract ${standup}`, `/extract ${call}`]);
 await session("", main);
 server.closeAllConnections();
 try {

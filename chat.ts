@@ -206,11 +206,24 @@ function shown(text: string): string {
 // not part of the conversation.
 const SHAPE = '{"title": a short string, "date": "YYYY-MM-DD" or null, "people": a list of names}';
 const EXTRACT = `Read the user's text and answer with JSON only, in this shape: ${SHAPE}`;
+
+// The JSON in an answer, or undefined when there is none. A model often puts it in a ``` fence: that comes off first.
+// biome-ignore lint/suspicious/noExplicitAny: an answer can be anything until it is checked
+function parse(answer: string): any {
+  const inside = answer.trim().replace(/^```(json)?\s*/, "").replace(/\s*```$/, "");
+  try {
+    return JSON.parse(inside);
+  } catch {
+    return undefined;
+  }
+}
 async function extract(text: string): Promise<void> {
   if (!text) return console.log("chat: give the text, such as /extract lunch with Ada on 2026-12-03");
   const sent = [{ role: "system", content: EXTRACT }, { role: "user", content: text }];
   const answer = await ask(sent, false);
-  console.log(`chat: the answer, not checked yet: ${shown(answer)}`);
+  const found = parse(answer);
+  if (found === undefined) return console.log("chat: the answer is not JSON, so it is not used.");
+  console.log(`chat: read as JSON: ${shown(JSON.stringify(found))}`);
 }
 
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
