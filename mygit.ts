@@ -142,6 +142,11 @@ function changes(): [string, string][] {
   return found;
 }
 
+// Stop if a change would be lost: a changed file, or an untracked one in the way.
+function guard(next: Map<string, string>): void {
+  if (changes().some(([code, path]) => code !== "??" || next.has(path))) die("your changes would be lost: commit them first");
+}
+
 // Make the folder and the index hold these files.
 function moveTo(next: Map<string, string>): void {
   const index = readIndex();
@@ -258,6 +263,7 @@ if (command === "init") {
 } else if (command === "checkout") {
   const target = tip(args[0] ?? "") ?? die(`no branch named '${args[0] ?? ""}'`);
   const next = snapshot(target);
+  guard(next);
   moveTo(next);
   save(`${DIR}/HEAD`, `ref: refs/heads/${args[0]}\n`);
   console.log(`switched to branch '${args[0]}'`);

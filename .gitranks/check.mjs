@@ -188,6 +188,16 @@ try {
   await quiet("add", ".");
   await go("commit", "-m", `start ${feature}`);
   for (const name of ["main", feature]) await go("checkout", name), tell(files());
+
+  about = "keep-changes-safe";
+  put(`${word}.txt`, [first, "a change of mine"]);
+  await go("checkout", "main");
+  tell(`${word}.txt still holds the change: ${read(`${word}.txt`).includes("of mine") ? "yes" : "no"}`);
+  await commit("keep my change");
+  await go("checkout", "main");
+  put(`${feature}.txt`, ["not tracked here"]);
+  await go("checkout", feature);
+  fs.rmSync(join(at, `${feature}.txt`));
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
