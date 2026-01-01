@@ -16,6 +16,7 @@ const HELP = [
   "rank <tf|tfidf|bm25>  how results are ordered",
   "stats                 how big the index is",
   "vocab <start>         the words that start so",
+  "complete <start>      the same, the most used first",
   "help                  this list",
   "exit                  stop search",
 ];
@@ -271,6 +272,13 @@ function run(name: string, rest: string): string {
     const found = startingWith(rest.normalize("NFC").toLowerCase());
     if (!found.length) return `no word of the index starts with ${rest}`;
     return `${count(found.length, "word")}: ${found.slice(0, 20).join(", ")}${found.length > 20 ? ", ..." : ""}`;
+  }
+  if (name === "complete") {
+    // The words that start so, those in more files first.
+    const found = startingWith(rest.normalize("NFC").toLowerCase()).map((word) => [word, index.words.get(word)!.size] as const);
+    if (!found.length) return `no word of the index starts with ${rest}`;
+    found.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    return found.slice(0, 5).map(([word, files]) => `${word} (${count(files, "file")})`).join(", ");
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
