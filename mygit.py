@@ -49,6 +49,16 @@ def resolve(name):
     return name[:2] + found[0]
 
 
+# The index: the next commit's files, a line each: blob id and path. Git's own index is binary.
+def read_index():
+    text = open(f"{DIR}/index", encoding="utf-8", newline="").read() if os.path.exists(f"{DIR}/index") else ""
+    return {line[41:]: line[:40] for line in text.split("\n") if line}
+
+
+def write_index(index):
+    save(f"{DIR}/index", "".join(f"{index[path]} {path}\n" for path in sorted(index)))
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -74,6 +84,18 @@ elif command == "cat-file":
         print(kind)
     else:
         sys.stdout.buffer.write(content)
+elif command == "add":
+    if not args:
+        die("usage: mygit add <path>...")
+    index = read_index()
+    for arg in args:
+        path = re.sub(r"^\.(/|$)", "", arg.replace("\\", "/")).rstrip("/")
+        found = [path] if os.path.isfile(path) else []
+        if not found:
+            die(f"pathspec '{arg}' did not match any files")
+        for file in found:
+            index[file] = hash_object("blob", open(file, "rb").read(), True)
+    write_index(index)
 elif command:
     die(f"'{command}' is not a mygit command")
 else:

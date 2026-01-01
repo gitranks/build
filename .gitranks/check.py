@@ -194,6 +194,15 @@ try:
     about = "read-an-object"
     for words in [["-t", blob[:6]], ["-p", blob[:6]], ["-p", "0000"]]:
         go("cat-file", *words)
+
+    about = "stage-files"
+    doc = pick(["guide", "faq", "ideas"])
+    os.mkdir(os.path.join(at, "docs"))
+    put(f"docs/{doc}.md", [f"# {doc}"])
+    go("add", f"{word}.txt", f"docs/{doc}.md")
+    tell("the index holds:")
+    show(".mygit/index")
+    go("add", "nothing.txt")
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
