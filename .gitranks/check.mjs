@@ -73,6 +73,7 @@ groups.push(["run-the-bytes", [`dis ${a} + ${b}`, "dis 2 + 3 * 4", `dis (${a} - 
 groups.push(["trace-the-stack", [`trace ${a} + ${b} * 2`, `trace ${x} / (${y} - ${y})`, "trace 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8", `asm push ${a}; print; ${pick(["add", "print"])}`]]);
 const v = pick(["x", "count", "total_2"]);
 groups.push(["variables-in-slots", [`run ${v} = ${a}; y = ${v} * 2; ${v} + y`, `run ${v} = ${a}; ${v} = ${v} + ${b}; ${v}`, `run ${pick(["y", "size", "Count"])} + 1`, `dis ${v} = ${a}; ${v} + 1`, `asm push ${b}; store 3; load 3; load 3; mul; print`, "asm load 300"]]);
+groups.push(["compare-two-numbers", [`run ${a} < ${b}; ${b} < ${a}`, `run ${a} == ${a}; ${a} != ${a}`, "run 1 + 2 < 2 * 2", `dis ${v} = ${a}; ${v} >= ${b}`, "run 3 <= 3; 4 >= 5; 2 > 1"]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);

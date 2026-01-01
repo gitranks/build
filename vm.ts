@@ -11,6 +11,7 @@ const CODES: Record<string, number> = {
   sub: 2,
   mul: 3, div: 4,
   load: 101, store: 102,
+  lt: 7, le: 8, gt: 9, ge: 10, eq: 11, ne: 12,
 };
 const WIDE = 100;
 const NAMES: Record<number, string> = {}; // each opcode back to its name
@@ -18,6 +19,7 @@ for (const name in CODES) NAMES[CODES[name]] = name;
 const SYMBOLS: Record<string, string> = { // each operator and its instruction
   "+": "add", "-": "sub",
   "*": "mul", "/": "div",
+  "<": "lt", "<=": "le", ">": "gt", ">=": "ge", "==": "eq", "!=": "ne",
 };
 const LIMIT = 2 ** 53 - 1; // the largest whole number a JavaScript number holds exactly
 
@@ -120,7 +122,8 @@ function compile(source: string): Program {
       emit(p, op);
     }
   }
-  const expression = (): void => binary(["+", "-"], product);
+  const expression = (): void => binary(["<", "<=", ">", ">=", "==", "!="], sum);
+  const sum = (): void => binary(["+", "-"], product);
   const product = (): void => binary(["*", "/"], primary);
   function primary(): void {
     const token = take();
@@ -142,8 +145,17 @@ function operate(name: string, a: number, b: number): number {
   if (name === "add") return checked(a + b);
   if (name === "sub") return checked(a - b);
   if (name === "mul") return checked(a * b);
-  if (b === 0) throw new VmError("division by zero");
-  return Math.floor(a / b); // rounded down, as in Python: 7 / 2 is 3, and -7 / 2 is -4
+  if (name === "div") {
+    if (b === 0) throw new VmError("division by zero");
+    return Math.floor(a / b); // rounded down, as in Python: 7 / 2 is 3, and -7 / 2 is -4
+  }
+  // 1 for true and 0 for false: the machine has whole numbers only.
+  if (name === "lt") return Number(a < b);
+  if (name === "le") return Number(a <= b);
+  if (name === "gt") return Number(a > b);
+  if (name === "ge") return Number(a >= b);
+  if (name === "eq") return Number(a === b);
+  return Number(a !== b);
 }
 
 // The instruction at offset pc: its name, its operand, and the next offset.
