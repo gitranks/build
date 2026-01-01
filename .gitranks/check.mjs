@@ -196,6 +196,9 @@ answer("which settings came?", (ask) => {
 const long = pick(["tell me everything", "say a lot"]);
 answer(long, "Here is everything I know about the sea and the sky.");
 group("settings-for-each-request", [`/set temperature ${pick(["0.2", "0.7", "1"])}`, "which settings came?", "/set max_tokens 4", long, "/set max_tokens"]);
+const talk = ["first", "second", "third"].map((nth) => `the ${nth} thing I want to say`);
+for (const line of talk) answer(line, (ask) => `I got messages: ${ask.messages.length}. The first is from ${ask.messages[0].role}.`);
+group("trim-the-history", ["/budget", `/budget ${pick([40, 45])}`, ...talk, "/budget 3000"]);
 main.push(["read-messages", "/exit"], ["read-messages", "/help"]);
 await session("", main);
 // One message: on Windows each refused try can take a second or two.

@@ -20,6 +20,7 @@ const HELP = [
   "/model [name]    show or change the model",
   "/usage           the tokens used so far",
   "/set name value  send a setting, such as /set temperature 0.2",
+  "/budget [n]      show or change the most tokens of history sent",
   "/exit            stop the chat",
 ].join("\n");
 
@@ -30,6 +31,7 @@ const used = { prompt: 0, completion: 0 }; // the tokens the server counted, rea
 // Settings sent with each request, as /set keeps them.
 const SETTINGS = ["temperature", "top_p", "max_tokens", "seed", "stop"];
 const settings: Record<string, unknown> = {};
+let budget = 3000; // the most tokens of history to send
 
 // A server that says nothing for TIMEOUT seconds is given up on. wake() starts the wait again each time it speaks.
 let stop = new AbortController();
@@ -124,8 +126,19 @@ async function ask(sent: Message[]): Promise<string> {
   return text;
 }
 
+// The history's size in tokens, guessed at 4 characters a token.
+const size = () => messages.reduce((sum, message) => sum + Math.ceil(message.content.length / 4), 0);
+
+// Drop the oldest turns until the history fits. Never the system prompt, never your newest.
+function trim(): void {
+  let dropped = 0;
+  for (; size() > budget && messages.length > 3; dropped += 2) messages.splice(1, 2);
+  if (dropped) console.log(`chat: the history passed ${budget} tokens, so the oldest ${dropped} messages were dropped.`);
+}
+
 async function turn(text: string): Promise<void> {
   messages.push({ role: "user", content: text });
+  trim();
   try {
     messages.push({ role: "assistant", content: await ask(messages) });
   } catch (error) {
@@ -182,6 +195,11 @@ for (let said = await line(); said !== undefined; said = await line()) {
     console.log(all ? `chat: so far ${used.prompt} tokens in and ${used.completion} out, ${all} in all.` : "chat: no tokens counted yet.");
   }
   else if (command === "/set") console.log(`chat: ${set(rest)}`);
+  else if (command === "/budget") {
+    if (/^[1-9][0-9]*$/.test(rest)) budget = Number(rest);
+    else if (rest) console.log("chat: give the budget as a whole number of tokens, such as /budget 2000");
+    console.log(`chat: the history sent is kept under ${budget} tokens.`);
+  }
   else if (command.startsWith("/")) console.log(`chat: there is no command ${command}. Type /help for the list.`);
   else if (text) await turn(text);
 }
