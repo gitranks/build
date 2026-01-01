@@ -15,12 +15,15 @@ sys.stderr.reconfigure(encoding="utf-8", newline="\n")
 # The commands the client knows, as help shows them.
 HELP = [
     "connect <command>        start an MCP server: connect python .gitranks/server.py",
+    "tools                    list the server's tools",
     "request <method>         send any request: request ping",
     "help                     this list",
     "exit                     stop the client",
 ]
 # The versions of MCP this client speaks, newest first.
 VERSIONS = ["2025-11-25", "2025-06-18"]
+# What each list holds, by the command that lists it.
+LISTS = {"tools": "tool"}
 server = None
 lines = queue.Queue()  # the server's lines not read yet, and None once it stopped
 stopped = ""
@@ -114,6 +117,12 @@ def connect(command):
     say(f"it offers: {', '.join(offers) or 'nothing'}")
 
 
+def list_all(what):
+    if what not in offers:
+        raise RuntimeError(f"this server offers no {what}")
+    return request(f"{what}/list").get(what) or []
+
+
 def run(word, rest):
     if word == "help":
         for line in HELP:
@@ -122,6 +131,12 @@ def run(word, rest):
         connect(rest)
     elif word == "request":
         say(f"result: {json.dumps(request(rest), ensure_ascii=False, separators=(',', ':'))}")
+    elif word in LISTS:
+        items = list_all(word)
+        for item in items:
+            names = list((item.get("inputSchema") or {}).get("properties") or {})
+            say(f"{item['name']}({', '.join(names)}): {item.get('description', '')}")
+        say(f"1 {LISTS[word]}" if len(items) == 1 else f"{len(items) or 'no'} {LISTS[word]}s")
     elif word:
         say(f"unknown command: {word}. Type help for the list.")
 
