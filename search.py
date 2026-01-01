@@ -19,6 +19,7 @@ HELP = [
     'search "<words>"      the words side by side',
     "words <text>          the words kept from a text",
     "rank <tf|tfidf|bm25>  how results are ordered",
+    "stats                 how big the index is",
     "help                  this list",
     "exit                  stop search",
 ]
@@ -218,6 +219,15 @@ def run(name, rest):
             return "usage: rank <tf|tfidf|bm25>"
         rank = rest
         return f"results are ranked by {rank} now"
+    if name == "stats":
+        if not index["files"]:
+            return "the index is empty: index a folder first"
+        if not index["words"]:
+            return f"the index holds {count(len(index['files']), 'file')} and no words"
+        total = sum(len(files) for files in index["words"].values())
+        places = sum(len(each) for files in index["words"].values() for each in files.values())
+        size = os.path.getsize(FILE) if os.path.exists(FILE) else 0
+        return f"files {len(index['files'])}, words {len(index['words'])}, postings {total}, places {places}, index.json {size} bytes"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
