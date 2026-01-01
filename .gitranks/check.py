@@ -105,6 +105,8 @@ def run_all():
 
 session("what-you-will-build", [])
 session("read-commands", ["help", "", pick(["fly", "hello", "batch"]) + " now", "exit", "help"])
+ana, bob, cy, dan = pick([["ana", "bob", "cy", "dan"], ["eve", "fay", "gus", "hal"], ["ivy", "jon", "kim", "lee"]])
+session("a-queue-of-requests", [f"send {ana} " + str(pick([3, 4, 7])), f"send {bob} 1", "send", f"send {cy} " + pick(["0", "51", "two"]), f"send {cy} 2 more", f"send {dan} 50"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.
