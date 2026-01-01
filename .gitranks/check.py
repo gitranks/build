@@ -138,6 +138,7 @@ shutil.copytree(os.path.join(folder, "docs"), os.path.join(folder, "shelf"))
 os.remove(os.path.join(folder, f"shelf/{pet}s.txt"))
 add("notice-deleted-files", ["index shelf", "search window", "stats"])
 add("sorted-words", ["vocab " + pick(["ca", "s", "th"]), f"vocab {animal.upper()}", "vocab zz"])
+add("search-by-prefix", [f"search {animal[:2]}*", "search " + pick(["mo", "wo", "sn"]) + f"* OR {thing}"])
 # Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"])
 run()
