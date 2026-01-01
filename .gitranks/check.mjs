@@ -96,6 +96,8 @@ page("typo.html", "Hello, {{ user.nmae }}!\n");
 page("null.html", "[{{ none }}]\n");
 add("missing-names", ["render typo.html d.json", "render null.html d.json", "strict off", "render typo.html d.json",
   `strict ${pick(["maybe", "yes", "0"])}`, "render typo.html d.json", "strict on", "render typo.html d.json"]);
+page("xss.html", "<p>{{ comment }}</p>\n<a title=\"{{ title }}\">{{ name }}</a>\n");
+add("escape-html", ["render xss.html d.json", "render safe.html d.json"]);
 page("filters.html", "{{ name | upper }} {{name|lower}} {{ tags | length }} {{ city | lower | upper }} {{ name | length }}\n");
 page("unknown.html", `{{ name | ${pick(["shout", "bold", "trim"])} }}\n`);
 page("nofilter.html", "{{ name | }}\n");
@@ -105,6 +107,7 @@ page("args.html", `{{ nick | default("${friend}") }} {{ none | default('none') }
 page("join.html", '{{ tags | join(" / ") }} {{ tags | join }} {{ tags | join(", ") | upper }}\n');
 page("skip.html", "{{ nick | upper }}\n");
 add("filter-arguments", ["render args.html d.json", "render join.html d.json", "render skip.html d.json"]);
+page("safe.html", "{{ bio | safe }} / {{ bio }} / {{ bio | upper | safe }}\n");
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
