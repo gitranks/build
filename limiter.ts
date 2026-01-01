@@ -37,7 +37,7 @@ function fixed(key: string, rule: Rule): Answer {
   let w = windows.get(key);
   if (!w || w.start !== start) windows.set(key, (w = { start, count: 0 }));
   const where = `in the window ${secs(start)} to ${secs(start + rule.window)}`;
-  if (w.count + 1 > rule.limit) return [false, `${w.count} of ${rule.limit} ${where}`];
+  if (w.count + 1 > rule.limit) return [false, `try again in ${secs(start + rule.window - now)}`];
   w.count += 1;
   return [true, `${w.count} of ${rule.limit} ${where}`];
 }
@@ -48,7 +48,8 @@ function log(key: string, rule: Rule): Answer {
   const times = (logs.get(key) ?? []).filter((time) => time > now - rule.window);
   logs.set(key, times);
   const where = `in the last ${secs(rule.window)}`;
-  if (times.length + 1 > rule.limit) return [false, `${times.length} of ${rule.limit} ${where}`];
+  // The oldest hit leaves the last 10s at its time plus 10s, and that frees one place.
+  if (times.length + 1 > rule.limit) return [false, `try again in ${secs(times[times.length - rule.limit] + rule.window - now)}`];
   times.push(now);
   return [true, `${times.length} of ${rule.limit} ${where}`];
 }

@@ -66,6 +66,10 @@ groups.push(["a-sliding-log", ["reset", "use log", `use ${pick(["tree", "slow", 
 const k7 = pick(["hal", "hope", "ida"]);
 const loop = { loop: [`hit ${k7}`, `wait ${pick(["1", "1.5"])}`], times: 12 };
 groups.push(["denied-spends-nothing", ["reset", "use log", loop, `hit ${k7}`, "use fixed", `hits ${k7}2 7`, `hit ${k7}2`]]);
+const k8 = pick(["jay", "jo", "kim"]);
+const at = pick([1500, 3000, 7250]);
+groups.push(["when-to-try-again", ["reset", "use fixed", `wait ${secs(at)}`, `hits ${k8} 5`, `hit ${k8}`, `wait ${secs(10000 - at)}`, `hit ${k8}`]]);
+groups.push(["when-to-try-again", ["use log", `hit ${k8}2`, "wait 2", `hits ${k8}2 4`, `hit ${k8}2`, `wait ${pick(["7.999", "8"])}`, `hit ${k8}2`]]);
 
 // One run for every group, then each command beside its answer.
 const sent = groups.flatMap(([, items]) => items.flatMap((item) => (typeof item === "string" ? [item] : Array(item.times).fill(item.loop).flat())));
