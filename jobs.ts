@@ -8,6 +8,8 @@ const HELP = [
   "status                list every job and where it is",
   "work [worker]         a worker takes the next job and does it",
   "dead                  list the jobs that failed too often",
+  "tick <seconds>        move the clock on",
+  "later <seconds> <job> add a job that waits before it is ready",
   "help                  this list",
   "exit                  stop jobs",
 ];
@@ -20,21 +22,24 @@ type Job = {
   name: string; // what to do, such as send email
   state: string; // where it is now, such as ready or done
   tries: number; // how many times a worker took it
+  at: number; // the time from which it may run
   error?: string; // why it failed last
 };
 const jobs = new Map<string, Job>(); // every job by its id, the oldest first
+let now = 0; // the clock, in seconds. It moves only when you tick, never by itself.
 
 // Add a job at the end of the queue, with the next id.
-function add(name: string): string {
-  const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready", tries: 0 };
+function add(name: string, wait: number): string {
+  const job: Job = { id: `j${jobs.size + 1}`, name, state: "ready", tries: 0, at: now + wait };
   jobs.set(job.id, job);
-  return `added ${job.id}: ${name}`;
+  return `added ${job.id}: ${name}${wait ? `, ready at ${job.at}s` : ""}`;
 }
 
 // The next job a worker should take: the oldest that is ready.
+// Its time must have come.
 function look(): Job | undefined {
   for (const job of jobs.values()) {
-    if (job.state === "ready") return job;
+    if (job.state === "ready" && job.at <= now) return job;
   }
 }
 
@@ -63,13 +68,21 @@ function finish(job: Job): string {
   return `failed (${error}), try ${job.tries} of ${TRIES}: back in the queue`;
 }
 
+// The clock moves on.
+function tick(seconds: number): string {
+  now += seconds;
+  return `time ${now}s`;
+}
+
 // Every job, the oldest first, and where it is.
 function status(): string {
-  const said: string[] = [];
+  const said = [`time ${now}s`];
   for (const job of jobs.values()) {
-    said.push(`${job.id} ${job.state}: ${job.name}`);
+    let state = job.state;
+    if (state === "ready" && job.at > now) state = `waits until ${job.at}s`;
+    said.push(`${job.id} ${state}: ${job.name}`);
   }
-  return said.join("\n") || "no jobs yet";
+  return said.length > 1 ? said.join("\n") : `time ${now}s, no jobs yet`;
 }
 
 // The prompt jobs> shows only when you type at a terminal, not when another program sends the commands.
@@ -81,7 +94,7 @@ function ask(): void {
 function run(words: string[]): string {
   const [name, ...rest] = words;
   const text = rest.join(" ");
-  if (name === "add") return text ? add(text) : "usage: add <job>";
+  if (name === "add") return text ? add(text, 0) : "usage: add <job>";
   if (name === "status") return status();
   if (name === "work") {
     const job = look();
@@ -94,6 +107,9 @@ function run(words: string[]): string {
     const dead = [...jobs.values()].filter((job) => job.state === "dead");
     return dead.map((job) => `${job.id} ${job.name}: ${job.error}, ${job.tries} tries`).join("\n") || "no dead letters";
   }
+  const seconds = /^[0-9]+$/.test(rest[0] ?? "") ? Number(rest[0]) : 0;
+  if (name === "tick") return seconds > 0 && seconds <= 3600 ? tick(seconds) : "usage: tick <seconds>, from 1 to 3600";
+  if (name === "later") return seconds > 0 && seconds <= 3600 && rest[1] ? add(rest.slice(1).join(" "), seconds) : "usage: later <seconds> <job>, from 1 to 3600";
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }

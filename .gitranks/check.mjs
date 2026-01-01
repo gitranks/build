@@ -85,6 +85,8 @@ const thing = pick(["upload", "invoice", "export"]);
 session("a-job-that-fails", [`add broken ${thing}`, `add ${third}`, "work", "work", "work", "status"]);
 session("a-job-that-fails", [`add flaky ${thing}`, "work", "work", "work"]);
 session("a-dead-letter-list", ["dead", `add broken ${thing}`, `add ${third}`, "work", "work", "work", "work", "dead"]);
+const later = pick([10, 20, 45]);
+session("a-clock-and-later-jobs", [`later ${later} ${first}`, `add ${second}`, "work", "status", `tick ${later}`, "work", "status", `tick ${pick(["0", "soon", "-5"])}`]);
 await runAll();
 
 // What each run printed, in order. A run that crashed or did not stop ends the print there.
