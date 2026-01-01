@@ -109,7 +109,12 @@ for path in files:
     tests.clear()
     with open(path, encoding="utf-8") as source:
         code = source.read()
-    exec(compile(code, path, "exec"), dict(given))
+    try:
+        exec(compile(code, path, "exec"), dict(given))
+    except Exception as error:
+        failed += 1
+        say(path, f"fail could not load: {why(error, path)}")
+        continue
     for t in tests:
         failure = ""
         try:

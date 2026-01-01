@@ -124,6 +124,8 @@ put("main", "equal-all-the-way-down", "08_equal_check.py", [
     'test("is one short")(lambda: expect([1, 2]).to_equal([1, 2, 3]))',
     'test("two lists with to_be")(lambda: expect([1]).to_be([1]))',
 ])
+put("main", "a-file-that-breaks", "09_broken_check.py", ['test("never runs")(lambda: None)', f'raise TypeError("{pick(["no config", "the database is down", "a missing file"])}")'])
+put("main", "a-file-that-breaks", "09_next_check.py", ['test("runs after a broken file")(lambda: None)'])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")
