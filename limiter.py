@@ -95,11 +95,31 @@ def sliding(key, rule):
     return True, f"about {num((used + cost * size) * 1000 // size)} of {rule['limit']} in the last {secs(size)}"
 
 
+# Token bucket: each key has a bucket of 5 tokens that refills at 5 tokens each 10s, one every 2s. A hit takes a
+# token, and an empty bucket says no. A token is counted as 10000 units, so the sums stay whole numbers.
+buckets = {}
+
+
+def bucket(key, rule):
+    cost = 1  # what one hit costs
+    full = rule["limit"] * rule["window"]
+    b = buckets.setdefault(key, {"units": full, "at": now})
+    b["units"] = min(full, b["units"] + (now - b["at"]) * rule["limit"])
+    b["at"] = now
+    need = cost * rule["window"]
+    if b["units"] < need:
+        return False, f"try again in {secs(-(-(need - b['units']) // rule['limit']))}"
+    b["units"] -= need
+    left = b["units"] * 1000 // rule["window"]
+    return True, f"{num(left)} of {rule['limit']} tokens left" if left else "the bucket is empty now"
+
+
 # The algorithms by name, each with what it is called, and the one in use.
 ALGORITHMS = {
     "fixed": ("the fixed window", fixed),
     "log": ("the sliding window log", log),
     "sliding": ("the sliding window counter", sliding),
+    "bucket": ("the token bucket", bucket),
 }
 using = "fixed"
 
@@ -127,6 +147,7 @@ def run(words):
         windows.clear()
         logs.clear()
         pairs.clear()
+        buckets.clear()
         return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
         if not word:
