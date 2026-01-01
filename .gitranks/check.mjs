@@ -75,6 +75,9 @@ page("opentag.html", "a {% if yes\n");
 // The cases of the long run, a step's lines each; in the part, the base's cases make way for compare.
 const cases = [["what-you-will-build", []]];
 const add = (about, lines) => cases.push([about, lines]);
+
+// exit stops tpl, so its case runs alone; the long run ends with its input.
+run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
 run(cases);
 try {
   fs.rmSync(folder, { recursive: true, force: true });
