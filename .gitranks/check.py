@@ -87,6 +87,10 @@ line("run-a-program", f'$PY -c "print({a} * {pick([7, 9, 11])})"')
 line("run-a-program", f"export WHO={pick(['Ada', 'Linus', 'Grace'])}")
 line("run-a-program", f"$PY -c \"import os, sys; print(sys.argv[1] + '|', 'hi', os.environ['WHO'])\" \"two  {w}\"")
 line("run-a-program", f"nosuch{pick(['thing', 'tool', 'program'])}")
+line("several-commands", f"echo one; echo two;echo {pick(['three', 'more'])}")
+line("several-commands", "echo \"a;b\" c\\;d 'e;f'")
+line("several-commands", "$PY -c \"print('first')\"; echo then")
+line("several-commands", f"echo {w};;echo {w2};")
 
 # Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 # on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the

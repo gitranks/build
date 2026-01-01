@@ -22,7 +22,10 @@ def fail(message, code, err=sys.stderr.write):
     return code
 
 
-# Read a command's words from the line. A space ends a word; quotes and \ keep what they hold as it is.
+OPS = [";"]
+
+
+# Read one command from the line, from position i, up to a ; or the end.
 def read(line, i=0):
     words, word, has, quote = [], "", False, ""
     def add(text):
@@ -39,6 +42,7 @@ def read(line, i=0):
         word, has = "", False
     while i < len(line):
         c = line[i]
+        op = None if quote else next((o for o in OPS if line.startswith(o, i)), None)
         if c == quote:
             quote = ""
         elif quote == "'":
@@ -59,13 +63,16 @@ def read(line, i=0):
             quote, has = c, True
         elif c in " \t":
             end()
+        elif op:
+            end()
+            return words, op, i + len(op)
         else:
             add(c)
         i += 1
     if quote:
         raise ValueError("a quote is not closed")
     end()
-    return words
+    return words, "", len(line)
 
 
 # The commands minish runs itself. They write through out and err: the screen, for now.
@@ -114,15 +121,17 @@ def run(words):
     return child if isinstance(child, int) else child.wait()
 
 
-# Read the line's words, then run the command the first word names.
+# Run a line: each command in turn, up to the end of the line.
 def run_line(line):
     global status
-    try:
-        words = read(line)
-    except ValueError as error:
-        status = fail(str(error), 2)
-        return
-    status = run(words)
+    i = 0
+    while i < len(line):
+        try:
+            words, _, i = read(line, i)
+        except ValueError as error:
+            status = fail(str(error), 2)
+            return
+        status = run(words)
 
 
 # Read a line, run it, and again. The prompt $ shows only when a person types at a terminal.
