@@ -4,6 +4,7 @@ import { createInterface } from "node:readline";
 
 // The commands the limiter knows, as help shows them.
 const HELP = [
+  "hit <key>             one request from the key: allowed or denied",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "help                  this list",
@@ -21,6 +22,23 @@ function parseSeconds(text: string | undefined): number | null {
   return /^[0-9]{1,6}(\.[0-9]{1,3})?$/.test(text ?? "") ? Math.round(Number(text) * 1000) : null;
 }
 
+// A rule: at most limit hits in a window of so many milliseconds. An answer: allowed or not, and what to say.
+type Rule = { limit: number; window: number };
+type Answer = [boolean, string];
+const RULE: Rule = { limit: 5, window: 10000 };
+
+// Fixed window: count the hits in windows of the rule's length: 0s to 10s, then 10s to 20s, and on.
+const windows = new Map<string, { start: number; count: number }>();
+function fixed(key: string, rule: Rule): Answer {
+  const start = now - (now % rule.window);
+  let w = windows.get("everyone"); // one count, shared by every key
+  if (!w || w.start !== start) windows.set("everyone", (w = { start, count: 0 }));
+  const where = `in the window ${secs(start)} to ${secs(start + rule.window)}`;
+  w.count += 1;
+  if (w.count > rule.limit) return [false, `${w.count} of ${rule.limit} ${where}`];
+  return [true, `${w.count} of ${rule.limit} ${where}`];
+}
+
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("limiter> ");
@@ -36,6 +54,11 @@ function run(words: string[]): string {
     return `the clock is at ${secs(now)}`;
   }
   if (name === "time") return `the clock is at ${secs(now)}`;
+  if (name === "hit") {
+    if (!word) return "usage: hit <key>";
+    const [ok, said] = fixed(word, RULE);
+    return `${ok ? "allowed" : "denied"}, ${said}`;
+  }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
 }
