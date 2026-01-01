@@ -41,8 +41,47 @@ function alone(about, lines) {
   for (const line of printed.slice(0, 12)) said.push([about, line]);
 }
 
+// The other steps share one run, each command beside its one-line answer. A loop shows its first command's answers,
+// as their first words with how many in a row.
+const groups = [];
+const secs = (ms) => `${ms / 1000}`;
+
 alone("what-you-will-build", []);
 alone("read-commands", ["help", "", pick(["fly", "hello", "throttle"]) + " away", "exit", "help"]);
+const first = pick([2500, 1250, 750]);
+const second = pick([3000, 10000, 1]);
+groups.push(["a-fake-clock", ["time", `wait ${secs(first)}`, `wait ${secs(second)}`, "time", `wait ${pick(["-1", "soon", "2.5555", "1,5"])}`, "wait"]]);
+const clock = first + second;
+
+// One run for every group, then each command beside its answer.
+const sent = groups.flatMap(([, items]) => items.flatMap((item) => (typeof item === "string" ? [item] : Array(item.times).fill(item.loop).flat())));
+const printed = start(sent);
+if (printed) {
+  const answers = printed.filter((line) => line !== READY);
+  let i = 0;
+  const next = () => answers[i++] ?? "(no answer)";
+  for (const [about, items] of groups) {
+    for (const item of items) {
+      if (typeof item === "string") {
+        said.push([about, `${item} -> ${next()}`]);
+        continue;
+      }
+      const runs = [];
+      for (let t = 0; t < item.times; t++) {
+        for (const [j, answer] of item.loop.map(next).entries()) {
+          const word = answer.split(",")[0];
+          if (j > 0) continue;
+          if (runs.length && runs.at(-1)[0] === word) runs.at(-1)[1] += 1;
+          else runs.push([word, 1]);
+        }
+      }
+      said.push([about, `${item.loop.join(", then ")}, ${item.times} times -> ${runs.map(([word, count]) => `${word} x${count}`).join(", ")}`]);
+    }
+  }
+  if (answers.length > sent.length) {
+    said.push(["always", `the limiter printed ${answers.length - sent.length} lines more than the commands it was sent: each answer is one line`]);
+  }
+}
 
 // This step's lines in full; the rest folded into one line with a fingerprint. --all prints every line.
 const every = process.argv[4] === "--all";
