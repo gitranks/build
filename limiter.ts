@@ -7,6 +7,7 @@ const HELP = [
   "hit <key>             one request from the key: allowed or denied",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
+  "reset                 set the clock back to 0s and forget every key",
   "help                  this list",
   "exit                  stop the limiter",
 ];
@@ -31,8 +32,8 @@ const RULE: Rule = { limit: 5, window: 10000 };
 const windows = new Map<string, { start: number; count: number }>();
 function fixed(key: string, rule: Rule): Answer {
   const start = now - (now % rule.window);
-  let w = windows.get("everyone"); // one count, shared by every key
-  if (!w || w.start !== start) windows.set("everyone", (w = { start, count: 0 }));
+  let w = windows.get(key);
+  if (!w || w.start !== start) windows.set(key, (w = { start, count: 0 }));
   const where = `in the window ${secs(start)} to ${secs(start + rule.window)}`;
   w.count += 1;
   if (w.count > rule.limit) return [false, `${w.count} of ${rule.limit} ${where}`];
@@ -54,6 +55,11 @@ function run(words: string[]): string {
     return `the clock is at ${secs(now)}`;
   }
   if (name === "time") return `the clock is at ${secs(now)}`;
+  if (name === "reset") {
+    now = 0;
+    windows.clear();
+    return "the clock is at 0s, and every key is forgotten";
+  }
   if (name === "hit") {
     if (!word) return "usage: hit <key>";
     const [ok, said] = fixed(word, RULE);

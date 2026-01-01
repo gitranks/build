@@ -55,6 +55,8 @@ const clock = first + second;
 const [k1, k2] = pick([["alice", "bob"], ["ana", "ben"], ["ivy", "kai"]]);
 const into = pick([0, 2500, 6000]);
 groups.push(["count-in-a-window", [`wait ${secs(10000 - (clock % 10000) + into)}`, `hit ${k1}`, `hit ${k1}`, `hit ${k1}`, `hit ${k2}`, `hit ${k2}`, `hit ${k2}`, `wait ${secs(10000 - into)}`, `hit ${k2}`, "hit"]]);
+const [k3, k4] = pick([["carol", "dan"], ["cy", "dee"], ["max", "mia"]]);
+groups.push(["a-window-for-each-key", ["reset", `hit ${k3}`, `hit ${k3}`, `hit ${k3}`, `hit ${k4}`, `hit ${k3}`, `hit ${k3}`, `hit ${k3}`, "reset", `hit ${k3}`]]);
 
 // One run for every group, then each command beside its answer.
 const sent = groups.flatMap(([, items]) => items.flatMap((item) => (typeof item === "string" ? [item] : Array(item.times).fill(item.loop).flat())));
