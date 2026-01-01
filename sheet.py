@@ -29,6 +29,10 @@ class Err(Exception):
 
 # Every cell that holds something, under its address: a dict of its input and more.
 cells = {}
+computed = 0  # how many formulas were worked out for one answer
+
+def count(n, what):
+    return f"{n} {what}{'' if n == 1 else 's'}"
 
 # A cell's place, [column, row], from its address. Letters count like digits: Z is 26, AA is 27.
 def place(address):
@@ -96,6 +100,8 @@ def parse(tokens):
             return ["num", float(token)]
         if token == "-":
             return ["neg", atom()]
+        if re.search(r"[0-9]$", token):
+            return ["cell", cell_of(token)]
         if token != "(":
             raise Refused(f"expected a value but found {token}")
         tree = level(0)
@@ -117,6 +123,8 @@ def evaluate(tree):
         return a
     if kind == "neg":
         return -evaluate(a)
+    if kind == "cell":
+        return number_in(a)
     x, y = evaluate(a), evaluate(b)
     if kind == "/" and y == 0:
         raise Err("#DIV/0")
@@ -130,10 +138,21 @@ def compute(tree):
         return error
     return n if math.isfinite(n) and abs(n) < 1e15 else Err("#NUM")
 
+# A cell's number for a formula: empty is 0, a text is #VALUE, an error goes on.
+def number_in(key):
+    v = value(key)
+    if isinstance(v, Err):
+        raise v
+    if isinstance(v, str):
+        raise Err("#VALUE")
+    return 0.0 if v is None else v
+
 # A cell's value, or None when it is empty.
 def value(key):
+    global computed
     cell = cells.get(key)
     if cell and cell["tree"]:
+        computed += 1
         return compute(cell["tree"])  # worked out each time it is asked for
     return cell["value"] if cell else None
 
@@ -188,7 +207,10 @@ def run(words):
     if name == "set":
         return put(cell_of(first), " ".join(rest))
     if name == "get":
-        return line(cell_of(first))
+        global computed
+        computed = 0
+        answer = line(cell_of(first))
+        return f"{answer}\nworked out {count(computed, 'formula')} for this answer" if computed else answer
     if name == "show":
         return grid()
     formula = re.sub(r"^=", "", " ".join(words[1:]))  # the formula after the command, with no =
