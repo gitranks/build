@@ -7,7 +7,8 @@ type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Data = { [key: string]: Json };
 type Value = Json | undefined; // undefined: a name the data does not have
 type Token = { kind: "text" | "var" | "tag"; text: string };
-type Expr = { path: string[] };
+type Filter = { name: string; arg: string };
+type Expr = { path: string[]; filters: Filter[] };
 
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
@@ -37,10 +38,13 @@ function tokenize(src: string): Token[] {
   return tokens;
 }
 
-// A name, such as user.name or items.0: words joined by dots.
+// A name, such as user.name or items.0, then filters, such as | upper or | default("you").
 function expr(text: string): Expr {
-  if (!/^[A-Za-z_]\w*(\.\w+)*$/.test(text)) fail(`expected a name such as user.name, found "${text}"`);
-  return { path: text.split(".") };
+  const m = /^([A-Za-z_]\w*(?:\.\w+)*)((?: *\| *\w+)*)$/.exec(text);
+  if (!m) return fail(`expected a name such as user.name, found "${text}"`);
+  const filters = [...m[2].matchAll(/\| *(\w+)/g)];
+  for (const f of filters) if (!Object.hasOwn(FILTERS, f[1])) fail(`unknown filter: ${f[1]}`);
+  return { path: m[1].split("."), filters: filters.map((f) => ({ name: f[1], arg: "" })) };
 }
 
 function read(file: string): string {
@@ -90,6 +94,15 @@ function show(v: Value): string {
   if (Array.isArray(v)) return v.map(show).join(", ");
   return v == null ? "" : "[object]";
 }
+
+const FILTERS: Record<string, (v: Value, arg: string) => Value> = {
+  upper: (v) => show(v).toUpperCase(),
+  lower: (v) => show(v).toLowerCase(),
+  length: (v) => (Array.isArray(v) ? v.length : [...show(v)].length),
+};
+
+const filter = (name: string, v: Value, arg: string) => FILTERS[name](v, arg);
+const evaluate = (e: Expr, data: Data) => e.filters.reduce((v, f) => filter(f.name, v, f.arg), get(data, e.path));
 function need(v: Value, name: string): Value {
   if (v === undefined && strict) fail(`no value for ${name}`);
   return v;
@@ -103,7 +116,7 @@ function render(nodes: Token[], data: Data): string {
     else if (n.kind === "tag") fail(`unknown tag: ${n.text}`);
     else {
       const e = expr(n.text);
-      out += show(need(get(data, e.path), e.path.join(".")));
+      out += show(need(evaluate(e, data), e.path.join(".")));
     }
   }
   return out;
