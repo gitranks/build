@@ -1,11 +1,16 @@
 # minish: a small command shell, written from nothing, with no library.
 # You type a command, such as echo hello, and it runs it. Start it with: python minish.py
+import os
+import re
 import sys
 
 # Read and write UTF-8 with plain line ends on every system, Windows too. Each line goes out as soon as it ends.
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", newline="\n", line_buffering=True)
 sys.stderr.reconfigure(encoding="utf-8", newline="\n")
+
+# The shell's variables. Each one goes to the programs it starts. $PY is the runtime that runs minish.
+VARS = {**os.environ, "PY": sys.executable}
 
 status = 0  # the exit code of the last command
 
@@ -38,6 +43,13 @@ def read(line, i=0):
         elif c == "\\" and (not quote or line[i + 1 : i + 2] in ('"', "\\", "$")):
             i += 1
             add(line[i : i + 1] or "\\")
+        elif c == "$":
+            found = re.match(r"[A-Za-z_][A-Za-z0-9_]*", line[i + 1 :])
+            name = found.group() if found else ""
+            value = VARS.get(name, "") if name else "$"
+            if value:
+                add(value)
+            i += len(name)
         elif quote:
             add(c)
         elif c in "'\"":
@@ -63,7 +75,16 @@ def exit_(args, out, err):
     sys.exit(status)
 
 
-BUILTINS = {"echo": echo, "exit": exit_}
+def export(args, out, err):
+    for arg in args:
+        found = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)=(.*)", arg, re.S)
+        if not found:
+            return fail(f"export: not NAME=value: {arg}", 2, err)
+        VARS[found.group(1)] = found.group(2)
+    return 0
+
+
+BUILTINS = {"echo": echo, "exit": exit_, "export": export}
 
 
 # Read the line's words, then run the command the first word names.
