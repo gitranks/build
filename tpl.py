@@ -114,12 +114,21 @@ def show(v):
     return "" if v is None or v is MISSING else "[object]"
 
 
+# The five signs that mean something in HTML, each as an entity.
+ESCAPES = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;"}
+
+
+def escape(text):
+    return re.sub(r"""[&<>"']""", lambda m: ESCAPES[m[0]], text)
+
+
 FILTERS = {
     "upper": lambda v, arg: show(v).upper(),
     "lower": lambda v, arg: show(v).lower(),
     "length": lambda v, arg: len(v) if isinstance(v, list) else len(show(v)),
     "default": lambda v, arg: arg if v is None or v is MISSING or v == "" else v,
     "join": lambda v, arg: arg.join(show(x) for x in v) if isinstance(v, list) else show(v),
+    "safe": lambda v, arg: v,
 }
 
 
@@ -141,6 +150,14 @@ def need(v, name):
     return v
 
 
+def print_(v, safe):
+    return show(v) if safe else escape(show(v))
+
+
+def is_safe(e):
+    return any(name == "safe" for name, _ in e["filters"])
+
+
 # Fill the page: each piece of text as it is, each {{ }} with its value.
 def render(nodes, data):
     out = ""
@@ -151,7 +168,7 @@ def render(nodes, data):
             fail(f"unknown tag: {n['text']}")
         else:
             e = expr(n["text"])
-            out += show(need(evaluate(e, data), ".".join(e["path"])))
+            out += print_(need(evaluate(e, data), ".".join(e["path"])), is_safe(e))
     return out
 
 
