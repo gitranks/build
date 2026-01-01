@@ -30,9 +30,13 @@ let nextId = 1;
 let offers: Record<string, unknown> = {};
 let limit = 10000;
 
+// What a server sends is someone else's text: control characters show as escapes, and long lines are cut.
 function say(text: string, log = false): void {
-  if (log) console.error(text);
-  else console.log(text);
+  let line = text.replace(/[\u0000-\u001f\u007f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  const chars = Array.from(line); // one for each character, an emoji too
+  if (chars.length > 200) line = `${chars.slice(0, 200).join("")}... (${chars.length - 200} more characters)`;
+  if (log) console.error(line);
+  else console.log(line);
 }
 
 function firstWord(text: string): [string, string] {
