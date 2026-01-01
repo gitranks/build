@@ -279,6 +279,10 @@ def search(tree, anywhere):
 # instruction is a dict: a leaf to fit, a split into two ways (x first), a jump, or the match.
 prog = []
 
+def emit(ins):
+    prog.append(ins)
+    return ins
+
 def compile_node(node):
     t = node["t"]
     if t == "seq":
@@ -286,8 +290,21 @@ def compile_node(node):
             compile_node(x)
     elif t == "group":
         compile_node(node["x"])  # the machine finds where a match is, not its groups
+    elif t == "alt":
+        either(node["options"])
     else:
-        prog.append({"op": "leaf", "node": node})
+        emit({"op": "leaf", "node": node})
+
+# a|b|c: split to a or to the rest, and a jumps over the rest.
+def either(options):
+    if len(options) == 1:
+        return compile_node(options[0])
+    split = emit({"op": "split", "x": len(prog) + 1, "y": 0})
+    compile_node(options[0])
+    jump = emit({"op": "jmp", "x": 0})
+    split["y"] = len(prog)
+    either(options[1:])
+    jump["x"] = len(prog)
 
 def program(tree):
     prog.clear()
@@ -298,6 +315,10 @@ def program(tree):
 def show_ins(n, ins):
     if ins["op"] == "leaf":
         return f"{n} {show(ins['node'])}"
+    if ins["op"] == "split":
+        return f"{n} split {ins['x']} {ins['y']}"
+    if ins["op"] == "jmp":
+        return f"{n} jmp {ins['x']}"
     return f"{n} match"
 
 def span(s):
