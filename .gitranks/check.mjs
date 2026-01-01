@@ -54,6 +54,9 @@ const run = () => {
 };
 add(["what-you-will-build", "save-the-index"], []);
 run();
+// Last, since exit stops search; the run before ends with its input.
+add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
+run();
 try {
   fs.rmSync(folder, { recursive: true, force: true });
 } catch {}
