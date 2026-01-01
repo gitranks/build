@@ -10,6 +10,7 @@ const HELP = [
   "merge <text>           merge the top pair into a new token",
   "train <file> <merges>  learn up to this many merges from a file",
   "vocab                  the tokens tok knows",
+  "roundtrip <text>       encode, decode, and compare",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -153,6 +154,15 @@ function run(line: string): string {
     const first = merges.slice(0, 10).map((_, m) => `${256 + m} ${show(vocab[256 + m])}`).join(", ");
     const learned = merges.length ? `${many(merges.length, "merge")}. The first: ${first}` : "no merges yet: train to learn some";
     return `${many(vocab.length, "token")}: 256 bytes and ${learned}`;
+  }
+  if (name === "roundtrip") {
+    if (!rest) return "usage: roundtrip <text>";
+    const ids = encode(rest);
+    const back = decode(ids);
+    // A token is part of a character when its bytes, made text and back, are not the same bytes.
+    const parts = ids.filter((id) => toBytes(toText(piece(id))).join() !== piece(id).join()).length;
+    const cut = parts ? `, ${parts} of them only part of a character` : "";
+    return `${back === rest ? "the same text" : "NOT the same text"}: ${quote(back)}, from ${many(ids.length, "token")}${cut}`;
   }
   return `unknown command: ${name}. Type help for the list.`;
 }
