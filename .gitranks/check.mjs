@@ -137,6 +137,9 @@ page("inc.html", '{% include "item.html" %}');
 add("code-for-if-and-for", ["code code2.html", "code inc.html"]);
 add("run-the-code", ["mode compile", "render loop.html d.json", "render typo.html d.json", ...["loops", "home", "xss", "args", "if", "ws"].map((p) => `compare ${p}.html d.json`),
   `mode ${pick(["fast", "jit"])}`, "mode walk"]);
+page("trick.html", `<p>Hi "+(${pick([6, 7, 8])}*7)+" there</p>\n`);
+page("quote.html", 'He said "hi" \\o/ in C:\\new\n');
+add("quote-the-text", ["code trick.html", "mode compile", "render trick.html", "render quote.html", "compare quote.html", "mode walk"]);
 
 // exit stops tpl, so its case runs alone; the long run ends with its input.
 run([["read-commands", ["help", "", `${pick(["fly", "hello", "dance"])} away`, "exit", "help"]]]);
