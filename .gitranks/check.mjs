@@ -91,7 +91,7 @@ groups.push(["split-into-two-ways", [`program ${a}|${b}`, `program ${p}|${q}|x`,
 groups.push(["loop-back", [`program ${a}*`, `program ${a}+${b}`, `program ${a}?`, `program ${a}{2,3}`, `program ${a}*?`, "program (a{100}){100}"]]);
 groups.push(["follow-every-way", [`ways ${a}*${b}|c`, `ways ^${a}|${b}`, `ways (${a}|${b})*c`, `ways ${a}?${b}?`, `ways (${a}*)*`]]);
 const race = [`race ${a}+ ${a}${a}${a}`, `race ${a}.*c|${b} ${a}${b}c`, `race (a+)+b ${"a".repeat(pick([20, 25, 30]))}`, `race x+ ${w}xx`];
-groups.push(["run-every-thread-at-once", race]);
+groups.push(["the-first-way-wins", [...race, `race ${a}+? ${a}${a}${a}`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
