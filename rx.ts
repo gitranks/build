@@ -9,6 +9,7 @@ const HELP = [
   "steps <pattern> <text>   find, and count the steps it took",
   "groups <pattern> <text>  find, and show what each group matched",
   "tree <pattern>           show the tree the pattern is read into",
+  "program <pattern>        show the program the machine runs",
   "help                     this list",
   "exit                     stop rx",
 ];
@@ -230,6 +231,28 @@ function search(tree: Node, anywhere: boolean): number[][] | null {
   return null;
 }
 
+// The machine: the tree compiled into a program, then run on every way at once, so it never backtracks. Each
+// instruction is a leaf to fit, a split into two ways (x first), a jump, or the match.
+type Ins =
+  | { op: "leaf"; node: Node }
+  | { op: "match" };
+let prog: Ins[] = [];
+function compile(node: Node): void {
+  if (node.t === "seq") node.items.forEach(compile);
+  else if (node.t === "group") compile(node.x); // the machine finds where a match is, not its groups
+  else prog.push({ op: "leaf", node });
+}
+function program(tree: Node): Ins[] {
+  prog = [];
+  compile(tree);
+  prog.push({ op: "match" });
+  return prog;
+}
+function showIns(ins: Ins, n: number): string {
+  if (ins.op === "leaf") return `${n} ${show(ins.node)}`;
+  return `${n} match`;
+}
+
 const span = ([a, b]: number[]) => (a < 0 ? "none" : `"${text.slice(a, b).join("")}" at ${a} to ${b}`);
 
 // Split off the first word: "find a+ x y" gives "find" and "a+ x y".
@@ -250,6 +273,7 @@ function run(line: string): string {
   try {
     const tree = parse(pattern);
     if (name === "tree") return show(tree);
+    if (name === "program") return program(tree).map(showIns).join(", ");
     text = Array.from(said);
     const found = search(tree, name !== "match");
     if (name === "steps") return `${found ? `matched ${span(found[0])}` : "no match"} after ${steps} steps`;
