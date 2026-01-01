@@ -113,6 +113,10 @@ put("main", "expect-a-value", "05_expect_check.py", [
     f'test("shouts")(lambda: expect("{word}".upper()).to_be("{word}"))',
 ])
 put("green", "a-summary-and-an-exit-code", "06_green_check.py", ['test("passes")(lambda: None)', 'test("passes too")(lambda: None)'])
+above = pick([1, 2, 4])
+inner = pick(["deep", "nested", "sub"])
+put("main", "where-it-failed", "07_where_check.py", ["# a line before the test"] * above + ['test("points at its line")(lambda: expect(1).to_be(2))'])
+put("main", "where-it-failed", f"07_where/{inner}_check.py", ["", 'test("points into a folder")(lambda: expect("a").to_be("b"))'])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

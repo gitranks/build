@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import traceback
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
@@ -66,9 +67,15 @@ def say(path, line):
     print("  " + line)
 
 
+# Where the error came from: the last line of its traceback in the test file, as path:line.
+def where(error, path):
+    lines = [frame.lineno for frame in traceback.extract_tb(error.__traceback__) if frame.filename == path]
+    return f" ({path}:{lines[-1]})" if lines else ""
+
+
 # Why a test failed, in one line.
-def why(error):
-    return str(error) if isinstance(error, Failure) else f"{type(error).__name__}: {error}"
+def why(error, path):
+    return (str(error) if isinstance(error, Failure) else f"{type(error).__name__}: {error}") + where(error, path)
 
 
 passed = 0
@@ -85,7 +92,7 @@ for path in files:
         try:
             t["fn"]()
         except Exception as error:
-            failure = why(error)
+            failure = why(error, path)
         if failure:
             failed += 1
         else:
