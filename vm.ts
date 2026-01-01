@@ -10,6 +10,7 @@ const CODES: Record<string, number> = {
   add: 1, print: 5, push: 100,
 };
 const WIDE = 100;
+const LIMIT = 2 ** 53 - 1; // the largest whole number a JavaScript number holds exactly
 
 // A program for the machine.
 class Program {
@@ -20,6 +21,12 @@ class Program {
 function number(text: string): number {
   if (!/^-?[0-9]{1,15}$/.test(text)) throw new VmError(`${text} is not a whole number of 15 digits at most`);
   return Number(text);
+}
+
+// A whole number that both languages hold exactly.
+function checked(n: number): number {
+  if (Math.abs(n) > LIMIT) throw new VmError("number too big");
+  return n;
 }
 
 // Add one instruction to the program.
@@ -41,8 +48,30 @@ function assemble(text: string): Program {
   return p;
 }
 
+// One operator on two numbers: a was under b on the stack.
+function operate(name: string, a: number, b: number): number {
+  if (name === "add") return checked(a + b);
+}
+
+// The machine: it runs the instructions one after another, on a stack of numbers.
+function execute(p: Program, said: string[]): void {
+  const stack: number[] = [];
+  const pop = (): number => {
+    if (!stack.length) throw new VmError("the stack is empty");
+    return stack.pop() as number;
+  };
+  for (const [name, arg] of p.list) {
+    if (name === "push") stack.push(arg);
+    else if (name === "print") said.push(String(pop()));
+    else {
+      const b = pop();
+      stack.push(operate(name, pop(), b));
+    }
+  }
+}
+
 const COMMANDS: Record<string, (text: string, said: string[]) => string | void> = { // each given the rest of the line
-  asm: (text) => assemble(text).list.map(([op, arg]) => (CODES[op] >= WIDE ? `${op} ${arg}` : op)).join(", ") || "no instructions",
+  asm: (text, said) => execute(assemble(text), said),
 };
 
 // Answer one line typed at the prompt, with one line.
