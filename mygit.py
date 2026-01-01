@@ -216,6 +216,24 @@ def lcs(a, b):
     return pairs
 
 
+# The merge base: a commit a and b both reach that no other such commit comes after, the first met from b.
+def merge_base(a, b):
+    def reach(*oids):
+        seen, todo = {}, list(oids)
+        while todo:
+            each = todo.pop(0)
+            if each not in seen:
+                todo += read_commit(each)["parents"]
+            seen[each] = True
+        return list(seen)
+
+    mine = set(reach(a))
+    common = [oid for oid in reach(b) if oid in mine]
+    # One walk from all their parents finds each common commit that another one comes after.
+    older = set(reach(*[parent for oid in common for parent in read_commit(oid)["parents"]]))
+    return next((oid for oid in common if oid not in older), None)
+
+
 if command and command != "init" and not os.path.exists(DIR):
     die("not a mygit repository: run mygit init first")
 if command == "init":
@@ -319,6 +337,10 @@ elif command == "checkout":
     move_to(next_files)
     save(f"{DIR}/HEAD", f"ref: refs/heads/{name}\n")
     print(f"switched to branch '{name}'")
+elif command == "merge-base":
+    if len(args) != 2:
+        die("usage: mygit merge-base <commit> <commit>")
+    print(merge_base(resolve(args[0]), resolve(args[1])) or "no common commit")
 elif command:
     die(f"'{command}' is not a mygit command")
 else:

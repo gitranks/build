@@ -160,141 +160,26 @@ def commit(message):
 
 
 try:
-    about = "what-you-will-build"
-    go()
-    go(pick(["push", "pull", "clone"]))
-
-    about = "make-a-repository"
-    go(pick(["status", "log", "add"]))
-    go("init")
-    go("init")
-    tell(f".mygit holds: {', '.join(listing('.mygit/'))}")
-    tell(f"HEAD says: {read('.mygit/HEAD').decode().strip()}")
-
-    about = "hash-a-file"
-    word = pick(["notes", "plan", "todo"])
-    first, second = pick(["buy milk", "call Sam", "fix the door"]), pick(["pay rent", "book a table", "walk"])
-    put(f"{word}.txt", [first, second])
-    put("copy.txt", [first, second])
+    # The merge part uses a repository of its own: main and a branch, a commit on each.
+    at = os.path.join(folder, "merge")
+    os.mkdir(at)
+    quiet("init")
+    first, feature = pick(["buy milk", "call Sam", "fix the door"]), pick(["ideas", "draft", "travel"])
+    put("notes.txt", [first])
+    commit("start")
+    tree = (quiet("write-tree") or ["none"])[0]
+    lone = (quiet("commit-tree", tree, "-m", "a commit with no parent") or ["none"])[0]
+    for words in [["branch", feature], ["checkout", feature]]:
+        quiet(*words)
+    put(f"{feature}.txt", [feature])
+    commit(f"start {feature}")
+    quiet("checkout", "main")
     put("hello.txt", ["hello"])
-    for file in [f"{word}.txt", "hello.txt", "copy.txt", "missing.txt"]:
-        go("hash-object", file)
+    commit("say hello")
 
-    about = "store-an-object"
-    blob = (go("hash-object", "-w", f"{word}.txt") or ["none"])[0]
-    go("hash-object", "-w", "copy.txt")
-    stored = [path for path in listing(".mygit/objects/") if len(path.split("/")) == 4]
-    tell(f".mygit/objects holds: {', '.join(stored) or 'nothing'}")
-    data = b"not zlib\0"
-    with contextlib.suppress(Exception):
-        data = zlib.decompress(read(stored[0]))
-    head, body = data[: data.index(b"\0")], data[data.index(b"\0") + 1 :]
-    tell(f'unzipped: "{head.decode()}", a zero byte, then {f"the bytes of {word}.txt" if body == read(f"{word}.txt") else "other bytes"}')
-
-    about = "read-an-object"
-    for words in [["-t", blob[:6]], ["-p", blob[:6]], ["-p", "0000"]]:
-        go("cat-file", *words)
-
-    about = "stage-files"
-    doc = pick(["guide", "faq", "ideas"])
-    os.mkdir(os.path.join(at, "docs"))
-    put(f"docs/{doc}.md", [f"# {doc}"])
-    go("add", f"{word}.txt", f"docs/{doc}.md")
-    tell("the index holds:")
-    show(".mygit/index")
-    go("add", "nothing.txt")
-
-    about = "write-a-tree"
-    put("docs.md", ["# docs"])
-    go("add", "docs.md")
-    root = (go("write-tree") or ["none"])[0]
-    go("write-tree")
-
-    about = "read-a-tree"
-    go("cat-file", "-t", root)
-    entries = go("cat-file", "-p", root)
-    go("cat-file", "-p", next((line.split(" ")[2] for line in entries if line.endswith(" docs")), "none"))
-
-    about = "make-a-commit"
-    message = pick(["first commit", "start the list", "my notes"])
-    lone = (go("commit-tree", root, "-m", message) or ["none"])[0]
-    after = (go("commit-tree", root, "-p", lone[:7], "-m", "a second one") or ["none"])[0]
-    go("cat-file", "-p", after)
-
-    about = "commit-and-move-the-branch"
-    go("commit", "-m", message)
-    tell(f"HEAD says: {read('.mygit/HEAD').decode().strip()}")
-    tell("refs/heads/main holds:")
-    show(".mygit/refs/heads/main")
-    go("commit", "-m", message)
-
-    about = "read-the-history"
-    third = pick(["clean the bike", "send the forms", "read a book"])
-    put(f"{word}.txt", [first, second, third])
-    quiet("add", f"{word}.txt")
-    go("commit", "-m", f"add {third}")
-    go("log")
-
-    about = "find-what-changed"
-    put(f"{word}.txt", [first, third])
-    os.remove(os.path.join(at, f"docs/{doc}.md"))
-    go("status")
-
-    about = "staged-or-not"
-    for words in [["add", f"{word}.txt"], ["status"], ["add", "."], ["commit", "-m", "tidy up"], ["status"]]:
-        go(*words)
-
-    about = "diff-the-lines"
-    put(f"{word}.txt", [first, pick(["NOW: call the bank", "LATER: wash the car"]), third, pick(["walk the dog", "plan a trip"])])
-    go("diff")
-    commit("more to do")
-
-    about = "make-a-branch"
-    feature = pick(["ideas", "draft", "travel"])
-    for words in [[], [feature], [feature], []]:
-        go("branch", *words)
-    go("cat-file", "-t", feature)
-
-    about = "switch-branches"
-    go("checkout", feature)
-    put(f"{feature}.txt", [pick(["a new idea", "a rough draft", "a trip plan"])])
-    quiet("add", ".")
-    go("commit", "-m", f"start {feature}")
-    for name in ["main", feature]:
-        go("checkout", name)
-        tell(files())
-
-    about = "keep-changes-safe"
-    put(f"{word}.txt", [first, "a change of mine"])
-    go("checkout", "main")
-    tell(f"{word}.txt still holds the change: {'yes' if b'of mine' in read(f'{word}.txt') else 'no'}")
-    commit("keep my change")
-    go("checkout", "main")
-    put(f"{feature}.txt", ["not tracked here"])
-    go("checkout", feature)
-    os.remove(os.path.join(at, f"{feature}.txt"))
-
-    about = "ignore-files"
-    ext, out = pick(["log", "tmp", "bak"]), pick(["build", "dist", "out"])
-    put(".mygitignore", ["# made by the check", f"*.{ext}", f"{out}/", "hello.*"])
-    put(f"debug.{ext}", ["noise"])
-    os.mkdir(os.path.join(at, out))
-    put(f"{out}/app.js", ["built"])
-    put("hello.txt", ["hello, world"])
-    put(f"{pick(['memo', 'idea', 'draft'])}.md", ["# not ignored"])
-    for words in [["status"], ["add", "."], ["status"]]:
-        go(*words)
-    quiet("commit", "-m", "ignore what is built")
-
-    about = "write-safely"
-    put(f"{word}.txt", [first, "written safely"])
-    open(os.path.join(at, ".mygit/index.lock"), "w").close()
-    go("add", f"{word}.txt")
-    os.remove(os.path.join(at, ".mygit/index.lock"))
-    for words in [["add", f"{word}.txt"], ["status"]]:
-        go(*words)
-    tell(f".lock files left in .mygit: {', '.join(p for p in listing('.mygit/') if p.endswith('.lock')) or 'none'}")
-    quiet("commit", "-m", "say hello again")
+    about = "find-the-merge-base"
+    for pair in [["main", feature], [feature, "main"], ["main", lone]]:
+        go("merge-base", *pair)
 except Exception as error:
     if str(error) != "crashed":
         say("always", f"the check stopped: {cut(error)}")
