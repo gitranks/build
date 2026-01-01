@@ -139,6 +139,8 @@ session("a-clock-and-later-jobs", [f"later {later} {first}", f"add {second}", "w
 session("wait-before-a-retry", [f"add flaky {thing}", "work", "work", "tick 10", "work", "tick 10", "work"])
 before = ["mail ada", "mail bob"][: pick([0, 1, 2])]
 session("back-off-with-jitter", [f"add {job}" for job in before] + [f"add flaky {thing}", f"add broken {third}"] + ["work"] * (len(before) + 2) + ["tick 40", "work", "work"])
+worker = pick(["w2", "w4", "w8"])
+session("a-worker-dies", [f"add {first}", f"add {second}", f"crash {worker}", "work", "status", "tick 60", "work"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

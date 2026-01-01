@@ -14,6 +14,7 @@ HELP = [
     "dead                  list the jobs that failed too often",
     "tick <seconds>        move the clock on",
     "later <seconds> <job> add a job that waits before it is ready",
+    "crash [worker]        a worker takes a job, does it and dies before it says so",
     "help                  this list",
     "exit                  stop jobs",
 ]
@@ -26,6 +27,7 @@ TRIES = 3  # a job that fails this many times goes to the dead letters
 #   state: where it is now, such as ready or done
 #   tries: how many times a worker took it
 #   at: the time from which it may run
+#   worker: the worker that took it last
 #   error: why it failed last
 jobs = {}  # every job by its id, the oldest first
 now = 0  # the clock, in seconds. It moves only when you tick, never by itself.
@@ -48,8 +50,8 @@ def look():
 
 
 # A worker claims a job: it is running from now on.
-def claim(job):
-    job.update(state="running", tries=job["tries"] + 1)
+def claim(job, worker):
+    job.update(state="running", worker=worker, tries=job["tries"] + 1)
 
 
 # What a worker says when it finds nothing to take: when the next job that waits is ready, if one waits.
@@ -80,8 +82,11 @@ def backoff(job):
 
 
 # The worker does the job, then says how it went.
-def finish(job):
+# A worker that dies says nothing, and the job stays with it.
+def finish(job, dies):
     error = perform(job)
+    if dies:
+        return (f"failed ({error})" if error else "did the work") + ", then the worker died before it said so"
     job["error"] = error
     if not error:
         job["state"] = "done"
@@ -110,6 +115,8 @@ def status():
         state = job["state"]
         if state == "ready" and job["at"] > now:
             state = f"waits until {job['at']}s"
+        elif state == "running":
+            state = f"running on {job['worker']}"
         said.append(f"{job['id']} {state}: {job['name']}")
     return "\n".join(said) if len(said) > 1 else f"time {now}s, no jobs yet"
 
@@ -122,13 +129,13 @@ def run(words):
         return add(text, 0) if text else "usage: add <job>"
     if name == "status":
         return status()
-    if name == "work":
+    if name in ("work", "crash"):
         job = look()
         if not job:
             return idle()
         worker = rest[0] if rest else "w1"
-        claim(job)
-        return f"{worker} took {job['id']} ({job['name']}): {finish(job)}"
+        claim(job, worker)
+        return f"{worker} took {job['id']} ({job['name']}): {finish(job, name == 'crash')}"
     if name == "dead":
         dead = [f"{job['id']} {job['name']}: {job['error']}, {job['tries']} tries" for job in jobs.values() if job["state"] == "dead"]
         return "\n".join(dead) or "no dead letters"
