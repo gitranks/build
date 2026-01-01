@@ -406,16 +406,16 @@ def fill(inputs):
 
 # Insert (by 1) or delete (by -1) row or column n (axis 1 or 0): the cells after it move, and references too.
 def move(axis, n, by):
-    def end(a):
-        p = place(a)
-        if by < 0 and p[axis] == n:
-            return "#REF"  # the cell it read is deleted
-        if p[axis] > n or (by > 0 and p[axis] == n):
-            p[axis] += by
-        return moved(a, p[0], p[1])
-
+    # A reference from a to b, as a range (a cell is a range of one): its low end moves when after n, its high end
+    # when at n or after. So a range grows or shrinks, and is gone when all of it is deleted.
     def change(a, b):
-        return both(end(a), end(b))
+        pa, pb = place(a), place(b)
+        low, high = (pa, pb) if pa[axis] <= pb[axis] else (pb, pa)
+        if low[axis] > n or (by > 0 and low[axis] == n):
+            low[axis] += by
+        if high[axis] >= n:
+            high[axis] += by
+        return "#REF" if low[axis] > high[axis] else both(moved(a, pa[0], pa[1]), moved(b, pb[0], pb[1]))
 
     lines = [f"{'inserted' if by > 0 else 'deleted'} row {n}"]
     inputs = {}
