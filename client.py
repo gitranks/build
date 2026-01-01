@@ -1,5 +1,6 @@
 # my-client: an MCP client, written from nothing, with no library. It starts an MCP server as a child program
 # and talks to it in JSON-RPC, one message a line. Start it with python client.py, then type help.
+import json
 import queue
 import re
 import subprocess
@@ -14,13 +15,14 @@ sys.stderr.reconfigure(encoding="utf-8", newline="\n")
 # The commands the client knows, as help shows them.
 HELP = [
     "connect <command>        start an MCP server: connect python .gitranks/server.py",
-    "send <line>              send the server a line and show the line it writes back",
+    "request <method>         send any request: request ping",
     "help                     this list",
     "exit                     stop the client",
 ]
 server = None
 lines = queue.Queue()  # the server's lines not read yet, and None once it stopped
 stopped = ""
+next_id = 1
 
 
 def say(text):
@@ -41,6 +43,27 @@ def read_output(child, inbox):
     if server is child:
         server, stopped = None, f"the server stopped with code {child.wait()}"
     inbox.put(None)
+
+
+def send(message):
+    server.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
+    server.stdin.flush()
+
+
+# Send a request, then read the server's lines until the answer with the same id.
+def request(method, params=None):
+    global next_id
+    if not server:
+        raise RuntimeError(stopped or "connect to a server first")
+    id, next_id = next_id, next_id + 1
+    send({"id": id, "method": method, "params": params or {}})
+    while True:
+        line = lines.get()
+        msg = json.loads(line)
+        if isinstance(msg, dict) and msg.get("id") == id and "method" not in msg:
+            if "error" in msg:
+                raise RuntimeError(f"error {msg['error'].get('code')}: {msg['error'].get('message')}")
+            return msg.get("result") or {}
 
 
 def connect(command):
@@ -69,13 +92,8 @@ def run(word, rest):
             say(line)
     elif word == "connect":
         connect(rest)
-    elif word == "send":
-        if not server:
-            return say("connect to a server first")
-        server.stdin.write((rest + "\n").encode())
-        server.stdin.flush()
-        line = lines.get()
-        say(stopped if line is None else f"<- {line}")
+    elif word == "request":
+        say(f"result: {json.dumps(request(rest), ensure_ascii=False, separators=(',', ':'))}")
     elif word:
         say(f"unknown command: {word}. Type help for the list.")
 
@@ -89,4 +107,7 @@ while True:
         break
     if line.strip() == "exit":
         break
-    run(*first_word(line))
+    try:
+        run(*first_word(line))
+    except Exception as error:  # the command failed: say why, and read the next one
+        say(str(error))
