@@ -22,13 +22,31 @@ def test(name):
     return add
 
 
-# A value as JSON, the same in both languages: "a" with its quotes, and [1,2].
+# A value as JSON, the same in both languages: "a" with its quotes, [1,2], and nothing for a missing one.
+MISSING = object()
+
+
 def show(value):
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=repr)
+    return "nothing" if value is MISSING else json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=repr)
 
 
 def same(got, want):
     return got == want and isinstance(got, bool) == isinstance(want, bool)  # True is not 1, as in TypeScript
+
+
+# Where two values first differ, such as at .tags[1]: expected "b", received "c". Empty when they are equal.
+def differ(got, want, at=""):
+    if isinstance(got, list) and isinstance(want, list):
+        pairs = [(f"[{k}]", *[x[k] if k < len(x) else MISSING for x in (got, want)]) for k in range(max(len(got), len(want)))]
+    elif isinstance(got, dict) and isinstance(want, dict):
+        pairs = [(f".{k}", got.get(k, MISSING), want.get(k, MISSING)) for k in [*got, *(k for k in want if k not in got)]]
+    else:
+        return "" if same(got, want) else (f"at {at}: " if at else "") + f"expected {show(want)}, received {show(got)}"
+    for key, a, b in pairs:
+        difference = differ(a, b, at + key)
+        if difference:
+            return difference
+    return ""
 
 
 # expect(got).to_be(want) raises a Failure that says what was expected and what came.
@@ -39,6 +57,11 @@ class expect:
     def to_be(self, want):
         if not same(self.got, want):
             raise Failure(f"expected {show(want)}, received {show(self.got)}")
+
+    def to_equal(self, want):
+        difference = differ(self.got, want)
+        if difference:
+            raise Failure(difference)
 
 
 # What a test file can use with no import. Each file runs with its own copy of these names.

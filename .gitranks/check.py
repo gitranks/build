@@ -117,6 +117,13 @@ above = pick([1, 2, 4])
 inner = pick(["deep", "nested", "sub"])
 put("main", "where-it-failed", "07_where_check.py", ["# a line before the test"] * above + ['test("points at its line")(lambda: expect(1).to_be(2))'])
 put("main", "where-it-failed", f"07_where/{inner}_check.py", ["", 'test("points into a folder")(lambda: expect("a").to_be("b"))'])
+who, tag = pick([["ana", "admin"], ["bo", "guest"], ["cy", "owner"]])
+put("main", "equal-all-the-way-down", "08_equal_check.py", [
+    'test("same lists")(lambda: expect([1, 2, {"three": 3}]).to_equal([1, 2, {"three": 3}]))',
+    f'test("differs deep inside")(lambda: expect({{"name": "{who}", "tags": ["a", "b"]}}).to_equal({{"name": "{who}", "tags": ["a", "{tag}"]}}))',
+    'test("is one short")(lambda: expect([1, 2]).to_equal([1, 2, 3]))',
+    'test("two lists with to_be")(lambda: expect([1]).to_be([1]))',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

@@ -8,3 +8,8 @@ def _():
 @test("fails on purpose, so you see a failure")
 def _():
     expect("tr".upper()).to_be("Tr")
+
+
+@test("compares lists item by item")
+def _():
+    expect([1, 2, {"three": 3}]).to_equal([1, 2, {"three": 3}])
