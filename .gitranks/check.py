@@ -1,0 +1,107 @@
+# The quiet check of a step: it runs sql with statements made from the seed and prints what sql answered.
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+step = sys.argv[1] if len(sys.argv) > 1 else ""
+n = 1
+for ch in sys.argv[2] if len(sys.argv) > 2 else "1":
+    n = (n * 31 + ord(ch)) % 2147483647
+
+
+def pick(options):
+    global n
+    n = (n * 48271) % 2147483647 or 1
+    return options[n % len(options)]
+
+
+said = []  # each line to print, with the step it is about, "setup" or "always"
+root = tempfile.mkdtemp(prefix="sql-check-")
+folders = 0
+
+
+def folder():
+    global folders
+    folders += 1
+    os.makedirs(os.path.join(root, str(folders)))
+    return os.path.join(root, str(folders))
+
+
+SQL = os.path.abspath("sql.py")
+# One run of sql: the setup, then each group of statements after .check, whose error says whose answers follow
+# (a plain run: one group, no .check). All the runs get 20 s, 10 under the replay's; a sql that does not stop ends it.
+deadline = time.monotonic() + 20
+stopped = False
+
+
+def run(groups, setup=(), dir=None, quiet=False, plain=False, files=(), head="setup"):
+    global stopped
+    timeout = min(5, deadline - time.monotonic())
+    if stopped or timeout < 0.5:
+        if not stopped:
+            said.append(("always", "the check ran out of time: sql took too long to answer"))
+        stopped = True
+        return
+    dir = dir or folder()
+    for file in files:
+        if os.path.exists(file):
+            shutil.copyfile(file, os.path.join(dir, file))
+    if setup:
+        said.append(("setup", "set up: " + " | ".join(setup)))
+    sent = "\n".join([*setup, *[line for _, lines in groups for line in (lines if plain else [".check", *lines])], ""]).encode()
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    # Files, not pipes: a program sql started and left running can not keep the check waiting.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        try:
+            code = subprocess.run([sys.executable, SQL], input=sent, stdout=out, stderr=err, timeout=timeout, env=env, cwd=dir).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+        out.seek(0)
+        err.seek(0)
+        stdout, stderr = out.read().decode("utf-8", "replace"), err.read().decode("utf-8", "replace")
+    g = 0 if plain else -1
+    if plain:
+        said.append((groups[0][0], "sent: " + " | ".join(groups[0][1])))
+    for line in stdout.split("\n"):
+        if not plain and line.startswith("error: unknown command .check") and g < len(groups) - 1:
+            g += 1
+            said.append((groups[g][0], "sent: " + " | ".join(groups[g][1])))
+        elif line.strip():
+            said.append((head if g < 0 else "setup" if quiet and line.startswith("sql: ready") else groups[g][0], line.rstrip()))
+    for about, lines in groups[g + 1 :]:
+        said.extend([(about, "sent: " + " | ".join(lines)), (about, "sql stopped before these statements")])
+    crash = [line for line in stderr.splitlines() if line[:1].isalpha() and "Error" in line.split(":")[0]]
+    if crash:
+        line = re.sub(r"""(['"])[^'"]*[\\/]([^\\/'"]*)\1""", r"\1\2\1", crash[-1].strip())
+        said.append(("always", "sql crashed: " + re.sub(r"(?:[A-Za-z]:)?[\\/]\S*[\\/]([^\\/\s]+)", r"\1", line)))
+    if code is None:
+        said.append(("always", "sql did not stop when its input ended, so the check stopped there"))
+    elif code != 0:
+        said.append(("always", f"sql stopped with code {code}"))
+    stopped = code is None
+
+
+def one(about, lines, **options):
+    run([(about, lines)], plain=True, **options)
+
+
+one("what-you-will-build", [pick(["SELECT * FROM people", "CREATE TABLE t (a INT)", "DROP TABLE t"]), ".exit", "SELECT 1"])
+shutil.rmtree(root, ignore_errors=True)
+
+# This step's lines, then the others folded into one line with a fingerprint; --all prints every line.
+every = sys.argv[3:4] == ["--all"]
+shown = [text for about, text in said if every or about in ("always", step)]
+other = [text for about, text in said if not (every or about in ("always", step))]
+if every:
+    print("all lines, printed with --all: never send this print, send the one without --all")
+for text in shown:
+    print(text)
+if other:
+    digest = hashlib.sha256("\n".join(other).encode()).hexdigest()[:8]
+    print(f"{len(other)} more lines (earlier steps' answers and the logs), fingerprint {digest}: to see them, add --all at the end of the check command")
