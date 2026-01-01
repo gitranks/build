@@ -55,6 +55,26 @@ const single = (word: string) => (/([^aeiouls])\1$/.test(word) ? word.slice(0, -
 // For each file, its length in words.
 let index = { folder: "", files: new Map<string, { length: number }>(), words: new Map<string, Map<string, number[]>>() };
 
+// The index is kept in index.json, so a restart keeps it.
+const FILE = "index.json";
+
+// Write a new file, then rename it over the old one: a crash leaves one whole file.
+function save(): void {
+  const words = [...index.words].map(([word, files]) => [word, Object.fromEntries(files)]);
+  const saved = { folder: index.folder, files: Object.fromEntries(index.files), words: Object.fromEntries(words) };
+  fs.writeFileSync(`${FILE}.new`, JSON.stringify(saved));
+  fs.renameSync(`${FILE}.new`, FILE);
+}
+
+// Read index.json back, if it is there.
+function load(): void {
+  if (!fs.existsSync(FILE)) return;
+  const saved = JSON.parse(fs.readFileSync(FILE, "utf8"));
+  const words = Object.entries(saved.words as Record<string, Record<string, number[]>>);
+  const postings = words.map(([word, files]) => [word, new Map(Object.entries(files))] as const);
+  index = { folder: saved.folder, files: new Map(Object.entries(saved.files)), words: new Map(postings) };
+}
+
 // Put each word of a file in the index, with its places.
 function add(file: string, text: string): void {
   const words = tokens(text);
@@ -141,6 +161,7 @@ function run(name: string, rest: string): string {
     if (!names.length) return `no .txt files found in ${rest}`;
     index = { folder: rest, files: new Map(), words: new Map() };
     for (const file of names) add(file, fs.readFileSync(join(rest, file), "utf8"));
+    save();
     const words = [...index.files.values()].reduce((sum, file) => sum + file.length, 0);
     return `indexed ${rest}: ${count(names.length, "file")}, ${count(words, "word")}`;
   }
@@ -175,7 +196,9 @@ function run(name: string, rest: string): string {
   return `unknown command: ${name}. Type help for the list.`;
 }
 
-console.log("search: ready. Type help for the commands.");
+load();
+const holds = index.files.size ? `${count(index.files.size, "file")} of ${index.folder}` : "nothing";
+console.log(`search: ready, the index holds ${holds}. Type help for the commands.`);
 ask();
 createInterface({ input: process.stdin }).on("line", (line) => {
   const [name = "", ...words] = line.trim().split(/\s+/);
