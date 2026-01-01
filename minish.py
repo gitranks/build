@@ -152,9 +152,11 @@ def start(command, incoming, last):
 
     output = ""
     if name in BUILTINS:
-        child = BUILTINS[name](args, to(files.get("out"), sys.stdout.write), sys.stderr.write)
+        text = []
+        child = BUILTINS[name](args, to(files.get("out"), sys.stdout.write if last else text.append), sys.stderr.write)
+        output = "".join(text)
     else:
-        stdin = files.get("in") or (None if isinstance(incoming, str) else incoming)
+        stdin = files.get("in") or (subprocess.PIPE if isinstance(incoming, str) else incoming)
         try:
             child = subprocess.Popen([name, *args], env=VARS, stdin=stdin, stdout=files.get("out") or (None if last else subprocess.PIPE))
             output = child.stdout
@@ -162,6 +164,12 @@ def start(command, incoming, last):
             child = fail(f"{name}: command not found", 127)
         except OSError:
             child = fail(f"{name}: cannot run it", 126)
+        if isinstance(incoming, str) and not isinstance(child, int) and child.stdin:
+            try:
+                child.stdin.write(incoming.encode())
+                child.stdin.close()
+            except OSError:
+                pass  # the program stopped without reading it
     for file in files.values():
         file.close()
     return child, output
