@@ -97,6 +97,7 @@ add("index-only-changes", ["index docs", `search ${home}`, `search ${thing}`, `s
 fs.cpSync(join(folder, "docs"), join(folder, "shelf"), { recursive: true });
 fs.rmSync(join(folder, `shelf/${pet}s.txt`));
 add("notice-deleted-files", ["index shelf", "search window", "stats"]);
+add("sorted-words", [`vocab ${pick(["ca", "s", "th"])}`, `vocab ${animal.toUpperCase()}`, "vocab zz"]);
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
 run();
