@@ -25,18 +25,22 @@ class PatternError(Exception):
 
 # A pattern read into a tree of dicts, such as {"t": "char", "c": "a"}. The parser reads it from pat[at] on.
 pat, at = "", 0
+group_count = 0
 
 def parse(pattern):
-    global pat, at
-    pat, at = pattern, 0
-    return parse_seq()
+    global pat, at, group_count
+    pat, at, group_count = pattern, 0, 0
+    node = parse_seq()
+    if at < len(pat):
+        raise PatternError(f"unmatched ) at {at}")
+    return node
 
 def peek(ahead=0):
     return pat[at + ahead] if at + ahead < len(pat) else ""
 
 def parse_seq():
     items = []
-    while at < len(pat):
+    while at < len(pat) and peek() != ")":
         items.append(parse_rep())
     return items[0] if len(items) == 1 else {"t": "seq", "items": items}
 
@@ -52,7 +56,7 @@ def parse_rep():
     return {"t": "rep", "x": x, "min": low, "max": high}
 
 def parse_atom():
-    global at
+    global at, group_count
     c = pat[at]
     at += 1
     if c in "*+?":
@@ -63,6 +67,14 @@ def parse_atom():
         return {"t": "start"}
     if c == "$":
         return {"t": "end"}
+    if c == "(":
+        group_count += 1
+        n = group_count
+        x = parse_seq()
+        if peek() != ")":
+            raise PatternError(f"missing ) at {at}")
+        at += 1
+        return {"t": "group", "x": x, "n": n}
     return {"t": "char", "c": c}
 
 # The tree as one line, such as seq('a', rep(0, many, 'b')).
@@ -73,6 +85,8 @@ def show(node):
     if t == "rep":
         high = "many" if node["max"] == MANY else node["max"]
         return f"rep({node['min']}, {high}, {show(node['x'])})"
+    if t == "group":
+        return f"group({node['n']}, {show(node['x'])})"
     if t == "char":
         return f"'{node['c']}'"
     return t
@@ -95,6 +109,8 @@ def m(node, i, k):
         return i == len(text) and k(i)
     if t == "rep":
         return rep(node, 0, i, k)
+    if t == "group":
+        return m(node["x"], i, k)
     return seq(node["items"], 0, i, k)
 
 # A sequence: the first item, then the rest of the sequence, then k.
