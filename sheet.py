@@ -3,6 +3,7 @@
 import math
 import re
 import sys
+from pathlib import Path
 
 # Read and write UTF-8 with plain line ends on every system, Windows too.
 sys.stdin.reconfigure(encoding="utf-8")
@@ -16,6 +17,7 @@ HELP = [
     "tokens <formula>    the tokens of a formula",
     "tree <formula>      the tree of a formula",
     "deps <cell>         what it reads, and what reads it",
+    "save <file>         write the cells to a file",
     "help                this list",
     "exit                stop sheet",
 ]
@@ -332,6 +334,22 @@ def grid():
         lines.append(str(r).rjust(label) + "".join("  " + each for each in cut))
     return "\n".join(line.rstrip() for line in lines)
 
+# Write each cell to a file: its address, a space, and what was typed.
+def save(file):
+    if not cells:
+        raise Refused("the sheet is empty")
+    keys = in_order(cells)
+    text = "".join(f"{key} {cells[key]['input']}\n" for key in keys)
+    on_file(file, lambda: Path(file).write_text(text, encoding="utf-8", newline="\n"))
+    return f"saved {count(len(keys), 'cell')} to {file}"
+
+# Run a file action: a file that can not be written or read is refused, not a crash.
+def on_file(file, action):
+    try:
+        return action()
+    except (OSError, UnicodeError):
+        raise Refused(f"can not use the file {file}") from None
+
 # Run one command and give back the answer.
 def run(words):
     name, first, rest = words[0], (words[1:2] or [None])[0], words[2:]
@@ -354,6 +372,10 @@ def run(words):
         key = cell_of(first)
         reads = " ".join(in_order(cells[key]["reads"] if key in cells else [])) or "nothing"
         return f"{key} reads: {reads}\n{key} is read by: {' '.join(in_order(read_by.get(key, {}))) or 'nothing'}"
+    if name == "save" and not first:
+        return "usage: save <file>, such as save book.sheet"
+    if name == "save":
+        return save(first)
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."

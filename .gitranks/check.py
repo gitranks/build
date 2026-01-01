@@ -97,8 +97,14 @@ groups.append(("sum-a-range", [*L, "set M6 =L1:L2"]))
 M = ["AVERAGE(L1:L3)", "MIN(L1:L3)+MAX(L1:L3)*10", "COUNT(L1:L3, A1:A3)", f"AVERAGE({pick(['N1:N3', 'Q5:Q9'])})", "IF(L1>L2, L1, L2)"]
 M.append(f"IF({pick(['L1<>L1', 'L1>=L2*100'])}, 1/0, {pick([42, 7])})")
 groups.append(("more-functions-and-if", [f"set M{i + 7} ={formula}" for i, formula in enumerate(M)]))
+file = pick(["book.sheet", "week.sheet", "my.sheet"])
+groups.append(("save-to-a-file", ["save", f"save {file}"]))
 groups.append(("read-commands", ["help", "", f"{pick(['fly', 'hello', 'sum'])} away", "exit", "help"]))  # last: exit stops sheet
 run("main", groups)
+saved = os.path.join(root, "main", file)
+if os.path.exists(saved):
+    with open(saved, encoding="utf-8", newline="") as lines:
+        said.extend(("save-to-a-file", f"{file}: {line}") for line in lines.read().split("\n") if re.match(r"(C1|C4|D1|E2|M5) ", line))
 shutil.rmtree(root, ignore_errors=True)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
