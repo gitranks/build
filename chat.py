@@ -16,12 +16,13 @@ def option(name, fallback):
 
 
 SERVER = option("--url", "http://127.0.0.1:11434/v1")
-MODEL = option("--model", "qwen2.5:3b")
+model = option("--model", "qwen2.5:3b")
 
 HELP = "\n".join([
     "/help            this list",
     "/reset           forget the conversation",
     "/system [text]   show or change the system prompt",
+    "/model [name]    show or change the model",
     "/exit            stop the chat",
 ])
 # The conversation, sent whole with each new message. First the system prompt: what the model reads first.
@@ -57,7 +58,7 @@ def failed(error):
 
 # Send messages to the model, and give back its answer.
 def ask(sent):
-    with post({"model": MODEL, "messages": sent}) as response:
+    with post({"model": model, "messages": sent}) as response:
         return json.load(response)["choices"][0]["message"]["content"]
 
 
@@ -76,7 +77,7 @@ def line():
     return sys.stdin.readline() or None
 
 
-print(f"chat: ready, model {MODEL}. Type a message, or /help for the commands.")
+print(f"chat: ready, model {model}. Type a message, or /help for the commands.")
 while (said := line()) is not None:
     text = said.strip()
     command = text.split(" ")[0]
@@ -92,6 +93,10 @@ while (said := line()) is not None:
         if rest:
             messages[0]["content"] = rest
         print(f"chat: the system prompt is{' now' if rest else ''}: {messages[0]['content']}")
+    elif command == "/model":
+        if rest:
+            model = rest
+        print(f"chat: the model is{' now' if rest else ''} {model}.")
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:
