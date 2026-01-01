@@ -65,6 +65,7 @@ groups.push(["check-the-operands", [`asm push ${a}; push ${b}; add; print`, "asm
 groups.push(["push-add-and-print", [`asm push ${a}; push ${b}; add; print`, `asm push ${a}; print; push -${b}; print`, `asm push ${a}; ${pick(["add", "print; print"])}`, "asm"]]);
 const [x, y] = pick([[7, 2], [9, 4], [17, 5], [29, 4]]);
 groups.push(["compile-a-number", [`run ${a}`, `run 00${b}`, `run ${a} ${b}`, `run ${pick(["x", "+", "("])}`, "run"]]);
+groups.push(["compile-a-sum", [`run ${a} + ${b} - 1`, `run ${x}-${y}+${a}`, `run ${y} - ${x} - ${a}`, `run ${a} +`, `run ${a} ${pick(["@", "?", "&"])} ${b}`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
