@@ -117,6 +117,8 @@ def add(about, lines):
 page("plain.html", f"<h1>{word} & co</h1>\n<p>{{ not a name }} and < > stay</p>\n")
 add("render-a-page", ["render plain.html", f"render {pick(['gone', 'nope'])}.html", "render"])
 add("read-the-data", ["render plain.html", "render plain.html d.json", "render plain.html bad.json", "render plain.html list.json", f"render plain.html {pick(['no', 'none'])}.json"])
+page("tok.html", f"Hi {{{{ {pick(['name', 'city'])} }}}}!{{%  if yes  %}} ok {{{{x}}}}\n")
+add("split-into-tokens", ["tokens tok.html", f"tokens {pick(['open', 'opentag'])}.html", "tokens"])
 
 # exit stops tpl, so its case runs alone; the long run ends with its input.
 run([("read-commands", ["help", "", pick(["fly", "hello", "dance"]) + " away", "exit", "help"])])
