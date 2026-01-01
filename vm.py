@@ -126,6 +126,8 @@ def compile(source):
         return re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", token) is not None
 
     names = {}  # the variables being compiled, each with its slot
+    fns = {}  # each function's offset and how many parameters
+    inside = False  # the compiler is inside a function
 
     # A jump to a place not known yet: patch fills it in later.
     def jump_ahead(op):
@@ -144,6 +146,7 @@ def compile(source):
             if not accept(";"):
                 statement()
     def statement():
+        nonlocal names, inside
         if accept("if"):
             expression()
             skip = jump_ahead("jump_if_false")
@@ -161,6 +164,26 @@ def compile(source):
             block()
             emit(p, "jump", top)
             return patch(p, done)
+        if accept("fn"):
+            over = jump_ahead("jump")  # the function runs only when called: jump over it
+            name = take()
+            if not is_name(name):
+                raise VmError(f"expected a name but found {name}")
+            outer = names, inside  # a function inside a function works too
+            names, inside = {}, True
+            expect("(")
+            expect(")")
+            fns[name] = (len(p.code), 0)
+            block()
+            emit(p, "push", constant(p, 0))  # a function that ends with no return gives 0
+            emit(p, "ret")
+            names, inside = outer
+            return patch(p, over)
+        if accept("return"):
+            if not inside:
+                raise VmError("return is only for inside a function")
+            expression()
+            return emit(p, "ret")
         if is_name(peek()) and tokens[i + 1] == "=":
             name = take()
             take()
@@ -168,7 +191,7 @@ def compile(source):
             names.setdefault(name, len(names))  # a new variable takes the next slot
             return emit(p, "store", names[name])
         expression()
-        emit(p, "print")  # a value on its own is printed
+        emit(p, "pop" if inside else "print")  # a value alone is printed; in a function, dropped
 
     # An operand, then each operator of ops and the operand after it, left to right.
     def binary(ops, operand):
@@ -190,6 +213,10 @@ def compile(source):
         elif token == "(":
             nested(expression)
             expect(")")
+        elif token in fns and accept("("):
+            at, params = fns[token]
+            expect(")")
+            emit(p, "call", at)
         elif token in names:
             emit(p, "load", names[token])
         elif is_name(token):
