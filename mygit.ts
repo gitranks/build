@@ -142,6 +142,26 @@ function changes(): [string, string][] {
   return found;
 }
 
+// Make the folder and the index hold these files.
+function moveTo(next: Map<string, string>): void {
+  const index = readIndex();
+  for (const path of index.keys()) {
+    if (next.has(path)) continue;
+    fs.rmSync(path, { force: true });
+    // A folder left empty goes too, as in git.
+    for (let dir = path.slice(0, Math.max(path.lastIndexOf("/"), 0)); dir && fs.existsSync(dir) && !fs.readdirSync(dir).length; ) {
+      fs.rmdirSync(dir);
+      dir = dir.slice(0, Math.max(dir.lastIndexOf("/"), 0));
+    }
+  }
+  for (const [path, id] of next) {
+    if (index.get(path) === id && fs.existsSync(path)) continue;
+    if (path.includes("/")) fs.mkdirSync(path.slice(0, path.lastIndexOf("/")), { recursive: true });
+    fs.writeFileSync(path, readObject(id).content);
+  }
+  writeIndex(next);
+}
+
 const lines = (data: Buffer) => (data.length ? data.toString("utf8").replace(/\n$/, "").split("\n") : []);
 
 // The longest common subsequence of two lists of lines: the pairs of places that match.
@@ -235,5 +255,11 @@ if (command === "init") {
   else if (!/^\w[\w.-]*$/.test(name)) die(`'${name}' is not a good branch name`);
   else if (tip(name)) die(`a branch named '${name}' already exists`);
   else save(`${DIR}/refs/heads/${name}`, `${resolve("HEAD")}\n`);
+} else if (command === "checkout") {
+  const target = tip(args[0] ?? "") ?? die(`no branch named '${args[0] ?? ""}'`);
+  const next = snapshot(target);
+  moveTo(next);
+  save(`${DIR}/HEAD`, `ref: refs/heads/${args[0]}\n`);
+  console.log(`switched to branch '${args[0]}'`);
 } else if (command) die(`'${command}' is not a mygit command`);
 else console.log("usage: mygit <command> [<args>]");

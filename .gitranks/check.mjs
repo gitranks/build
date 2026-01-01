@@ -181,6 +181,13 @@ try {
   const feature = pick(["ideas", "draft", "travel"]);
   for (const words of [[], [feature], [feature], []]) await go("branch", ...words);
   await go("cat-file", "-t", feature);
+
+  about = "switch-branches";
+  await go("checkout", feature);
+  put(`${feature}.txt`, [pick(["a new idea", "a rough draft", "a trip plan"])]);
+  await quiet("add", ".");
+  await go("commit", "-m", `start ${feature}`);
+  for (const name of ["main", feature]) await go("checkout", name), tell(files());
 } catch (error) {
   if (error !== "crashed") say("always", `the check stopped: ${cut(error)}`);
 }
