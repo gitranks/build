@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 const HELP = [
   "match <pattern> <text>   match the pattern at the start of the text",
   "find <pattern> <text>    find the first match anywhere in the text",
+  "steps <pattern> <text>   find, and count the steps it took",
   "tree <pattern>           show the tree the pattern is read into",
   "help                     this list",
   "exit                     stop rx",
@@ -68,7 +69,9 @@ function show(node: Node): string {
 
 // The matcher tries a node at text[i], then calls k, the rest of the match, with where the node ended. When the
 // rest fails, it comes back and tries another way, if the node has one: that is backtracking.
+let steps = 0;
 function m(node: Node, i: number, k: (j: number) => boolean): boolean {
+  steps++;
   if (node.t === "char") return text[i] === node.c && k(i + 1);
   if (node.t === "any") return i < text.length && k(i + 1);
   if (node.t === "start") return i === 0 && k(i);
@@ -89,6 +92,7 @@ function rep(node: Node & { t: "rep" }, count: number, i: number, k: (j: number)
 
 // Try the tree at each start in turn: the first start where it matches wins. match tries only the start of the text.
 function search(tree: Node, anywhere: boolean): number[] | null {
+  steps = 0;
   for (let start = 0; start <= (anywhere ? text.length : 0); start++) {
     let end = -1;
     if (m(tree, start, (j) => ((end = j), true))) return [start, end];
@@ -118,6 +122,7 @@ function run(line: string): string {
     if (name === "tree") return show(tree);
     text = Array.from(said);
     const found = search(tree, name !== "match");
+    if (name === "steps") return `${found ? `matched ${span(found)}` : "no match"} after ${steps} steps`;
     return found ? `matched ${span(found)}` : "no match";
   } catch (error) {
     if (error instanceof PatternError) return `error: ${error.message}`;
