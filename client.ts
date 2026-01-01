@@ -37,12 +37,19 @@ function send(message: object): void {
 
 // Send a request, then read the server's lines until the answer with the same id.
 async function request(method: string, params: object = {}): Promise<any> {
-  if (!server) throw new Error(stopped || "connect to a server first");
+  if (!server && !inbox.length) throw new Error(stopped || "connect to a server first");
   const id = nextId++;
   send({ id, method, params });
   while (true) {
     const line = await nextLine();
-    const msg = JSON.parse(line as string);
+    if (line === null) throw new Error(stopped || "connect to a server first");
+    let msg: any;
+    try {
+      msg = JSON.parse(line);
+    } catch {
+      say(`the server wrote a line that is not JSON: ${line}`);
+      continue;
+    }
     if (msg?.id === id && msg.method === undefined) {
       if (msg.error) throw new Error(`error ${msg.error.code}: ${msg.error.message}`);
       return msg.result ?? {};
@@ -58,6 +65,7 @@ async function connect(command: string): Promise<void> {
   // node is the Node that runs this client, so the same command works on every system.
   const program = words[0] === "node" ? process.execPath : words[0];
   const child = spawn(program, words.slice(1), { stdio: ["pipe", "pipe", "ignore"] });
+  child.stdin.on("error", () => {}); // a server that stopped can not read: its end says why
   try {
     await new Promise((started, failed) => child.once("spawn", started).once("error", failed));
   } catch (error: any) {

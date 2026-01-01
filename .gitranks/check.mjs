@@ -17,6 +17,9 @@ const S = `node .gitranks/server.mjs --seed ${seed}`;
 add("read-commands", "help", "", `${pick(["fly", "hello", "list"])} away`);
 add("start-a-server", `connect ${pick(["nothing-here", "no-such-server"])}`, "connect", `connect ${S}`);
 add("send-a-request", "request ping", "request tools/list", `request ${pick(["tools/lst", "hello", "Ping"])}`);
+// A server that writes a line that is not JSON, then a line to its log, and stops.
+const BROKEN = `node -e "console.log('${pick(["hello", "ready", "started"])}'); console.error('example: broken'); process.exit(3)"`;
+add("when-the-server-breaks", `connect ${BROKEN}`, "request ping");
 add("read-commands", "exit", "help");
 
 // Start the client once and send it every command. It and the servers it starts get 20 seconds in all.
