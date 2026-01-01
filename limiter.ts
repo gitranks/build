@@ -5,6 +5,7 @@ import { createInterface } from "node:readline";
 // The commands the limiter knows, as help shows them.
 const HELP = [
   "hit <key>             one request from the key: allowed or denied",
+  "hits <key> <count>    many requests from the key, all at the same moment",
   "wait <seconds>        move the clock on, such as wait 2.5",
   "time                  say what the clock reads",
   "reset                 set the clock back to 0s and forget every key",
@@ -40,6 +41,9 @@ function fixed(key: string, rule: Rule): Answer {
   return [true, `${w.count} of ${rule.limit} ${where}`];
 }
 
+// One hit from a key: what the limiter answers.
+const take = (key: string): Answer => fixed(key, RULE);
+
 // The prompt limiter> shows only when you type at a terminal, not when another program sends the commands.
 function ask(): void {
   if (process.stdin.isTTY) process.stdout.write("limiter> ");
@@ -47,7 +51,7 @@ function ask(): void {
 
 // Run one command, its name and then its words, and give back the answer: always one line.
 function run(words: string[]): string {
-  const [name, word] = words;
+  const [name, word, more] = words;
   if (name === "wait") {
     const ms = parseSeconds(word);
     if (ms === null) return "usage: wait <seconds>, such as wait 2.5";
@@ -62,8 +66,17 @@ function run(words: string[]): string {
   }
   if (name === "hit") {
     if (!word) return "usage: hit <key>";
-    const [ok, said] = fixed(word, RULE);
+    const [ok, said] = take(word);
     return `${ok ? "allowed" : "denied"}, ${said}`;
+  }
+  if (name === "hits") {
+    const count = /^[0-9]{1,4}$/.test(more ?? "") ? Number(more) : 0;
+    if (!word || count < 1 || count > 1000) return "usage: hits <key> <count>, a count from 1 to 1000";
+    let allowed = 0;
+    for (let i = 0; i < count; i++) {
+      if (take(word)[0]) allowed += 1;
+    }
+    return `${word}: ${allowed || "none"} allowed, ${count - allowed || "none"} denied`;
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
