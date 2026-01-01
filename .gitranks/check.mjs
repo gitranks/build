@@ -86,6 +86,7 @@ add("save-the-index", [`index ${pick(["docs", "./docs"])}`]);
 run();
 said.push(["save-the-index", `index.json is there: ${fs.existsSync(join(folder, "index.json")) ? "yes" : "no"}`]);
 add("save-the-index", [`search ${animal}`]);
+add("measure-the-index", ["stats"]);
 // Last, since exit stops search; the run before ends with its input.
 add("read-commands", ["help", "", pick(["fly", "hello", "find"]) + " away", "exit", "help"]);
 run();

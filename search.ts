@@ -12,6 +12,7 @@ const HELP = [
   'search "<words>"      the words side by side',
   "words <text>          the words kept from a text",
   "rank <tf|tfidf|bm25>  how results are ordered",
+  "stats                 how big the index is",
   "help                  this list",
   "exit                  stop search",
 ];
@@ -191,6 +192,14 @@ function run(name: string, rest: string): string {
     if (!["tf", "tfidf", "bm25"].includes(rest)) return "usage: rank <tf|tfidf|bm25>";
     rank = rest;
     return `results are ranked by ${rank} now`;
+  }
+  if (name === "stats") {
+    if (!index.files.size) return "the index is empty: index a folder first";
+    if (!index.words.size) return `the index holds ${count(index.files.size, "file")} and no words`;
+    const postings = [...index.words.values()].reduce((sum, files) => sum + files.size, 0);
+    const places = [...index.words.values()].reduce((sum, files) => sum + [...files.values()].flat().length, 0);
+    const bytes = fs.existsSync(FILE) ? fs.statSync(FILE).size : 0;
+    return `files ${index.files.size}, words ${index.words.size}, postings ${postings}, places ${places}, index.json ${bytes} bytes`;
   }
   if (name === "help") return HELP.join("\n");
   return `unknown command: ${name}. Type help for the list.`;
