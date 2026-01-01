@@ -204,6 +204,8 @@ async function evaluate(file: string) {
     ranks.push(rank);
     console.log(`${rank ? `rank ${rank}` : "missed"}  ${question}${rank === 1 ? "" : `  (first: ${source(found[0].c)})`}`);
   }
+  const of = (n: number, all: number) => `${n || "none"} of ${all}`;
+  if (ranks.length) console.log([1, 3, 5].map((k) => `recall@${k} ${of(ranks.filter((r) => r && r <= k).length, ranks.length)}`).join(", "));
 }
 
 // Do one command you typed.
