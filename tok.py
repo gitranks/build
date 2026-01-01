@@ -111,9 +111,16 @@ def train(text, count):
     early = ", then no pair came twice" if len(merges) < count else ""
     return f"learned {many(len(merges), 'merge')}{early}, {before} tokens became {tokens(words)}. The last: {last}"
 
+# One word to ids: each merge in the order learned. up_to uses only the first merges.
+def encode_word(word, up_to=None):
+    ids = word
+    for m in range(len(merges) if up_to is None else up_to):
+        ids = merge(ids, merges[m], 256 + m)
+    return ids
+
 # Text to token ids.
-def encode(text):
-    return to_bytes(text)
+def encode(text, up_to=None):
+    return encode_word(to_bytes(text), up_to)
 
 # Token ids to text: the bytes of each token joined, then read as text.
 def decode(ids):

@@ -110,6 +110,8 @@ main.append(("break-ties-by-a-rule", ["pairs " + pick(["dcba", "zyxw", "onml"]),
 main.append(("merge-the-top-pair", [f"merge {w} {w}", "merge " + pick(["aaaa", "abab", "lalala"]), "merge abc"]))
 main.append(("learn-many-merges", ["train text.txt 1000", "train text.txt 0", "train text.txt 1001", "train " + pick(["notes", "story", "book"]) + ".txt 5", f"train text.txt {m}"]))
 main.append(("list-the-vocabulary", ["vocab"]))
+said3 = pick(["the cat sat on the mat", "the rat ran to the hat", "the boat was red"])
+main.append(("encode-with-the-merges", [f"encode {said3}", "encode " + pick(["zebra", "jumps", "quiz"]), "decode 256 257 258"]))
 session(main)
 
 # What this step adds is printed whole. Every other line goes into one line with a fingerprint (a hash), so the
