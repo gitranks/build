@@ -15,6 +15,7 @@ HELP = [
     "index <folder>        read the .txt files of a folder",
     "search <words>        the files with every word",
     "search <a> OR <b>     the files with either",
+    'search "<words>"      the words side by side',
     "words <text>          the words kept from a text",
     "rank <tf|tfidf|bm25>  how results are ordered",
     "help                  this list",
@@ -94,13 +95,23 @@ def bm25(tf, df, length):
 
 
 # The terms of a group of the query: a file must hold every one.
+# A term: a word, or a "phrase", each word with its place in it.
 def terms_of(group):
-    return [word for word, _ in tokens(group)]
+    terms = re.findall(r'"[^"]*"|[^\s"]+', group)
+    return [term for term in map(tokens, terms) if term]
 
 
-# The files that hold a word.
-def holders(word):
-    return set(index["words"].get(word, {}))
+# The files where a term's words stand one after the other. A word is a phrase of one.
+def holders(phrase):
+    first, start = phrase[0]
+    found = set()
+    for file, places in index["words"].get(first, {}).items():
+        def there(at):
+            return all(at + place - start in index["words"].get(word, {}).get(file, []) for word, place in phrase)
+
+        if any(there(at) for at in places):
+            found.add(file)
+    return found
 
 
 # Run one command and give back the answer.
@@ -124,7 +135,7 @@ def run(name, rest):
         groups = [terms for terms in map(terms_of, re.split(r"\s+OR\s+", rest)) if terms]
         if not groups:
             return "usage: search <words>"
-        words = list(dict.fromkeys(word for terms in groups for word in terms))
+        words = list(dict.fromkeys(word for terms in groups for term in terms for word, _ in term))
         found = set()
         for terms in groups:
             each = [holders(term) for term in terms]
