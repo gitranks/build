@@ -225,6 +225,16 @@ put("main", "spy-on-a-method", "21_spy_check.py", [
     'def wrong(): spy = spy_on(shop, "total"); shop.total(1, 1); expect(spy).to_have_been_called_with(1, 2)',
     'test("says which calls it saw")(wrong)',
 ])
+fake = pick([5, 60, 1234])
+put("main", "replace-a-method", "22_replace_check.py", [
+    "from types import SimpleNamespace",
+    "clock = SimpleNamespace(now=lambda: 1000)",
+    'def tidy(): spy = spy_on(clock, "now").returns(5); spy.restore(); expect(clock.now()).to_be(1000)',
+    'test("puts the real one back by hand")(tidy)',
+    f'def fake(): spy_on(clock, "now").returns({fake}); expect(clock.now()).to_be({fake})',
+    'test("reads a fake time")(fake)',
+    'test("reads the real time")(lambda: expect(clock.now()).to_be(1000))',
+])
 
 run(tail, "main", [])
 run("a-summary-and-an-exit-code", "empty", [], "tr in a folder with no test files:")

@@ -81,6 +81,7 @@ def spy_on(thing, name):
     real = getattr(thing, name)
     spy = mock(real)
     setattr(thing, name, spy)
+    spy.restore = lambda: setattr(thing, name, real)
     return spy
 
 
