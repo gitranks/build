@@ -115,6 +115,9 @@ async function add(folder: string) {
   const done = todo.length ? `embedded ${count(todo.length, "chunk")} in ${count(calls, "call")}` : "nothing new to embed";
   const kept = fresh.length - todo.length;
   console.log(`notes: ${count(notes.length, "note")}, ${count(fresh.length, "chunk")}: ${done}${kept ? `, ${kept} unchanged` : ""}`);
+  // Text that gives orders to a model: a note may come from anyone.
+  const orders = /\b(ignore|forget) (all |the |any )?(previous |above |other )?(notes|instructions|rules)\b/i;
+  for (const c of fresh) if (orders.test(c.text)) console.log(`notes: warning: ${source(c)} gives orders to a model`);
 }
 
 // A question and notes to search, or a line that says which is missing.
