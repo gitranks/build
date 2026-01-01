@@ -12,6 +12,7 @@ HELP = [
     "hit <key>             one request from the key: allowed or denied",
     "wait <seconds>        move the clock on, such as wait 2.5",
     "time                  say what the clock reads",
+    "reset                 set the clock back to 0s and forget every key",
     "help                  this list",
     "exit                  stop the limiter",
 ]
@@ -45,9 +46,9 @@ windows = {}
 
 def fixed(key, rule):
     start = now - now % rule["window"]
-    w = windows.get("everyone")  # one count, shared by every key
+    w = windows.get(key)
     if not w or w["start"] != start:
-        w = windows["everyone"] = {"start": start, "count": 0}
+        w = windows[key] = {"start": start, "count": 0}
     where = f"in the window {secs(start)} to {secs(start + rule['window'])}"
     w["count"] += 1
     if w["count"] > rule["limit"]:
@@ -67,6 +68,10 @@ def run(words):
         return f"the clock is at {secs(now)}"
     if name == "time":
         return f"the clock is at {secs(now)}"
+    if name == "reset":
+        now = 0
+        windows.clear()
+        return "the clock is at 0s, and every key is forgotten"
     if name == "hit":
         if not word:
             return "usage: hit <key>"
