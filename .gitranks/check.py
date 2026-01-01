@@ -122,6 +122,8 @@ session("replies-of-different-lengths", [f"send {ana} 3", f"send {bob} " + str(p
 session("join-and-leave-at-each-step", [f"send {ana} {long}", f"send {bob} 1", f"send {cy} 1", f"send {dan} 1", f"send {cy} 2", "tick 400"])
 big = pick([20, 25, 30])
 session("refuse-when-the-queue-is-full", [f"send {ana} {big}", f"send {bob} {35 - big}", f"send {cy} 6", f"send {cy} 5", f"send {dan} 1", "tick 100", f"send {dan} 30", "status"])
+at = pick([130, 170])
+session("a-caller-who-leaves", [f"send {ana} 3", f"send {bob} 2", f"tick {at}", f"send {cy} 1", "cancel r3", "cancel r2", f"tick {230 - at}", "report"])
 run_all()
 
 # What each run printed, in order. A run that crashed or did not stop ends the print there.

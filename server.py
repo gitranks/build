@@ -13,6 +13,7 @@ HELP = [
     "tick <ms>               move the clock on",
     "status                  the time, what the model is doing and what waits",
     "report                  tokens a second, how busy the model was, how long callers wait",
+    "cancel <request>        the caller of a request goes away, such as cancel r2",
     "help                    this list",
     "exit                    stop server",
 ]
@@ -68,6 +69,7 @@ class Server:
         self.now = 0  # the clock, in ms. It moves only when you tick, never by itself.
         self.batch = []  # the requests on the model
         self.ends = -1  # the time the model's step ends, or -1 while the model is idle
+        self.places = 0  # how many requests the step in progress was started for
         self.busy = 0  # the ms the model worked, step by step
         self.paid = 0  # the places of every step: one for each request a step was started for
         self.used = 0  # the places that wrote a token
@@ -91,6 +93,22 @@ class Server:
         waiting = [f"{r.id} from {r.caller} for {tokens_of(r.tokens)}, {self.now - r.at}ms so far" for r in self.queue]
         said.append("waiting: " + "; ".join(waiting) if waiting else "nothing waits")
         return "\n".join(said)
+
+    # The caller of a request goes away. A waiting request leaves the queue. A running one leaves the model: the step in
+    # progress still costs its place, but from the next step the place is free. The other callers go on as before.
+    def cancel(self, name):
+        request = next((r for r in self.requests if r.id == name), None)
+        if not request:
+            return "usage: cancel <request>, such as cancel r2"
+        if request.state not in ("waiting", "running"):
+            return f"{name} is {request.state}: nothing to cancel"
+        self.queue = [r for r in self.queue if r is not request]
+        self.batch = [r for r in self.batch if r is not request]
+        was = request.state
+        request.state = "cancelled"
+        if was == "waiting":
+            return f"{name} cancelled: it never reached the model"
+        return f"{name} cancelled after {request.sent} of {tokens_of(request.tokens)}: its place is free from the next step"
 
     # When the idle model starts its next step: at once while a batch runs or a full batch waits, else once the
     # oldest request has waited WAIT ms.
@@ -124,14 +142,15 @@ class Server:
             joined.append(r.id)
         if joined:
             said.append(f"{self.now}ms: {', '.join(joined)} {'joins' if len(joined) == 1 else 'join'}, {len(self.batch)} on the model")
-        self.ends = self.now + STEP + EACH * len(self.batch)
+        self.places = len(self.batch)
+        self.ends = self.now + STEP + EACH * self.places
 
     # A step ends: each request on the model gets one more token, sent to its caller at once. A request with all its
     # tokens is done.
     def end(self, said):
         self.ends = -1
-        self.busy += STEP + EACH * len(self.batch)
-        self.paid += len(self.batch)
+        self.busy += STEP + EACH * self.places
+        self.paid += self.places
         out = []
         for r in self.batch:
             r.sent += 1
@@ -142,7 +161,8 @@ class Server:
                 r.done = self.now
             out.append(f"{r.id} {r.sent}/{r.tokens}" + (" done" if r.state == "done" else ""))
         self.used += len(out)
-        said.append(f"{self.now}ms: " + ", ".join(out))
+        if out:
+            said.append(f"{self.now}ms: " + ", ".join(out))
         self.batch = [r for r in self.batch if r.state == "running"]
 
     # The numbers of a model server: how much it serves, and later how long callers wait.
@@ -180,6 +200,8 @@ def run(words):
         return server.status()
     if name == "report":
         return server.report()
+    if name == "cancel":
+        return server.cancel(rest[0]) if len(rest) == 1 else "usage: cancel <request>, such as cancel r2"
     if name == "help":
         return "\n".join(HELP)
     return f"unknown command: {name}. Type help for the list."
