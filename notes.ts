@@ -107,11 +107,18 @@ function cosine(a: number[], b: number[]): number {
   return aa && bb ? dot / Math.sqrt(aa * bb) : 0;
 }
 
+// The chunks closest to a question, the closest first.
+const TOP = 3;
+async function closest(question: string, k = TOP) {
+  const [vector] = await embed([question]);
+  const scored = chunks.map((c) => ({ c, score: cosine(vector, c.vector) }));
+  return scored.sort((a, b) => b.score - a.score).slice(0, k);
+}
+
 // Print how close each chunk is to the words.
 async function search(question: string) {
   if (!ready("search", question)) return;
-  const [vector] = await embed([question]);
-  for (const c of chunks) console.log(`${fmt(cosine(vector, c.vector))}  ${source(c)}`);
+  for (const f of await closest(question)) console.log(`${fmt(f.score)}  ${source(f.c)}`);
 }
 
 // Do one command you typed.
