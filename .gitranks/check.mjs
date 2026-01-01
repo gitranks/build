@@ -79,6 +79,7 @@ groups.push(["jump-in-the-bytecode", [`asm push ${w}; jump_if_false 10; push ${a
 groups.push(["if-and-else", [`run ${v} = ${a}; if ${v} > ${b} { 1 } else { 2 }`, `run if ${a} < 0 { 1 } ${b}`, `run if ${a} > 0 { 1 } ${b}`, `dis ${v} = ${a}; if ${v} < ${b} { 3 } else { 4 }`, `run if 1 { 2`]]);
 const top = pick([3, 4, 5]);
 groups.push(["while-loops", [`run i = 0; while i < ${top} { i = i + 1; i }`, `run n = ${top}; s = 0; while n > 0 { s = s + n; n = n - 1 } s`, `dis i = 0; while i < ${top} { i = i + 1 }`, "run while 1 { }"]]);
+groups.push(["call-and-return", [`asm jump 7; push ${a}; ret; call 3; print`, `asm jump 7; push ${a}; ret; call 3; call 3; add; print`, `asm ret; push ${a}; print`, "asm call 0"]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);

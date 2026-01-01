@@ -13,6 +13,8 @@ const CODES: Record<string, number> = {
   load: 101, store: 102,
   lt: 7, le: 8, gt: 9, ge: 10, eq: 11, ne: 12,
   jump: 103, jump_if_false: 104,
+  ret: 13, call: 105,
+  pop: 6,
 };
 const WIDE = 100;
 const NAMES: Record<number, string> = {}; // each opcode back to its name
@@ -24,6 +26,8 @@ const SYMBOLS: Record<string, string> = { // each operator and its instruction
 };
 const LIMIT = 2 ** 53 - 1; // the largest whole number a JavaScript number holds exactly
 const MOST = 100000; // instructions a run may take: an endless loop stops
+const DEEPEST = 100; // the calls one run may have inside each other
+type Frame = { ret: number; locals: Record<number, number> }; // a call's return address and its own slots
 
 // A program for the machine.
 class Program {
@@ -217,7 +221,7 @@ function execute(p: Program, said: string[], watch?: Watch): void {
     if (!stack.length) throw new VmError("the stack is empty");
     return stack.pop() as number;
   };
-  const locals: Record<number, number> = {}; // the top level's frame: its slots, each 0 until it is stored
+  const frames: Frame[] = [{ ret: 0, locals: {} }]; // the top level's frame
   // A constant from the pool. Bytecode by hand can point past its end.
   const pooled = (k: number): number => {
     if (k >= p.constants.length) throw new VmError(`bad operand ${k}`);
@@ -231,12 +235,21 @@ function execute(p: Program, said: string[], watch?: Watch): void {
     place += ` ${name}`;
     pc = next;
     if (++ran > MOST) throw new VmError(`stopped after ${MOST} instructions`);
+    const frame = frames[frames.length - 1];
     if (name === "push") stack.push(pooled(arg));
     else if (name === "print") said.push(String(pop()));
-    else if (name === "load") stack.push(locals[arg] ?? 0);
-    else if (name === "store") locals[arg] = pop();
+    else if (name === "load") stack.push(frame.locals[arg] ?? 0);
+    else if (name === "store") frame.locals[arg] = pop();
     else if (name === "jump") pc = arg;
     else if (name === "jump_if_false") pc = pop() === 0 ? arg : pc;
+    else if (name === "call") {
+      if (frames.length > DEEPEST) throw new VmError(`more than ${DEEPEST} calls inside each other`);
+      frames.push({ ret: pc, locals: {} }); // a new frame: the return address, its own slots
+      pc = arg;
+    }
+    // back to the return address, and the frame is gone. At the top level, the end.
+    else if (name === "ret") pc = frames.length > 1 ? (frames.pop() as Frame).ret : p.code.length;
+    else if (name === "pop") pop();
     else {
       const b = pop();
       stack.push(operate(name, pop(), b));
