@@ -144,6 +144,7 @@ session("answer-from-the-notes", [`ask ${pick(["how often should I water the tom
 ANSWERS["what pressure should the tyres have?"] = (blocks) => `${first(blocks)} [1]. Check the valve too [4].`;
 session("cite-the-sources", ["ask what pressure should the tyres have?"]);
 session("say-i-dont-know", [`ask ${pick(["what time does the bakery open?", "who won the match?"])}`, "ask when do I sow tomato seeds?"]);
+session("add-a-keyword-score", [`search what tyres does ${name} need?`]);
 session("read-commands", ["exit", "help"]);
 
 // No model server: notes says what went wrong, and goes on.

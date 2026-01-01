@@ -130,18 +130,30 @@ function cosine(a: number[], b: number[]): number {
   return aa && bb ? dot / Math.sqrt(aa * bb) : 0;
 }
 
-// The chunks closest to a question, the closest first.
+// The share of the question's words that the text has, word for word.
+const STOP = new Set("the and for are was what when where which who how does should with from that this you your can".split(" "));
+const words = (text: string) => (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((w) => w.length > 2 && !STOP.has(w));
+function exact(question: string, text: string): number {
+  const asked = [...new Set(words(question))];
+  const there = new Set(words(text));
+  return asked.length ? asked.filter((w) => there.has(w)).length / asked.length : 0;
+}
+
+// The chunks closest to a question, the closest first: mostly by meaning, partly by the same words.
 const TOP = 3;
 async function closest(question: string, k = TOP) {
   const [vector] = await embed([question]);
-  const scored = chunks.map((c) => ({ c, score: cosine(vector, c.vector) }));
+  const scored = chunks.map((c) => {
+    const [meaning, same] = [cosine(vector, c.vector), exact(question, input(c))];
+    return { c, meaning, same, score: 0.7 * meaning + 0.3 * same };
+  });
   return scored.sort((a, b) => b.score - a.score).slice(0, k);
 }
 
 // Print how close each chunk is to the words.
 async function search(question: string) {
   if (!ready("search", question)) return;
-  for (const f of await closest(question)) console.log(`${fmt(f.score)}  ${source(f.c)}`);
+  for (const f of await closest(question)) console.log(`${fmt(f.score)}  ${source(f.c)}  (meaning ${fmt(f.meaning)}, words ${fmt(f.same)})`);
 }
 
 // Ask the chat model, and give back its words.
