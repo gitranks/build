@@ -80,6 +80,8 @@ groups.push(["if-and-else", [`run ${v} = ${a}; if ${v} > ${b} { 1 } else { 2 }`,
 const top = pick([3, 4, 5]);
 groups.push(["while-loops", [`run i = 0; while i < ${top} { i = i + 1; i }`, `run n = ${top}; s = 0; while n > 0 { s = s + n; n = n - 1 } s`, `dis i = 0; while i < ${top} { i = i + 1 }`, "run while 1 { }"]]);
 groups.push(["call-and-return", [`asm jump 7; push ${a}; ret; call 3; print`, `asm jump 7; push ${a}; ret; call 3; call 3; add; print`, `asm ret; push ${a}; print`, "asm call 0"]]);
+const f = pick(["seven", "answer", "get_it"]);
+groups.push(["compile-functions", [`run fn ${f}() { return ${a} } ${f}()`, `run fn ${f}() { k = ${b}; return k * 2 } ${f}() + 1`, `dis fn ${f}() { return ${x} } ${f}()`, `run fn ${f}() { ${a} } ${f}()`, `run return ${a}`]]);
 
 // Send every group's commands in one run, then match each command with the line it was answered with.
 const sent = groups.flatMap(([, lines]) => lines);
