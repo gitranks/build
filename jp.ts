@@ -253,20 +253,21 @@ function pretty(value: Json, indent = ""): string {
 // The stack parser: the same grammar with no recursion. Each array or object being read waits on a stack of our
 // own, so how deep a text may go is not set by the size of the language's call stack.
 let mode = "recursive"; // which parser reads the text: recursive or stack
-type Open = { value: Json[]; close: string }; // an array being read
+type Open = { value: Json[] | Map<string, Json>; close: string; key: string }; // an array or object being read
 
 function parseWithStack(parser: Parser): Json {
   const stack: Open[] = []; // the arrays and objects open, the innermost last
   for (;;) {
     parser.space();
     let value: Json;
-    if (parser.text[parser.pos] === "{") throw new JsonError("the stack parser reads no objects yet", parser.pos);
-    if (parser.text[parser.pos] === "[") {
-      const open: Open = { value: [], close: "]" };
+    const ch = parser.text[parser.pos];
+    if (ch === "[" || ch === "{") {
+      const open: Open = ch === "[" ? { value: [], close: "]", key: "" } : { value: new Map(), close: "}", key: "" };
       parser.pos++;
       parser.space();
       if (parser.text[parser.pos] !== open.close) {
         parser.depth = stack.push(open); // push gives the stack's new length
+        if (open.value instanceof Map) open.key = parser.key(open.value);
         continue;
       }
       parser.pos++;
@@ -280,10 +281,12 @@ function parseWithStack(parser: Parser): Json {
         if (parser.pos < parser.text.length) parser.fail("the end");
         return value;
       }
-      top.value.push(value);
+      if (top.value instanceof Map) top.value.set(top.key, value);
+      else top.value.push(value);
       parser.space();
       if (parser.text[parser.pos] === ",") {
         parser.pos++;
+        if (top.value instanceof Map) top.key = parser.key(top.value);
         break;
       }
       if (parser.text[parser.pos] !== top.close) parser.fail(`, or ${top.close}`);
