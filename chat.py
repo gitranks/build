@@ -20,9 +20,11 @@ MODEL = option("--model", "qwen2.5:3b")
 HELP = "\n".join([
     "/help            this list",
     "/reset           forget the conversation",
+    "/system [text]   show or change the system prompt",
     "/exit            stop the chat",
 ])
-messages = []  # the conversation, sent whole with each new message
+# The conversation, sent whole with each new message. First the system prompt: what the model reads first.
+messages = [{"role": "system", "content": "You are a helpful assistant. Answer in a few short sentences."}]
 
 
 # Send a request to the model server, and give back its response.
@@ -54,13 +56,18 @@ print(f"chat: ready, model {MODEL}. Type a message, or /help for the commands.")
 while (said := line()) is not None:
     text = said.strip()
     command = text.split(" ")[0]
+    rest = text[len(command):].strip()
     if command == "/exit":
         break
     if command == "/help":
         print(HELP)
     elif command == "/reset":
-        messages = []
+        messages = [messages[0]]
         print("chat: the conversation is forgotten.")
+    elif command == "/system":
+        if rest:
+            messages[0]["content"] = rest
+        print(f"chat: the system prompt is{' now' if rest else ''}: {messages[0]['content']}")
     elif command.startswith("/"):
         print(f"chat: there is no command {command}. Type /help for the list.")
     elif text:

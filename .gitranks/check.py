@@ -182,6 +182,15 @@ name = pick(["Ada", "Grace", "Linus"])
 answer(f"my name is {name}", told)
 answer("what is my name?", told)
 group("keep-the-conversation", [f"my name is {name}", "what is my name?", "/reset", "what is my name?"])
+
+
+def first(ask, headers):
+    return f"I got messages: {len(ask['messages'])}. The first, from {ask['messages'][0]['role']}, says: {ask['messages'][0]['content']}"
+
+
+who = pick(["who are you?", "how should you answer?"])
+answer(who, first)
+group("a-system-prompt", [who, "/system", "/system " + pick(["Answer like a pirate.", "Answer in rhyme."]), who, "/reset", who])
 main += [("read-messages", "/exit"), ("read-messages", "/help")]
 session("", main)
 done.set()
