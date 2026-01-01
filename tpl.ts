@@ -3,6 +3,9 @@
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+type Data = { [key: string]: Json };
+
 // A mistake in a page or a file: tpl prints it and waits for the next command.
 class TplError extends Error {}
 function fail(message: string): never {
@@ -17,8 +20,21 @@ function read(file: string): string {
   }
 }
 
+// The data: a JSON file of one object, or none.
+function readData(file: string | undefined): Data {
+  if (!file) return {};
+  let data: Json = null;
+  try {
+    data = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    fail(`${file} is missing or not JSON`);
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) fail(`${file} must hold one object, such as {"name": "Ada"}`);
+  return data;
+}
+
 const HELP = [
-  "render <page>          print the page",
+  "render <page> [data]   fill the page with a JSON file of data",
   "help                   this list",
   "exit                   stop tpl",
 ];
@@ -28,7 +44,10 @@ const write = (text: string) => process.stdout.write(text.endsWith("\n") ? text 
 
 function command(word: string, args: string[]): void {
   if (word === "help") console.log(HELP.join("\n"));
-  else if (word === "render" && args.length === 1) write(read(args[0]));
+  else if (word === "render" && args.length > 0) {
+    const data = readData(args[1]);
+    write(read(args[0])); // the data is read and checked, and used from the step after next
+  }
   else {
     const usage = HELP.find((line) => line.startsWith(`${word} `));
     console.log(usage ? `usage: ${usage}` : `unknown command: ${word}. Type help for the list.`);

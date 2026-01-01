@@ -1,0 +1,7 @@
+{
+  "name": "Ada", "price": 9.5, "pi": 3.14159, "year": 1815, "poet": false, "nothing": null,
+  "langs": ["English", "French"],
+  "user": { "name": "Ada Lovelace", "city": "London", "admin": false },
+  "comment": "<script>alert(\"I can read your cookies\")</script>",
+  "books": [{ "title": "Notes on the Engine", "year": 1843 }, { "title": "Letters", "year": 1844 }]
+}
