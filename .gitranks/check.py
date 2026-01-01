@@ -45,6 +45,7 @@ add("call-a-tool", f'call add {{"a": {a}, "b": {b}}}', 'call add {"a": 1,', "cal
 add("pictures-and-links", f'call draw {{"shape": "{pick(["star", "moon", "cat"])}"}}')
 add("when-a-tool-fails", f'call add {{"a": "{pick(["two", "2", "x"])}", "b": 2}}', f"call {pick(['subtract', 'ad', 'Add'])} {{}}")
 add("a-time-limit", "timeout 0.2", "call sleep", f"timeout {pick(['5', '10', '20'])}", "call heard", f"timeout {pick(['soon', '0', '-1'])}")
+add("messages-from-the-server", f'call countdown {{"from": {pick([2, 3, 4])}}}', "call launch", "call heard")
 add("read-commands", "exit", "help")
 
 
