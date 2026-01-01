@@ -14,6 +14,7 @@ const HELP = [
   "save <file>            write the merges to a file",
   "load <file>            read the merges from a file",
   "count <text>           characters, bytes and tokens",
+  "compare <text>         the tokens with fewer merges",
   "help                   this list",
   "exit                   stop tok",
 ];
@@ -228,6 +229,12 @@ function run(line: string): string {
     if (!rest) return "usage: count <text>";
     const counts = `${many([...rest].length, "character")}, ${many(toBytes(rest).length, "byte")}, ${many(encode(rest).length, "token")}`;
     return counts;
+  }
+  if (name === "compare") {
+    if (!rest) return "usage: compare <text>";
+    // Every first part of the list of merges is a smaller tokenizer of its own.
+    const sizes = [...new Set([0, 10, 50, 100, 200, 500, merges.length].filter((m) => m <= merges.length))];
+    return sizes.map((m) => `${256 + m} ids: ${many(encode(rest, m).length, "token")}`).join(", ");
   }
   return `unknown command: ${name}. Type help for the list.`;
 }

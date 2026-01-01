@@ -84,6 +84,7 @@ main.push(["save-and-load", [`save ${file}`, "load text.txt", `load ${pick(["old
 main.push(["split-into-words", [`train text.txt ${m}`, `encode ${said3}`, `pairs a cat`]]);
 main.push(["special-tokens", [`encode ${w}<|end|>${w}`, `train text.txt ${m}`, "vocab", `decode ${256 + m}`]]);
 main.push(["count-the-tokens", [`count ${said3}`, `count ${u}`, "count <|end|>", "count"]]);
+main.push(["smaller-vocabularies", ["train text.txt 50", `compare ${said3}`, `compare ${pick(["zebra", "jumps", "quiz"])}`]]);
 session(main);
 // A new tok reads back the merges the first one saved, and encodes the same text.
 session([["save-and-load", [`load ${file}`, `encode ${said3}`]]]);
