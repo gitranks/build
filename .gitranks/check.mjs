@@ -19,6 +19,7 @@ if (!fs.existsSync(MINISH)) {
 const folder = fs.mkdtempSync(join(tmpdir(), "minish-check-"));
 const work = join(folder, "work"); // the folder minish runs in
 fs.mkdirSync(work);
+fs.cpSync("tools", join(work, "tools"), { recursive: true });
 
 // A line as the print shows it: the check's folder as <folder>, the runtime as <node>, and / between folders.
 const swaps = [...new Set([fs.realpathSync.native(work), fs.realpathSync(work), work])]
@@ -97,6 +98,9 @@ line("write-to-a-file", `echo x ${pick([">", "; echo y >"])}`);
 line("write-to-a-file", `$NODE -e "console.log(1)" > no/such/folder/x.txt; echo $?`);
 line("builtins-write-too", `echo ${w} > b.txt; echo ${pick(["more", "again"])} >> b.txt`, ["b.txt"]);
 line("builtins-write-too", "pwd > p.txt", ["p.txt"]);
+line("read-from-a-file", `echo ${w} > in.txt; $NODE tools/upper.mjs < in.txt`);
+line("read-from-a-file", `$NODE tools/upper.mjs < ${pick(["missing", "gone"])}.txt; echo $?`);
+line("read-from-a-file", `echo < in.txt ${w2}`);
 
 // Start minish with these lines as its input. Its output and its errors go to one file, in the order they came, as
 // on a screen. Files, not pipes: a program minish started and left running can not keep the check waiting. All the
