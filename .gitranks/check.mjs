@@ -222,6 +222,12 @@ const halfway = pick(["tell me a long story", "count to a hundred"]);
 answer(halfway, { text: "Once upon a time, far away, there lived a fox.", stall: true });
 await session("(another chat, started with --timeout 0.5)", [["a-time-limit", awake], ["a-time-limit", halfway]], { args: ["--timeout", "0.5"] });
 said.push(["a-time-limit", `the stand-in got the first message ${asked.get(awake) === 1 ? "once" : `${asked.get(awake)} times`}`]);
+// The chat started again, to load what it saved, and two files that are not a saved conversation.
+fs.writeFileSync(join(folder, "broken.json"), '{"model": "stand-in", "messages": [');
+fs.writeFileSync(join(folder, "other.json"), '{"model": "stand-in", "messages": [{"role": "tool", "content": "hi"}]}');
+answer("what is my favourite colour?", told);
+const loads = [`/load ${file}`, "what is my favourite colour?", "/load broken.json", "/load other.json", "/load missing.json"];
+await session("(the chat, started again)", loads.map((line) => ["load-a-conversation", line]));
 server.closeAllConnections();
 try {
   fs.rmSync(folder, { recursive: true, force: true });

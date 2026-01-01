@@ -23,6 +23,7 @@ const HELP = [
   "/set name value  send a setting, such as /set temperature 0.2",
   "/budget [n]      show or change the most tokens of history sent",
   "/save file       save the conversation",
+  "/load file       load a saved conversation",
   "/exit            stop the chat",
 ].join("\n");
 
@@ -176,6 +177,24 @@ function save(file: string): string {
   return `saved to ${file}, messages: ${messages.length}.`;
 }
 
+// Load a conversation, only if shaped as /save writes it: a file can hold anything.
+function load(file: string): string {
+  let saved;
+  try {
+    saved = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return `could not read ${file} as JSON.`;
+  }
+  const roles = ["system", "user", "assistant"];
+  const list = saved?.messages;
+  const fits = typeof saved?.model === "string" && Array.isArray(list) && list[0]?.role === "system" &&
+    list.every((message: Message) => roles.includes(message?.role) && typeof message.content === "string");
+  if (!fits) return `${file} is not a conversation saved by /save.`;
+  model = saved.model;
+  messages = list.map(({ role, content }: Message) => ({ role, content }));
+  return `loaded ${file}, model ${model}, messages: ${messages.length}.`;
+}
+
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
 async function line(): Promise<string | undefined> {
   process.stdout.write("you> ");
@@ -213,6 +232,7 @@ for (let said = await line(); said !== undefined; said = await line()) {
     console.log(`chat: the history sent is kept under ${budget} tokens.`);
   }
   else if (command === "/save") console.log(`chat: ${save(rest)}`);
+  else if (command === "/load") console.log(`chat: ${load(rest)}`);
   else if (command.startsWith("/")) console.log(`chat: there is no command ${command}. Type /help for the list.`);
   else if (text) await turn(text);
 }
