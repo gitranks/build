@@ -41,8 +41,8 @@ offers = {}
 limit = 10000
 
 
-def say(text):
-    print(text, flush=True)
+def say(text, log=False):
+    print(text, file=sys.stderr if log else sys.stdout, flush=True)
 
 
 def first_word(text):
@@ -73,6 +73,11 @@ def read_output(child, inbox):
     if server is child:
         server, stopped = None, f"the server stopped with code {child.wait()}"
     inbox.put(None)
+
+
+def read_log(child):
+    for raw in child.stderr:
+        say(f"server log: {raw.decode('utf-8', 'replace').rstrip()}", True)
 
 
 def send(message):
@@ -139,12 +144,14 @@ def connect(command):
     # python is the Python that runs this client, so the same command works on every system.
     program = sys.executable if words[0] in ("python", "python3", "py") else words[0]
     try:
-        child = subprocess.Popen([program, *words[1:]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        child = subprocess.Popen([program, *words[1:]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     except OSError as error:
         return say(f"could not start {words[0]}: {'no such program' if isinstance(error, FileNotFoundError) else error}")
     server = child
     lines, stopped = queue.Queue(), ""
     threading.Thread(target=read_output, args=(child, lines), daemon=True).start()
+    child.log = threading.Thread(target=read_log, args=(child,), daemon=True)
+    child.log.start()
     offers = {}
     client_info = {"name": "my-client", "version": "1.0.0"}
     try:
@@ -178,6 +185,7 @@ def disconnect():
         child.kill()
         child.wait()
         late = True
+    child.log.join(1)  # the last lines of its log, if a program it started does not hold it open
     say(f"disconnected: the server did not stop in {seconds()}s, so the client stopped it" if late else "disconnected")
 
 
