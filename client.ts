@@ -9,6 +9,7 @@ const HELP = [
   "tools                    list the server's tools",
   'call <tool> [json]       call a tool: call add {"a": 2, "b": 3}',
   "request <method> [json]  send any request: request ping",
+  "timeout <seconds>        how long to wait for an answer: 10 at first",
   "help                     this list",
   "exit                     stop the client",
 ];
@@ -22,6 +23,7 @@ let wake = () => {};
 let stopped = "";
 let nextId = 1;
 let offers: Record<string, unknown> = {};
+let limit = 10000;
 
 function say(text: string): void {
   console.log(text);
@@ -41,10 +43,19 @@ function args(json: string): object {
   throw new Error('the arguments must be a JSON object, such as {"a": 2}');
 }
 
-// The next line the server wrote, or null once it stopped.
-async function nextLine(): Promise<string | null> {
-  while (!inbox.length) await new Promise<void>((done) => (wake = done));
-  return inbox.shift() as string | null;
+// The next line the server wrote, null once it stopped, or undefined at the deadline.
+async function nextLine(deadline: number): Promise<string | null | undefined> {
+  while (!inbox.length) {
+    if (Date.now() >= deadline) return undefined;
+    await new Promise<void>((done) => {
+      const timer = setTimeout(done, deadline - Date.now());
+      wake = () => {
+        clearTimeout(timer);
+        done();
+      };
+    });
+  }
+  return inbox.shift();
 }
 
 function send(message: object): void {
@@ -56,8 +67,14 @@ async function request(method: string, params: object = {}): Promise<any> {
   if (!server && !inbox.length) throw new Error(stopped || "connect to a server first");
   const id = nextId++;
   send({ id, method, params });
+  const deadline = Date.now() + limit;
   while (true) {
-    const line = await nextLine();
+    const line = await nextLine(deadline);
+    if (line === undefined) {
+      // Tell the server to stop the work. initialize is the one request never cancelled: the server is let go instead.
+      if (method !== "initialize") send({ method: "notifications/cancelled", params: { requestId: id, reason: "timed out" } });
+      throw new Error(`no answer to ${method} in ${limit / 1000}s, so the client gave up`);
+    }
     if (line === null) throw new Error(stopped || "connect to a server first");
     let msg: any;
     try {
@@ -142,6 +159,12 @@ async function run(word: string, rest: string): Promise<void> {
   if (word === "help") HELP.forEach((line) => say(line));
   else if (word === "connect") await connect(rest);
   else if (word === "request") say(`result: ${JSON.stringify(await request(name, args(json)))}`);
+  else if (word === "timeout") {
+    const ok = /^[0-9]{1,4}(\.[0-9]{1,3})?$/.test(rest) && Number(rest) > 0 && Number(rest) <= 3600;
+    if (!ok) return say("timeout takes seconds, from 0.001 to 3600: timeout 2.5");
+    limit = Math.round(Number(rest) * 1000);
+    say(`timeout: ${limit / 1000}s`);
+  }
   else if (Object.hasOwn(LISTS, word)) {
     const items = await list(word);
     for (const item of items) {
