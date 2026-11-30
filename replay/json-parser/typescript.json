@@ -1,0 +1,508 @@
+{
+  "format": 1,
+  "project": "json-parser",
+  "language": "typescript",
+  "check": ".gitranks/check.mjs",
+  "steps": [
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "aa3164f6726a164e993cfb05cc0ce7500ae8ffb1",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "fc2ca584dd72ba751619048d2f693cbf2abf5e5cee73df19c4222b76efc85d2c"
+        },
+        {
+          "seed": "7",
+          "sha256": "fc2ca584dd72ba751619048d2f693cbf2abf5e5cee73df19c4222b76efc85d2c"
+        },
+        {
+          "seed": "maple",
+          "sha256": "fc2ca584dd72ba751619048d2f693cbf2abf5e5cee73df19c4222b76efc85d2c"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 2,
+      "slug": "read-lines",
+      "commit": "c9fa51f590fdc438763bddfc7300a842e0b3e016",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "b0e9a52a11475b798e9913d253a48c7fb4b645d408e3f1a34d8258c605558f51"
+        },
+        {
+          "seed": "7",
+          "sha256": "846c45d6f979fdc8f23489eb07fdcec9d01739d34037a9f62aaca542b89011c6"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b0e9a52a11475b798e9913d253a48c7fb4b645d408e3f1a34d8258c605558f51"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 3,
+      "slug": "true-false-and-null",
+      "commit": "2d04c9d36bee67396591db9052b61e5ef5f8bc1e",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a814baf36dc77effde6634a4e32d7aac64ed47529c7427044bfc17dab11578b7"
+        },
+        {
+          "seed": "7",
+          "sha256": "1c9ae9f079834deb71b69301d084a2c1c1dd1b7f858f3e9a34003ac30052d1d1"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c9df02b45cde6b2b9c23c1c208a7e4e4a1cf4742a254ea32831f2e3b226d13ed"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 4,
+      "slug": "read-from-a-place",
+      "commit": "ff6ace9e8558cc0c0bbe267fe53d855295c46909",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "aa3f850ce18dd57517396223d9f953858aadf75e1785e113fca31da531163e37"
+        },
+        {
+          "seed": "7",
+          "sha256": "e0fd2b3f88a419dd49b4efaff152d00d4b32b511d01b8cbdeac4ad7c414126e5"
+        },
+        {
+          "seed": "maple",
+          "sha256": "bcdf5e4775f5f71a99e5094a31d36687a18d570b232ea03b0b46caa1e41b5bb7"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 5,
+      "slug": "say-where-it-is-wrong",
+      "commit": "cf14669c55dbf3132003a6da2ca21e06266fc81b",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "fd9924f0cca2c8230346901c49dc18df7b6a5b387166bf15b46e0a8a3efb1059"
+        },
+        {
+          "seed": "7",
+          "sha256": "7efb632f29370a45340805398f62caf686f1cbfda9eb95dca2e0238fac85db02"
+        },
+        {
+          "seed": "maple",
+          "sha256": "116374f319ec2bb4ef257eb74ada4bdbd3b996f6c3142f1cc79d0a43294d5ca2"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 6,
+      "slug": "skip-whitespace",
+      "commit": "c21f3fab69bc472ac759afe37b57abca8531956e",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "69d65806a4408ee54228464f03e3b4ed32f854a3dc7864746f21ab74b79bfeec"
+        },
+        {
+          "seed": "7",
+          "sha256": "51bdf1465797b58271a6e7e93826fb17839b271a4b9779994c98e780812eaf98"
+        },
+        {
+          "seed": "maple",
+          "sha256": "15ad8d27c02152dff30bc197772b3e403b82edc2049b8fd72fd36f0b7be8b840"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 7,
+      "slug": "whole-numbers",
+      "commit": "a07a452f089f7bc1fe558ca4d7083679ae38f6c2",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "daf07f1b480b71bdb9c72ef94754e505c6ddc97da7fdce2c4544fc054f4407ec"
+        },
+        {
+          "seed": "7",
+          "sha256": "10a2eb503eefe58b910830b7baf976b9cb74699ae9974a70b4c54a5e1d3c81fc"
+        },
+        {
+          "seed": "maple",
+          "sha256": "75a50dac5b05880cb53020b004a64fc14bd2ba66d3af094a8e66aec10b375e5f"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 8,
+      "slug": "fractions",
+      "commit": "40dbc99c208196e46db926c113b3d04c6d2913f4",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "444be20c8f3a382eceec52be78d4db8aed8b80f809b410e3f8afbacb2553c308"
+        },
+        {
+          "seed": "7",
+          "sha256": "da6934c68b9b000b2ee733360264d423ab5fa92623980494aff348b68d5853b3"
+        },
+        {
+          "seed": "maple",
+          "sha256": "092e2e01de9b0f310c1cc05ec5fe5246b6c4030395d2e5722afa65cb99f8ea42"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 9,
+      "slug": "exponents",
+      "commit": "6bc511870dde94aeb0cd8973b60cb37b3a2f988f",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a75f8d794486ec20523c032861270fe6fcae8300fe9d397cea5edd7c5ff9369e"
+        },
+        {
+          "seed": "7",
+          "sha256": "7ca6973fec9c1fd0c2abe037f84ed1b245b72e2c3fef1da1d53b009f36c160b4"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c4176c308e9d60df3aa38973a4a43af42724e9bf996694b88dbc96c35df0d090"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 10,
+      "slug": "strings",
+      "commit": "8bf569a3708a02ca959ee0629ce499076b80d100",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "ded786bcc852714413d0fbaa778e271a8c624474ececb9bcd07d2c517308ff04"
+        },
+        {
+          "seed": "7",
+          "sha256": "02c2aa8bddbc4ae964914776fb4f8f5a5d8d84459991d745b8a0c50c6cc5588c"
+        },
+        {
+          "seed": "maple",
+          "sha256": "be83437c9c9dcc670a4ddf5ee8173b2e5e83d7c2da2d2dbe5838bb8a9ccf08ee"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 11,
+      "slug": "escapes",
+      "commit": "4517a90905533358472fe1d4e6e99c766ea50e03",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "4d88f8830fe02bae9859b853f7ff65980da2387cf2f933db68994dc8a09c7467"
+        },
+        {
+          "seed": "7",
+          "sha256": "b956ee2cc5091a4a0658a29babebc978b54115299a1526acba7f3bf34ee89582"
+        },
+        {
+          "seed": "maple",
+          "sha256": "11fe6370684a7d6d2cd381ca11720fe0cf283425e1aca0be715405402ad40518"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 12,
+      "slug": "unicode-escapes",
+      "commit": "1158b997d375dcdbdb6a6237c590b17b48c03819",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "fa2fb8f0d4427ff78c0f031aa165b21316f36ae765a6f3a10c9b8550218821b0"
+        },
+        {
+          "seed": "7",
+          "sha256": "6e7b6516fd2f211c62b1357e6e5fcfb85c8b4307db4e7f8b32f7af92fa64649f"
+        },
+        {
+          "seed": "maple",
+          "sha256": "e62621ebf45ee2a8e625151b2917678ecb690a580e5514b4e1c20065caf5fe7c"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 13,
+      "slug": "arrays",
+      "commit": "b7985ba8cfde2e63817c9e1d091b221e88bbca41",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "cf6caff6ff0a4fd6e4e6c04d9a23be88ee40a84fdd0220b401e0ed0f95f06560"
+        },
+        {
+          "seed": "7",
+          "sha256": "8cf1bc511cf75418744165304c7ab6293d78af368f805d9578876ef27c8ff610"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a42076fe255af8abc5f239f870922b13353213c2fc753dbe7b4067a5aee8493f"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 14,
+      "slug": "objects",
+      "commit": "537aedd2bce96c9cdc136ab2b96fbfc5c78db1c3",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "76581d268154972e921c63497a21107ea5e8581ed4d96d2318c638a60de80db7"
+        },
+        {
+          "seed": "7",
+          "sha256": "2a79afc1608171f73f6e037622dfec5250464f2236a9e9e89a980df99c51405d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "36973220ad7814bcc5fb6f8aa2e636f70766e56a0f8a9ddedf38ad555e5f021d"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 15,
+      "slug": "refuse-duplicate-keys",
+      "commit": "58c7ddd73d4edf977125dac6868191d23157b78e",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "43d5d63e3d95f79d4dbc4615686ff9b28c2123259d22394d2be05be65f04a4e1"
+        },
+        {
+          "seed": "7",
+          "sha256": "790acec1da4c7ae27650fc9409f6468be50b1462e889ea0d09dd6dcba1e5e60f"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a56fc4d9b7a41a2b8eb5d6880fcbd70ced1f57f0e983969dd01e87d30e797636"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 16,
+      "slug": "pretty-print",
+      "commit": "439404c2b878399293b88d277904e2222a7b4845",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "c2c4186803a31befc27d31cf9aa66cd0337edcea68e74cfd2901c8b1ea108081"
+        },
+        {
+          "seed": "7",
+          "sha256": "fb365c39060555846ec78572a7d77cb194a3b2e156ea9bf4ebac0ddc428a668c"
+        },
+        {
+          "seed": "maple",
+          "sha256": "62c19689c39a2cfb63b902e9ec75723dea685cda86e36d12542ecd12f1ef5738"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 17,
+      "slug": "values-over-many-lines",
+      "commit": "f760dd88c540061d63a0c00035baa603d61caca3",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "feb14ae532f3402f01611cda723f1ab5110049239c1cacfcbb28466a7bc845d8"
+        },
+        {
+          "seed": "7",
+          "sha256": "7916bbeb7e12ca0b8342395ca043fe830ff4a66222fe2477aec9d004cf5d727a"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b643977b6568ddb633bba3fc9c3d1d057aa317bbb5a55eff3cc0e7a06ae28b78"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 18,
+      "slug": "point-at-the-error",
+      "commit": "22a8083885aaa37b024fcbabfd04c5002c1fc840",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "b5aa25a50776c23e57c8abf901c1e39775ae566b436c8f39e3791a89b4a75139"
+        },
+        {
+          "seed": "7",
+          "sha256": "2305cecbd47104c9a1a70b831c0e8eb154f7c0fefef4966399b283884a03264f"
+        },
+        {
+          "seed": "maple",
+          "sha256": "2fa81e9b396dd5260cb6384a9513f58af16d9d1761a2fb1731e9d590e60d4447"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/base",
+      "number": 19,
+      "slug": "limit-the-depth",
+      "commit": "500b2980ae3ba4ad7dce36239049ffeb20925067",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "358ff17aa86398f689a215b0560b8b2688dc75148c92549f91eafc6dad11970f"
+        },
+        {
+          "seed": "7",
+          "sha256": "1b3351084f3efca2bb52176bc13e5961a6778ee0a54542941c640897efbc9860"
+        },
+        {
+          "seed": "maple",
+          "sha256": "ccd4300725c32846a4e65263cee703aa96126ad9624df2761e2c394171eceb56"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/without-recursion",
+      "number": 1,
+      "slug": "choose-the-parser",
+      "commit": "c92a851beda936245c861b7105d54624b1e74c52",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "29b87d7d441494aa350aa37eab58b5b5aeb8b309c47156b55f91a733f6076f05"
+        },
+        {
+          "seed": "12",
+          "sha256": "e07c0f93d524c1aedf096943f7ae99f3ced3b7ba13b56ea745f95cf6b6bb81a9"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "341750a416f6fa5f6cdeaf81808a87f4afa2e2bce1e93b1f52de2a1cb21dd313"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/without-recursion",
+      "number": 2,
+      "slug": "arrays-on-a-stack",
+      "commit": "2305b8faaab3576c0d79b6413d946f3f9a4d040a",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "e0cfb336ae73f74e74af9892e69933009e70641c0297f5dffcd292deb73f7177"
+        },
+        {
+          "seed": "12",
+          "sha256": "5ac058ce76d38abb5bfbf0c62900b2edbe4eecb595cb61591c5b861e55603383"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "5f82670d116b981bde989ba2b31998b263bfd7b7f78878ca84a123b28881787a"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/without-recursion",
+      "number": 3,
+      "slug": "objects-on-a-stack",
+      "commit": "ef2ae8e7d579bf67555a900f6e6236bb8dc85fcb",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "9768c2f24a2dbde8b18e6732c95b8a2efcf694ed037bf67efed65f039913e368"
+        },
+        {
+          "seed": "12",
+          "sha256": "704c001501ba93d9078ed904664bd55a359142f19900cd4cb19ab13f00c25d79"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "747852969d7112b355d1fb48ee343444adc75ac11efb71c37ad1e09a14eb9317"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/without-recursion",
+      "number": 4,
+      "slug": "watch-the-stack",
+      "commit": "88b275b87839f2070fd2557e892f5a4cae1bceb6",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "5e9f55ade810cb2a877c345ef06151315c9ac6fccbe7cb4825ea9baf1df42398"
+        },
+        {
+          "seed": "12",
+          "sha256": "26b4a7d78383af2fd04373a530dc4f0ec9573f38041e2bee29c3e83de65faf5d"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "7dacd3be12b78ddb98614b2d95bd93d18e19cfea93d9313bce408adc99da5d9a"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/without-recursion",
+      "number": 5,
+      "slug": "write-without-recursion",
+      "commit": "a3dd6822a6659f81c294cee67d9d03d840f93b30",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "a7aceddfdbcf9abf379f85e95b7daf4415145b0572f775e2bc6e0eee63f83c78"
+        },
+        {
+          "seed": "12",
+          "sha256": "158e777da193a38ad1ac16451f6ae20267a5c13c72d11db328312a8266d29720"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "bc772d01c05ec3e4674ea3b6c8641043f0300383fd363aae90c1ba659263e407"
+        }
+      ]
+    },
+    {
+      "branch": "json-parser/typescript/without-recursion",
+      "number": 6,
+      "slug": "a-limit-of-our-own",
+      "commit": "93022eb3fd2c7d0adacf418bd5f4b6b4fd7ca237",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "a893f60f7fa439f3972d063cff3bf534632cd1b6fbf92d317ca439b65bde4395"
+        },
+        {
+          "seed": "12",
+          "sha256": "e46d54ca0e0090dfc6be4148047d8632ecf87715b5a0ba674d2d13c6e9dbc62d"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "ccb3b552b0eda926a647046cd5f41e61811228086051e41a2e1eb8b93181865e"
+        }
+      ]
+    }
+  ]
+}
