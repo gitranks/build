@@ -1,0 +1,508 @@
+{
+  "format": 1,
+  "project": "git",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "git/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "f4f2bdff98e12e43f44e481b9e8f5787b4c20322",
+      "cases": [
+        {
+          "seed": "oak",
+          "sha256": "fc84aea4a3f85fddedb8d7aaf12ecd45dcad778589fb8133e8166da6ad19df47"
+        },
+        {
+          "seed": "42",
+          "sha256": "272f50f829fe07a48ada753bfe9344033aaa2df3af343c81c154e53529096f1d"
+        },
+        {
+          "seed": "river",
+          "sha256": "cbcdc07ca895c3368bf086197a7802c83ddc49e51922d3548cfae146f74e4e59"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 2,
+      "slug": "make-a-repository",
+      "commit": "fc3f228e2130bec53f46b91037ef3ca6ffd2eafa",
+      "cases": [
+        {
+          "seed": "7",
+          "sha256": "b4bc1f12c1894d96d5f5ed4bd3b635e941372ea953610cf1d8ddb74eb7ed9732"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b06ccb493edad85ff0e0e73eaea68fb9e61213b1446e3e1f79117d440405a929"
+        },
+        {
+          "seed": "13",
+          "sha256": "6255c31c483a01989ef6fa61fb31fee3747a8149f93bfee5614881c9d035ebf3"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 3,
+      "slug": "hash-a-file",
+      "commit": "c7804258f454710a920ce51e8128d9e74bd5c2de",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "ac7159d0b7bb4e1ee6a5d411b04e9eaef450f2d4eab3ba30e57ef18e1dc7ee6b"
+        },
+        {
+          "seed": "13",
+          "sha256": "68ad7795ad79830df2b97091eab3ce32bbf2e47b15da7d38b62d27cb19eec3df"
+        },
+        {
+          "seed": "willow",
+          "sha256": "e4ef090242508bbefca8a7a611f29ddedff487236f80a4c1f141f629de621721"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 4,
+      "slug": "store-an-object",
+      "commit": "1225e84f03827934e0f637dc70002fec87bd3fe6",
+      "cases": [
+        {
+          "seed": "99",
+          "sha256": "2039e190256be8259efaf370c8785643847723032f946128ba55488ede4d59f0"
+        },
+        {
+          "seed": "birch",
+          "sha256": "0241b3241a9496758ff850faf1ddf375da1fce6109cdcfb85a40789473a9d573"
+        },
+        {
+          "seed": "pine",
+          "sha256": "b5c94f54fbcfe0be46f20f0120eea808feece03f6339fddf7cbcb6ec42712de5"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 5,
+      "slug": "read-an-object",
+      "commit": "0f727f5e1cf31de3edd82bbb937941fd8175eda1",
+      "cases": [
+        {
+          "seed": "pine",
+          "sha256": "6b71fb0a4f5d51362408128dc291e7ffc74ff98c1ee24e652b0fcd1c4c6c1c24"
+        },
+        {
+          "seed": "5",
+          "sha256": "76afa075d63e26efc9b47325180c127a6758370666bd6f407f388a64d0150a28"
+        },
+        {
+          "seed": "aspen",
+          "sha256": "c74191d87705feac613deb8129fb44154771e04207993f05d74fc8c3b428110b"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 6,
+      "slug": "stage-files",
+      "commit": "ce993e20c5952fc3cf952b58a1391225c5fc350a",
+      "cases": [
+        {
+          "seed": "77",
+          "sha256": "51ce18b3138fc89789cfccf199e65fe44018503787e595ea1aba8990dd5c7a10"
+        },
+        {
+          "seed": "oak",
+          "sha256": "7a48077068cc098eba56887b407b85df1aed0216dc878717926d9674648443c6"
+        },
+        {
+          "seed": "42",
+          "sha256": "9ebe621eb83826b5a9ca1c9da112c27914594ab4d60ee8d4b42ee4179ec8dcf6"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 7,
+      "slug": "write-a-tree",
+      "commit": "56e026a9d9b124bad7f805e6822f0cedc58c00b5",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "11607d34b1ebf8ed4351ee3f2006105ee6e23ccfe43a6ec5616499d3ea703fc9"
+        },
+        {
+          "seed": "7",
+          "sha256": "c5c4babf2fc02406af794af2fdcd1b3cce6895061fa3bd82c81baf5d8f02859d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a918625610f09891f3e7898455a1fd0e63a06b5f0aeebda45e299442de87177c"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 8,
+      "slug": "read-a-tree",
+      "commit": "b192386d1118f512b0706da9fde10ce7498b4d8f",
+      "cases": [
+        {
+          "seed": "2026",
+          "sha256": "15c6cc4c7aa4fb4a085a92a80986b6ffb89c5593c73e1169aeba74ef6a656712"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "9d6b2b9f5677498ce0c3cd4220d593461e5234190eeafe73a891ad85ea9ca8be"
+        },
+        {
+          "seed": "13",
+          "sha256": "ace3715f25b15ae1c6e33434901c30fde54a19400678728d2b0afb760a2f26a3"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 9,
+      "slug": "make-a-commit",
+      "commit": "15a13ae943e073177e21d74a87c24987624a83f2",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "3db002042668068c8f6f91b1d08d422c199840d1deaaca8ded05b7d6c688cc70"
+        },
+        {
+          "seed": "99",
+          "sha256": "593694a20208fd9b967ffa7733855cfb68561ccd0151c6d073582ad7a7f4e216"
+        },
+        {
+          "seed": "birch",
+          "sha256": "b6fddd4699c7811d2776ef2d405c9fd0817abbb9b12cb87ad8abac5a722a4332"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 10,
+      "slug": "commit-and-move-the-branch",
+      "commit": "904a6664fddc46018a77b9de93c5880f9c57cece",
+      "cases": [
+        {
+          "seed": "31",
+          "sha256": "c7a3033081e14cac419368452e9ee81c029fec443b0d95bdc61b3c9f19c22f71"
+        },
+        {
+          "seed": "pine",
+          "sha256": "442889c29ff7535aa1a07ee9cca85c89f55107ea0c171461045991b5738691a1"
+        },
+        {
+          "seed": "5",
+          "sha256": "1672b28323c3d09f2dc84898b0274f12e5cbdc4e3e93dd59124477b3b4eebd76"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 11,
+      "slug": "read-the-history",
+      "commit": "459ffcc35f16c3d87a115e282d9cc540bb24c6c1",
+      "cases": [
+        {
+          "seed": "aspen",
+          "sha256": "dae6c8215c75bf9be24e862c3b9422441e4d486a0b2d7b71cf87f501971deb60"
+        },
+        {
+          "seed": "77",
+          "sha256": "b9232f91cdb73f701797f0d3f85323a9593219047922bdcb399d3320b9c20041"
+        },
+        {
+          "seed": "oak",
+          "sha256": "65421e452b55e1a76c4dbec9bfb3be3ca58322a046fa67a4269dffa0881fb7ef"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 12,
+      "slug": "find-what-changed",
+      "commit": "25e2eed9902b816b9da0985999edcd9e9fc3e876",
+      "cases": [
+        {
+          "seed": "42",
+          "sha256": "71b668b7b5c21e7b6456db0a3bd36eece1825208d1c345c1bb86bbdb9134fe05"
+        },
+        {
+          "seed": "river",
+          "sha256": "39747f8f9962a11cae0c6bb3cffedec4c6b84c5754a6dc6c4a40cc1887873fe7"
+        },
+        {
+          "seed": "7",
+          "sha256": "2238080cd89b33b6514dfe015ee831b6050a797e10b316519abf125e651c30f9"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 13,
+      "slug": "staged-or-not",
+      "commit": "4b1accd81694476e41608f7baccc557ffee2102b",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "3010812dcd6aff83e23f4ebda8d7f72204dcde4ca777ea8dc8f361a1c9ea109d"
+        },
+        {
+          "seed": "2026",
+          "sha256": "44d9ad5eff81195dfd155c336dc2dbf658d610da0fdc451b990b38b8d61183ce"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "1e2055493dbcb52698da72a7def8a9bf0338184d2e824141651a039d9d46a443"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 14,
+      "slug": "diff-the-lines",
+      "commit": "2ef5af390d8a0f541a0fb5375a1bf8ddb6a561f0",
+      "cases": [
+        {
+          "seed": "13",
+          "sha256": "d67f335b74895bd1f3531da4f0b282ad6183f8d6b0326ae2ab40ab4d12a6b44c"
+        },
+        {
+          "seed": "willow",
+          "sha256": "a5ef79f777b7f2216ec41f607e52b7e06b33459ec04471fcca5bfa6db8fd3e3b"
+        },
+        {
+          "seed": "99",
+          "sha256": "ff6be7f4427dd01a62a895c31a102a61cc8bf2aaa31885872d7862a2a1436c29"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 15,
+      "slug": "make-a-branch",
+      "commit": "ea2cfd05bfc681564911e9a536bf3ff1597cf149",
+      "cases": [
+        {
+          "seed": "birch",
+          "sha256": "0ac858b49a0e6b9b9b3f8cbc033a41db3c55177657575ebf188629de24c1ef62"
+        },
+        {
+          "seed": "31",
+          "sha256": "1b642044a7345243b9ea23b35c3719b824837b49afc2dda6b368c7ef8e4e6b62"
+        },
+        {
+          "seed": "5",
+          "sha256": "3302348584798ee4d18c4e98a079bbb61c5c212c4c4a32fd22c7372de6635fe5"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 16,
+      "slug": "switch-branches",
+      "commit": "438ed3fd6d14041d51aba6fe75cfd4cb4831ae26",
+      "cases": [
+        {
+          "seed": "5",
+          "sha256": "e70fc6957934d6a730c14ff0bcd904c2a64305fb8411999ab60266726cf08052"
+        },
+        {
+          "seed": "aspen",
+          "sha256": "2bdb04d6d38c3d1d07d4eb1e9a5c88e908a6aec18e18ad44ca67dd2b4000957b"
+        },
+        {
+          "seed": "77",
+          "sha256": "43a82a8f3414e75cb43081bff7e604c7462fdf1fbfbd4e09ca2879a48cfba207"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 17,
+      "slug": "keep-changes-safe",
+      "commit": "f30178b3ae9f5ce2c951407f29f8428f92301c23",
+      "cases": [
+        {
+          "seed": "oak",
+          "sha256": "75a553786d8ea9c084f38ecf72667aa834ca79f9e0954248ddd972fce6081eda"
+        },
+        {
+          "seed": "42",
+          "sha256": "04ec0a8312638880b8545dd48a4b8e01285d26ec610dc5d8fd13d88e28bc3541"
+        },
+        {
+          "seed": "river",
+          "sha256": "d21f22d037703633864d3b12215768856b6f814edfc8fa13c03a651ce6b6f231"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 18,
+      "slug": "ignore-files",
+      "commit": "7b4ae15a49c943db41fc5e938066e45ebbf1012c",
+      "cases": [
+        {
+          "seed": "7",
+          "sha256": "9c67356ef68193a92429ea25db8459f15130fa17db4195502079293d6923d5ce"
+        },
+        {
+          "seed": "maple",
+          "sha256": "4c294b0cd726b1d71713e4fbe0a7c352260ff4e0dac8416aac564c25d3f06b4e"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "cec72cfc0bf39d8f425c66ec92bc7aefbd8d6f1a479555f0f84842b4deaa6c42"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/base",
+      "number": 19,
+      "slug": "write-safely",
+      "commit": "179e74c8a4e6e7834668b12e882fd494e86db8e9",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "ab73ed0797d5f82d22f71c2a594210daafa4b4f3e0489628cef7be3bfc156a59"
+        },
+        {
+          "seed": "willow",
+          "sha256": "1585ad0174de16d48fb71cca3b46a45f9c6022b1cb16936088856128b889be36"
+        },
+        {
+          "seed": "birch",
+          "sha256": "bb7ecaf76e1f8a33acd29f119850cffea2c3a9e1f5f8138688fb58cc2c310dc6"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/merge",
+      "number": 1,
+      "slug": "find-the-merge-base",
+      "commit": "188c55f7154167a316a667b7de2d837fc664478d",
+      "cases": [
+        {
+          "seed": "99",
+          "sha256": "76d3cb1beff486c041e217061dd8cd23597011168275bc7feb46d2081e9f2e0d"
+        },
+        {
+          "seed": "birch",
+          "sha256": "f528aff39bfe8454fe889207123fad20cf2f5f2ef41fa402927d3a1bbe343383"
+        },
+        {
+          "seed": "31",
+          "sha256": "84eec6df584354911c9b5c4022845b1ebaff88ff79a82d2e7b87b55ea8396c16"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/merge",
+      "number": 2,
+      "slug": "fast-forward",
+      "commit": "0c9431b5275478e3ba2ea08e7a6e06005f389c75",
+      "cases": [
+        {
+          "seed": "pine",
+          "sha256": "bd69ea4d6ecc0cf837b363437f9916ddc184c9826c1fb31d5fe755e5205c6eb4"
+        },
+        {
+          "seed": "5",
+          "sha256": "2117744837527a05e5bd2b7ba55a2e2152e0f11a32a00b6b77a344ac1bc5e196"
+        },
+        {
+          "seed": "aspen",
+          "sha256": "4f2d2873813a1198676df2d9867ca687c6c7e1c40af6ae4415f619b001482341"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/merge",
+      "number": 3,
+      "slug": "merge-two-trees",
+      "commit": "2ce23d5c4d42038d61202248da0c6b9ad0889776",
+      "cases": [
+        {
+          "seed": "77",
+          "sha256": "76015c668f43a4b7d4fe26ea7636c89985996e743050dbb3e58cf153e2b9c2a7"
+        },
+        {
+          "seed": "oak",
+          "sha256": "17e02e2d1512a8385b2ac227dabbaa57934127d843c807f15a86f338c4c2ab39"
+        },
+        {
+          "seed": "42",
+          "sha256": "4d71c7776dd9217de033362959443e620a6b9846f3affc6588511a51f225ab21"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/merge",
+      "number": 4,
+      "slug": "mark-the-conflicts",
+      "commit": "c96501df5723e600b6401c5c9fc2243de6c2c774",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "df3c81844f41067deea38fffbd47bc9a166cf7423c149fde854524576a558dca"
+        },
+        {
+          "seed": "7",
+          "sha256": "d8ca8c26dfa6b68c1db030114e44569ab3827ca5a3e889e57d27be17c927ff2c"
+        },
+        {
+          "seed": "maple",
+          "sha256": "2774687b073edb1ed958fc93c8534f220fd2bca8c94dd517e3937961f4d840c2"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/merge",
+      "number": 5,
+      "slug": "merge-line-by-line",
+      "commit": "209b10cf824f2e03ede5a27120ab816b8baebf2b",
+      "cases": [
+        {
+          "seed": "2026",
+          "sha256": "2a5fcdf05b255b3d8fee7482ed2109accb645fd76ff0400736105bb4a9928033"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "7ff20922edacd17781ed2a16536d2e74634d8ba00ca5c13850dbd7cd14c13848"
+        },
+        {
+          "seed": "13",
+          "sha256": "5c6db052b0478704bbdb50dfc99bfbb406e1eb85337b4b3b37b63e3a9d6b624e"
+        }
+      ]
+    },
+    {
+      "branch": "git/python/merge",
+      "number": 6,
+      "slug": "history-is-a-graph",
+      "commit": "50affdde122150442fe8cd48370ef606b84f445f",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "b51cd277c50af53fbc2a58b1643990447489f4ede391e1f615b9c90fee85ed65"
+        },
+        {
+          "seed": "99",
+          "sha256": "b1ca80f1bbada91627964ad7bfb5ac6582f8454c0e25dc7ddc0fe0804fc5af70"
+        },
+        {
+          "seed": "31",
+          "sha256": "33045ce858605c46d7526bc48ab1730065175724da50bb0e56bc9f2f2410c2a0"
+        }
+      ]
+    }
+  ]
+}
