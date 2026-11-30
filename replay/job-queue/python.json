@@ -1,0 +1,584 @@
+{
+  "format": 1,
+  "project": "job-queue",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "job-queue/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "35717da2e565cbf189d07d989a7b9452e37ba8f2",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "706b138f1a76adede56334e0551e7446aa1ac462806c9b75c2dc527be6bf95f0"
+        },
+        {
+          "seed": "3",
+          "sha256": "706b138f1a76adede56334e0551e7446aa1ac462806c9b75c2dc527be6bf95f0"
+        },
+        {
+          "seed": "maple",
+          "sha256": "706b138f1a76adede56334e0551e7446aa1ac462806c9b75c2dc527be6bf95f0"
+        },
+        {
+          "seed": "40",
+          "sha256": "706b138f1a76adede56334e0551e7446aa1ac462806c9b75c2dc527be6bf95f0"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "613dde7284766cbe2a94464997a5b6ccf3358179",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "058df4834837e0b32869ed8a355f9830dbb776cba3dbe2f76a1377a93c6dbae0"
+        },
+        {
+          "seed": "40",
+          "sha256": "35eccebe575c93663de1b57aec0e5f2b839e4964b3ba372fd97acf9457b2c269"
+        },
+        {
+          "seed": "river",
+          "sha256": "058df4834837e0b32869ed8a355f9830dbb776cba3dbe2f76a1377a93c6dbae0"
+        },
+        {
+          "seed": "10",
+          "sha256": "35eccebe575c93663de1b57aec0e5f2b839e4964b3ba372fd97acf9457b2c269"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 3,
+      "slug": "add-a-job",
+      "commit": "bda091b6c635255135c7f57356e05919b6cd0576",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "6ba66303a6a7e8d0df48c18f15a3a0152482236fc726656e62db86a7de023d68"
+        },
+        {
+          "seed": "10",
+          "sha256": "0242bd3a929ae11b9ab2fb91aef291ebe981ac9d1c5643f51128a2ad76765a64"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "6d6aed7685e99ca14c9c1662b289abb38a5f4d6403bf3dac5ceee675d4363ebb"
+        },
+        {
+          "seed": "51",
+          "sha256": "5e00e745bdfdffe8e0149c9a629f2343fdffe2ce78eb7c6bf1ed518bddca0cd8"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 4,
+      "slug": "work-a-job",
+      "commit": "e7f8dc4a71134aeae199f97584cd12afc6b6d205",
+      "cases": [
+        {
+          "seed": "cobalt",
+          "sha256": "c490f05922f771b0e0721ee4537d6f7970b61a173c391ca0961c19f0c11581f1"
+        },
+        {
+          "seed": "51",
+          "sha256": "0c0ee5136cb22f67397702d81d948b4f8e63ed85c30f2584f28b61cb1aa8122d"
+        },
+        {
+          "seed": "harbor",
+          "sha256": "4c7080b0d420c529269641b308ea02933417c038b54406bfb62d10820094272f"
+        },
+        {
+          "seed": "17",
+          "sha256": "f74783b5adc1a94b8e9d876fe5b2d1ef5c28449a4aa98302398a9efa4135ce03"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 5,
+      "slug": "a-job-that-fails",
+      "commit": "4ae3412d3d7603173da07794b049332d1c714f3d",
+      "cases": [
+        {
+          "seed": "harbor",
+          "sha256": "e5c2027f7f19308ee9ee68f3bfadf4a5b3581696b56fbd806d08db72bc8e6217"
+        },
+        {
+          "seed": "17",
+          "sha256": "54db2f724e2f6d3ccb700ea3ba40e62e056455ca38da96de4efd3d58984e2cde"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "2d0209d538b78d32298bcc8d25634a088731667dba9107a89719d36e61456533"
+        },
+        {
+          "seed": "62",
+          "sha256": "83cbc4afb253ae70708db65104aa6aac697fa080081f639de5c88d25803a4ee6"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 6,
+      "slug": "a-dead-letter-list",
+      "commit": "67a9f5b3776c5ffcfa6f4a7a663453f8dd1c0f8b",
+      "cases": [
+        {
+          "seed": "quartz",
+          "sha256": "d185c1d78678091529b7683ee62e63882bc4e11f02534fe728cac450ca42e3d4"
+        },
+        {
+          "seed": "62",
+          "sha256": "5cdff8640f22312487a043c436ec1e53f28b445e1bad63fe3914b678a171a74d"
+        },
+        {
+          "seed": "coral",
+          "sha256": "b40b7087530694040bcd0214a490e7cd92367c1883917f916d165c0029dfdf75"
+        },
+        {
+          "seed": "87",
+          "sha256": "068bb469006bae8e65f46073d55213d6ad9cea67e93c40e915239d65a3587985"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 7,
+      "slug": "a-clock-and-later-jobs",
+      "commit": "4bbd4843a036a7c88c293f9fc6915ea80db0eb06",
+      "cases": [
+        {
+          "seed": "coral",
+          "sha256": "87419e7c2893d6f15980d1aed6f4e4c64411624c028b04cedc72fe823307171b"
+        },
+        {
+          "seed": "87",
+          "sha256": "091cce813a43bab20f48d002c2438027d5db80cf8776acc5f2ab061cdd57bb45"
+        },
+        {
+          "seed": "sparrow",
+          "sha256": "c121425f2782d35ff39d84e836df4afddd861fae0b87450aedc8e7f9c48eae34"
+        },
+        {
+          "seed": "172",
+          "sha256": "6efd36a7112174f076e339375603c8980957b4934fbfba79adddd430ce8084d1"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 8,
+      "slug": "wait-before-a-retry",
+      "commit": "a69d2243b4fb0febc469667323f4784492f86b68",
+      "cases": [
+        {
+          "seed": "sparrow",
+          "sha256": "a7aab89f6a8c0e675f94637af4cbb5a37124050dce58e6c30aabd40f87ce2e20"
+        },
+        {
+          "seed": "172",
+          "sha256": "c2c981d8ed2cf2d44a9ebb870316c6563b89bab08677a80724b20f31628ccc57"
+        },
+        {
+          "seed": "willow",
+          "sha256": "ee7eccf36cc9c931a3fdf1c563d9b26daed25d5e1189a7861b9a7a39f637c4d8"
+        },
+        {
+          "seed": "5",
+          "sha256": "82a75b56977019658c5cb78398d0afdd65869ea8de2976bb0fe001530c424d9e"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 9,
+      "slug": "back-off-with-jitter",
+      "commit": "e882e26c6e68599526afd5b54f5847721eeeffa5",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "5e800ecb632d9318f411816b7fe3470ef6daa4f019578c8b14e2c00c80c6ae51"
+        },
+        {
+          "seed": "5",
+          "sha256": "7a28fe38652465e5da672f34d178d7816cf8bd3445832ccb6b40a5454e2591ab"
+        },
+        {
+          "seed": "ember",
+          "sha256": "c35d32206e7fceb51fe0f97d4e07929dde7f012fe3153f7fd1f2e629e054a0f7"
+        },
+        {
+          "seed": "29",
+          "sha256": "a34db9c249b72c069f1ae1cb89350b7d6ced01818e43356da88ccee42839545a"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 10,
+      "slug": "a-worker-dies",
+      "commit": "96d07c8873f570e49980be7bfa15a88892114911",
+      "cases": [
+        {
+          "seed": "ember",
+          "sha256": "05f36bbb266af2260f1661e2261d5f96b692b6a4196e633a19da87c573c29beb"
+        },
+        {
+          "seed": "29",
+          "sha256": "dd550be543ce9e5e52d6e478b113f08a9b05ff76d724fce4cfbaf64295fc620d"
+        },
+        {
+          "seed": "lantern",
+          "sha256": "2de638896202dfdcbaddee67cc932722eda157ea7681b1d10299ba0ba40894c4"
+        },
+        {
+          "seed": "93",
+          "sha256": "eb6f5e18b8418eb3e9e35c999e5535b6128087467f7fb94d055b35bf00086186"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 11,
+      "slug": "a-visibility-timeout",
+      "commit": "ef5d16ffd7855b37f0c3ab907c09e96a7b7f6c23",
+      "cases": [
+        {
+          "seed": "lantern",
+          "sha256": "9d8ea6ab66dccf8dee7c617f0bfbb6e303df44fced165853de09ed552d84bc3c"
+        },
+        {
+          "seed": "93",
+          "sha256": "ab04bda368a7aa5cbcd45519d62e932190336e00edb640ee51705917b859c91b"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "6f2a3976f6bc8601c14aac2ee009c011e6171f20754815b5e87d100f9d575c05"
+        },
+        {
+          "seed": "8",
+          "sha256": "2d5c079904f914314553a778c036128d18f80364066b9424928ae6597848360e"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 12,
+      "slug": "idempotent-work",
+      "commit": "d3f6eefe5e728f064c8e9f86cc8c244036bb24cd",
+      "cases": [
+        {
+          "seed": "pebble",
+          "sha256": "8e95d68d05f64fa2b854ceeb26be6df120cb6fbf871b814943f42657fbd367a5"
+        },
+        {
+          "seed": "8",
+          "sha256": "48b3377559460c997005883c97f8d3591cead81c63e5a01ae0589ee0c11ef390"
+        },
+        {
+          "seed": "meadow",
+          "sha256": "ab6a1730e7acb6664b2a970bc9221712e9ce6bf16d6bbd86382a602f4eabe22c"
+        },
+        {
+          "seed": "44",
+          "sha256": "182aeee1961a0c28b0dbffc3e7c1026e061287f0ccfefb3116a2767d50c9fed7"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 13,
+      "slug": "no-duplicate-jobs",
+      "commit": "2bd1fc1abc9cc3fe8254c84ce1d0e2537609dc39",
+      "cases": [
+        {
+          "seed": "meadow",
+          "sha256": "2c1216933d2da570c13b1be00edf5325efcbfadce05cc5ab041822c1fec00634"
+        },
+        {
+          "seed": "44",
+          "sha256": "63b76c502dce770d43e8f1a7feceb79281911c50c4ac0f972f4613fbe143c523"
+        },
+        {
+          "seed": "falcon",
+          "sha256": "f831b7dcd990c5a41af4591ebad784f02608a4bc726c02622436ec93c5537524"
+        },
+        {
+          "seed": "71",
+          "sha256": "8ed548fe6fb25a616a0b698ddd4aad1965333f0a41420811273ea0c58e7e5222"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 14,
+      "slug": "urgent-jobs",
+      "commit": "57f7bd7b267e24e0df8f371bd156dfc130e2d55e",
+      "cases": [
+        {
+          "seed": "falcon",
+          "sha256": "d8b879a5c56089f7e77aa7cc264223776e1f49decb8ad5e8d3cf91a265342ede"
+        },
+        {
+          "seed": "71",
+          "sha256": "5ea867cdb8f46328eaf4836e8db7bf42280cbefd905d1c0cb8d232f4fffc0544"
+        },
+        {
+          "seed": "thistle",
+          "sha256": "d9df094537a4b59782221a72ff879655edad8479be8ab63137e4098c590b7586"
+        },
+        {
+          "seed": "26",
+          "sha256": "d9b5fe65ee04307b50a5080d70afabe769a8c2a5ca8099c2d0a3c5e9e8a2f983"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 15,
+      "slug": "a-full-queue",
+      "commit": "93a1a0354fe8a1fc993a2816b9a1d699fae20f10",
+      "cases": [
+        {
+          "seed": "thistle",
+          "sha256": "c0cbf9fa7eb00ed5bd57288dd069847c9a887c8aa87a34e681a7af515ab1afe4"
+        },
+        {
+          "seed": "26",
+          "sha256": "0e61c63bd0224aab691fafdfaa638a83e22d8e4db793b5184bddf196261463c0"
+        },
+        {
+          "seed": "orbit",
+          "sha256": "3d4876065c21592510f71a152a6de88f6fbad00a3fc142ec003dddb59934f675"
+        },
+        {
+          "seed": "13",
+          "sha256": "7e99a5283c804d2f28980b50d778c789260ced5d306056fc380d6252088af9b5"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 16,
+      "slug": "write-it-down",
+      "commit": "1759741cbbf5eb03d9e052ae98c59373b6bad460",
+      "cases": [
+        {
+          "seed": "orbit",
+          "sha256": "d9ced5d70a0940c0cf365cfc37567a167ea11e680e7356fb2c49dfd5473d89ec"
+        },
+        {
+          "seed": "13",
+          "sha256": "88d9f694df61a35ec8f1470b64fb81db62ef3edcebd64021e4585b7b8d4b6f44"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "f8ed8a5eff0732411577be7321f9dc6df72b4693faae8d26cf3498b60388709e"
+        },
+        {
+          "seed": "58",
+          "sha256": "1fbdf5f19140de49b8ab9dd1e82c1e6765b57790a7e2d09914bd93c6a2a6dbc6"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 17,
+      "slug": "read-it-back",
+      "commit": "24ad0eeb7bb02dd6bb3925fb83885c2016e54333",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "e8dd332406f8cc45d5d35f1daf40366a429078798304f7427eb07003ad95b0ec"
+        },
+        {
+          "seed": "58",
+          "sha256": "898d13cbca0a73141fca7a4f40f4941c4602a86151aa969772af5510d8cddeb9"
+        },
+        {
+          "seed": "juniper",
+          "sha256": "c8098fc6b60c1045693c9af3a53811a4a51ba35e836e5d981b577d9f30d28495"
+        },
+        {
+          "seed": "35",
+          "sha256": "bae6ffb3394dad4217bbc3485180c7cfe06c61caffb98736730133da2408e3cb"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 18,
+      "slug": "two-workers-race",
+      "commit": "a3e9199e368a2c63257b721d2317725789ccb48a",
+      "cases": [
+        {
+          "seed": "juniper",
+          "sha256": "b4040f26305fc3cfac4ee885ec60b4c12268196f20da83c46559c501beaea29f"
+        },
+        {
+          "seed": "35",
+          "sha256": "e2c00b1240a9a9a2e7b708df199003309503d4454c9b7cd4dd145bde22169e14"
+        },
+        {
+          "seed": "velvet",
+          "sha256": "4d87d8520d7e8ec87a5d7a336dfa5cc48526d6e4e7f227423ca30d00c73e4f8a"
+        },
+        {
+          "seed": "90",
+          "sha256": "fef6ba6c00304b7712e70ebbd71cde9fc42a7b39e46f95095d757ead23ecd916"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/base",
+      "number": 19,
+      "slug": "take-a-job-atomically",
+      "commit": "a7ece2edbe17d8a833a275444f6fec48fca7ba95",
+      "cases": [
+        {
+          "seed": "velvet",
+          "sha256": "f36b935200a6fefacaadb46f80943b335797da754f3219698de5df69c563103a"
+        },
+        {
+          "seed": "90",
+          "sha256": "f284b214dc51e1f6a0057ec456ab5e4ed9c49aa8a4915c046424a47fc3c07abb"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "9e163a08a552d1af43675c2432a04ab6a61a9b95ed3e29dcce282f191a82952d"
+        },
+        {
+          "seed": "3",
+          "sha256": "0778973c68fc2704e6967b55b9e771a6ea8123066178045cf23ecc715d579242"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/recurring-jobs",
+      "number": 1,
+      "slug": "every-few-seconds",
+      "commit": "c3ebcadc1ba82d6a9f6a9d037c6d400d92b7fea2",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "0845b1d8f9e105bb8bacf79156fc8a22f641966de23f3f0af9290320fc246914"
+        },
+        {
+          "seed": "3",
+          "sha256": "89a2b77dbf980df39328bf765f9af80c4320fe269e6b1c3a44415f37c34fea72"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a54b7bc88a884c4766cae168b37434214b77c1c557442710dfb69f7c47377ef1"
+        },
+        {
+          "seed": "40",
+          "sha256": "b4fd6ca4df32b2914076d4e4b1651ccac4cf22419d12cb196be7b95fead6afc1"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/recurring-jobs",
+      "number": 2,
+      "slug": "skip-missed-runs",
+      "commit": "3fa59f2b3bbc64316bf6aef11080f14e00334b96",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "01e865bee878f4a5ca8a625d97db054102eaa871501dea8139259b2f073d21e8"
+        },
+        {
+          "seed": "40",
+          "sha256": "f427296f8e1114e0c5434af9d266cb1f5ac83b5000deb38abce0517afbda1089"
+        },
+        {
+          "seed": "river",
+          "sha256": "90aefddb25bfe55c28103d11cb2216395b45aab80e971e3dad3dc3a4dcb84bdd"
+        },
+        {
+          "seed": "10",
+          "sha256": "552eb73879c9d515dc627ad2e2e468aa43da4c794adf76c19213c657156a6250"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/recurring-jobs",
+      "number": 3,
+      "slug": "no-overlap",
+      "commit": "b75e1765113ac086e8cde29f86a49809cc571c8f",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "ca73136a184943548d26b4a1c4111fffe4ed03932dd4c367ab99d2976a83ab2d"
+        },
+        {
+          "seed": "10",
+          "sha256": "76d4494a991c4aa89dd346c3fed7e6cfc9049ed12d82e6d73672954764897065"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "6ced9beffdb9e089a29b6fac97fdb020c33f152869ff8bf92f9eaaf55ede565e"
+        },
+        {
+          "seed": "51",
+          "sha256": "faa6062caebe08ae2d2bacab42f864de45f98894020e200c5fa03badc7f21b9a"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/recurring-jobs",
+      "number": 4,
+      "slug": "stop-a-schedule",
+      "commit": "c82a37de24e8d51a5c7a7b4c494950724d6b8fb4",
+      "cases": [
+        {
+          "seed": "cobalt",
+          "sha256": "7a77c3bd81c270b65fe76e34dfed099917699f625ec53f646ac6b6602f5a8712"
+        },
+        {
+          "seed": "51",
+          "sha256": "5b77a3ccb915531aa40a08e440f3e43de9ff228a122d81d3e425ad485bb879ef"
+        },
+        {
+          "seed": "harbor",
+          "sha256": "2f58142277490bd803f52194c3ed5522fb4f3d9b56fc218211a2c61dca5010cd"
+        },
+        {
+          "seed": "17",
+          "sha256": "ecbcdd121669dd9154cc179691ee3277f01c702ec7bcb445f50675b766d16b8d"
+        }
+      ]
+    },
+    {
+      "branch": "job-queue/python/recurring-jobs",
+      "number": 5,
+      "slug": "schedules-in-the-log",
+      "commit": "35397faf98e33b52314f1862de29f419fdc66bd6",
+      "cases": [
+        {
+          "seed": "harbor",
+          "sha256": "9aa122cf265f1cfe4a1eec4499ebb74ed09705fe50e1acf696816d167d8ab78a"
+        },
+        {
+          "seed": "17",
+          "sha256": "4365e4f3cc6bc2a08ba7e5914002cb09c8a9c19de833d831778f6659b9de3db0"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "49744d46d9ec486833f05015389fdbb6d6b7b4733d2b6a342049ea72671b427e"
+        },
+        {
+          "seed": "ember",
+          "sha256": "d82de07bef93a2fe5c20b06e81f625b1a2d845ea4c9e0abc11f5acdcde536c39"
+        }
+      ]
+    }
+  ]
+}
