@@ -1,0 +1,584 @@
+{
+  "format": 1,
+  "project": "tokenizer",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "tokenizer/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "1cae3348b5752d36d5fea0cb598cd92f1503d99b",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "31bcadf610bd991783d35b6a6f5a5fa837072b4167987b93c833dc6c33d0f89c"
+        },
+        {
+          "seed": "3",
+          "sha256": "31bcadf610bd991783d35b6a6f5a5fa837072b4167987b93c833dc6c33d0f89c"
+        },
+        {
+          "seed": "maple",
+          "sha256": "31bcadf610bd991783d35b6a6f5a5fa837072b4167987b93c833dc6c33d0f89c"
+        },
+        {
+          "seed": "40",
+          "sha256": "31bcadf610bd991783d35b6a6f5a5fa837072b4167987b93c833dc6c33d0f89c"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "0471b820bc0adecd0f09bc9bb5f69c39bc24930a",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "e62ee1c1b817a0b0bc8ceafacb5203bcfa9e247772348c0424ca339d333639aa"
+        },
+        {
+          "seed": "3",
+          "sha256": "ef83ecad09928e00880f46920550892b092354ab6b1f59da4c065612921aaa54"
+        },
+        {
+          "seed": "maple",
+          "sha256": "e62ee1c1b817a0b0bc8ceafacb5203bcfa9e247772348c0424ca339d333639aa"
+        },
+        {
+          "seed": "40",
+          "sha256": "470e7f5839561b479953d8c773996c0d310bb8a7d33dbba565efdaaebcb88b41"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 3,
+      "slug": "text-to-bytes",
+      "commit": "38d1819ca35b8b67e5548119044d47da9701b5c8",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "1d7599d9d8f780391364a549d62a750d2bd9d2df98fca3d58b9d92b44c06355a"
+        },
+        {
+          "seed": "3",
+          "sha256": "65873ba30e8cd28c4c8a01763ad6330e3c53ed815568882e8a718ac33f83b342"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5d71587799abf01d05192e20085a9e0569fa2fb0a355d889d9d99a30c00705eb"
+        },
+        {
+          "seed": "40",
+          "sha256": "b51e0ca14f7f2b1df20bc0d30a288c9f185a08c4bc501dd0f946a0824e0bf084"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 4,
+      "slug": "bytes-back-to-text",
+      "commit": "e43e36268b7367c356355db718a2d6e81672433f",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "41a58de1d02b42b85e0b5547e66a6c970f135a2cf31c4bab24a5f4a93717e6b3"
+        },
+        {
+          "seed": "3",
+          "sha256": "5f8f9008810c302df55107c15ccc1eaecb753e36150d0565a51641911a715912"
+        },
+        {
+          "seed": "maple",
+          "sha256": "cd3a0080bf375b88d8b6880efa8d7db6255d47a45555b22be9f31675fb3f15a2"
+        },
+        {
+          "seed": "40",
+          "sha256": "356f02d27072b7a9b62a00fca88fbc8275d9c0b0606a633ff4614bdf1b79ad28"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 5,
+      "slug": "count-the-pairs",
+      "commit": "62eb238b50e2292cefbf5adcb6448f8a6b19a16c",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "7951b62dc1facc914c3489343c26066184529fe33527a339bc6146c2d913badf"
+        },
+        {
+          "seed": "3",
+          "sha256": "f2fe2fa2022c8d3137eb697333024d5d61b734f9b044e8a3628164d0f669ab68"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a742c03bbdeb360747292fd9a3fe598e4a070b88e2920b657855c7dc8815c01f"
+        },
+        {
+          "seed": "40",
+          "sha256": "a5a05fcbb7be16a1839791f9a667e58ab94e3d881749036635090e0509c8ca52"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 6,
+      "slug": "break-ties-by-a-rule",
+      "commit": "4583af5e936540c2537128ad3b1284617c8d6705",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "809b142a6f3657a4293f0a68213d8f4e96de1ddef0a6536480cf76681b0c9461"
+        },
+        {
+          "seed": "3",
+          "sha256": "7ecbec5cb1f4ae165ac82ee238f08b36973de5540a8a98dcf518a06968d03d1f"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5b03d50d8067f7fb63403ddf66ce5a11887a1c5f855914f053e6de36b8fa06fa"
+        },
+        {
+          "seed": "40",
+          "sha256": "7cc6657c06a6abcd7f56a0c1f9bfb74993e964c812d6a94a4419a832f4448bbc"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 7,
+      "slug": "merge-the-top-pair",
+      "commit": "a56b233ddab74e59b5e386a2134342f18346c8d1",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "dc820e561908fc145adc6747336986bb9383d594e7caae53de74e585964de136"
+        },
+        {
+          "seed": "3",
+          "sha256": "0ed5c75047ad0dfa4c349a7fb1110d083a1b3cf42576709e3f3a6e190a374637"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5abce382fb3e96da97ed9bec1b74cab85b37572449cc77360cb1735b67c9fcde"
+        },
+        {
+          "seed": "40",
+          "sha256": "70118e9dd8f30a7c59a4a41f3524aea58a7d173f344fea5ee612394dd5ebb056"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 8,
+      "slug": "train-on-a-file",
+      "commit": "397186bdf629af14281d94cdbc5a04aca69d4f5b",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "2e9465a1e3367b8f846a9396b9788b775de8972eda445976d113df02e648b348"
+        },
+        {
+          "seed": "3",
+          "sha256": "0fa95091f6ab3fbc82a9504c61b0ead2ec8908e70b2e062c7ada7ff9ddfe3307"
+        },
+        {
+          "seed": "maple",
+          "sha256": "0339cf973dec4dd3f633cfa7236784643ee21cb3cbc5cf136663bb8ce708338b"
+        },
+        {
+          "seed": "40",
+          "sha256": "77ec9bcac263007c668275a338b02e40a3f124a514a49601ba4d8546150802f0"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 9,
+      "slug": "learn-many-merges",
+      "commit": "38589e54dccc0e1814bbacb8b2cbea1a6eac3f38",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "e1d9a662b604dbe3dbf7b87d8cc09ff68ffbeca44bf0a5cf515583d5a9bcaca0"
+        },
+        {
+          "seed": "3",
+          "sha256": "6dcb353bc2b51a83e73a947d62053a7806e71cb52ced7bdeb40fd77126984ebe"
+        },
+        {
+          "seed": "maple",
+          "sha256": "16b605047354391869bce5b19f23dd66430d3168acd7f6ee56e9f98b9cb22278"
+        },
+        {
+          "seed": "40",
+          "sha256": "a062e7b3f43362bd6e11d6d351c1d158723a0e2c06d783c4b4483ffdc473a6c0"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 10,
+      "slug": "list-the-vocabulary",
+      "commit": "4debdc67f44488a27c8fa4666d15ce4b367da6c2",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a450c30e50b485a61177f03e0a4e9319020cf413878a2a9b54796afad5558252"
+        },
+        {
+          "seed": "3",
+          "sha256": "9762f150126ed1b68f95e6183eefcc1611675e86a3b6e936954ea91dd47ef6b3"
+        },
+        {
+          "seed": "maple",
+          "sha256": "55d4fca2e660495f467ade3710623c01e11817081188b691665fe83dc20f64d1"
+        },
+        {
+          "seed": "40",
+          "sha256": "cd19433718917e467be102d9fb335f996b88a8381691d327714591b9a85729ef"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 11,
+      "slug": "encode-with-the-merges",
+      "commit": "53be75b013f40a72eda5a2880d8deb4616e9c9b1",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "3e61730f0920e282e6b2e9659e90ebca3e5d2c319562a88de0d634c3d5476742"
+        },
+        {
+          "seed": "3",
+          "sha256": "6eb38a5c719388da478a325d0460db4cae29c4f57fd4d1f0a66f2b4de552928c"
+        },
+        {
+          "seed": "maple",
+          "sha256": "637b0f00b07d958b7201c1ab7bb2fd25945ab7d250e5b46d332e9c9547eb4c9d"
+        },
+        {
+          "seed": "40",
+          "sha256": "a1d408215a160efd160b0d14fba63157c9a59bd775a6bd8cd77c7b44f3705602"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 12,
+      "slug": "the-round-trip",
+      "commit": "acece8fb6fca9fd7509406a73bf1cbb0b7af6349",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "bf936114dd6cc8dd3eb35bed777b2ae80fc32ed293159d7f554d318c12b9916a"
+        },
+        {
+          "seed": "3",
+          "sha256": "f38f5ed1c25c039c441bfd93a5656bd7465e7ad09402ef9d08f60c0eaeb93bb0"
+        },
+        {
+          "seed": "maple",
+          "sha256": "12d9db4bde3f5cf7f1177be2ada1e27aad053d6a71b3b770ca7ffaf99e1a0a5e"
+        },
+        {
+          "seed": "40",
+          "sha256": "27c4ad56d3a3953eef4111428f2b266f9c1ecae8894ae17ebb5a1c6bfea5c192"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 13,
+      "slug": "save-and-load",
+      "commit": "7bca37106ee5855f48beb4fed33fbf16a23d02f0",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "78331fc594d0db428540c06bbda456ba1a91fee7f2c8f74677f3141fa6e02aee"
+        },
+        {
+          "seed": "3",
+          "sha256": "85f0d7ec2348ba78c82cb451aeb40846470e333e1d0e72d94be55b6092a01bba"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c1f8402480659dad0b4c1ed6a1d016ce10f4a730e554c066306a189688e3bd49"
+        },
+        {
+          "seed": "40",
+          "sha256": "46d9c2c6ef4f6267b42bb2d6ea489ed2d73e99549d5b00677919d670b6e9673e"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 14,
+      "slug": "split-into-words",
+      "commit": "b2255b24a3da7fffb00e2f2d8e40e0145acc9033",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "e4dd1fe072ed15b92b3211e67890663fa54b2717158be8bbff9d67112c83bdb8"
+        },
+        {
+          "seed": "3",
+          "sha256": "66bb18a38413f94316332ce44e5c1fe344b22a831bb4f44ef52b8af132f12133"
+        },
+        {
+          "seed": "maple",
+          "sha256": "004561efae1a3eafa9d81d696c0473e3a5d360fa63aa8d6b38cba2e9f7d2449b"
+        },
+        {
+          "seed": "40",
+          "sha256": "ea2b4c72a02cd6671e78b560ac543ef040b6be3fd69b52ed9c80138e6188d444"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 15,
+      "slug": "special-tokens",
+      "commit": "5944581e4c6f2fa6535e6ea1e8b7b807e31bcb20",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "6ead95063e97c2ccb8ff9a600d594bbcfdf377bf8606896220c5a5a2bfbb649b"
+        },
+        {
+          "seed": "3",
+          "sha256": "550132f778210e57ed23e629a6fb4b1a4528b3a1ba3a8f25235822ea17c3662b"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b8ee127de03715cfbed40642b34fc3c6b6528c7eaa3900e02d61e849d86e4a0a"
+        },
+        {
+          "seed": "40",
+          "sha256": "dce6913155c75c6609aeb5ca6a66c689f85bd70b5f4beaa3daca3bb2256b602a"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 16,
+      "slug": "count-the-tokens",
+      "commit": "947992364dd3a61d673762a8f0be78c7d3676a3f",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "3c69681eaee38e1957753dfe12c8d695b24c7be062453829ffb50714cf27db39"
+        },
+        {
+          "seed": "3",
+          "sha256": "7b342b6c497fe3fc9756870d69c065a1b4f2bb7b07e3e4052a415c769a02cb9a"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b9ca02eb9a7b991fba9d276f41635ee6dfc5973a5196dd48c6b60e29b391ee9a"
+        },
+        {
+          "seed": "40",
+          "sha256": "d57ddd96b80debb3e77cdfc5f01e7866454f14974ff87a58328a37182ff91cb9"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 17,
+      "slug": "smaller-vocabularies",
+      "commit": "3d12491ffb8e28ae990d49e036ae8efa40362cb3",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "46b30df5e07a13eb928f164ea650d55635888ffd8348b8bc43a68c23b99caf23"
+        },
+        {
+          "seed": "3",
+          "sha256": "7477be113a1db277819b263aebcb43ca0d5057767681a57b13949e59caf9ab86"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b211a45972b032bc97256dcadef83a5261a04d601bd143848e356aac7fc4e2f5"
+        },
+        {
+          "seed": "40",
+          "sha256": "259f9eca74361900bc2a0aed39e140e6754797d7e99383d3bbdba58ffc41977c"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/base",
+      "number": 18,
+      "slug": "numbers-and-other-languages",
+      "commit": "45fdb6058017cabd0204414ae8a5923bd497938e",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "2cd2ace7caaf271e9444a944a3bda6a4d6482cad2d24a0a49348f2d27f10656f"
+        },
+        {
+          "seed": "3",
+          "sha256": "4d3037d9005b9d47df08df87c221091ed21d420a6cb33f8e0ed3fb5167217599"
+        },
+        {
+          "seed": "maple",
+          "sha256": "00b1ebfe2055381bd7b92c018e91258140dddf612b7cbf57176098b2ec160ed9"
+        },
+        {
+          "seed": "40",
+          "sha256": "b06e58122642889f3d812947ec78bf993a36abd9946d49729ea1f3eec9c140e7"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/make-it-fast",
+      "number": 1,
+      "slug": "count-the-work",
+      "commit": "7b6f7449fabfa5f1e3ba297d379654234d001a76",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "ea69e517f027d5037c577f268543b000faeefe33d726148353339b9654ce1fcf"
+        },
+        {
+          "seed": "3",
+          "sha256": "04d03c777624493c7164ab714a32cd32180305114bcf6825a853207bd7b42954"
+        },
+        {
+          "seed": "maple",
+          "sha256": "aa4e847e7e6223a1193b7015b028ea8e2d1e31c2d8e5daf95cf65960e10d4350"
+        },
+        {
+          "seed": "40",
+          "sha256": "a6823d0013d5656012605162d89cf6f5aab1f59e7188c591ddb7415e065494f1"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/make-it-fast",
+      "number": 2,
+      "slug": "update-only-what-changed",
+      "commit": "637e96fb09d78f4bc32c47de8e1cb61d0b1903f3",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "672ef934a70b989cf23fb7810be969fb1972b58babaf042e86170147b0698c41"
+        },
+        {
+          "seed": "3",
+          "sha256": "924e56e54a2ac75fee98bcebb56f965910e942a6c27f6a102ced1590cc7871ce"
+        },
+        {
+          "seed": "maple",
+          "sha256": "28933866204577a473b54e205c9d406800706a904841ecb99846c434e65ef5a6"
+        },
+        {
+          "seed": "40",
+          "sha256": "f41453ca94255caad6e31ee4c543397bfa6993649b2ebdc61d600742d6dd15b5"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/make-it-fast",
+      "number": 3,
+      "slug": "race-the-two",
+      "commit": "c0da8c7c4f98ed5c5a5c7a99c9d79025cead5035",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "8d04331488b4c2fe44de653a98d69093cf91449d58bcbd1e335a158079f726a1"
+        },
+        {
+          "seed": "3",
+          "sha256": "9343dae245dee78e5419248744d46372a26b4b5fb927c22ec3a6aa51ceecc8da"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c2043385a86bc7fff6bfe48b82ab58051e22040af21c6e7674c129194bd47c72"
+        },
+        {
+          "seed": "40",
+          "sha256": "a64c70dc1ffa6e362b720ca4668a55d97d7204ebc9c3b1e34bb3fe74bd1d5d37"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/make-it-fast",
+      "number": 4,
+      "slug": "keep-a-heap",
+      "commit": "a672eb401d52ed5d02fcfc05c9b26ea3472c4ad0",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a812c99514806a36db562c14ed26e578839e0d30a5284d6ff19fb562dd9120de"
+        },
+        {
+          "seed": "3",
+          "sha256": "571dfb62b9827735bf83cb57bc41aaf42eb0fd1d8a67ba87830dc4bcd49d5658"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c06994cfd1039bae9015f1b9dee74126bbb3b8f01740495ec3c2bdbd29f08c30"
+        },
+        {
+          "seed": "40",
+          "sha256": "db4648344f77344e3ab8ccd2ec1329f4553b8f4029e37d910d9b8c9d2c9a8890"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/make-it-fast",
+      "number": 5,
+      "slug": "pick-from-the-heap",
+      "commit": "38d639e28dda366eadc8f409126248db340b1c57",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "dbbcf20d3d64c1dba759a38e12febe64fdaae1faf01164cba5557e2a49571d3e"
+        },
+        {
+          "seed": "3",
+          "sha256": "d4771fa617b990f3f641a22ac6a543bcb165e53def5f54a7e92b55d13602dbd8"
+        },
+        {
+          "seed": "maple",
+          "sha256": "ad772db92eb939f011b6a2c5f45dec989a5963b18c0a4c7f8edc17f7cf9ea6ce"
+        },
+        {
+          "seed": "40",
+          "sha256": "7e50a9e8e32917cbdda4c7a77d34b157e2d0a69796917a7c9dc3292da09830ee"
+        }
+      ]
+    },
+    {
+      "branch": "tokenizer/python/make-it-fast",
+      "number": 6,
+      "slug": "encode-by-rank",
+      "commit": "9a3b25edcaf9b6bc992c70b2acc59e5938b37860",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "2965a21e2771f642779a39ee7379a11cde715f1fb5e0b8bf2cdf66ef3cb49e53"
+        },
+        {
+          "seed": "3",
+          "sha256": "6240b826463b38783e015a394df45fb115ad194a8252840eb5a53da0d5707bbd"
+        },
+        {
+          "seed": "maple",
+          "sha256": "02eb883e0d8a6d267752eba3222aafe7403f309ef03a55dde8622b5cc85397df"
+        },
+        {
+          "seed": "40",
+          "sha256": "adbc843db4799e0733606b667a737b0830a7387f340ca00833e49e9c7f0032e6"
+        }
+      ]
+    }
+  ]
+}
