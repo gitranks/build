@@ -1,0 +1,560 @@
+{
+  "format": 1,
+  "project": "test-runner",
+  "language": "typescript",
+  "check": ".gitranks/check.mjs",
+  "steps": [
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "abc07e8d1667bfacb4eda9702391ef1bd785370b",
+      "cases": [
+        {
+          "seed": "bramble",
+          "sha256": "890ae642e6af4d91a2d59e08404d1b16a59038919150a8d593a005fc92fe5b0d"
+        },
+        {
+          "seed": "30",
+          "sha256": "890ae642e6af4d91a2d59e08404d1b16a59038919150a8d593a005fc92fe5b0d"
+        },
+        {
+          "seed": "lantern",
+          "sha256": "890ae642e6af4d91a2d59e08404d1b16a59038919150a8d593a005fc92fe5b0d"
+        },
+        {
+          "seed": "315",
+          "sha256": "890ae642e6af4d91a2d59e08404d1b16a59038919150a8d593a005fc92fe5b0d"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 2,
+      "slug": "find-the-test-files",
+      "commit": "8542a47a1e730ac0e423d54241369afccf09d2cc",
+      "cases": [
+        {
+          "seed": "harbor",
+          "sha256": "c5ce878c7ee209d1a57e1ee7243fe81905856a9155f72770bd3813ff6cdfa8ae"
+        },
+        {
+          "seed": "44",
+          "sha256": "b99581b2ac7e556a714905271457b2f15d3faf78c16ea32f53d41070c9295575"
+        },
+        {
+          "seed": "saffron",
+          "sha256": "2b9fa1308b375aff5c4761f22eb4e29861961dd6dcc9f6473ef439ba796a174d"
+        },
+        {
+          "seed": "755",
+          "sha256": "2b9fa1308b375aff5c4761f22eb4e29861961dd6dcc9f6473ef439ba796a174d"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 3,
+      "slug": "collect-the-tests",
+      "commit": "2b786c28c563ec32babebe6e1374c62ac6ffc763",
+      "cases": [
+        {
+          "seed": "tick",
+          "sha256": "09d48a515340d6585f2f1946fd732c6aec466257ff29f8adf3435c62ad7c0968"
+        },
+        {
+          "seed": "33",
+          "sha256": "da71afb00ced6c20dc230bcaa0045fbbe4a6812c6c524579ebac72c5f479f532"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "05245e90224412273f7e6a571965f7e76051f403af0d71025cf00350825229f9"
+        },
+        {
+          "seed": "203",
+          "sha256": "e025c4d37f6936fb742f7d578e2e2e50b3fb28c6d94a0ac6daa6501fa708a6b0"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 4,
+      "slug": "run-each-test",
+      "commit": "45b30d18e2db89db56e0db838627d5f6ebb3d5dd",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "9188aad3ea11d4db3471280967e2da466d53909155330e2a0dd667c77824b94c"
+        },
+        {
+          "seed": "15",
+          "sha256": "0970403127762e9af592ae3ab778ab1be8b5f1ae6997db0ad1a47a6f59d60e8e"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "290ae75d389da9f4207d46f77c21c71e3a681836f956b208d17c02b9aca582a6"
+        },
+        {
+          "seed": "954",
+          "sha256": "415fd4f1b4a3382be19175f6593425764831c3b0b1b52b60b02c0732b63cdee5"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 5,
+      "slug": "expect-a-value",
+      "commit": "b9ebf6c01b7995910b91c9281e08fe748d230071",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "6c15c5e125246d4f053be0f1644ef6910929a7ef9fe22c643531cf6666efbdd9"
+        },
+        {
+          "seed": "41",
+          "sha256": "661d71449d2538640ced6b59b8c66f891a1d9d469129224ca88de03ad467ad38"
+        },
+        {
+          "seed": "falcon",
+          "sha256": "2213cd99a63a74751f91713adee95179bb501d8768695e8a85eefcf7ac719d09"
+        },
+        {
+          "seed": "891",
+          "sha256": "7af7e475b0119a8cfb28163f41070098bc290db68af41d24d68e9aacae88b71d"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 6,
+      "slug": "a-summary-and-an-exit-code",
+      "commit": "3ba1a624448e6bd399e6e5453683a4696f97942f",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "8dad47d01a627e3bf34390df0418a292805ba8a1611791507acffd32db0042a7"
+        },
+        {
+          "seed": "91",
+          "sha256": "878858fc3f696b20ea14879ed9394b8cf64833b5739eedb344ddba065cee3466"
+        },
+        {
+          "seed": "copper",
+          "sha256": "89ad51db75bb4bccf4c47a76de9ccd878085e730bf377fae674b6561316cdfe4"
+        },
+        {
+          "seed": "275",
+          "sha256": "66220e726026e34ccef4bf59f9467b31017a11fb33efd9b142c8633cdbf69017"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 7,
+      "slug": "where-it-failed",
+      "commit": "e5015416de7187d67f34f310fc531fa617a8f3c8",
+      "cases": [
+        {
+          "seed": "nectar",
+          "sha256": "6be9c844fc9734a95c86bb874e4573d8a46d1b22864cd369cd2f30945cef401b"
+        },
+        {
+          "seed": "38",
+          "sha256": "07c62b60016bcd4f758c8f9816359f12ea488fad4462bc0e1d6f0aebdcfb1b0f"
+        },
+        {
+          "seed": "tick",
+          "sha256": "11be2b4e39548f267a2de7e77736ae6936ca953323d8ad6a606ebf8907a16ae4"
+        },
+        {
+          "seed": "966",
+          "sha256": "87aaa40dc2aefe04068c995b37a21050b72e8300e119e256bdd8267aa980f31d"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 8,
+      "slug": "equal-all-the-way-down",
+      "commit": "bb45c3b372c6d011307f4f0424b5401aff17f103",
+      "cases": [
+        {
+          "seed": "pebble",
+          "sha256": "c01544b3abb2d7ded6461bbaf4535864663f0190c562f9b82fb0bfe2af09289d"
+        },
+        {
+          "seed": "83",
+          "sha256": "2afb864abd088b95e41b880b25b2bbf712635e84ff98ccbb1ebca415e9101214"
+        },
+        {
+          "seed": "meadow",
+          "sha256": "1963580480bd99ca202cf20034e1eed0878fa7bb8b6266328ad5a2488b190ab0"
+        },
+        {
+          "seed": "519",
+          "sha256": "a0c3aade2c3c87d34792d0d3fc35eeca7c429fef094812e7e810fd903ccafb72"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 9,
+      "slug": "a-file-that-breaks",
+      "commit": "1cb71d7b694699319f0e31c933227750ccb62920",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "81b00a1023fb04913b48e817919918fda31a2d61b58dd215331e54ac773ea305"
+        },
+        {
+          "seed": "56",
+          "sha256": "9e2aa26cf332fcd0a91b935acd8efd1955da0b87adf86d5f8dbf3e440d3794e9"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "810dd4d1845da3a96057779a5e832c75a785217eafe118f239b4abb4420bb18f"
+        },
+        {
+          "seed": "746",
+          "sha256": "44b1439f8de9112c5ae71d4df47416158280a805f76b555146c7709452881f5b"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 10,
+      "slug": "group-with-describe",
+      "commit": "d5c3aed1f8c3d75528e6b750a58d5125cab230d0",
+      "cases": [
+        {
+          "seed": "juniper",
+          "sha256": "1f80e813566ba70f6a33a3b671d71d5c6ce73e3d93600a814e6faa1bfb8f0283"
+        },
+        {
+          "seed": "26",
+          "sha256": "27f80c2240a576fc8387c49eefc3ad9c401f72ad22d748762737dd8de71218a5"
+        },
+        {
+          "seed": "thistle",
+          "sha256": "6da3cdf058051dc571e36ca7048e3be58f3584621d9b6849f14335043006e9c1"
+        },
+        {
+          "seed": "582",
+          "sha256": "0f67a71cc99c30701b869e0b14e1ca31b868b518fbf44a0ae4e51ec00a5c0224"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 11,
+      "slug": "before-and-after-each",
+      "commit": "7fcc37cbb235c51b159559a27bbbf47f096c7cdb",
+      "cases": [
+        {
+          "seed": "lantern",
+          "sha256": "84f7ca454efa95637f46d879376bdd46da6521164fb4a875b885045f6108ef4e"
+        },
+        {
+          "seed": "16",
+          "sha256": "913fae8e32ebda020c08b46ecd8fc468f1acd835d326450c1f2c6a556159541b"
+        },
+        {
+          "seed": "juniper",
+          "sha256": "81e2da3e193064ef7bf3e71ca2514353f6685c3b57eac0aef0a9cb794badd6a3"
+        },
+        {
+          "seed": "673",
+          "sha256": "ea41a18dfabf6b062de134f8589ac6e978ef24be67786534e956dc5e59ef8305"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 12,
+      "slug": "skip-and-only",
+      "commit": "86f44e0b8dab1a094904177567d080cd2610d0af",
+      "cases": [
+        {
+          "seed": "saffron",
+          "sha256": "ecdc5934ddcc0f9a9adb49a1cae4dbe93a874f938564eb3bd742f8f10e2fd4e7"
+        },
+        {
+          "seed": "50",
+          "sha256": "00fa08618c8f17aca1be59cf1d8e8eb57eddc4c774f9238cd06b031578df57c2"
+        },
+        {
+          "seed": "maple",
+          "sha256": "bc5cf68234044a4ad23b9e8326ab8c7583af4b32d667b9000dc178b6fb2d18f7"
+        },
+        {
+          "seed": "603",
+          "sha256": "d7a516808d9f5602b0323d03906a2ba10f078b12bc0392dbe8bcaee072f60be4"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 13,
+      "slug": "pick-tests-by-name",
+      "commit": "6973c505589c067af36d5cc45aae6fcea1279fe2",
+      "cases": [
+        {
+          "seed": "quartz",
+          "sha256": "c43b20fef1d759a9bb03b9b8ea37fd0eb7285264c7e658c1c5813dfd17a09953"
+        },
+        {
+          "seed": "45",
+          "sha256": "40b437d9bb2f728e937148f2acf70474c1c0c6069a615f1c3c2d665ed092f10d"
+        },
+        {
+          "seed": "glacier",
+          "sha256": "43f69bae196dc2c6506eadfb1d22d2755ee6666304e99b88b119f158fb3e4a99"
+        },
+        {
+          "seed": "279",
+          "sha256": "2d213e4b03f3f83bf5e85dbe0d0ab973bd3ca7faa976a3dae1ff07a4e2b79709"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 14,
+      "slug": "stop-at-the-first-failure",
+      "commit": "59c10c0b145080069d102ce56772073362711e00",
+      "cases": [
+        {
+          "seed": "glacier",
+          "sha256": "59c083f796c2bac0f08e483af2e0e3e3d59183666637b6bac1aa7e58b867f03b"
+        },
+        {
+          "seed": "49",
+          "sha256": "9a40670c88f22611e18b1bee0571c019706bafc01179180fcf569c3bf1430275"
+        },
+        {
+          "seed": "amber",
+          "sha256": "6e933625ca49889b101479404fa6988826da540cd9f0fe3808d1d79f246439cd"
+        },
+        {
+          "seed": "957",
+          "sha256": "4cad099315f4993f56b7f9ffd89a8da9a21f98663d1dfa9a93b0f77ed41fe273"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 15,
+      "slug": "async-tests",
+      "commit": "98f4a04029f1ed7e19a18ed98efda4d41548a60f",
+      "cases": [
+        {
+          "seed": "amber",
+          "sha256": "58735cd6cf44374b2d81a7a8dfbc53c72b1c7b3c2cedfeb6d97902bf5fa242d7"
+        },
+        {
+          "seed": "28",
+          "sha256": "afd3b171bf1943e36e97bd4e6255a1254204229932e9f1bd5860c2bd62ab4a0b"
+        },
+        {
+          "seed": "harbor",
+          "sha256": "7f73fb8a9f2b70aab9cbc973d19b53dcbc0792ca064036cfb1eedebd03f667d7"
+        },
+        {
+          "seed": "560",
+          "sha256": "65df0fc4e4ce9e0894951b1e5f2acfe25e15f21973accc86abf53a161a05b1a3"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 16,
+      "slug": "a-time-limit",
+      "commit": "dda697c4fcfc911811443b4332bacbcbd3b1af39",
+      "cases": [
+        {
+          "seed": "cobalt",
+          "sha256": "0ae60fb4763dbe38e589a1939321bad708f4aca9e98af89537d279e8cb88041a"
+        },
+        {
+          "seed": "62",
+          "sha256": "28011469d67012ab09b36e81f52e9b9354c204159327e1baffedca490a2bdc81"
+        },
+        {
+          "seed": "ember",
+          "sha256": "d7c95e051ddcd81c7aff9f266392a5ea658e4a66131bc6973f428692b89959b7"
+        },
+        {
+          "seed": "117",
+          "sha256": "edd345c785988f8c66ea7fec4f9c798d850833e0f8458102a107df69c6f70deb"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/base",
+      "number": 17,
+      "slug": "shuffle-with-a-seed",
+      "commit": "5ff58240e4c81e28cc935565c2ae1083ff65b7fb",
+      "cases": [
+        {
+          "seed": "orbit",
+          "sha256": "783957a849598700ee3e900a876343ea9838a39d39c728493dae76b6c2a055b7"
+        },
+        {
+          "seed": "87",
+          "sha256": "fece6464c5b7c38e5a812b1342cbf119e9f274f4ff6017bb21d617e229ff6470"
+        },
+        {
+          "seed": "river",
+          "sha256": "a996bfb773d0fa66c7cda3c9468a8e1f4111a25a1f86090f4f99f97fb8f35897"
+        },
+        {
+          "seed": "572",
+          "sha256": "585fb6fb106bf043d263cab8dcc4069cd77426f1763e424ff5802f744000eb7b"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/mocks-and-spies",
+      "number": 1,
+      "slug": "a-function-that-records",
+      "commit": "43d9b1f35a69bb159a9c37da0df8fd67a59a59c4",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "9d13123ce015e029ef75f1591f2da60c8148d316988a718fd9ce40986d2ed3de"
+        },
+        {
+          "seed": "82",
+          "sha256": "def0a2260014c278500b7d1b0d574de76e907d3ab952cb80adb365ce4a202875"
+        },
+        {
+          "seed": "willow",
+          "sha256": "781a9778926a4d3b8e92699ca581219edc62f5b2679ba9770d9134046e91cb1d"
+        },
+        {
+          "seed": "910",
+          "sha256": "340aa5bd83a6568d2a0f836a0f70f39609554bacaae0baa51fe60c5108d6eaa5"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/mocks-and-spies",
+      "number": 2,
+      "slug": "expect-the-calls",
+      "commit": "9db4e028e40965aa2e01b7317e062048b3adb258",
+      "cases": [
+        {
+          "seed": "copper",
+          "sha256": "5207e52b7adafe4d9cfe712b131bc738d9e549ff3ecce3d27ed452bbe53eaa15"
+        },
+        {
+          "seed": "71",
+          "sha256": "9c69cca0d1810ad7e0d6a77faadcce2300c7dd850b0f38d8bdc6fcf7dda7612b"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "1e03cc2401163baa5bfb19a2ce5905177e78ff7aa3011b6fcb9a4ec918c3a8b3"
+        },
+        {
+          "seed": "867",
+          "sha256": "96f488db7c2a59afe59411d4d23d9c346f10d8ff122663440e04fbfcec67cac3"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/mocks-and-spies",
+      "number": 3,
+      "slug": "fake-answers",
+      "commit": "798a71d8fa57877214033b6bb0281aef10b67ec8",
+      "cases": [
+        {
+          "seed": "ember",
+          "sha256": "3f013f6b4d77827607f90ad4ce917333386f47d6c602ec5bf1a31a9f3ad5d43a"
+        },
+        {
+          "seed": "31",
+          "sha256": "6016c002e76bb91b496738201df1784cfdd3f868d37b41a551fb107cd0990354"
+        },
+        {
+          "seed": "orbit",
+          "sha256": "67e8353cf3de2bd450b01189380cd434486987f0bceb2ba7c31caf3ae18725da"
+        },
+        {
+          "seed": "569",
+          "sha256": "34efbd1880b76e0d69aef5c6a087e5ce3e156deeb69b2af55e72d376b500394c"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/mocks-and-spies",
+      "number": 4,
+      "slug": "spy-on-a-method",
+      "commit": "8fff223ac90648573c3b7028a255209b21119651",
+      "cases": [
+        {
+          "seed": "thistle",
+          "sha256": "6abc90911d3bf7a7449085a0cda3b9bd61de158e0dd60819da35ae236de459e2"
+        },
+        {
+          "seed": "97",
+          "sha256": "b6012836012afad0d758aab0c9af9d7edb142518d457fd0feabfec0584b496c1"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "4e453a5b78dc91479313156feaf63095a2fc2d18ccae766620941952d10f4ba7"
+        },
+        {
+          "seed": "644",
+          "sha256": "417743e57a903b9334a4fc93770e8f943ca489c5917ce9f8117ac6415154c6ff"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/mocks-and-spies",
+      "number": 5,
+      "slug": "replace-a-method",
+      "commit": "4514def6811be34cf327189fe701f304924c8f4a",
+      "cases": [
+        {
+          "seed": "meadow",
+          "sha256": "4757cfcfc66db6812545e751c4b78dafce665edbdd17069144a653d640bfbb6e"
+        },
+        {
+          "seed": "33",
+          "sha256": "5c5161c47b79152acf0f442a990b49e135c429e35147257564f9014f3cb65efb"
+        },
+        {
+          "seed": "bramble",
+          "sha256": "b08638807c9625c52e8e05ba4063ee8b06445a1137fd668a708c688eca9a6cec"
+        },
+        {
+          "seed": "277",
+          "sha256": "12aa1e794161c9ff8396bcac405cbd4376a8e77d4f256c5b5d07da0a5f90aa04"
+        }
+      ]
+    },
+    {
+      "branch": "test-runner/typescript/mocks-and-spies",
+      "number": 6,
+      "slug": "restore-after-each-test",
+      "commit": "88225632797360e768ceb6c53519f09e3309303c",
+      "cases": [
+        {
+          "seed": "falcon",
+          "sha256": "9fd2f95c962750e65e6cc526e4eab494ffb84853bbf6cfa67bf802ac54d1526a"
+        },
+        {
+          "seed": "11",
+          "sha256": "94c82c4fc556c5dd52bb67e7ff414330cf09918669f855945ef1216f43888b44"
+        },
+        {
+          "seed": "nectar",
+          "sha256": "4119f4c8ac2378e2447eefab58b21b20a3760d02214b19d8bd3947e9128c4bf2"
+        },
+        {
+          "seed": "456",
+          "sha256": "3f18a310cd84b64a96de7404b7b666ec6bb9d4c7a8d8a6b20038a7ae1f53bb28"
+        }
+      ]
+    }
+  ]
+}
