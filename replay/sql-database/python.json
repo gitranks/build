@@ -1,0 +1,608 @@
+{
+  "format": 1,
+  "project": "sql-database",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "sql-database/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "92833ae26269c238f47310d71fd2490c7c0c7c40",
+      "cases": [
+        {
+          "seed": "meadow",
+          "sha256": "45e65546fa57e120096d52d0b9e0f02435fed6222ae842aaf85ebf9eb8718f39"
+        },
+        {
+          "seed": "14",
+          "sha256": "221d583386f573b17caf9f073d05c4547cf6d078f9497026f3083d1d4c1141ec"
+        },
+        {
+          "seed": "summit",
+          "sha256": "45e65546fa57e120096d52d0b9e0f02435fed6222ae842aaf85ebf9eb8718f39"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "967f2341866238c371fabee687de8c66df0c3cfe",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "7a817c4ba30d4ad0928ca7fd354ca478e3c6c56acc3a3b7c5de25b34d51873a8"
+        },
+        {
+          "seed": "48",
+          "sha256": "1874f4d030a80473709dab2d5fd15dcb2770a705e7c39b9ad0ef41a67eaa8933"
+        },
+        {
+          "seed": "harbor",
+          "sha256": "32cdf24db649c918f4dc03675a6ebb3f2b1843bcf93348338c0241986f8c7b85"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 3,
+      "slug": "split-into-tokens",
+      "commit": "6421d785a5301ab1e1ef19f5027a31a16b27e8ef",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "2383e8d6dd1ec80f3af3a5a55ee43b6b57ece1d4f87789efc40a2d4d9939b809"
+        },
+        {
+          "seed": "69",
+          "sha256": "42cff822ff4f65643c3d46e431cee33b6d0a0b5ee30ae8737c25e7f48fa5a662"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "79cee2b32259ec5da9e9b61f16c183ef44af5af6766eb74a2c6cabff2deb3084"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 4,
+      "slug": "read-a-statement",
+      "commit": "fe7e0914ba8c14a0bad8dfe9a892c294d416dae5",
+      "cases": [
+        {
+          "seed": "breeze",
+          "sha256": "1bd3426dd07a4321b44d6b1e22ab477bda85500b2080623fab6642c9b9578fc3"
+        },
+        {
+          "seed": "41",
+          "sha256": "a5a7dbff1073c81108c26513e00a263decbd816c2532a1a7dbb5b3fc942a49e1"
+        },
+        {
+          "seed": "willow",
+          "sha256": "80de09924b9e69e0eca3587455c77d2dd88216bffb23a7f8af40b1b78b755660"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 5,
+      "slug": "create-a-table",
+      "commit": "bdc26e0bce44bfbff8339b37681c2d87d3f6d903",
+      "cases": [
+        {
+          "seed": "meadow",
+          "sha256": "6dcb73ac41a8414aedd408e1b25a5e0551fe6a12d481c6f6aa8ad6c508c87440"
+        },
+        {
+          "seed": "68",
+          "sha256": "6329fa6a0d471faf515b6cadb92a482e0cb0e271c9d8b73d07da2162de26921c"
+        },
+        {
+          "seed": "summit",
+          "sha256": "5d721aa0ba4c310309dce20fe5215b28966144328c664566a166a5c805e9195f"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 6,
+      "slug": "insert-rows",
+      "commit": "a6e6daf5bd9afb9d3b95e0f94bcb20b6eea7f050",
+      "cases": [
+        {
+          "seed": "copper",
+          "sha256": "c228e671393090bb8e5ee23749b71ecbf12c629d5af1fd37cc03691bec9561ec"
+        },
+        {
+          "seed": "6",
+          "sha256": "53afc15458b2c129f8b4b40f13eaaadecd1ae1764e31cb1a2e77f9cd022e91d7"
+        },
+        {
+          "seed": "maple",
+          "sha256": "4bd26a70e858102ad4c880c76ce6f06b6de6e688e03023d11d45b1715f2e39eb"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 7,
+      "slug": "select-every-row",
+      "commit": "7257358d34dd9858fe3925a73a83956a362b82b7",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "8baa63996ef9a07225c435d5e574d32f18cc6f05db7a313069d2a6eaf513deec"
+        },
+        {
+          "seed": "55",
+          "sha256": "896e052554922902b45370c026678d35c4088adbb79d38575fcef0ea5e0b690f"
+        },
+        {
+          "seed": "lantern",
+          "sha256": "aace115d41494625fa9d601f84294500a2906c215da3ab94c17b03689fc5c7a5"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 8,
+      "slug": "pick-the-columns",
+      "commit": "0666c7d34058f25376e2811590326b71cab3b7ff",
+      "cases": [
+        {
+          "seed": "canyon",
+          "sha256": "eae5ea1df1338a881f2a0e0f1538b059c60df72d3221862d15f618acecfea681"
+        },
+        {
+          "seed": "34",
+          "sha256": "d84115a5f105676a55f40f848f6e1cc36d2cf69e9c50cbe0f04d0388081efdda"
+        },
+        {
+          "seed": "ember",
+          "sha256": "8a327d0ad6f837cff0627dd29b3ed304fd8f8dfc258dff021f3c841c0d7a99d0"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 9,
+      "slug": "filter-with-where",
+      "commit": "1f4b74ebece3ef4bf47eac10025f3e97ee16df17",
+      "cases": [
+        {
+          "seed": "orchid",
+          "sha256": "de0d6a3624c294ea90c9012d5ec0ce5c5e1c98765a3b1923e8414005bccdc0a1"
+        },
+        {
+          "seed": "89",
+          "sha256": "769fa916fcd6a2af0c4a66f8fe9d89996f41e036ba6cdc03031805498a3181f1"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "8deb15e10d62665ecde65162a5f803303cc675df5e93c8f3def6ca2653d9d377"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 10,
+      "slug": "and-and-or",
+      "commit": "e269f357d9e34cd02ef1f3025159bcfd990cca44",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "efc094021d439c3c8e636b44f940149d87dded1638f098a732cb51066487f673"
+        },
+        {
+          "seed": "47",
+          "sha256": "654761d9ad76571087464b97b455242df0055d19b962df02dfae8f8fb7f19796"
+        },
+        {
+          "seed": "tundra",
+          "sha256": "cb549f5473e5b883ffb8ef5950b81456411317ba5f6883d50068c2c2e47caf88"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 11,
+      "slug": "order-and-limit",
+      "commit": "9d196218d59d3d94a53d21f74e09d21dbe017867",
+      "cases": [
+        {
+          "seed": "quartz",
+          "sha256": "71ae7e4cbd69eca4bbee4e835b44767b7cea4381cf23ae7daa711a15a32f3cb0"
+        },
+        {
+          "seed": "27",
+          "sha256": "e9fab7e1870677e7c5e9139603d37b7eb58abe3d8d18dd3a35dd048295d25f0c"
+        },
+        {
+          "seed": "stone",
+          "sha256": "710a15e3743104672b5314d1c617fd5e1ef5295877b4d7004d656fedb2af2445"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 12,
+      "slug": "update-rows",
+      "commit": "c4394579c674e5dd9806835a0035d2c6f6ffc0da",
+      "cases": [
+        {
+          "seed": "harbor",
+          "sha256": "1299258e6145651e64e1f728ef66bef2f2f1f004d007e31cae251d11fda92614"
+        },
+        {
+          "seed": "97",
+          "sha256": "f514d1170bb8caea4706739910ce2410eddf9871cdaaeb415fc4f14a70dc1814"
+        },
+        {
+          "seed": "copper",
+          "sha256": "98abb0ee03dda72e142eb98847915cfb2488ae2439e6c0da2acc9ffe93ab854c"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 13,
+      "slug": "delete-rows",
+      "commit": "9bb86bb80abe26e5368fab333a70910abc6a5d08",
+      "cases": [
+        {
+          "seed": "pebble",
+          "sha256": "23ae058a18c1d83acec58ce1187ca1e0886185eceed85dddb359f54e71ed4aaa"
+        },
+        {
+          "seed": "75",
+          "sha256": "745f4448d45a8aab5bb559b3bddee68bb5d8ab30615e0ceb5b6cefc881e4f608"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "193a3a921b61aac45a2cda03b55d6b3ed607ecac04bd0999ed986580bbfbe840"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 14,
+      "slug": "check-the-types",
+      "commit": "3c95a22207420ff69333204cc4082b99604ef489",
+      "cases": [
+        {
+          "seed": "harbor",
+          "sha256": "9c2ab3c1d37e5489b4b831dfce6d76b1efcfd8c351e321e4ca7d32e7282ea95f"
+        },
+        {
+          "seed": "54",
+          "sha256": "4d031a3e75c5e25e902fdca29092de74b87fe1c0bd359921283acedaa30e28b0"
+        },
+        {
+          "seed": "copper",
+          "sha256": "6f28f3cc69ff3ed3b389dab564eb8b7b094ef963094a4b1e4e2568297460e05f"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 15,
+      "slug": "an-index",
+      "commit": "3850d5ab632ada21bcb2fc226a3a43c1ac0d157a",
+      "cases": [
+        {
+          "seed": "ember",
+          "sha256": "3a2d6c10c4d6da28017dcf80ad33cd5a734c6b8d519f7d9def32d465c16a207d"
+        },
+        {
+          "seed": "40",
+          "sha256": "4af0fa43f7111b4a79faf0fceb0956410c6dcb58cd081f52e9e1202d08355967"
+        },
+        {
+          "seed": "orchid",
+          "sha256": "7025f83dc118a0a9379ba58fc686c5e5e87e66c38497cf9d90b7b1e53cdd6b7f"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 16,
+      "slug": "use-the-index",
+      "commit": "d3dbb44a7bb0b5d2fe0aeaf472764261a354a3eb",
+      "cases": [
+        {
+          "seed": "lantern",
+          "sha256": "273da8567e20de901c98d841fb7072633a1a4f88ce75d7b7035797d4156338ba"
+        },
+        {
+          "seed": "7",
+          "sha256": "d541b16a167c2e37f23ffd23352f84d382b879f438c103ad96b0bdeff4eb0e3a"
+        },
+        {
+          "seed": "violet",
+          "sha256": "d995e6e853ae91f863c1f92e024ff799b67c2a24ddd80f2fb1feac38252269cb"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 17,
+      "slug": "a-log-on-disk",
+      "commit": "c752be89c039fba9084bf8d17f563d9988164366",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "17cc4ee60408d401cc29de557c3095b83e1fc6d8d18b0b94c76b990c82d44404"
+        },
+        {
+          "seed": "26",
+          "sha256": "5a5e751d54238d85313171b21c8bf9536a10ba9a25c662bbc9d45d85e56e898d"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "d90e8dbf48f430d9bef346b917db59a1efa62b6abff3ec0a70ed74b02a720324"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 18,
+      "slug": "a-checkpoint",
+      "commit": "5ec4e6eb17eb021cc36523597cc7c7ef62a086e2",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "24302044fc109ee9b83fb4359ca228de37bfa76dfd1fa1e5ba4af1b58e87a79a"
+        },
+        {
+          "seed": "5",
+          "sha256": "036e0b874f41ca79406337b545e803330777ddbac38066e4e763c28f70029844"
+        },
+        {
+          "seed": "harbor",
+          "sha256": "9a7ae655d9877553c1024ef24bedbefeabea05a3de4e73a11d5dc41ec826e3cc"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 19,
+      "slug": "transactions",
+      "commit": "2fa228777332c25318852f9a53470f9caee6b142",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "2946745eda12bd572c0436ed547c1cecfdb82ed17716b998445cc8254bdb3390"
+        },
+        {
+          "seed": "90",
+          "sha256": "6d1902b09aff8c30d0f249a5974dc90ce0f9b75d672f7fb33340690f52b01411"
+        },
+        {
+          "seed": "tundra",
+          "sha256": "58e4df298fff715d324cb756cdd3a7ee8419aed4d647c55138ad7709188b1c14"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/base",
+      "number": 20,
+      "slug": "survive-a-crash",
+      "commit": "eb06319c95921dc365545cd4682725fd3fb1974e",
+      "cases": [
+        {
+          "seed": "ember",
+          "sha256": "3b1bff482d33cfb49faa72ee6902bbc7fc84a78416d8f5a781aa796262557b7b"
+        },
+        {
+          "seed": "83",
+          "sha256": "b7425f984ff0e8d70a29e20a8cca720624f5280847de6e3bd523228253668a04"
+        },
+        {
+          "seed": "orchid",
+          "sha256": "3dd833446982f7fd5fcbd1b3ae8b3d8d545c25dfbe9aa28576309c53fd088104"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/joins",
+      "number": 1,
+      "slug": "name-the-table",
+      "commit": "86109a01a57f8990118e013e10c8e6f53f558f9b",
+      "cases": [
+        {
+          "seed": "harbor",
+          "sha256": "47c39cc7872810afe64186ce9e006e79b8d76c3053b15e9d14e044a88924e905"
+        },
+        {
+          "seed": "61",
+          "sha256": "8eca1afc4e238ccd73cfbcb98aaa0aa1d964d4e50cfd299c84a883539ed4dc49"
+        },
+        {
+          "seed": "tundra",
+          "sha256": "5eb6ef49205fff7b7e8f4724ffaed4f54b7c61c6d690353ecb8dc396de16b3c5"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/joins",
+      "number": 2,
+      "slug": "join-two-tables",
+      "commit": "882a4971190f7d28e3dba7ca63b44793ed3514f4",
+      "cases": [
+        {
+          "seed": "violet",
+          "sha256": "ea84cd0e7cd4f0118bf76acdeb19b38db7aafec66d84db59607aa3b4ef22cb84"
+        },
+        {
+          "seed": "13",
+          "sha256": "42a9f31f58013e11ae3da6622f3458ccd069634f24e8b384d45f776326292968"
+        },
+        {
+          "seed": "river",
+          "sha256": "c2e8fe961adb879f5b69bb74c1f3b99b2251eb31630486cca355f14594bbd607"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/joins",
+      "number": 3,
+      "slug": "explain-a-join",
+      "commit": "4216d8c54cb1689509ea0499c2a482b985ce8dd4",
+      "cases": [
+        {
+          "seed": "falcon",
+          "sha256": "5963458ae7fa5aac134e4b5d53508918e35dadec9b7eaba8fe5abe865384099c"
+        },
+        {
+          "seed": "82",
+          "sha256": "ef7a21b7df624249d115b75084ffa5244c7e0e7c598d7c5437670261b0d87e75"
+        },
+        {
+          "seed": "canyon",
+          "sha256": "b592df1920dd36d3a4ae1dc9e1183b71342dcfafda1bf2b0f91f6697faa49367"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/joins",
+      "number": 4,
+      "slug": "a-hash-join",
+      "commit": "0585f05860b02c5346d8f6c9b6cd1f94ab509e9f",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "1decf0a0b261f4cc32d4125cee489a18858f8811ef5d1512063e4d2123895cd4"
+        },
+        {
+          "seed": "12",
+          "sha256": "9f1fd1fd90db802439a0aae8b7111ce4f11f02218e36b489589b68ffc2e84808"
+        },
+        {
+          "seed": "lantern",
+          "sha256": "7a664ea6c2bc9683661aad7758c53487c860f6ae1c05a70e2d058c029fc17590"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/joins",
+      "number": 5,
+      "slug": "a-left-join",
+      "commit": "17b1f617c6835f289dcc5e1ec5f33dd81cd0bc63",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "99b5800f4448355fd705052307d1757f8ba1f3cd732e1045a549e291c3976157"
+        },
+        {
+          "seed": "19",
+          "sha256": "87f971bb7032b76658f9cb7818150db99f4aee2d0784bf592f03e792cf08f724"
+        },
+        {
+          "seed": "meadow",
+          "sha256": "cb3ca30b692eb57027249de0a6923267bbd65d8338aba79644dfc5978748ddc1"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/count-and-group",
+      "number": 1,
+      "slug": "count-the-rows",
+      "commit": "8a373fa2817dc247148693909a262ee3f49513ef",
+      "cases": [
+        {
+          "seed": "quartz",
+          "sha256": "4b7fa8b386e7e6e5312146b1fd676913d19fd9d9dc7b1b5a3d08980241cb3fa4"
+        },
+        {
+          "seed": "83",
+          "sha256": "548253d156dc4c437e9aed9f6b84de05263e88a12716aec82ea3c4e5c3957a95"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "9b66e9754a450248382b5cd3436d063243db6048b4fb814a55212e5d6ae3ca33"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/count-and-group",
+      "number": 2,
+      "slug": "sum-min-and-max",
+      "commit": "34c953344559996c0797bc95518e192ebcd3d85a",
+      "cases": [
+        {
+          "seed": "quartz",
+          "sha256": "25092010fd68b3e43a03e909fa1b22fad0b9948e04b7942e05a2bd0411435bf3"
+        },
+        {
+          "seed": "83",
+          "sha256": "ca24bb3288e37b3775a2ef821f5165d77641f73ec175156cca2c2f5e1c0b24f5"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "842bc153d48b0c4e13c14e8e9f315178a33c238915304141c105f152e980f208"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/count-and-group",
+      "number": 3,
+      "slug": "group-the-rows",
+      "commit": "4675842b64d65ca6ef555f9667e525e14ba650fd",
+      "cases": [
+        {
+          "seed": "quartz",
+          "sha256": "61203be8c07c159a55d15195d2d4d66c32c13890909a492eeb241dd8a6f1706b"
+        },
+        {
+          "seed": "83",
+          "sha256": "08bb78da61b574cc04f5f92b61688ab9b3e59093e9bbac807afa9e00b8313bfe"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "7c63ada61bbd04030ccf4cbcec6247e94ce6e6134741cf79e09a0e3a240ef08b"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/count-and-group",
+      "number": 4,
+      "slug": "sort-the-groups",
+      "commit": "f9960e4dff2d426ac27f1f00529bf5dc7e98ab6c",
+      "cases": [
+        {
+          "seed": "quartz",
+          "sha256": "d252fc04d3e5ee41bce7b5bedd8301b2b7b0bc4f2a02e62ab5b51f83606577cc"
+        },
+        {
+          "seed": "83",
+          "sha256": "a5ecbeee586189e9f37c66d93b1ca507f5dfb9cb27d0286a929a4f128e442a23"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "071bc349519b8a404774c142294369ae327e2a6aacdbc94b1f6e84789a714ea6"
+        }
+      ]
+    },
+    {
+      "branch": "sql-database/python/count-and-group",
+      "number": 5,
+      "slug": "keep-some-groups",
+      "commit": "35d5252367372109b5acd7af863184918d3d7176",
+      "cases": [
+        {
+          "seed": "quartz",
+          "sha256": "23f32a6c351e1a475370249921f790a204a717cd91e4b03c2153dd46a3c1ff46"
+        },
+        {
+          "seed": "83",
+          "sha256": "4664b00fd4a5e9a1a11996b2a0e55ca62547767f6de43e44e370a545878452bc"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "12a270fbbf4d5d7dfba79cdfb8f2c9aaf02d631de53865252aadb11901bfa046"
+        }
+      ]
+    }
+  ]
+}
