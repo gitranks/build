@@ -440,23 +440,23 @@
       "branch": "regex-engine/typescript/base",
       "number": 19,
       "slug": "a-limit-on-steps",
-      "commit": "2393c4f73f7b5308c017e336f6998aabaa166367",
+      "commit": "238495e0ffa0a284d151f98591a25280c7353adc",
       "cases": [
         {
           "seed": "harbor",
-          "sha256": "dfe1a5e156fd49b788c65eda821a6310fb3b14292fead8072f61af8ab529c3ec"
+          "sha256": "a92ff102a1159a99484b22509a7adb05000d3ec78904b3e47577d623243cc9d1"
         },
         {
           "seed": "saffron",
-          "sha256": "daa0f950ed1b4bc9ed83f50cdd712af54fac9ce03b49f9cf4bb505d7d936b834"
+          "sha256": "2fb34e63d0e5f260f9e079c75e62b78689e782beda6ee37ff02917abbb2cea39"
         },
         {
           "seed": "5",
-          "sha256": "20d05ae61c34cc1510a73b6d50a4859a5813562b5560d552a7e752161c712cfa"
+          "sha256": "9aa8a2de74edb875a0ef596b76d5af442a3b614bb96053e8da5ac72bead244dc"
         },
         {
           "seed": "pebble",
-          "sha256": "87a85ffbcdb09c6ba0b86f51f8d633f0740cfada50751b936fadbbc64bcd78ab"
+          "sha256": "76cc4b8846ad8540bd7a0ac16e5c79d4c275a960bed02f312e87b74631d71328"
         }
       ]
     },
@@ -464,23 +464,23 @@
       "branch": "regex-engine/typescript/a-machine-that-never-backtracks",
       "number": 1,
       "slug": "compile-to-a-program",
-      "commit": "7f7345e80cf3ad6a5246e3f7a002594fd5bb3c10",
+      "commit": "729650afec95bf31e322b6cce35df332b7f5c8c9",
       "cases": [
         {
           "seed": "orchid",
-          "sha256": "1b0735d128cb924b9998584b9223a6c97c8b05bd63f593e29d5b3f2325057485"
+          "sha256": "bf283e83e1b70ddd64d43d470d46eb4b614d302c1fbc661164cd97bd1c32ae74"
         },
         {
           "seed": "pebble",
-          "sha256": "1b8ede203c604a157513727a9c58061e3c9249e7bbec4666d93c4030d587dde5"
+          "sha256": "f2e89e891cc39b05983c98304b5d8999d43df43a33319f7e40a10c8bbaa875a9"
         },
         {
           "seed": "36",
-          "sha256": "1780b31c54cc8f31918d5bc67f0914f55229a637fb652e46b34cc10bfb358509"
+          "sha256": "e111e4c638c23aac202010ba336842c133ff31e819953ea611dea02aa0106c92"
         },
         {
           "seed": "quartz",
-          "sha256": "adad591cc509faae3cd9ebdda3d34a2153145a8c5fb2e0e6cc22e7aed97058ce"
+          "sha256": "c97e59c0f5fea0418da9e12c142f9bfc358e832dd069c3fd7ac0f09088d969bb"
         }
       ]
     },
@@ -488,23 +488,23 @@
       "branch": "regex-engine/typescript/a-machine-that-never-backtracks",
       "number": 2,
       "slug": "split-into-two-ways",
-      "commit": "b227cabed3a93acb4e90bda990f523dcf83344d4",
+      "commit": "d8d810968866bf8ace30a7fcfea865ee305066d1",
       "cases": [
         {
           "seed": "granite",
-          "sha256": "d47965430c1a986e75d11313a963ccad25c2f4f469dc60d29d880415ca5a0540"
+          "sha256": "8d79163b5cb4f76fa7f642f051b4dccbe37262c97b7c0fe152875c002f67ae99"
         },
         {
           "seed": "maple",
-          "sha256": "0678037e78460da22c9bd2b73ad20b5d264a3c75a5724daf53d125696290c59c"
+          "sha256": "9c0a6473063c884d87e916907695a84a37cdf94037de53c384fb8a131cbdf409"
         },
         {
           "seed": "40",
-          "sha256": "17b066d48cce44e776a69de84d07af2cb90cb89d03fcb9d1275ba03efc956ec7"
+          "sha256": "2d7fb0f476c70705e5191ab4162df919e693dd0273b3244c47efb7dfc95cde41"
         },
         {
           "seed": "breeze",
-          "sha256": "ccece6a659589697db4c380d7aa4fc58c6dc6465d1b86faf414b8101e2aa10d0"
+          "sha256": "60f16532491642120c99f9904b29d267fbcee56d37c4ccb0ee15c80a85e8f685"
         }
       ]
     },
@@ -512,23 +512,23 @@
       "branch": "regex-engine/typescript/a-machine-that-never-backtracks",
       "number": 3,
       "slug": "loop-back",
-      "commit": "76026af3e56aa4a7aa4b5f09d91fd63095155d48",
+      "commit": "e9e116549e8de9859e09ac366e8a2b0a6f84b2bf",
       "cases": [
         {
           "seed": "cobalt",
-          "sha256": "10fe2f427632a41fed56ebaca5922dd794227db6e6f376285c96a139568eed40"
+          "sha256": "489ff53bba4564970a9ddf05fc3f99cadc37de1145df9aabfe53e0888d484cf8"
         },
         {
           "seed": "maple",
-          "sha256": "7911580735d51e0c2f6dfaf61db204f8e8c5194419a7137c40fa29a08e4cbf25"
+          "sha256": "3f81a97b0212e906d298f0bdc0a28911d8d69c1f382bf97f5170691294bd6f49"
         },
         {
           "seed": "62",
-          "sha256": "2de7995feaad51bb647367f8e0f4131eb72211364c3bff5a144d0c585a805184"
+          "sha256": "9f24d95c1ae510868ee186a014f979c0a083331ad6156d1576448e8cd0fbc691"
         },
         {
           "seed": "quartz",
-          "sha256": "e02b0aef0386f82dd5f6e635bb8c7c8bf42a5de672720d21151d7a7446017127"
+          "sha256": "c7ef9708b382aa3178f443bee9255564a10ad2daf12ab701ec28cc83a8cb9ffe"
         }
       ]
     },
@@ -536,23 +536,23 @@
       "branch": "regex-engine/typescript/a-machine-that-never-backtracks",
       "number": 4,
       "slug": "follow-every-way",
-      "commit": "7c639b5350b75a4188c3bc7bf1af5638b8b197c5",
+      "commit": "0ae6dbf649c760937e3fa4a95efc6d09b1f45972",
       "cases": [
         {
           "seed": "cobalt",
-          "sha256": "3c1ad8274da33fb19d8f2512578c2f4b919610e874093bcd935abfb3238ff5f2"
+          "sha256": "95b9b0f588b2313b0c520e2d2b1361d69d3d0ad62d0ab794a122c35f48a5a172"
         },
         {
           "seed": "walnut",
-          "sha256": "7a6485e48d44d13f2f2f640820572ef5eb80a75528270408c87215365c6b323d"
+          "sha256": "db91ba2d631fd6593d2d7dfc4eae867e80b7f0c966a272bc595b3527c22d0d58"
         },
         {
           "seed": "maple",
-          "sha256": "4ad9cb76ecd35b87f7b7636b58be63a1c7a89bd8099d7e80b45004931febf856"
+          "sha256": "9283d1df1a7f16e9150e7f07c3795bf94ff18b4318381b5ddf12e3d322b7796c"
         },
         {
           "seed": "5",
-          "sha256": "bf557684d3a548bece949c9ac33b27870fb08480626b9de515df5557ee78df66"
+          "sha256": "415add484e5d15e0baa6f97db015f21cd8dadcb6a4312643294720404d421a6b"
         }
       ]
     },
@@ -560,23 +560,23 @@
       "branch": "regex-engine/typescript/a-machine-that-never-backtracks",
       "number": 5,
       "slug": "run-every-thread-at-once",
-      "commit": "6bb24ba1ebc1a24e3cfdc388612656280215ff7d",
+      "commit": "2d412595e236b9ba91fa5bf6b163ae2c3cb76d75",
       "cases": [
         {
           "seed": "lantern",
-          "sha256": "8b436bee7368cdb6bf3a61f2be696adeaa493048d7faf0e1597ef944543ad643"
+          "sha256": "99996857806ba8e3f9cde6fd91a33a0f0152d13ff963e21a318ebb1a20c910b2"
         },
         {
           "seed": "pebble",
-          "sha256": "e3dd091bc7679181de8ef5d5c97b76ef35d30b89e33b2fb8349da38bdc1c5069"
+          "sha256": "7e107323afec10c8e8b90b3ea141ffff166a01c2646d7646c634381a140938a4"
         },
         {
           "seed": "amber",
-          "sha256": "6da34b751dd081ecef091903acb78db5ee955b9130ac37c14964c20c801d3051"
+          "sha256": "37921426a05f98d0fba15a28986137a57ec0b70f2807b0770ce881076f30a42d"
         },
         {
           "seed": "84",
-          "sha256": "36dc18053a5a2a332bad33ad5bbe558b8d63b7b446207b0d9842ee58a0eeebfc"
+          "sha256": "218865d6fc65d49a412f6e90be5d2db7ac4594d50f4f605ea726dedb8576c22f"
         }
       ]
     },
@@ -584,23 +584,23 @@
       "branch": "regex-engine/typescript/a-machine-that-never-backtracks",
       "number": 6,
       "slug": "the-first-way-wins",
-      "commit": "f8790333a0e2f3380c157ddce69b66be5e7cc5af",
+      "commit": "bda29bb2076d70ac568ac034e76e41c9129eb8b2",
       "cases": [
         {
           "seed": "64",
-          "sha256": "f79a3efbb162b5ac940553fda118fa770a062fc2c6d5a110d8020c7a20cdfdf4"
+          "sha256": "008790e0d170a74716f03ea436686ca9c9e339678119b36e07f042ea92132e95"
         },
         {
           "seed": "meadow",
-          "sha256": "208e1d0df2cb6509ce247c89b4ab075e4525523a5955fd8b1b8e7b256238ab69"
+          "sha256": "8eec5a85b09a239e895f8a62d95dde81fd17fec2a22db13b4df3f93fe3d882f0"
         },
         {
           "seed": "quartz",
-          "sha256": "0a78d08d3c984fff8b3abb956ab7b67822aa138cdf452c1db6c36cf05214e3d1"
+          "sha256": "2b0dc224fa7c3ca156c78606c98640425c12c237e36cf0c6e5317e59113b40d4"
         },
         {
           "seed": "walnut",
-          "sha256": "85c3e89a77ebe39fa55d6ad09d02ce0aa1be2b0a931f8d34c7b6797232ad3220"
+          "sha256": "03ee1ed392ac669c95c0fd168a37ab6899a97ab288e5cf523cfc2039565b3c7c"
         }
       ]
     },
@@ -608,23 +608,23 @@
       "branch": "regex-engine/typescript/a-machine-that-never-backtracks",
       "number": 7,
       "slug": "race-the-two-engines",
-      "commit": "490c4732c683f157a7a49e97b1fca1b96ba08fb3",
+      "commit": "59ad23620fddd469e8aea54e955ae2f757a60275",
       "cases": [
         {
           "seed": "tide",
-          "sha256": "3daf3de4004cc72b5a564aac68fcf0bcda7133d09d7bd93f71b0076535e459d1"
+          "sha256": "50805738251af5c41762ef401b1132a5c7c21d57755513c8401f44463c34128b"
         },
         {
           "seed": "81",
-          "sha256": "efd5a604f96aa08a28bb1c719c7294698b50e5c91f53a70a8ee9b61f65e48ffe"
+          "sha256": "6206f10a413ee303309fc31495e3b4b719317d58da1ffd92b52de924378ea272"
         },
         {
           "seed": "river",
-          "sha256": "9afc956ae0f7f2b7f55ad112e481fec9ec2ea0f079cf7cd8d7fd14f2fef1f61a"
+          "sha256": "62926f0196edfae703e18f48aa785b5676781dd30793f594812e34687eb5f434"
         },
         {
           "seed": "quartz",
-          "sha256": "278e82ceed0eb5d9c6d2d17921aa22bc9e1adf9c976cf472ea3dc053ab4b2124"
+          "sha256": "8defce8b7f774a7fafce575ee54d9fedfca18777a294e1331952aeff50ef1634"
         }
       ]
     }
