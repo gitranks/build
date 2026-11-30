@@ -8,7 +8,7 @@
       "branch": "search-engine/python/base",
       "number": 1,
       "slug": "what-you-will-build",
-      "commit": "6aade67e49fb34fc60570afe2db72088e15e40a4",
+      "commit": "3d010f4ea691e2a9ef43da5de8481f1f13eea00c",
       "cases": [
         {
           "seed": "acorn",
@@ -32,7 +32,7 @@
       "branch": "search-engine/python/base",
       "number": 2,
       "slug": "read-commands",
-      "commit": "d81f91d873251de9643379669555bc23f2727db8",
+      "commit": "a187467d749e1d9a02a65d90c7c0eb42d357fa85",
       "cases": [
         {
           "seed": "river",
@@ -56,7 +56,7 @@
       "branch": "search-engine/python/base",
       "number": 3,
       "slug": "read-a-folder",
-      "commit": "94f3dec560440968f6537af651fdc9e866d641bf",
+      "commit": "17d3d485339eb5343fb48b256838c7ea553777bf",
       "cases": [
         {
           "seed": "willow",
@@ -80,7 +80,7 @@
       "branch": "search-engine/python/base",
       "number": 4,
       "slug": "scan-for-a-word",
-      "commit": "0ad7dd97bf82c45911274db7d55353d08557c5c0",
+      "commit": "28199d6a669849e9ffc99a85f1e4916f2d961e2e",
       "cases": [
         {
           "seed": "harbor",
@@ -104,7 +104,7 @@
       "branch": "search-engine/python/base",
       "number": 5,
       "slug": "split-into-words",
-      "commit": "2eaf31456019ba5bd57a0656e9c1d4d96ec4443a",
+      "commit": "a360984a1d3248c221d91518bb08207aca35e1a7",
       "cases": [
         {
           "seed": "lantern",
@@ -112,7 +112,7 @@
         },
         {
           "seed": "5",
-          "sha256": "10ad8405175f3e62a79a17da409827b7bea07881370f622caaa182dc2909d22d"
+          "sha256": "44e13014c8aaa4379e572d2cfcf9154022c92dd48d407e99b97441611cd05379"
         },
         {
           "seed": "cedar",
@@ -120,7 +120,7 @@
         },
         {
           "seed": "33",
-          "sha256": "608c23ddccec67b98a440af6fc19cf9c7ba7b3ac404b3d357cadf638fe4fb25b"
+          "sha256": "90355872c205353163b492db6c2db505c7daa5f67c61d3118e952f8dc8511505"
         }
       ]
     },
@@ -128,7 +128,7 @@
       "branch": "search-engine/python/base",
       "number": 6,
       "slug": "an-inverted-index",
-      "commit": "b81474136ba9b471221464d691eac00d997a1f6b",
+      "commit": "c4d540116ff3cc87f202b85f65da69f6769ab0e2",
       "cases": [
         {
           "seed": "orchard",
@@ -144,7 +144,7 @@
         },
         {
           "seed": "70",
-          "sha256": "a0110d84c82df1e71a9b4583adb576d566461ba3be3105f563dff57a1a86fd2e"
+          "sha256": "18736c88ba27ed2cfa5e85dda2dfca1151b3f05509b9486606c3db9330eeed1e"
         }
       ]
     },
@@ -152,7 +152,7 @@
       "branch": "search-engine/python/base",
       "number": 7,
       "slug": "and-or-queries",
-      "commit": "57971d70f1289e394ee2b10831902dbb7d718b09",
+      "commit": "53df1b08e5c60ac22c9420832573c0da83b4e92c",
       "cases": [
         {
           "seed": "meadow",
@@ -176,11 +176,11 @@
       "branch": "search-engine/python/base",
       "number": 8,
       "slug": "rank-by-count",
-      "commit": "2ad49d7898567c810915ac5b3b4db9c39db57d4a",
+      "commit": "5c51c60b5de1a09c65ff02d51491fc48b62b107a",
       "cases": [
         {
           "seed": "thistle",
-          "sha256": "47e8adb3c9242d56f1208ae6894fd92d7cb299f59d4cd649009e9bbf415effc9"
+          "sha256": "36b2fc0fe2b10c3b035ffa4a1f7dc5bb08651f35703e32639501b4faff618d46"
         },
         {
           "seed": "15",
@@ -200,7 +200,7 @@
       "branch": "search-engine/python/base",
       "number": 9,
       "slug": "rank-by-rarity",
-      "commit": "e60ac164cebee0f718202162bd05003ff3dd49a3",
+      "commit": "7b7b45c7186080fb2ea063e4afefe1089477b62c",
       "cases": [
         {
           "seed": "saffron",
@@ -208,7 +208,7 @@
         },
         {
           "seed": "2",
-          "sha256": "8767284e5a6a4a045e17a1ec19cb2ef2baca998bbb1fe7bd110c45d0dbe324f9"
+          "sha256": "f4b6f4b12b5534c5312f7425bb3d3562b264b6d1f3dd17a78a23923cad012f9f"
         },
         {
           "seed": "glacier",
@@ -224,11 +224,11 @@
       "branch": "search-engine/python/base",
       "number": 10,
       "slug": "rank-with-bm25",
-      "commit": "f9eec28a976f3e34b8f6391f23683b768d330d62",
+      "commit": "8b96cab96e3d01c2977caaabdee1275df0c46278",
       "cases": [
         {
           "seed": "copper",
-          "sha256": "091b1c7dd3ca69a4bd015af0e0a4b9dbd5dad21c1f43a29615e36b4adb9b0f2b"
+          "sha256": "41fde381af3102e63f8e026617d419b2fa1397b5955575ba81afcdf67b57867f"
         },
         {
           "seed": "6",
@@ -248,7 +248,7 @@
       "branch": "search-engine/python/base",
       "number": 11,
       "slug": "match-a-phrase",
-      "commit": "a963891a18b54f472cf74811e224236ce1251f87",
+      "commit": "49d788304dd9a5a1dc9a1801aa347e778fb16641",
       "cases": [
         {
           "seed": "walnut",
@@ -256,7 +256,7 @@
         },
         {
           "seed": "13",
-          "sha256": "99c5a0ce04e486c124cb18b38adc89074873298b83cb1aa0f18691120858fdb9"
+          "sha256": "c8acb0f06533bf70e6fa3881f8823b7c393b7cbf85e5130a36117e1064065b40"
         },
         {
           "seed": "osprey",
@@ -272,7 +272,7 @@
       "branch": "search-engine/python/base",
       "number": 12,
       "slug": "show-a-snippet",
-      "commit": "88c5abf6080e9c082763fc93692c7fa0dcb98176",
+      "commit": "4069f46b1df3aea88a1174eb43070a434faabe1c",
       "cases": [
         {
           "seed": "juniper",
@@ -280,7 +280,7 @@
         },
         {
           "seed": "17",
-          "sha256": "f062d2b74b057c8db274b9827b1345cfcab8d0e01e99cbb77f451e2e71238534"
+          "sha256": "be2b93b03a95eb19b71027ef30c52bbd13c09a972a75d11bc190e1d8024a90c3"
         },
         {
           "seed": "slate",
@@ -296,7 +296,7 @@
       "branch": "search-engine/python/base",
       "number": 13,
       "slug": "skip-stop-words",
-      "commit": "3278d8bf840c8a6f31f70b98e2641ef32bc1b76a",
+      "commit": "2c150039dd0a1a1a6536bbfa3c3b6529c43a2ed4",
       "cases": [
         {
           "seed": "aspen",
@@ -304,7 +304,7 @@
         },
         {
           "seed": "11",
-          "sha256": "46c8f5be345737b432a26436715183543b6793bb630e6af784e349fb79d60390"
+          "sha256": "c8ddd06447e8e87d9eeee8a9affd62a570ad3898c1e5ea1534a0796f0b44772a"
         },
         {
           "seed": "tundra",
@@ -320,7 +320,7 @@
       "branch": "search-engine/python/base",
       "number": 14,
       "slug": "stem-the-words",
-      "commit": "6f5c1883f83c3d731352947b4888fd7e68db125b",
+      "commit": "c2ff6dec6eae575124defb3b37bb88ec32d9a989",
       "cases": [
         {
           "seed": "clover",
@@ -328,11 +328,11 @@
         },
         {
           "seed": "19",
-          "sha256": "540bbb7c79bbb84d832b47ccf392a941fd6dba279c9d978e6aaacc9ddd52febf"
+          "sha256": "af82c07930fcad6fa0f4904c5e1a3ec2f4f7d0cd6cf8da17de6e1eb5ca2be74d"
         },
         {
           "seed": "basalt",
-          "sha256": "2190e511dde3cbb2bd41bc91d8ccfa3989a56b423d45d7fc568545e022034116"
+          "sha256": "b4627e512eb71d2e82e9597b3d05e34ae2662743cb6b8f0f91d93858d0f92484"
         },
         {
           "seed": "44",
@@ -344,11 +344,11 @@
       "branch": "search-engine/python/base",
       "number": 15,
       "slug": "save-the-index",
-      "commit": "67c0d056a10d9eae688c7646cf6af586835aa398",
+      "commit": "4f4d400faf0f2ee63dff0f9f9ecf42c4c8729c11",
       "cases": [
         {
           "seed": "fennel",
-          "sha256": "759c10cddfb2f706de710489a8cbd342047492da2ae9c930624817c95aa6074e"
+          "sha256": "6c908a6bd509d701da10e04f787e7628a517677aa87225b1dbf5e31c7285d14f"
         },
         {
           "seed": "23",
@@ -356,11 +356,11 @@
         },
         {
           "seed": "garnet",
-          "sha256": "a63112495599131e8a9f4f5ebaacd73cc7bb755b5a2fe9f688b141f21bb93161"
+          "sha256": "0bce64e4b869f9e1169cf27e863172954c811b9bccff2b35c204a386a7ff9273"
         },
         {
           "seed": "75",
-          "sha256": "4d884057ad4943e6cf87c9b833eace127d525ca7cc966c635f71c3842e89d0a2"
+          "sha256": "7fbed38948642adb787e8d49bfa48304e3000d67bfdc7aec1a8e6cc79bb85310"
         }
       ]
     },
@@ -368,11 +368,11 @@
       "branch": "search-engine/python/base",
       "number": 16,
       "slug": "measure-the-index",
-      "commit": "dc5528893d03f5233ae4ef7ea5518c2a93d2783a",
+      "commit": "5acec91f1d975d2ce700ec0217df1ed779da6f51",
       "cases": [
         {
           "seed": "indigo",
-          "sha256": "96f1f15875064841e7635096d55875692429d6accbdbc41b07088458c339742e"
+          "sha256": "d95b9256504fd57a4a504527f00c601e1eb75ce7ac612bbc5a8ae11447e85dcc"
         },
         {
           "seed": "27",
@@ -384,7 +384,7 @@
         },
         {
           "seed": "50",
-          "sha256": "38f14e80e8f1e762528b1b37718385179efa15659b13fbd942f4565da632c0b0"
+          "sha256": "befb7a7bbca132ad0b28a34fbf8b0e251bbb887d3eb809f6231baf39d0b2aa38"
         }
       ]
     },
@@ -392,7 +392,7 @@
       "branch": "search-engine/python/base",
       "number": 17,
       "slug": "index-only-changes",
-      "commit": "085d13820897c8c960ed202fe1688d804449f763",
+      "commit": "8069a69344c1cb3075f28d1dc3afdcc5d0d277c3",
       "cases": [
         {
           "seed": "poplar",
@@ -404,11 +404,11 @@
         },
         {
           "seed": "onyx",
-          "sha256": "7d03c436c56ce482ccab2bebbfe41c3b71e3d57c96dddc6ccc080e5027c5d750"
+          "sha256": "fa6d7dc7e7da45ec8fb56c7f0a80404e45da0a5f3d0ea32974ae005e72673f0a"
         },
         {
           "seed": "86",
-          "sha256": "2d0342ef9fe843e82e97f2054da56a5915399f664ba6c93a1a70915afc126bf2"
+          "sha256": "68daad214b4d6c6c94ff93dae0e4d1c718b87180f7106bd11a244a8bbc9ad8df"
         }
       ]
     },
@@ -416,11 +416,11 @@
       "branch": "search-engine/python/base",
       "number": 18,
       "slug": "notice-deleted-files",
-      "commit": "2011f3f64a7848c708ee59ba05addca431b2fb07",
+      "commit": "449e39da970ded391ce8d1c8fd454c7e1b2c4125",
       "cases": [
         {
           "seed": "sorrel",
-          "sha256": "6cf1c3884cbbba6aa9960634ca302d3a31b56b587e1f46bd224c8bef15dd0a3c"
+          "sha256": "d396cd8f9ed77880ba535ca42a578f40f77e54666cb509b384b930f41408cf4e"
         },
         {
           "seed": "37",
@@ -440,7 +440,7 @@
       "branch": "search-engine/python/prefixes-and-typos",
       "number": 1,
       "slug": "sorted-words",
-      "commit": "d9635cc3edf9a28676b9a1e5c9a14b4d0e907857",
+      "commit": "cd0a725f83b59b6c302366f1fc7c423cf5faceab",
       "cases": [
         {
           "seed": "thimble",
@@ -456,7 +456,7 @@
         },
         {
           "seed": "58",
-          "sha256": "3edae3a96819c02e21a5854024e4ce8e1f22d9a893a62896fb6e9187d7a760c4"
+          "sha256": "885125f48c758c62e6cf426c497566bc61712bfffb8e357a2f0ab406974138e2"
         }
       ]
     },
@@ -464,7 +464,7 @@
       "branch": "search-engine/python/prefixes-and-typos",
       "number": 2,
       "slug": "search-by-prefix",
-      "commit": "3599810904a351faceae6a58304501535d2891ea",
+      "commit": "ddb60ecf807361b142c99423cd6090d9cdc4b058",
       "cases": [
         {
           "seed": "cinder",
@@ -476,11 +476,11 @@
         },
         {
           "seed": "lilac",
-          "sha256": "ef91118ecb83cbcce3987ede101fcb9365e8c9e773755825cfd8608d7a5d837a"
+          "sha256": "1dd9789d47bb3f2815dbe642f79c8b260227088c7256f9af3d89acb062fd99c1"
         },
         {
           "seed": "77",
-          "sha256": "e9b750cb206f31ef1a38bf62e3c6481aa41c0da9b838d90947ba043ba5b159f7"
+          "sha256": "2ea6dcaa090ec2d5796952d6c8d0cfde029dfae14c735986ee96950ff769eeff"
         }
       ]
     },
@@ -488,7 +488,7 @@
       "branch": "search-engine/python/prefixes-and-typos",
       "number": 3,
       "slug": "complete-as-you-type",
-      "commit": "7d4eb01ffdc75409f4ccbe255614d158364e0f78",
+      "commit": "9b6a999bef6bd3bffc4825bd24c608f325b4b4c9",
       "cases": [
         {
           "seed": "fable",
@@ -496,7 +496,7 @@
         },
         {
           "seed": "26",
-          "sha256": "6c1feab410ff78a96a6e5961dbafb66f9d73a8cfd1583e24ec928909ae701fac"
+          "sha256": "99a9b7879aebe5940d985493b3814396941d6a3774d6f5c11bdf9daa99b0363f"
         },
         {
           "seed": "nettle",
@@ -512,7 +512,7 @@
       "branch": "search-engine/python/prefixes-and-typos",
       "number": 4,
       "slug": "edit-distance",
-      "commit": "8bd9ff937badf80fd10ef168a503429e512967ce",
+      "commit": "fc5180abb4941dfa52f30359df51821c09a2e9f5",
       "cases": [
         {
           "seed": "quince",
@@ -528,7 +528,7 @@
         },
         {
           "seed": "84",
-          "sha256": "006a8ef571b9e2c7fdb9a05bd946d66e53dcfcd48c9917e4eeca70b92e7e47b1"
+          "sha256": "12d31186a9eaca67e9bc8afd4d2daca851ee4a624b7ddd4ec749ef16237d2c35"
         }
       ]
     },
@@ -536,11 +536,11 @@
       "branch": "search-engine/python/prefixes-and-typos",
       "number": 5,
       "slug": "did-you-mean",
-      "commit": "e0b16787390f30640024e2d4e558a975d3d22fe7",
+      "commit": "316d2779c9c27d82082ccb0f22229ec4c97ddac0",
       "cases": [
         {
           "seed": "hickory",
-          "sha256": "a719c7f8bee040221ba149b8a6b0b7ecf168cd6efc9b914993455c54a291cab8"
+          "sha256": "e8b0ad9c82eeff76349c4e8687525a65491f2a2fc889337ebaf53ef3b8d0a06d"
         },
         {
           "seed": "32",
@@ -548,11 +548,11 @@
         },
         {
           "seed": "plume",
-          "sha256": "69441442230659a89ba19d30e204318303dac1a7ccb91ad53c5c642a8872a235"
+          "sha256": "1d415787a46b2dba707a9cf73058821bbf00eec8682222b3e3393d5469a36f9d"
         },
         {
           "seed": "71",
-          "sha256": "15444a9dbdcdc6e7c36fdf0297f450d726395e5f67bdcd63e44d40490a125f4a"
+          "sha256": "27926f6df63b418808fecd990de4ac787363625530f3d54b614418f486d8449d"
         }
       ]
     },
@@ -560,7 +560,7 @@
       "branch": "search-engine/python/prefixes-and-typos",
       "number": 6,
       "slug": "search-with-typos",
-      "commit": "5c4074a21b1b37ff9553c6a33ecd061f45fd2213",
+      "commit": "bed056fa4ab7c6d6ccb16cd44ede03f1188906c9",
       "cases": [
         {
           "seed": "marigold",
@@ -576,7 +576,7 @@
         },
         {
           "seed": "79",
-          "sha256": "92bf9449b1cdbd27d964117f06d8405531aa159d7ce93120d95b8b30971a9f04"
+          "sha256": "c8dd06e9ff356d500b3b48a5d3dee72de776cafd3d50a767e9a081d5e445615f"
         }
       ]
     },
@@ -584,11 +584,11 @@
       "branch": "search-engine/python/prefixes-and-typos",
       "number": 7,
       "slug": "fewer-comparisons",
-      "commit": "a28d6e33ef6dfdf9f7ccfb7b0b98a8566c34b770",
+      "commit": "f0c278a976bc75988d0ce97cc67b5b10a29c0795",
       "cases": [
         {
           "seed": "bayberry",
-          "sha256": "fab6ea44042eb81405d3858eb0b572ab981a39059ba6518e5385658198b5b53a"
+          "sha256": "bd617ad87f19723643a828f4f98f86b5279833da682df7c3a0c98059920f6043"
         },
         {
           "seed": "38",
@@ -596,7 +596,7 @@
         },
         {
           "seed": "kestrel",
-          "sha256": "244a40a6805989f98bb33b38adafb7b18d65fcfaa722c20051438024ecb13b4b"
+          "sha256": "a47b7ce0e10334253652f4d0a575bbf8893d4d2e50df3abb21fd510cb0234ec5"
         },
         {
           "seed": "92",
