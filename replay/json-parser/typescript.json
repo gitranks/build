@@ -368,19 +368,19 @@
       "branch": "json-parser/typescript/base",
       "number": 19,
       "slug": "limit-the-depth",
-      "commit": "76c683732af498dbac661d408bd7edcaca0c3451",
+      "commit": "21cd02ee75d1b271589002718c71df00a4056034",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "cbab2b11797a351b111db06f983b7309fe7c20cb9f6f12d7948d7edf67406244"
+          "sha256": "14026720bd3836f117bc6a456ec01ff7d8f1458762c157a7996d413a346f69fe"
         },
         {
           "seed": "7",
-          "sha256": "c2e2ee644b56fd0aca622529208debf8536a884ba820ae49b1a363a601246768"
+          "sha256": "cd55f59fd3f4a386e3444e100d9411a0cb35457e2ef1db44a4881e44e9ad9a12"
         },
         {
           "seed": "maple",
-          "sha256": "a9ba9ca70c7473cc31db8f17197bb700143f2a4154b72374597810b5f26e5ef5"
+          "sha256": "ee0eff5065f18ac49d76597d4f7702b682271b80bb80cb53a9841ee78cb2931f"
         }
       ]
     },
@@ -388,19 +388,19 @@
       "branch": "json-parser/typescript/without-recursion",
       "number": 1,
       "slug": "choose-the-parser",
-      "commit": "29e106e4cccc097ce64daad348f0df6704e1af75",
+      "commit": "d8b36c2f8e56d40227332734908093ad1da58192",
       "cases": [
         {
           "seed": "river",
-          "sha256": "4f45f03c4715c65ab6f5c790b83fd62c7ba4faf5f9df6ee661abc7cb0757ee75"
+          "sha256": "086727fb6feb151dc6b98fba058c62947b126bf28a65a07b58a322b397bae436"
         },
         {
           "seed": "12",
-          "sha256": "0163cd5d72399f2443dc5c614b5df713991332d5de5ce4ac284eea94d8d7241b"
+          "sha256": "a673be3ceedf1f86345debb15193a494efda26ef00a7687b1f98758b86baa1f2"
         },
         {
           "seed": "cobalt",
-          "sha256": "2c6b2962faedcaf409466b57d60039468274de0bc2f901761d5dda1591289fe8"
+          "sha256": "b09cd1d3f96b9fc55aa5b95639b9a0027490d735a0cd6377e0f9589b0f50c94c"
         }
       ]
     },
@@ -408,19 +408,19 @@
       "branch": "json-parser/typescript/without-recursion",
       "number": 2,
       "slug": "arrays-on-a-stack",
-      "commit": "f94ac5bf9b9d4c37b080a61da4a659bf1f99805c",
+      "commit": "946db33fe38ff1c46f1bcf2f026522f0fc9c9b1b",
       "cases": [
         {
           "seed": "river",
-          "sha256": "d166ee41e31c1b3c54775e73c883e0ea0eb5e4a76d6c96ac3f83d4ff414b3b72"
+          "sha256": "0efc33af4571c8ce766428216536f12e96e26b407c96fa0e8645b6e668d9e607"
         },
         {
           "seed": "12",
-          "sha256": "7e40a57d44c42dd042a863209cf2bcf603a771f8146e33050f337325da4a8c7d"
+          "sha256": "437f9836cae64d477829959e2b7170130892fd3e7398b112d8d3c4435c848233"
         },
         {
           "seed": "cobalt",
-          "sha256": "9186440e66ff98c865ea3203af3b7b2396be1658cfb8e086e474f0c8511382d8"
+          "sha256": "cf573d1f7a6ac26d1660d5a965b84ce43f644fc8bc00533395dd935625590839"
         }
       ]
     },
@@ -428,19 +428,19 @@
       "branch": "json-parser/typescript/without-recursion",
       "number": 3,
       "slug": "objects-on-a-stack",
-      "commit": "e8de0046af73b165bd3e1acff76afc75d59d9618",
+      "commit": "b722ee5e79d9c3ac471bea9b04ea651bf65d3f79",
       "cases": [
         {
           "seed": "river",
-          "sha256": "8bd0380256f3eaa5d56a5dcf605279269e6e43c4d87029c5a2fcff4f87a10b79"
+          "sha256": "669ef1918e46587a5a1675f0b68c184d581fd5e3df6a44c3202cba824ee48fed"
         },
         {
           "seed": "12",
-          "sha256": "d41d2f5c74acfe814029f5826a907078c0bf41d8f35bb68552dcfab0ca285f29"
+          "sha256": "25bcead1396c9942eb2b8165aee865e6afb7f915b04851efab5571bd4cd21a1e"
         },
         {
           "seed": "cobalt",
-          "sha256": "7b36d864c1590bd99f5a6f49ee33a2c8b3af2f1c0c29c173f27fa062d8f229d6"
+          "sha256": "be6f7a7f3085147d52e4c740fde7533b17c22b25deda9b906ceede2fdce945bc"
         }
       ]
     },
@@ -448,19 +448,19 @@
       "branch": "json-parser/typescript/without-recursion",
       "number": 4,
       "slug": "watch-the-stack",
-      "commit": "b5b0ae22648159779e7ca419ccbcecfec55074d0",
+      "commit": "92ebe840663267f2e13fac0ab36cc3c3c76216a8",
       "cases": [
         {
           "seed": "river",
-          "sha256": "06c20bc46dd8170fed7a2492bf2ae08c786b99ca4d90cdfb0e9c2d0c25acf06f"
+          "sha256": "42f982d411ad1b4b6c9099e106fd496cd2adef08f3928a7faabc838426bbbea2"
         },
         {
           "seed": "12",
-          "sha256": "8dde801b794bc3c13f5d2eec11ea33f85e7f6117b34b29cfd8210a07e1841b42"
+          "sha256": "6707735580301cf23a58902988ad4f974bd7197aafaf5c75f3a94232f371f716"
         },
         {
           "seed": "cobalt",
-          "sha256": "a757bd38332be20152ebd161a1fd603b694e7d1c74ec0daab540d998f105234a"
+          "sha256": "02e3997fce0d2bd68686b4b26395417170c51529a5980379a2494c943034e185"
         }
       ]
     },
@@ -468,19 +468,19 @@
       "branch": "json-parser/typescript/without-recursion",
       "number": 5,
       "slug": "write-without-recursion",
-      "commit": "0c9bff1fa4ed9d96714deaa132e5f5ad261506dd",
+      "commit": "3ce334073a74695292bb3e549f3445c81c1ba322",
       "cases": [
         {
           "seed": "river",
-          "sha256": "21e1c9111ccbcba978640a07574d23802ae8dbe9d982c961ba6c8cef2be44b56"
+          "sha256": "1a859c0f4a78273f783a46ac5b3c004b31747fba432be24a952ee38ce1c57489"
         },
         {
           "seed": "12",
-          "sha256": "6ac00439be38e7b3c64d0f2b6d529676df4b7dc231d793624b725d864c6e9411"
+          "sha256": "0db57f586b9d0c45e2bffc4f10f9bc8efd96d7501436b4729084bc2d534b1b5d"
         },
         {
           "seed": "cobalt",
-          "sha256": "d08d9dbb6d63a39796ad195d264ac8c4b10e88c83a5065d8aca4a95c7018675c"
+          "sha256": "d8c171fa0050a455fc0239a82cea55cad64a8de9f6a8a13de046e9bda692beb7"
         }
       ]
     },
@@ -488,19 +488,19 @@
       "branch": "json-parser/typescript/without-recursion",
       "number": 6,
       "slug": "a-limit-of-our-own",
-      "commit": "e6da7413d541207ef6aa7a962adc8560774a23c3",
+      "commit": "8136fbf5e8882bda1a8c9c369545e1e9e7a7cf3b",
       "cases": [
         {
           "seed": "river",
-          "sha256": "a631355fb1462935e1b475d6ba908d9634b2a49c8e6dbcc8ae00bbdb5785f39d"
+          "sha256": "aa23702bbec7144708e3fa813866990c163c40c123271733af67fef8620c518c"
         },
         {
           "seed": "12",
-          "sha256": "bc497bd03864154905c9ce064fad02917daf66fee2a61a9439f116e03e92242b"
+          "sha256": "cf401b812f6c01cbdcd90315a74d6e0df5d87a20e42006ea3c368b3f752a5492"
         },
         {
           "seed": "cobalt",
-          "sha256": "ef18b8c8b3ecf9402e9bc9a11e352d8479db92e3893c0f68ea397fb405ffb5df"
+          "sha256": "bbfdf8bb58502323385809c5bff7fcf9b9d3f7ebf3b8e30673eaa4d176a86413"
         }
       ]
     }
