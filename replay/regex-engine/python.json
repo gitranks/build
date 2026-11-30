@@ -1,0 +1,632 @@
+{
+  "format": 1,
+  "project": "regex-engine",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "regex-engine/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "30cb75c7f475700a50c23cd1b30ec95dd2f5654d",
+      "cases": [
+        {
+          "seed": "60",
+          "sha256": "e06eb6c1ea6cea951edaccb159c9b8e80aa7aad903bf57e126d4674430d34b4a"
+        },
+        {
+          "seed": "orchid",
+          "sha256": "e06eb6c1ea6cea951edaccb159c9b8e80aa7aad903bf57e126d4674430d34b4a"
+        },
+        {
+          "seed": "amber",
+          "sha256": "e06eb6c1ea6cea951edaccb159c9b8e80aa7aad903bf57e126d4674430d34b4a"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "e06eb6c1ea6cea951edaccb159c9b8e80aa7aad903bf57e126d4674430d34b4a"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "0be81ac67dba0bce59752027df74a93b931ede60",
+      "cases": [
+        {
+          "seed": "48",
+          "sha256": "be27fd6a81fe6dc853dd44f5923f1635c357d335033532e0365c3fd851f26927"
+        },
+        {
+          "seed": "lantern",
+          "sha256": "e67251f12266c8c58c234b7cfd881321dde401e3e95942602e6271a10435bf95"
+        },
+        {
+          "seed": "walnut",
+          "sha256": "be27fd6a81fe6dc853dd44f5923f1635c357d335033532e0365c3fd851f26927"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "be27fd6a81fe6dc853dd44f5923f1635c357d335033532e0365c3fd851f26927"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 3,
+      "slug": "match-a-literal",
+      "commit": "81227d55b4ee756846a1c8053a689eee7f1bc486",
+      "cases": [
+        {
+          "seed": "74",
+          "sha256": "ce914cf5a01fb99d1d2b0c51c6b1705336965c2b24cf9a2a1b192e97e6739ec8"
+        },
+        {
+          "seed": "falcon",
+          "sha256": "3d2742b1f8bfe3201808d1a3a7067f4f845b6e2d7f5420d092b59bd3911b6506"
+        },
+        {
+          "seed": "lantern",
+          "sha256": "2620cf7d8ef540f19c2a3d9b25823c20afcea7dc6efd216e0c2e66b239a7d6a0"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "ce914cf5a01fb99d1d2b0c51c6b1705336965c2b24cf9a2a1b192e97e6739ec8"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 4,
+      "slug": "read-the-pattern",
+      "commit": "dd161b9a18b8b4b83682c64e91ef89a7cc503841",
+      "cases": [
+        {
+          "seed": "lantern",
+          "sha256": "6bf3afbc60dec6d919c4540da9f0167019dfafa8b8d0e3442799ddf8e04f9160"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "0053a3ff5e9475273452dd62bf4bee2c4b8b23ee89a208f1d21094d7b6e91430"
+        },
+        {
+          "seed": "river",
+          "sha256": "0732d867b7e2ff66343042e963fe546034097ee838a6a2f02a1149348f7b2e6c"
+        },
+        {
+          "seed": "36",
+          "sha256": "06fe27c33cee5e128cbb0ba039bbebc8f7ab0d78d35e1bd0f2af91e56b88d1d9"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 5,
+      "slug": "match-any-character",
+      "commit": "174efa70e45b9757f08a0d9a1d3fe487a15a9ca1",
+      "cases": [
+        {
+          "seed": "18",
+          "sha256": "698e885b0adbce687cad59ab9d71f4c8c7b03bcddd74ab3e5ec94dc5f86af132"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "368144dd84ad1159be629257d6c8908602cd7bc7273d7aa81c251e1a6314d22c"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "ebc534db36974f53c974f1e909d405ca3762d435ec42995ef8e33935bbd9f8f4"
+        },
+        {
+          "seed": "orchid",
+          "sha256": "eb47c87a8d3934ab4e95571bbd58023aa98f1f69de2ad7997f09205e092230a6"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 6,
+      "slug": "zero-or-more",
+      "commit": "957d92044ad301dd276981e469e4bd073bf7029b",
+      "cases": [
+        {
+          "seed": "orchid",
+          "sha256": "fc7bc58f44adb27bde2d9d0d3f8e60c396c16999464082699557cca3293b3d40"
+        },
+        {
+          "seed": "1",
+          "sha256": "652daab9aed6ace3e15a29cce1ac683ceb2ada4c09e49b18ccb79faf45d27332"
+        },
+        {
+          "seed": "ember",
+          "sha256": "167ced2d8f63cba82e488949394aa7ee8b5c4b88b70188250a97f4679a881d25"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "78bf73c72e0fd7efc9ac773833366e6676a3ae9f129c376c88a6335ed4f9f23d"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 7,
+      "slug": "one-or-more-and-maybe",
+      "commit": "8bd9f2ae3601b5e2d96ab0ea4b142efa1be86c5b",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "63ccaef36d0aeea9cd3be25087c81936b6093fac23637586be726efff92de712"
+        },
+        {
+          "seed": "22",
+          "sha256": "a9d3d36b3a349ac7a6b95b7b1b07d88f7bddb853e3bdf060da7d293f7741bbe2"
+        },
+        {
+          "seed": "river",
+          "sha256": "aed5ccbbef5b86c014567a98ed83d50ed4609fb0d6de69e218831b5faf38a52b"
+        },
+        {
+          "seed": "saffron",
+          "sha256": "3ed87a9a87ca3b36cff4f209345bd673584d9e7c9f23a19dd1966ff83a9d383b"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 8,
+      "slug": "find-anywhere",
+      "commit": "6ccdabe65ea6c2ff4ea369c0c625a9040a1415e9",
+      "cases": [
+        {
+          "seed": "breeze",
+          "sha256": "f265b206b9e4d0364d4a8d0f336b6568e7b9f73d4563f1cbe66ed147e8793a67"
+        },
+        {
+          "seed": "24",
+          "sha256": "8a444db526e5789fd3eab214e960a855893eafec91bf0f444e2d950b40413ad4"
+        },
+        {
+          "seed": "tide",
+          "sha256": "545d52c52a4229353bed3a1e0ea9bda9f922b8fdbf4898695b9823a7fca67316"
+        },
+        {
+          "seed": "river",
+          "sha256": "907df6bbe4112c657acdccff6332f9b43ad79e8e461ca09f21c49e97f3e9cfee"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 9,
+      "slug": "anchor-the-ends",
+      "commit": "073622ff9c011590c72135ed67120165b5f21ca8",
+      "cases": [
+        {
+          "seed": "47",
+          "sha256": "e9dc97e7ac0d5edb64d22fc8bb70ac8cde362ddf08cc7382ac87a98dd8ea62cf"
+        },
+        {
+          "seed": "river",
+          "sha256": "e8b2e1b167695ff895799d4b1a778a85ec534e726d702afdd247d98159a07747"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "faf9f0fc2bfc5e3c2b00bd5d7a15352f4512671e0e921576cc862fb8f49db695"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "98f3e7427bfdda6c1f85815c2f3ef744aadf05b81ce26e987014b19f907fbe6a"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 10,
+      "slug": "count-the-steps",
+      "commit": "bebc70a6a71c482e677061e1b0ee06ad793aae39",
+      "cases": [
+        {
+          "seed": "meadow",
+          "sha256": "c1f50f8fc9ef910195c13cca0429c3c7f90af33b0b41111591bd6a7c9c79130e"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "15bbd6b33617d29315a0682230d5e36cd8af5540b875304d18df94e61517f843"
+        },
+        {
+          "seed": "9",
+          "sha256": "4e7d74fcc95144b499907f6b60f5323c68119f1a151407cfe432e2a924b6a5cf"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "0d07de34f06d4764131a94227e65cc069fe33793343b75ffdc719355b23986d5"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 11,
+      "slug": "group-with-parentheses",
+      "commit": "9a2a42805b7307c9c92e0c2d6e368d0fa0692f23",
+      "cases": [
+        {
+          "seed": "tide",
+          "sha256": "02602bbca04b210bac7355ee54d5af130505ce431b8f237f93cbe305cf8d0e8c"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "54234bf525df94a9e12836aa9dd008197d20f8578b9cbea40579aab9fdb951f2"
+        },
+        {
+          "seed": "9",
+          "sha256": "5e9fa109923bc05a1d13bb3b691d4cb4542b239a713c650c6660312817944895"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "411ab6946358bc1b6bb6bf8393f67ff161866a09c8e8b3a37264a90f8c485a53"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 12,
+      "slug": "one-or-the-other",
+      "commit": "ea3dbb1b260e86bf1761313c96731092098134db",
+      "cases": [
+        {
+          "seed": "breeze",
+          "sha256": "189a4cf1fd727e68e13418dc5c5576418ae61f75dbb75ef2cb473d5ec3b34010"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "ab0df9611edbfae7a6b9eac0313601e9bf835df1eb0bfe9e8e1f9f0d780145d7"
+        },
+        {
+          "seed": "orchid",
+          "sha256": "3fad60cfef388279f5853bbed26fc9a9b290edd5efef63b8b9f37695cd1eaceb"
+        },
+        {
+          "seed": "90",
+          "sha256": "981a1950d4307cd2c2650793ff7b06ee1269c6e9866879488d2c0c46ff5525c7"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 13,
+      "slug": "a-class-of-characters",
+      "commit": "9f9e2a46a121ac5a605e5783a930014f6d7220e4",
+      "cases": [
+        {
+          "seed": "tide",
+          "sha256": "670321a9ed3a4ae061cbfe252c31238bbe2174b8d2b94078efa1d8bed5b96945"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "8f798b3fabfaf2ba203e51b2c55df9980d9ac5267e7ed69b3a8db6fac29a7618"
+        },
+        {
+          "seed": "falcon",
+          "sha256": "12b830f2c98e3133b91c78da84b4851fd2bd1b73aab92040dad7440f2e5260c6"
+        },
+        {
+          "seed": "91",
+          "sha256": "232ce03ca265afd03be9484d578f4a7024ff7ad497232b769141e194282781c1"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 14,
+      "slug": "ranges-in-a-class",
+      "commit": "348436f06d8fa57a5609d4735de7fd383920b4a0",
+      "cases": [
+        {
+          "seed": "96",
+          "sha256": "137da37b5b46f741b866e7fb400858cb35aa33347ea79933789c646850141d7e"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "b0c0d61053bf2098afa664e72e152dc9d77c95289cad965710c0231830f54bee"
+        },
+        {
+          "seed": "walnut",
+          "sha256": "fe340cbb5c178152e25d82e7e2c72c0ef97584f36d9a307cf61accc09a57e42f"
+        },
+        {
+          "seed": "amber",
+          "sha256": "51f5064dd9302e1f7b9d9a2f4441794577a6bd9de7616b128dfb3fd19523ff62"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 15,
+      "slug": "escapes-and-shorthands",
+      "commit": "3a1e9ab0f003a3ac1d686630c35118557db5c89d",
+      "cases": [
+        {
+          "seed": "pebble",
+          "sha256": "909102a410984cea49ba9a8bf9a229622174cddb64b37ccdc8d62fdca8190f7d"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "979aa4073a514f2f27e0361d20364d9a92df2837b03c76ec52b51cc84fcc200d"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "d95504742a9e0c20c7ea37df2fb3de8adc6f4a9a1e563ff3b5f922eacc388e75"
+        },
+        {
+          "seed": "47",
+          "sha256": "280167fd56fb6ae9bd9576c48b152df0020ddd20e01bff1e7a661cfb35b0554f"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 16,
+      "slug": "capture-groups",
+      "commit": "9905c36df893fd8a72dc56855128de24b7c55dcd",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "dcfb096e62aa2c9d307b0924ad922261aafe9fb079e7719cd716a32e5caf2007"
+        },
+        {
+          "seed": "saffron",
+          "sha256": "334e222e70d469a7064b1f4b471c283ace3d8e2ae997645d5929a1325143d09c"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "4618bc9e88be40758267a286ce25351eb5f3423d893081500221b4288ae58eec"
+        },
+        {
+          "seed": "6",
+          "sha256": "b6e3ef37abefbe4c27d51ce441ae527b5020f7925d7ca618be60fdd23d5e1d2c"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 17,
+      "slug": "counted-repeats",
+      "commit": "2c7c09c218837a7bad155ff68107648cad432767",
+      "cases": [
+        {
+          "seed": "cobalt",
+          "sha256": "b2210bc6494201646d05988478226e0c535daa38b038f6817e50c22baab8ece8"
+        },
+        {
+          "seed": "60",
+          "sha256": "26d4b50795ffb2ea36c4a767ae25ddf3d904cf5225e7babfe75b594d9154a5f5"
+        },
+        {
+          "seed": "river",
+          "sha256": "4b068960f584990bae5b8bc494aed22479586e748a91c61a60d3086f7cdab209"
+        },
+        {
+          "seed": "harbor",
+          "sha256": "81aec5fd6415d31e9d2a66079fc88b475e3b917b98a9ce84408fef2657d602e6"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 18,
+      "slug": "lazy-repeats",
+      "commit": "2ebda35369bfd84b5dab7fbbc140cb1a46201375",
+      "cases": [
+        {
+          "seed": "pebble",
+          "sha256": "1c8df92055ff2cc9855b1f981f94816dd4ba924b9dd0420a41a55c6024bcfe03"
+        },
+        {
+          "seed": "willow",
+          "sha256": "effa8d631d4ac0e2d7ca027dc04bca935941b4776634a6954566bbdfe1384ce2"
+        },
+        {
+          "seed": "60",
+          "sha256": "2b596d7478ccef646e6ed1cac39688977219d3f24913feefe3ebcf4eb864a343"
+        },
+        {
+          "seed": "orchid",
+          "sha256": "5485837b72d23d2eb612edc04d10e82618121323b7b7640232afc4ee032542a3"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/base",
+      "number": 19,
+      "slug": "a-limit-on-steps",
+      "commit": "797499e00343643a9eeae3d711b6305a16bb5758",
+      "cases": [
+        {
+          "seed": "harbor",
+          "sha256": "dfe1a5e156fd49b788c65eda821a6310fb3b14292fead8072f61af8ab529c3ec"
+        },
+        {
+          "seed": "saffron",
+          "sha256": "daa0f950ed1b4bc9ed83f50cdd712af54fac9ce03b49f9cf4bb505d7d936b834"
+        },
+        {
+          "seed": "5",
+          "sha256": "20d05ae61c34cc1510a73b6d50a4859a5813562b5560d552a7e752161c712cfa"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "87a85ffbcdb09c6ba0b86f51f8d633f0740cfada50751b936fadbbc64bcd78ab"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/a-machine-that-never-backtracks",
+      "number": 1,
+      "slug": "compile-to-a-program",
+      "commit": "2472c476f2fa2061d343a152d2a7d8c873cf60a3",
+      "cases": [
+        {
+          "seed": "orchid",
+          "sha256": "1b0735d128cb924b9998584b9223a6c97c8b05bd63f593e29d5b3f2325057485"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "1b8ede203c604a157513727a9c58061e3c9249e7bbec4666d93c4030d587dde5"
+        },
+        {
+          "seed": "36",
+          "sha256": "1780b31c54cc8f31918d5bc67f0914f55229a637fb652e46b34cc10bfb358509"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "adad591cc509faae3cd9ebdda3d34a2153145a8c5fb2e0e6cc22e7aed97058ce"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/a-machine-that-never-backtracks",
+      "number": 2,
+      "slug": "split-into-two-ways",
+      "commit": "364b63b28bb79bca0edb86589e4bf7b922e68246",
+      "cases": [
+        {
+          "seed": "granite",
+          "sha256": "d47965430c1a986e75d11313a963ccad25c2f4f469dc60d29d880415ca5a0540"
+        },
+        {
+          "seed": "maple",
+          "sha256": "0678037e78460da22c9bd2b73ad20b5d264a3c75a5724daf53d125696290c59c"
+        },
+        {
+          "seed": "40",
+          "sha256": "17b066d48cce44e776a69de84d07af2cb90cb89d03fcb9d1275ba03efc956ec7"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "ccece6a659589697db4c380d7aa4fc58c6dc6465d1b86faf414b8101e2aa10d0"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/a-machine-that-never-backtracks",
+      "number": 3,
+      "slug": "loop-back",
+      "commit": "5d6dc174fb438d73fae5a0171c1c73c138beb541",
+      "cases": [
+        {
+          "seed": "cobalt",
+          "sha256": "10fe2f427632a41fed56ebaca5922dd794227db6e6f376285c96a139568eed40"
+        },
+        {
+          "seed": "maple",
+          "sha256": "7911580735d51e0c2f6dfaf61db204f8e8c5194419a7137c40fa29a08e4cbf25"
+        },
+        {
+          "seed": "62",
+          "sha256": "2de7995feaad51bb647367f8e0f4131eb72211364c3bff5a144d0c585a805184"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "e02b0aef0386f82dd5f6e635bb8c7c8bf42a5de672720d21151d7a7446017127"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/a-machine-that-never-backtracks",
+      "number": 4,
+      "slug": "follow-every-way",
+      "commit": "ff93ec127429f75181d3bf32097443eb3f3026c8",
+      "cases": [
+        {
+          "seed": "cobalt",
+          "sha256": "3c1ad8274da33fb19d8f2512578c2f4b919610e874093bcd935abfb3238ff5f2"
+        },
+        {
+          "seed": "walnut",
+          "sha256": "7a6485e48d44d13f2f2f640820572ef5eb80a75528270408c87215365c6b323d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "4ad9cb76ecd35b87f7b7636b58be63a1c7a89bd8099d7e80b45004931febf856"
+        },
+        {
+          "seed": "5",
+          "sha256": "bf557684d3a548bece949c9ac33b27870fb08480626b9de515df5557ee78df66"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/a-machine-that-never-backtracks",
+      "number": 5,
+      "slug": "run-every-thread-at-once",
+      "commit": "16b5b2e7b9233499c0bca7b827e481e5ac82919f",
+      "cases": [
+        {
+          "seed": "lantern",
+          "sha256": "8b436bee7368cdb6bf3a61f2be696adeaa493048d7faf0e1597ef944543ad643"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "e3dd091bc7679181de8ef5d5c97b76ef35d30b89e33b2fb8349da38bdc1c5069"
+        },
+        {
+          "seed": "amber",
+          "sha256": "6da34b751dd081ecef091903acb78db5ee955b9130ac37c14964c20c801d3051"
+        },
+        {
+          "seed": "84",
+          "sha256": "36dc18053a5a2a332bad33ad5bbe558b8d63b7b446207b0d9842ee58a0eeebfc"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/a-machine-that-never-backtracks",
+      "number": 6,
+      "slug": "the-first-way-wins",
+      "commit": "ee5ff89046f643ca250b60877ade522c918a5870",
+      "cases": [
+        {
+          "seed": "64",
+          "sha256": "f79a3efbb162b5ac940553fda118fa770a062fc2c6d5a110d8020c7a20cdfdf4"
+        },
+        {
+          "seed": "meadow",
+          "sha256": "208e1d0df2cb6509ce247c89b4ab075e4525523a5955fd8b1b8e7b256238ab69"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "0a78d08d3c984fff8b3abb956ab7b67822aa138cdf452c1db6c36cf05214e3d1"
+        },
+        {
+          "seed": "walnut",
+          "sha256": "85c3e89a77ebe39fa55d6ad09d02ce0aa1be2b0a931f8d34c7b6797232ad3220"
+        }
+      ]
+    },
+    {
+      "branch": "regex-engine/python/a-machine-that-never-backtracks",
+      "number": 7,
+      "slug": "race-the-two-engines",
+      "commit": "249f8348d9bcbd419f54cdebeb7d81b0e3054e02",
+      "cases": [
+        {
+          "seed": "tide",
+          "sha256": "3daf3de4004cc72b5a564aac68fcf0bcda7133d09d7bd93f71b0076535e459d1"
+        },
+        {
+          "seed": "81",
+          "sha256": "efd5a604f96aa08a28bb1c719c7294698b50e5c91f53a70a8ee9b61f65e48ffe"
+        },
+        {
+          "seed": "river",
+          "sha256": "9afc956ae0f7f2b7f55ad112e481fec9ec2ea0f079cf7cd8d7fd14f2fef1f61a"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "278e82ceed0eb5d9c6d2d17921aa22bc9e1adf9c976cf472ea3dc053ab4b2124"
+        }
+      ]
+    }
+  ]
+}
