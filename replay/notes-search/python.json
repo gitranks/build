@@ -1,0 +1,488 @@
+{
+  "format": 1,
+  "project": "notes-search",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "notes-search/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "77059f7893d7ec1195c4fd455461df37a4573918",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "7968732c0068e4d8b36411fa9e39dda4d4fd9dd0fb5d1fc3dd15ffc8b2c43ef7"
+        },
+        {
+          "seed": "3",
+          "sha256": "7968732c0068e4d8b36411fa9e39dda4d4fd9dd0fb5d1fc3dd15ffc8b2c43ef7"
+        },
+        {
+          "seed": "maple",
+          "sha256": "7968732c0068e4d8b36411fa9e39dda4d4fd9dd0fb5d1fc3dd15ffc8b2c43ef7"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "8b949fabf9a0da43ff322884f86141d4135833cf",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a45f67270eb4694dc21caaa0eb58be14cc3d7ed1ce0e6d5c9ccc8885d29b1c0a"
+        },
+        {
+          "seed": "3",
+          "sha256": "2a084cf67e9652b8de583bf38214391aad854f4de8d8a56d99ff484fbbd2837e"
+        },
+        {
+          "seed": "maple",
+          "sha256": "2a084cf67e9652b8de583bf38214391aad854f4de8d8a56d99ff484fbbd2837e"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 3,
+      "slug": "read-the-notes",
+      "commit": "501bce14b61fca1f1cbeb76248899ce42ab9a6d3",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "4c05f20eb39a68ccbf28f090029b9ba971731aaea54b41487655977ca8006321"
+        },
+        {
+          "seed": "3",
+          "sha256": "6c515dcf68bde8a83f9d76d45d5378fcf1d267d69e2f73b8cf77f118203b6375"
+        },
+        {
+          "seed": "maple",
+          "sha256": "6c515dcf68bde8a83f9d76d45d5378fcf1d267d69e2f73b8cf77f118203b6375"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 4,
+      "slug": "split-by-heading",
+      "commit": "f2dbe091eebaae997594695a96c50ee9721cf323",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a5336011d72b8c97eed2235a11aed0692afcb3044a00f9f87dcd97208427ad85"
+        },
+        {
+          "seed": "3",
+          "sha256": "ea92aec5f70457d65b2aa1d2d2fc4c60cd5864ec06010a2387291c31d8cbbc72"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5690c33a5b3c99298ac76714f1b46cc4b948d7c6e067b93efd235abd51681358"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 5,
+      "slug": "embed-the-chunks",
+      "commit": "1c248984065bd9a585f855f7dedcb33832d331a8",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "1c0084ca4affa2c882885150a7d8ad07b4ac48c668198baa667156e890826e1d"
+        },
+        {
+          "seed": "3",
+          "sha256": "215274b7c0dc74ecf9dded01f9d3ad6a0eb050bee682566bb8a4c9aef7f482b6"
+        },
+        {
+          "seed": "maple",
+          "sha256": "197a29c9c55235e28025ee89fba986b9403a451a8d20d653a5c703537c6d5bfb"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 6,
+      "slug": "when-the-server-fails",
+      "commit": "a3801b1f91b9ee063d843a3acf6484466d643cb5",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "0993a19186c597ab5883f87688677fa16097b478f36be621acd5e00d59ef6df4"
+        },
+        {
+          "seed": "3",
+          "sha256": "3f6bcc0c866b58c04dc840ac8aaeff1b859af6d319cd61cf85a2e253056a7939"
+        },
+        {
+          "seed": "maple",
+          "sha256": "49f95f83818f532bd1af3a08a0b3689508d723ba2787df08437c0b461ecb8b01"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 7,
+      "slug": "measure-closeness",
+      "commit": "141274408853d8db4803267bc13b3e3aa86afee3",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "22b7729a6b9e16e3b6f82bfaca9dc5057a4d7bc94f04cafcea9bd593a3c33d09"
+        },
+        {
+          "seed": "3",
+          "sha256": "e0fbf2a1aea2bfc826b77c3a620e828ea65a7c97d7da18b032f201df24650c31"
+        },
+        {
+          "seed": "maple",
+          "sha256": "cbac70a4237729646a084297efe3f99f31530e259e227c08a4ebd37b5c0f36f3"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 8,
+      "slug": "the-closest-chunks",
+      "commit": "d7bdba297726da4c415670e47e7d6450c304ed01",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "94558109f06b468f5d74b1d0586524c56efc13d288ebeca73d0088d0197de4c7"
+        },
+        {
+          "seed": "3",
+          "sha256": "9f47ff9c0719d6b1def626974914fb4eb1298104ce93b25ac7911d701e1bcdee"
+        },
+        {
+          "seed": "maple",
+          "sha256": "3f5aa974c4f5cdc7e9aa797120ddf702b090896c83ef655400af7b74acafffb5"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 9,
+      "slug": "split-long-sections",
+      "commit": "15735def3d2ef418dac378b3dc23565b13119a0f",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "fec75724119dddc59359e2916c8a2a26982f78a180715c886a2e6132d399f338"
+        },
+        {
+          "seed": "3",
+          "sha256": "f622e3b1a8372c798f6028b0c8b21b4e64345fd7a1f612ca25bb21f668df7fe0"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a429844c729e5ebe0a08610febf9c820430a0c3c3caeeb2f4e03d6397475f528"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 10,
+      "slug": "save-the-store",
+      "commit": "d69ced20603868111989637bc6101bf95b548961",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a023221bd856ff0576c45c244c7fbf60035987f2fa458d9781b1b0dcf264a8eb"
+        },
+        {
+          "seed": "3",
+          "sha256": "ddec8af96bf353e27cabaacfe1eae50cd9636e111a4b29098ecc423c5a0a2e47"
+        },
+        {
+          "seed": "maple",
+          "sha256": "9c967f33e403718d3fc8c8ef3fc1f882cacca83f37966e98d342e9a1d7ee77f9"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 11,
+      "slug": "embed-only-what-changed",
+      "commit": "582fa7ac6eb5cfa8dbf017ac2febadbea6256da9",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "b23a51455b275df1cd4dd8669d4770676fa3e08bf4a0f6b5d127324e941ac9cc"
+        },
+        {
+          "seed": "3",
+          "sha256": "80649ca3594015fadb014b7be1fa3c076d2167e466c7951d5b806523341b28fa"
+        },
+        {
+          "seed": "maple",
+          "sha256": "4676db970ba4637b8a05dc44062a578ec4778a695100086d2dae4dcc6a6621e0"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 12,
+      "slug": "embed-in-batches",
+      "commit": "ba27ce455851192e0f9e684cafa2e4df9452ff76",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "b89a75221531e35cffbe87084b56947aa5143461cdb762ee86c0e653e01771ec"
+        },
+        {
+          "seed": "3",
+          "sha256": "fe12900731e09c29e1a6d62440389acc1b1ee1fa9ad6fee5ce50501f2102b398"
+        },
+        {
+          "seed": "maple",
+          "sha256": "6c303b4b88bc09435d65932441901c2ea6663e79b8eacd4542ee7cfe3020857f"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 13,
+      "slug": "ask-the-model",
+      "commit": "92a6a2a8f8c6624192f2df285d1df1dbd91ec99c",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "8a730261634aebea3863f1cccc128c7ccdf603d9c63751ce0f0ba77f8cf4f7ea"
+        },
+        {
+          "seed": "3",
+          "sha256": "c97db27a5a7a591147f11ad801520f69e2a59ddcdbe45475c408ae08e42864de"
+        },
+        {
+          "seed": "maple",
+          "sha256": "ffdbcccc8eca6134afe0e4eadd2eaa28365b326adf2034933e81aaeb468ea00e"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 14,
+      "slug": "answer-from-the-notes",
+      "commit": "d7da2788175b47cabe04a1286a1af2f50a968741",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "31685b717746213d16218cd805d86e403ce2c6904dc5722fef61bb44f3649d56"
+        },
+        {
+          "seed": "3",
+          "sha256": "5b2c3586f28bacb67e5d8ba547bc53525a267a1e0086bd7864efb4c3acdc09ee"
+        },
+        {
+          "seed": "maple",
+          "sha256": "227d75dd566ff73ba7ea466b14f18b653810925f9c49ccbbd6df94fe6a5e2c8b"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 15,
+      "slug": "cite-the-sources",
+      "commit": "a092237b7701ac54b1f93eb50c14aca101bc05c0",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a37dc7648d2ab559494ab557f0175a47d127d68f1f892cb9ab97493897a8f908"
+        },
+        {
+          "seed": "3",
+          "sha256": "cd11349ffde706261145dbd1cd84963985eb2f97f24ed32570fd86fad34d0c0d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "0f7a7ff7e9a66b9d476e1d2700450f668527acf207b6b2cb5d83f3cca806c11b"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 16,
+      "slug": "say-i-dont-know",
+      "commit": "5ccb50b730f15904061b2c941a34337c3ea2b5f2",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "719b9f01887ae3ff8e6f1a6f3cf8554a0fc83120e10a694f6ca837bd91a55300"
+        },
+        {
+          "seed": "3",
+          "sha256": "b254f88010609dcda4766226968e782442f9ed5c69c7bd1843b5f4848258828d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "363be9904ccea53c56ef0209dc1d80218932cb712c4df9da3f199ed7732fe54f"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 17,
+      "slug": "add-a-keyword-score",
+      "commit": "84a7588131b52f1d55bc8cedcce2723f894f3c17",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "79554424c185f6df5c0677ec5137292a9fb8c0a3eedf488af1b55b9afba5b239"
+        },
+        {
+          "seed": "3",
+          "sha256": "00b96d14614550824ad6af1114003e1219b29d3df28d0853cffa02981f424d57"
+        },
+        {
+          "seed": "maple",
+          "sha256": "89774a8d9295889612962a292731e9055abf4ba32f3dde159c5f2e23a8327053"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 18,
+      "slug": "spot-orders-in-notes",
+      "commit": "9c3df824069e39a528b2b5749b502262e562a4d1",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "c04025ca85cf044d4c471317075f9f3bbea2af5781c85609385b2caf89b49b14"
+        },
+        {
+          "seed": "3",
+          "sha256": "7ea19e7a5d572e44d9caf779c626a1130ed10f6aaa8a0add66498c84561da4f6"
+        },
+        {
+          "seed": "maple",
+          "sha256": "ae9ded833b7b81c46c08da8b7a051707d6d37281bbd679552dab6d6784a963d8"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/base",
+      "number": 19,
+      "slug": "notes-are-data",
+      "commit": "6e8a1820b7d6a27647ca0e057b554c30d21a2841",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "6807dca658626aa82f19d98564afd6aae1e6a6624b427c6ce721982e169f1bcd"
+        },
+        {
+          "seed": "3",
+          "sha256": "e24eb74ba3d4458fa7eeca2b858d2c140f0df533a7d728b9a5f19e2646d3fe09"
+        },
+        {
+          "seed": "maple",
+          "sha256": "f124698304eda65b845075b6f7b4ea254ab4ed73075d6b3e40b7ffecc33ee36e"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/check-the-answers",
+      "number": 1,
+      "slug": "a-set-of-questions",
+      "commit": "168e2cc6423eaf791328d18a13586b95603aecff",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "bf85b0d04be2c9a11f422dbd751e5e8d7b44de27c970a10462b465b17d02b527"
+        },
+        {
+          "seed": "3",
+          "sha256": "600a732bd718bcdea84b888d2747c74d7a1a508fd283a416ab363460a4c54f47"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c0e15572489082abbd17e839261b538f2904dd42b98129d6a8f2b36c13e06ba9"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/check-the-answers",
+      "number": 2,
+      "slug": "recall-at-k",
+      "commit": "1b7a038a482e5954ae190d58170f95c972d06581",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "942e63566baf058c8a2c40745ada5ee8f9123d8581bd3e15588ebad7356b063f"
+        },
+        {
+          "seed": "3",
+          "sha256": "70b55406d5901191a4a8d99f7c0851043043e3103b92c28f8039996ed006f93e"
+        },
+        {
+          "seed": "maple",
+          "sha256": "499c1ebf49f978ba87cd8a208c6aceb36bea158aff0ac30786070b622a11a6fa"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/check-the-answers",
+      "number": 3,
+      "slug": "rank-of-the-first-hit",
+      "commit": "d4f880b04a7e7d5928413f4818c55fa037087df9",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "8e85f4ec9c72747b2de7be24f41c80c4855b77b8c41757a3285b03969535d5b9"
+        },
+        {
+          "seed": "3",
+          "sha256": "85ea1d01467c1a50c068515489f22cc423125d453f25a82087c9e150345eddeb"
+        },
+        {
+          "seed": "maple",
+          "sha256": "72bfc18abf64df48ace9d0ac46ea4a68cecbb593824d582fb86d65a41a40a40b"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/check-the-answers",
+      "number": 4,
+      "slug": "questions-with-no-answer",
+      "commit": "65a4a2a21d0bca5acc272d4e20f247b8f05fc7ed",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a1abf3054316b8a8ca3474b03ab3e62d9c295d465ac2b005c536642004e8f81d"
+        },
+        {
+          "seed": "3",
+          "sha256": "f39264c5f3a1dccdfc8fc0285356b09be59049e5a7023f18f3d1f5a9b432f3cb"
+        },
+        {
+          "seed": "maple",
+          "sha256": "3d38b940a88cde725f8feafaf46dd8cdebd76f45d5d5ad48e4112a1b476f910c"
+        }
+      ]
+    },
+    {
+      "branch": "notes-search/python/check-the-answers",
+      "number": 5,
+      "slug": "put-the-heading-in",
+      "commit": "8b2e9c15fb14831ca726bf8ce733fc483f0b7b08",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "474ad03f703deb7735a58cbac6d5f9c02fa4d0064459dd4d2179a081577337f6"
+        },
+        {
+          "seed": "3",
+          "sha256": "b47740e3c1268cc1ec2ee596742852b80ce6cf94af275ad7b2208f2f9959f152"
+        },
+        {
+          "seed": "maple",
+          "sha256": "fc01c77125f85565fe41e73af3a408a4de4202cb46f1106ffd0989db7dbfc5fc"
+        }
+      ]
+    }
+  ]
+}
