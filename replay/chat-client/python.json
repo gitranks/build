@@ -1,0 +1,468 @@
+{
+  "format": 1,
+  "project": "chat-client",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "chat-client/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "4cfc1f3ff676e39e01a888c4ff06be159f5be707",
+      "cases": [
+        {
+          "seed": "99",
+          "sha256": "6c0183dcab4381b467926fa79cc2459d7462e6214f9bdaa01f82361015f0bbf4"
+        },
+        {
+          "seed": "maple",
+          "sha256": "6c0183dcab4381b467926fa79cc2459d7462e6214f9bdaa01f82361015f0bbf4"
+        },
+        {
+          "seed": "river",
+          "sha256": "6c0183dcab4381b467926fa79cc2459d7462e6214f9bdaa01f82361015f0bbf4"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 2,
+      "slug": "read-messages",
+      "commit": "146dd88008483d059d290dce0e8bae8e78ddddb5",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "5520accd91e7f604a38598c63c744f3c133dfd689dd5ee951fe145cd337b20ee"
+        },
+        {
+          "seed": "40",
+          "sha256": "ac88ec7bd409a1642a6a5f4a1ad30f212b321556459e210e4c450dccbd47d0cf"
+        },
+        {
+          "seed": "7",
+          "sha256": "de470653bcc52267c8a37ea9fb2313ffd17f9a709fbccc33c4a7b34458a8c17c"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 3,
+      "slug": "ask-the-model",
+      "commit": "f9d80ac9be5eb1055061c39be2245931bbb697ff",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "c644345d5d912cdb212af241576969eb029729f1519165c03348450ff1d131d7"
+        },
+        {
+          "seed": "99",
+          "sha256": "40d50812bea4a9391b7b8a143f1bf72932d8db39d580c27dfe7fb1df6057cfd6"
+        },
+        {
+          "seed": "5",
+          "sha256": "d4c514bd843555264c9e505d0c63523928d6dd820f5653fb3bb45510b0e8e18e"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 4,
+      "slug": "keep-the-conversation",
+      "commit": "d34b6ab5d2eb3effdce364fabecbbb76fade714c",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "fe0e0f75a6bf77d3fe0127f7f289304d99c14bb17d1ab86be82b2afdf9faeb32"
+        },
+        {
+          "seed": "3",
+          "sha256": "7aef2fc70c6078074f89810ee435df44857729b0adfe089c38bdb67fdbf055e6"
+        },
+        {
+          "seed": "40",
+          "sha256": "7aef2fc70c6078074f89810ee435df44857729b0adfe089c38bdb67fdbf055e6"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 5,
+      "slug": "a-system-prompt",
+      "commit": "3469c5396cf44d956017813da7252fe2bf812686",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "18f4bd415579f5979e0ceb4f54190e69360bd604bb6aded298d65bcc14a03e73"
+        },
+        {
+          "seed": "7",
+          "sha256": "b7511b7b2521eebddc6c1763cc3b22e7c6624f9b191fe965f89b8671bab9a640"
+        },
+        {
+          "seed": "128",
+          "sha256": "f027fa366d4d1d020aaf070c48bb06de814210e515c1afc33aab20d4bb0d6c61"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 6,
+      "slug": "when-it-fails",
+      "commit": "bb7d3e8eff1c816fddf9c6b37a2a612e72923a55",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "72174be2f2b336c032338e9502d79108c0def26780107453516bbb9b50d543ed"
+        },
+        {
+          "seed": "40",
+          "sha256": "79f1c80eb3a64f23286ba92bd78fa935c1dd665879ee991d784c98c80b6f6193"
+        },
+        {
+          "seed": "7",
+          "sha256": "6841483165bbbae25b576e3f30da735a36659c8bfb8a4fe4ed13b9a6ade16e82"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 7,
+      "slug": "switch-the-model",
+      "commit": "7db27d5a399b57eee2b944a1411dcf118b5d6a93",
+      "cases": [
+        {
+          "seed": "river",
+          "sha256": "a40738c5743ef129b72f77f8eacb169f4a47dda8c51bbaa57646c300d61fa0d9"
+        },
+        {
+          "seed": "99",
+          "sha256": "58b67301238c5d55c7e931d2697e5d5ba49290fa4619e121994636ef3d2e67c5"
+        },
+        {
+          "seed": "5",
+          "sha256": "05638f196452ef89b18950008ee83d3fe0995286ab56854cedb374e8a5832014"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 8,
+      "slug": "an-api-key",
+      "commit": "51a6f4035191ff90cabd09d7ebd8eed9933ad04d",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "91acee1161fdfde36e7fd9f363e1080e30a2bd7b7e580c3222bbb2759fd385fe"
+        },
+        {
+          "seed": "128",
+          "sha256": "7c45e0593c1d339da17c3737937889f8bfa4a5c9814f3417e577262bd81861c5"
+        },
+        {
+          "seed": "99",
+          "sha256": "dc99ade79188c7f63172cf09799610e834b19757b12dbd67f2b8d2582706eaf7"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 9,
+      "slug": "stream-the-answer",
+      "commit": "2f5b661abce8533228ea524d66f27e12bec324f7",
+      "cases": [
+        {
+          "seed": "40",
+          "sha256": "2a51226347250726368c5401752a673af3cec4ad2985180ff41008521b27e637"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "276fb7a9b26dedf14af6e130bf40baf8066891c6f87acc191fce53d9d8012b0c"
+        },
+        {
+          "seed": "willow",
+          "sha256": "8155111bc9ab5cdda85a2024d2ae57fda365ced75d313b7c1e6c1064cda910ac"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 10,
+      "slug": "count-the-tokens",
+      "commit": "a50261d6833c1f53d58d2245fbcf20d1f2de6849",
+      "cases": [
+        {
+          "seed": "pine",
+          "sha256": "89ffa3ee683a2715d44918012dbd024b263b27558ea5180835f1d3412255eb3b"
+        },
+        {
+          "seed": "5",
+          "sha256": "e91e6a57081a9fab71ab5f8d7c62e19770c356b7300e0966d3bc8f42e47a9a7b"
+        },
+        {
+          "seed": "3",
+          "sha256": "13d26e139cfc48c7024531b91f7afaa3fda8366e46cdce753c9705d7ba35af16"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 11,
+      "slug": "try-again-when-busy",
+      "commit": "99551c5ea978c68bfe98bbb1a007fc21b9e4bf72",
+      "cases": [
+        {
+          "seed": "128",
+          "sha256": "a1670f1bde8b563152009a8b69b992fa2167d2bddb1affcda4e5b49db2d0149b"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "f0c3c1c964a908d2f8bf362e9afd3c06d9411f9b980a8be67ad0d16295ef4091"
+        },
+        {
+          "seed": "maple",
+          "sha256": "fdeea603324685baae60d9a9245f91d2c77ab4f06c6e452ec6bf3da9ebd092a4"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 12,
+      "slug": "a-time-limit",
+      "commit": "5fad847f50ecf0a662ce2d3057596ed63449df71",
+      "cases": [
+        {
+          "seed": "3",
+          "sha256": "b1998ae92712bdefb54c5b62f431e4b1e7e66328ab9f077699b837a99261aeb0"
+        },
+        {
+          "seed": "pine",
+          "sha256": "cf0f657b4ca9b3356463afe5ea4e6de84015dc00c1e0cdec95c48885a3f0ecd6"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "82cc79f5b0e5c956d041d595bb309d3191ab46d2ebc9c7b047099ba3d34c30c3"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 13,
+      "slug": "settings-for-each-request",
+      "commit": "d45cd97de0bf188dc9a27172a2116cd9fb85f62e",
+      "cases": [
+        {
+          "seed": "3",
+          "sha256": "1a0fb877b9351e6c5a9ef4dcd38b9a98f1c38215be4d749310215384ebb566cb"
+        },
+        {
+          "seed": "pine",
+          "sha256": "f2a5448aa522908c9d98d0a86e2b001459effd67a5487129c48a5ed38c9c2708"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "cb3d5e61a0a51fdf804189b6ed336930b872ba1872354c17c5691efabe5440cd"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 14,
+      "slug": "trim-the-history",
+      "commit": "e21ca7885f2ef130e4f6c71a4be8738bd64553b7",
+      "cases": [
+        {
+          "seed": "pine",
+          "sha256": "fe75cf1bc3c6287b992d0a34a48e8f6ef5bfc1aeedbbded3eefbd80789530d19"
+        },
+        {
+          "seed": "5",
+          "sha256": "760d2fee67c2946043ed86fef1cdcb56ac158901507b9c9fa22e107008d79150"
+        },
+        {
+          "seed": "3",
+          "sha256": "488c4bde5da3b3dbed827c0b72163e0d58e235102031fa3ff4ea3a06b99c2b19"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 15,
+      "slug": "save-the-conversation",
+      "commit": "18d436a528cc267abc2740e35b1044f6ee113845",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "e5c6374b01090b2eea02b5d8572a82c89af85b02e7f93f66fa03ea9550bc7bdd"
+        },
+        {
+          "seed": "7",
+          "sha256": "6ef15a306aef4deeca21266305e72a862b1fe7d0d1d4a30bb80ff9f9cb147f60"
+        },
+        {
+          "seed": "128",
+          "sha256": "f370d24ac3677f9162ef9c30d3e9a306344d5512a153fbc493557c5a5fafbeba"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 16,
+      "slug": "load-a-conversation",
+      "commit": "742a2aa718796ad3b340dea009de20522786f729",
+      "cases": [
+        {
+          "seed": "99",
+          "sha256": "9c860f6b3dacce238df80f1317c8b822ce92a7f60bce1614c35cf38c31c7c014"
+        },
+        {
+          "seed": "maple",
+          "sha256": "02238e1d2b6cd15dee6dc7f15de378279332c01ada4d7a29b531ba075f8c3cae"
+        },
+        {
+          "seed": "river",
+          "sha256": "fd4e79429950087e0c5c921868bcb68b6fa5519062c9801c85dccdc90a5c9f54"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/base",
+      "number": 17,
+      "slug": "show-only-text",
+      "commit": "5a249314a5295224f91fc6e97c1984eafe51ec7d",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "313350544d8796d85b6d445a2dd297d31161043a348687c8983562a03183721c"
+        },
+        {
+          "seed": "128",
+          "sha256": "13efd6f8f747b74f44d90173bac46053ace700922d85fece9bfed7d85dbec910"
+        },
+        {
+          "seed": "99",
+          "sha256": "897a7259635f9398c1ce032029d46af320692827008806752eb6ad7148c74e97"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/structured-answers",
+      "number": 1,
+      "slug": "ask-for-json",
+      "commit": "98bb0a0f2022bba26fed95575fe7f5c4c4928e9d",
+      "cases": [
+        {
+          "seed": "40",
+          "sha256": "c30c0d8ead4987e9682f9e0a0eec9c35234cc5fbb4fc1f0d7ffea1a7979d8b6a"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "f70bc95838a59d87d7a71b97a1d074420505048283f530271727ce7a92392d01"
+        },
+        {
+          "seed": "willow",
+          "sha256": "f70bc95838a59d87d7a71b97a1d074420505048283f530271727ce7a92392d01"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/structured-answers",
+      "number": 2,
+      "slug": "read-the-json",
+      "commit": "46705ea66b094f6854fa725130e3af2fec8d8c24",
+      "cases": [
+        {
+          "seed": "5",
+          "sha256": "db07ff2464a89fb2b5916edc8ebd9f469ddbf4da915c2987715434e20b372e4f"
+        },
+        {
+          "seed": "river",
+          "sha256": "a7d153676e4a0a0f56d83d8d9ddcd94f5afdbc02448fa9ed8aec0c363cce78f9"
+        },
+        {
+          "seed": "pine",
+          "sha256": "a7d153676e4a0a0f56d83d8d9ddcd94f5afdbc02448fa9ed8aec0c363cce78f9"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/structured-answers",
+      "number": 3,
+      "slug": "check-the-shape",
+      "commit": "e05bba2fd8622d3864d901489e31be6b6432e829",
+      "cases": [
+        {
+          "seed": "7",
+          "sha256": "dcd135a2f90f69611676ab63672b3c7589406c275cda34642e8eb099a009ca6f"
+        },
+        {
+          "seed": "willow",
+          "sha256": "6b40cd58f4045a731e31d21a2789c825b1b615da8ad3c6892f1d893cfe7c1004"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "9f438abe1770c6de40d7577c4a822f191a53e863148ff95627fb194ed7e846ac"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/structured-answers",
+      "number": 4,
+      "slug": "try-once-more",
+      "commit": "47554e9bad6aaf1eac3dc3556be28eb1dbb3dab5",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "5a7c5e05e40bc74b26cd06f6b6ff8628bf3f240f5a191daef7b1767f26cf6dc9"
+        },
+        {
+          "seed": "3",
+          "sha256": "95212f6425b3fd76757b1e708d977bad2750be33918671edf5426f6cb29160ff"
+        },
+        {
+          "seed": "40",
+          "sha256": "37c338a2df50242dfcac0e0f4060f509d4ef584c0ad8b3a1da2242dc48822021"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/structured-answers",
+      "number": 5,
+      "slug": "json-mode",
+      "commit": "f941a0ffc6d302f6776ac3db0da0b8e294a2c929",
+      "cases": [
+        {
+          "seed": "128",
+          "sha256": "19e2a642756dd37672219b56bf599ea601232da99171fccf960e824a35fb3817"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "8bce65c90ccbf13f82520cba33e435b41090d84465171abcfabb010e304ccab1"
+        },
+        {
+          "seed": "maple",
+          "sha256": "3636d6c36d4f5a43423697d868dd4abfe69f3d03cdb34796388e6dc9bde8cd32"
+        }
+      ]
+    },
+    {
+      "branch": "chat-client/python/structured-answers",
+      "number": 6,
+      "slug": "the-text-is-data",
+      "commit": "f133011e1883231d67b35fd663e473f009dc5a77",
+      "cases": [
+        {
+          "seed": "7",
+          "sha256": "e8dfc82d2746e671565ae0dd57d0e1276f1a115f727f85eeda4de7f9a79a1c13"
+        },
+        {
+          "seed": "willow",
+          "sha256": "c8dc0cb32961a7f5ea1f5cfb6ea56b46875aae727980f329860ac4e9a1666a8a"
+        },
+        {
+          "seed": "acorn",
+          "sha256": "43d9d05fd2ac4190da819a04aa926b0d76def039361054c5518a49e383d23bf6"
+        }
+      ]
+    }
+  ]
+}
