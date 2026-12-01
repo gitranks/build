@@ -348,19 +348,19 @@
       "branch": "mcp-client/python/base",
       "number": 18,
       "slug": "show-the-server-log",
-      "commit": "dc73ab2cb2727aa8f9d9978a431458ca89a95fbe",
+      "commit": "e588cc747c29152848aaa824ae8610e1503cb58e",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "a946f3a90a196e6d3c5600b68824c21d3235467bac584f32cdd022fcb33eb53a"
+          "sha256": "65c0c8673d339b2f13ecca1ef532baafee4fb645bb787e651cf19f0d4f13a630"
         },
         {
           "seed": "3",
-          "sha256": "7869fb16f5e1a6f23182f739715a267b74bb608a66fe40e9b491cfe27af2819b"
+          "sha256": "4a093322254679678d1b86e6c437af9f63249e2ba400c9c0aa82f05fe869287d"
         },
         {
           "seed": "maple",
-          "sha256": "c601129739f58e5aa6d49c80ad75f292c40293dec93a18a44b4c1aee41a178d2"
+          "sha256": "06c27dab6867da19806c846ff7081738047fe56b3986b8998d53e712944d68d7"
         }
       ]
     },
@@ -368,19 +368,19 @@
       "branch": "mcp-client/python/base",
       "number": 19,
       "slug": "text-you-can-not-trust",
-      "commit": "cda761e7b70ec4afa80eb814737ae4cddc99b48a",
+      "commit": "329afb80ceaf45a6158d2c66c01fb9123ffdda71",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "dafbeadefa436db6d91c8ed9e17e8982ae14bc2878a2d9720603454a2c7a74db"
+          "sha256": "aed94db6e55d324e59fc6a3e5ff26cb3322e5afdc564c96ed008bc07d042fd65"
         },
         {
           "seed": "3",
-          "sha256": "41baed8a571d5db25e036b2fb0e1595857694bee5def8ba90c559bbf0261b67b"
+          "sha256": "da3b8d7ae05a6d741fa769cbd69cf7753089dc95730c39494e16e424df4b52c7"
         },
         {
           "seed": "maple",
-          "sha256": "6e5d9489b37650de50cc8b37a85a6a80b6dea8efced300a9a20366df00974e26"
+          "sha256": "fcff5468d6ff51b9e6580ac7f6aec1eeee1804f1e5f4aed909a714c484d701f9"
         }
       ]
     }
