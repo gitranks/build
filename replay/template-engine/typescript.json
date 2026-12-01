@@ -1,0 +1,608 @@
+{
+  "format": 1,
+  "project": "template-engine",
+  "language": "typescript",
+  "check": ".gitranks/check.mjs",
+  "steps": [
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "bb2e9bc2157e40cde41eb36c009bf9ebc5a14cf6",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "672eb94bb0d908819eada5ace62a01f9cd117eb831eef43cde4e20f489648be9"
+        },
+        {
+          "seed": "3",
+          "sha256": "672eb94bb0d908819eada5ace62a01f9cd117eb831eef43cde4e20f489648be9"
+        },
+        {
+          "seed": "maple",
+          "sha256": "672eb94bb0d908819eada5ace62a01f9cd117eb831eef43cde4e20f489648be9"
+        },
+        {
+          "seed": "40",
+          "sha256": "672eb94bb0d908819eada5ace62a01f9cd117eb831eef43cde4e20f489648be9"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "51b2111948acde55b99ead2954e54e565b3281d9",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "2ebfbdd07f058b1e9e0cf39f46984baa146273370bd4e3cc673fbab55ce32a92"
+        },
+        {
+          "seed": "3",
+          "sha256": "c1b72de5c02bffe3cfdac744d21e2fecf664a5766776250d8db086f8dc3b16ce"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c1b72de5c02bffe3cfdac744d21e2fecf664a5766776250d8db086f8dc3b16ce"
+        },
+        {
+          "seed": "40",
+          "sha256": "c1b72de5c02bffe3cfdac744d21e2fecf664a5766776250d8db086f8dc3b16ce"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 3,
+      "slug": "render-a-page",
+      "commit": "0638c5cecb54a3da94b12c957e3d9a8512438899",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a8e9ee43a98c6212e6d5dea302e4d2fe92aebd8e8b1a10b495df041850a4d154"
+        },
+        {
+          "seed": "3",
+          "sha256": "77265a9723b9f7c64a5ba5a5724a1f684f037e9fc48d5717f62c0d8a393bee21"
+        },
+        {
+          "seed": "maple",
+          "sha256": "bbd5fb88cb667aa1d7b45700bf281bf57501d7479c20853794f6cc27910ad659"
+        },
+        {
+          "seed": "40",
+          "sha256": "a8e9ee43a98c6212e6d5dea302e4d2fe92aebd8e8b1a10b495df041850a4d154"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 4,
+      "slug": "read-the-data",
+      "commit": "8f50739bf99c7cc0a830570613a20c45251d7af4",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "0d6e7c326a4c32b92a855d8420be36b20368984cdcd39a1847c0a98fd6935681"
+        },
+        {
+          "seed": "3",
+          "sha256": "79816945d8c478f14227dbcd3611171d741c72af1a676cfcda550df23385f76d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "dc688c7fb167729d453a036cdde804933d4e3fe74a5cc2cef24b5c76580128a1"
+        },
+        {
+          "seed": "40",
+          "sha256": "79816945d8c478f14227dbcd3611171d741c72af1a676cfcda550df23385f76d"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 5,
+      "slug": "split-into-tokens",
+      "commit": "84559b9a84484ae4d4716c3b16bbdb81ed8dc6dc",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "2bfd5f43f9a887c3fc8d09149b072dd81e53c5c8e3c1f79454e103af48ccc27b"
+        },
+        {
+          "seed": "3",
+          "sha256": "63c55c6e4d3933632b34ad2fbeb61f06f09e015734d28a2d49b5bc0131975615"
+        },
+        {
+          "seed": "maple",
+          "sha256": "9b5f868a134fbeb9b59fed56e6369648f16cde1d13d528b8fc066cb1e39dd481"
+        },
+        {
+          "seed": "40",
+          "sha256": "ab3566000087ae95cbd92d264db9328557274ba58c45a69263de387f301b5faf"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 6,
+      "slug": "fill-in-a-name",
+      "commit": "a38b719ba31098c1dd691e91bd33a18d2c71890b",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "d81ec6afc2954acf9a4bf74e96d62854e71717d72ff7d78468e5f607bc6aad36"
+        },
+        {
+          "seed": "3",
+          "sha256": "534d783308680a244fd03d448cad95a90239bc50618b29346c6683de87d8d68e"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c2e7b4776cdcc665ec233696d3d540d985417658dbb85ca363928a62351d65a2"
+        },
+        {
+          "seed": "40",
+          "sha256": "444d8eacc4db42b20a2ffeb021e1b868de3c3ea60018511574ffdbcb58b7b55a"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 7,
+      "slug": "print-every-value",
+      "commit": "872c42699c13ac6a0e5f3a8719e22227d55c2190",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "d9c3680f77ab27fa159e3b88d7138d7c055ca9ef20f38fd025a54f1aaea16919"
+        },
+        {
+          "seed": "3",
+          "sha256": "5d7fbdfd0e60ab8f0a1750d3a93a59f12564a3886b435abaefdbdca3f26a87be"
+        },
+        {
+          "seed": "maple",
+          "sha256": "6eee341d4cbe03c7a61ce89726afa36217bb37c5952e54b9ba7bcd684d4611d5"
+        },
+        {
+          "seed": "40",
+          "sha256": "22f2219dc9efb8de75ed8528a8c32fca1ff56a421540c2c9e32c9e0d97a605f8"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 8,
+      "slug": "follow-dotted-names",
+      "commit": "79dc0432e789bdc9a62a0050a4567ef1a7cf939e",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "5dc177a3c590f9886c8f50b02f85440814f73880f86837bb314b1a98962de1bc"
+        },
+        {
+          "seed": "3",
+          "sha256": "39ac1c0b6630b157821c785152e74699783002fcb7b1a3cc418d6a1d3b8a042a"
+        },
+        {
+          "seed": "maple",
+          "sha256": "adf40e06883d97aad53a2dab89dc7c6667b9bc6eac554e39ae2dca7a019798b9"
+        },
+        {
+          "seed": "40",
+          "sha256": "8111c431a6eb8cdf05cb3b1b276f7cc3f83e470d3feadcccf6c0d8ffce302734"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 9,
+      "slug": "missing-names",
+      "commit": "a11ff95dba344dfdb2ff44ebc9cad369cd9c8baa",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "5369bbff1bec5d46d723dda13f55b4dca43e194ea48465e956d6fcb467d531f1"
+        },
+        {
+          "seed": "3",
+          "sha256": "36de73949a8bfb0041ce7c2f21ee23528b5b828aeff9df6ca661bca1063f3fc7"
+        },
+        {
+          "seed": "maple",
+          "sha256": "bd495072c1d76a61d6514cf8975306e8958c5517774ebc3ce7e2777d6e2aa9c0"
+        },
+        {
+          "seed": "40",
+          "sha256": "8f39d6e9adc8d4e53a6449c72213ab1cd6789ea0e4b9cece9914f546a4644e89"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 10,
+      "slug": "filters",
+      "commit": "b43c44a8e9d5a76e031ed27c333c3bd2b5801900",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "08e130091a26a07c2bc3694e44e65ecbd0d55331114dcd98207f8f9eb170a41c"
+        },
+        {
+          "seed": "3",
+          "sha256": "3524290e07849aed31a31ea9adba7fd3def987f9f009091f6c645f761a866c2b"
+        },
+        {
+          "seed": "maple",
+          "sha256": "8e18dcb206f21bf14fcd0d80d023fac9746f3b4ea92a6b9521719964d9fc2acc"
+        },
+        {
+          "seed": "40",
+          "sha256": "1d1f404902e8b7bd82ec112b7e311aad17ac9966eb924bea0753aefb21c1e4a9"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 11,
+      "slug": "filter-arguments",
+      "commit": "3f476df208848c43e4cf0103fe86c081bba1ff70",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "c269c77d81d5d612cd2ad061645ee50cf30dcee5cc48d1dc82416d28c8bac1d5"
+        },
+        {
+          "seed": "3",
+          "sha256": "7f8d48eaa3e2565b193398230d85fb67102caaecd8adfc33724f83aad9618c0e"
+        },
+        {
+          "seed": "maple",
+          "sha256": "7e7f6b9dd821ef00bc6260144ee30acaec9329d05ceabef41cfeb411e31fc180"
+        },
+        {
+          "seed": "40",
+          "sha256": "534a5de1d03e121220fa8fa641e4a0acabbbb515a8ec35f9f932dee88eb7f2d5"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 12,
+      "slug": "escape-html",
+      "commit": "5411d3dd13d24b8e037615476837d5defd3c94a7",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "9c1d9af413abf9fb053fdf78510ae36293298a3d7b0b1fa7de0fa88c191e9345"
+        },
+        {
+          "seed": "3",
+          "sha256": "9cd7b9d1acbf353897768e1c5ea0cdadd21498b14585432f32fea66d2c209f8e"
+        },
+        {
+          "seed": "maple",
+          "sha256": "12c9bfd3330db93fa383d0b86d52f5ad3f6bc390a8d118686911e63940a5d81f"
+        },
+        {
+          "seed": "40",
+          "sha256": "59f53a0fa49c5f752c97416b486dd8b499c8eb1e5bd49c756c839b28cfc7884d"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 13,
+      "slug": "a-tree-of-nodes",
+      "commit": "be3d643f505434eb830778f167d610ed5ef00725",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "f44af19722554a12ecdaaabaf225edec01f6d72c3a0f5f3608692a2180952d58"
+        },
+        {
+          "seed": "3",
+          "sha256": "fbf7ac617ed763d624bd4a6781ec987984407483374582d9d449a22a1caa1c07"
+        },
+        {
+          "seed": "maple",
+          "sha256": "9f36ded7ec4df29f996cde66067b119154f51c80cebcc663f986ec3ad443f14b"
+        },
+        {
+          "seed": "40",
+          "sha256": "2cab20204f7184e43e8dbf3d0bfcd706943ed282950028671e1dc1d40f7fcc75"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 14,
+      "slug": "print-the-tree",
+      "commit": "0cefcd53231624dd5b298762ced7fb531416ab93",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "e690d74b30ed4305eeff75e73e8cffa99dc8470e1725b5a7f5083a3b212815ef"
+        },
+        {
+          "seed": "3",
+          "sha256": "ad54f7fc847c2c104b3ec48b07cacd63b7a5ab83e70e0e556b530943909fdb4e"
+        },
+        {
+          "seed": "maple",
+          "sha256": "930256a93427a627315b038f62fcd5ced137c98db6917a803e8416fdaa1dd5f9"
+        },
+        {
+          "seed": "40",
+          "sha256": "7d2078801957a87c402ad5f82fc5eeb6be96da36c17b9eabf7c1587c41518f22"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 15,
+      "slug": "if-and-else",
+      "commit": "5e414cc6723c1d27c5fe2e0cee71c58dd9a7661c",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "756fc112ac7127dc898eebe22cd51721101536152cd8f56bec97dc2862bda536"
+        },
+        {
+          "seed": "3",
+          "sha256": "2c6021e7c06fecb08796c70fdb5660e2a465a95eca382d09e9a681483932d539"
+        },
+        {
+          "seed": "maple",
+          "sha256": "6a0fa897d21682fbf4a0a930a38df1e7ee89d502a5cb5c9148b9c299fc2cf633"
+        },
+        {
+          "seed": "40",
+          "sha256": "115da22a9dabb4b237dcdc4a2fa308cf90546a6b082fb0ce434493d09856c1ee"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 16,
+      "slug": "loop-over-a-list",
+      "commit": "863d3f02b8f7ab7eabba9ce17fbff709d7806f24",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "d1d06cb3d64fde7164cd2731b49b83522fec83502f590c873f6735d56703514e"
+        },
+        {
+          "seed": "3",
+          "sha256": "4c4051223fba00361690e4157eac014980d17eee5693faacddcf1c2069e05769"
+        },
+        {
+          "seed": "maple",
+          "sha256": "7f6422414280a233e8f727e586333bfa95045cb459cab6a90beac44ebf0341ac"
+        },
+        {
+          "seed": "40",
+          "sha256": "632d0b70bbcdcdf2a28387c6c40287fc4865c627424770e9ad0ebc9bfedb07e1"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 17,
+      "slug": "remember-the-place",
+      "commit": "254b24058558131577876a0beec7f32dfa6df07b",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "73e46314a731a179f59733844f75ef6385cade329d3bfb165e3c06f467e3f4ef"
+        },
+        {
+          "seed": "3",
+          "sha256": "f9669ccd7e396bedbcd1f7feb21c3fa6df70c7680b24d1129682edff4f230955"
+        },
+        {
+          "seed": "maple",
+          "sha256": "ce581f3cd21b035b56aaff6c7948a192f4789523608a09b11d6fa62742585d71"
+        },
+        {
+          "seed": "40",
+          "sha256": "d323c77e0623b526f3597aba923477ec2f9bf2ce5b95ebd5c19a8a329c403028"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 18,
+      "slug": "point-at-the-error",
+      "commit": "afc465b30ea1d528785d374627a15024c4b44961",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "2521901d2e48568d0ad54a6a3ba45ad5b745d117a7ddf2aa184b27fe4a62274c"
+        },
+        {
+          "seed": "3",
+          "sha256": "10b88c6a4696ab4fdb6474d14e77a6e9d66c50c0b40a7908ea7a74c358c7085f"
+        },
+        {
+          "seed": "maple",
+          "sha256": "27e7109d7052a11652cbd0394d014ced3518c49a3974d21f40a5c04d834023ae"
+        },
+        {
+          "seed": "40",
+          "sha256": "44098315be5dfb75c6562f66f02b8a599d4a36ac2fcf79c24ea6bf8892413948"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 19,
+      "slug": "include-a-page",
+      "commit": "e8e5891846fe627d440499c7f6575f13a599dd1c",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "ebebf38bb3a0cef9d3ff7643ebc6eaf4283ab8ba85514c371fb7fdb613f66300"
+        },
+        {
+          "seed": "3",
+          "sha256": "d4395df84fca5f9a44bf244fed623aedf840c489fe2bc39b9ceab70650b754dc"
+        },
+        {
+          "seed": "maple",
+          "sha256": "d6f2474e3adc6dcb89688ce06a5a86960f088c675b7ed3c7407ade23a0e6d91f"
+        },
+        {
+          "seed": "40",
+          "sha256": "5e3ddfb851a95722469dbeae252d3d62958fea38d2ea05c98351b4b82cd000d9"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/base",
+      "number": 20,
+      "slug": "control-whitespace",
+      "commit": "35c0ef89f06e68b7966d4aae3ead3f2bde360b98",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "9464933315c0a1c5bde69a0a4c670835a8256cd3fcb4a5f2a812b0ec30754815"
+        },
+        {
+          "seed": "3",
+          "sha256": "4fe304636afd0f3ddf25c79dd4d18b7d26d5435d4d344212ad6be75577384a1e"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5ca641bd77112cccc8c9141ee640d22e851534ee91ed654d1c23fc1d20fe38ec"
+        },
+        {
+          "seed": "40",
+          "sha256": "b5634864aabeb29e4a2048a12b04e413a978150f5be6bc91b28a690a7e9f2495"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/compile-it",
+      "number": 1,
+      "slug": "write-the-code",
+      "commit": "1144d4aadb61d41fc92639275246e43952b8bfa1",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "bf55ed264867050f5df5eba32bc787fc9e44e4043c86fb2f14f2dd0d263559a4"
+        },
+        {
+          "seed": "3",
+          "sha256": "b9d9dc68390ddda140bf4e8f8cfc9e222827d3f819145beaa44521e4f2941799"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b934e7fcc340d8e9657b5f813d34234477ceb09425df52786e519193fb79b634"
+        },
+        {
+          "seed": "40",
+          "sha256": "b9d9dc68390ddda140bf4e8f8cfc9e222827d3f819145beaa44521e4f2941799"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/compile-it",
+      "number": 2,
+      "slug": "code-for-if-and-for",
+      "commit": "5eb04415d71e4fa78cf067419838845e915f7c34",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "121c42c03476cb668e8afe481111c6339676483a35d49f619d07781d79c66e7d"
+        },
+        {
+          "seed": "3",
+          "sha256": "018c25b71cce9b6a9853d68f933b379cf0be8ed357804a44e8ac9ae2ddae67bb"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c737bb4cb4fa591426e15ee5efb3d8574d8019656cdd92e93a5049273ff1823b"
+        },
+        {
+          "seed": "40",
+          "sha256": "018c25b71cce9b6a9853d68f933b379cf0be8ed357804a44e8ac9ae2ddae67bb"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/compile-it",
+      "number": 3,
+      "slug": "run-the-code",
+      "commit": "1f13aa4cd81a3e174bb57584d25bcd74cd14ace1",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "0203c6c2f0df65c52d3abe191b62740437e985a21b495d15de7b9f0b519313be"
+        },
+        {
+          "seed": "3",
+          "sha256": "10a18d4e55fe11db40be89928ec001532df87902de46537304b7fffd1c27a6fb"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5cf301812322ae627cda04eccd79600faa0b93a0fb96fd3e56ea0f1c32bf9c61"
+        },
+        {
+          "seed": "40",
+          "sha256": "c0e6d57b1cc51201be73cd0bcade93eb06056a1cd022a0244d22426fb59900e7"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/compile-it",
+      "number": 4,
+      "slug": "quote-the-text",
+      "commit": "2bdf0382a6fda489d95a7c4c652a9fbd203adbde",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "ea59fb3a2dd3575ad722d0d55a797e46702df8e086410f35b034f6fd3e33f20d"
+        },
+        {
+          "seed": "3",
+          "sha256": "dfff90daab7c38e933b49860d05efa734f46db79a1d70b4fe47c88cf1fe9d5f0"
+        },
+        {
+          "seed": "maple",
+          "sha256": "0182721a55d4ffe15e2ee469414402603e45963f1568edabf3e8f4d63f21ae85"
+        },
+        {
+          "seed": "40",
+          "sha256": "7de07f76f4318ee497273cf14835fd192f2b47ab90771176e75a239746bb02d3"
+        }
+      ]
+    },
+    {
+      "branch": "template-engine/typescript/compile-it",
+      "number": 5,
+      "slug": "count-the-work",
+      "commit": "1e7384f69d8d5ea094a9f07b32eb71e86818cc40",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "3602c32577cbb4c95a3fe908e3c97509acf6d3245915863ac0920cedbc9bf8ee"
+        },
+        {
+          "seed": "3",
+          "sha256": "a1f3d37b09650c92f7127649d5d70d39cc21a640f272bc14794a545815cae81d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5b9b4f13be05a9802b3526fb54bf8590fa0113ec54787746c022a51e92661e80"
+        },
+        {
+          "seed": "40",
+          "sha256": "147d3c77f5969a288fd402d979b5f0de12c4361cbab9b67d90d01df4913574d2"
+        }
+      ]
+    }
+  ]
+}
