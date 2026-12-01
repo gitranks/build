@@ -1,0 +1,608 @@
+{
+  "format": 1,
+  "project": "bytecode-machine",
+  "language": "typescript",
+  "check": ".gitranks/check.mjs",
+  "steps": [
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "3c8d27b65a8b7531f38f7a12548f1e94f98b7573",
+      "cases": [
+        {
+          "seed": "60",
+          "sha256": "0560a1d1ac2369b9492504405b297ebb0621efc5a4971992974639cd7408324c"
+        },
+        {
+          "seed": "orchid",
+          "sha256": "0560a1d1ac2369b9492504405b297ebb0621efc5a4971992974639cd7408324c"
+        },
+        {
+          "seed": "amber",
+          "sha256": "0560a1d1ac2369b9492504405b297ebb0621efc5a4971992974639cd7408324c"
+        },
+        {
+          "seed": "pebble",
+          "sha256": "0560a1d1ac2369b9492504405b297ebb0621efc5a4971992974639cd7408324c"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "ba289202ffc1db23b41d5a28dafb71f2f0fb3f71",
+      "cases": [
+        {
+          "seed": "3",
+          "sha256": "546951bab1d5b9f36e6c10fb04030d0592c425df7d5dfe526940baacaf222682"
+        },
+        {
+          "seed": "maple",
+          "sha256": "8d80effb0156a5d5a220488cf8b7398ada2a120f3f2f686ae9c6457586ab002a"
+        },
+        {
+          "seed": "cobalt",
+          "sha256": "546951bab1d5b9f36e6c10fb04030d0592c425df7d5dfe526940baacaf222682"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "52f8af87df5599fed79bc83d898c1f8c35f8fb8a75618f148b045b96a4a159c4"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 3,
+      "slug": "read-instructions",
+      "commit": "9cc3786e655c2010854f10d2cd7bd93eb0cfe797",
+      "cases": [
+        {
+          "seed": "5",
+          "sha256": "fabdb0f0f918f0d7f99a6d9b95b51bf8dd8f8a3b56fd4de70ef5782f143cb890"
+        },
+        {
+          "seed": "willow",
+          "sha256": "fabdb0f0f918f0d7f99a6d9b95b51bf8dd8f8a3b56fd4de70ef5782f143cb890"
+        },
+        {
+          "seed": "ember",
+          "sha256": "291e34ad7f1e7b6f8ca1b9a212f1f0f48bc400335a61c7e054f2a96f94d63ccd"
+        },
+        {
+          "seed": "slate",
+          "sha256": "e329946393ee87a893c846115ae43ee84f7356d148c4d35e3897d14a79de45ef"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 4,
+      "slug": "check-the-operands",
+      "commit": "b680794924aacb566f26b97530c812b5cb9122f9",
+      "cases": [
+        {
+          "seed": "8",
+          "sha256": "2ef499384d755a6aead943e2cdb4a422bb5b0fb677b4edaac8992ceffaeaf004"
+        },
+        {
+          "seed": "linen",
+          "sha256": "24a6e7f93d7406dbe3b6325f75c7d68c9a0f9f872c2c0922c69813bc4a7da58d"
+        },
+        {
+          "seed": "harbor",
+          "sha256": "a3892de5cfd2bb22b953322660e3cbaadd448d5275ede1f362e0b2639e014b3d"
+        },
+        {
+          "seed": "copper",
+          "sha256": "9197038ced62c04d102ce87efb1ea01df12dbab3e278a7726be3220e93ad49ab"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 5,
+      "slug": "push-add-and-print",
+      "commit": "2545c88c9e40186379004bc9364ed8a814d8bb92",
+      "cases": [
+        {
+          "seed": "2",
+          "sha256": "0699c9a891a24580f1fed1b734c3b7036bd33547972772dacbfcee9a4443d50a"
+        },
+        {
+          "seed": "fern",
+          "sha256": "ac0091e7cc50c3f75dca876ceb0e19d77faeb22aed0fe23b26af6af42612f08b"
+        },
+        {
+          "seed": "glacier",
+          "sha256": "87c6efae0a82e85da5fa85d8cb8ef6a7c3295bb0275a20cf12e6124225cd0ffe"
+        },
+        {
+          "seed": "tundra",
+          "sha256": "db6c7ec81c0b57bfb60ea99d8662660c1ec78fb60222090100ee9d01e37a32f6"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 6,
+      "slug": "compile-a-number",
+      "commit": "aa8c5916ce6ee47143583cf1ccd01aa5ed9e5d49",
+      "cases": [
+        {
+          "seed": "4",
+          "sha256": "f018c06f3f77a126010233f2caad8865ba5cee1675bf5708094618386f383470"
+        },
+        {
+          "seed": "birch",
+          "sha256": "97a27f18a64f60e2e51cf84f92d8a049fe887cb1a4ad9ca61b73cc7b574573c3"
+        },
+        {
+          "seed": "indigo",
+          "sha256": "729cf098a29284dd2c2eee086be370d59f247dafd2ad4eb1e8b750dd68f92c20"
+        },
+        {
+          "seed": "meadow",
+          "sha256": "31eb6d908b34fb2285c0f878ee8d27c419c99b9c64e4a90a5056454d512ce6b0"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 7,
+      "slug": "compile-a-sum",
+      "commit": "db94b6020f6cc5de24802a3928921f4447993da9",
+      "cases": [
+        {
+          "seed": "6",
+          "sha256": "2213db5d5bca38f94fbe5fd79b30976b8aceafbc010b46da2069d89f9cf4bf37"
+        },
+        {
+          "seed": "aspen",
+          "sha256": "1c21512cda6d0576e33446ff7377725f3a0a9bdb90b477bbaab69085ce8f1ab5"
+        },
+        {
+          "seed": "saffron",
+          "sha256": "f6540eacc1b6b9ee794804cd43627df8a20c459b6e8ca9552a1d7eea92a10d29"
+        },
+        {
+          "seed": "delta",
+          "sha256": "cf4dd844d2e9c91d3256e7ce500e48538185efa83d48b056a298e0d9bb874278"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 8,
+      "slug": "precedence-and-brackets",
+      "commit": "bea43e0a9074e4b90efdec873020264ac3cafe32",
+      "cases": [
+        {
+          "seed": "7",
+          "sha256": "ebdc30e028a7d727c2ef6e51fdc8b05e2188d0b48b33723fdface1457dd93aaf"
+        },
+        {
+          "seed": "violet",
+          "sha256": "9ca6b9d9f0cab9fbdf760149c741d084e56b4f462cda696ecadb38ed90e67e07"
+        },
+        {
+          "seed": "summit",
+          "sha256": "8dfa76414afc55feb69fb16c98e57a0e406200d168b74edc8dd4fe63bf9d3d37"
+        },
+        {
+          "seed": "ripple",
+          "sha256": "06a344005ff3f4277cb3231cf9610446e9f246cc3dda70aefdd31e9b75d4a9a7"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 9,
+      "slug": "instructions-as-bytes",
+      "commit": "100ec6fdd05c8ea32992127fd30ce1379ee7ba4c",
+      "cases": [
+        {
+          "seed": "9",
+          "sha256": "ac8c2f281e19dc6c8b14dbed3f714898cdbf3fd9269c04a2ba303a4a8dc00ee4"
+        },
+        {
+          "seed": "cedar",
+          "sha256": "6ed9caec8dd44d6c5c30f214f4de6a1f73a28fa74f95522e270283ae8e4298f3"
+        },
+        {
+          "seed": "lagoon",
+          "sha256": "eb04b01ab5dbc375e7f8e349cd50f00662264e0c361ee1e06027da89a0fa8f67"
+        },
+        {
+          "seed": "falcon",
+          "sha256": "bc1248d0af26e1c77ae73b2e5436b0869d27c1a4798aefd84325ff09c68a7fe7"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 10,
+      "slug": "run-the-bytes",
+      "commit": "9db3c89c788598ca8b5e60a1ff31f1f6b350e594",
+      "cases": [
+        {
+          "seed": "10",
+          "sha256": "8ba5e64b640eee807005e0ffe53352478ddd7a602722b3dfece682800c9fd844"
+        },
+        {
+          "seed": "hazel",
+          "sha256": "ee75336239cc816c9373b9aeefa1283f53c6be09c2bd9ce03ac9fc084a891167"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "af6233cc0d33a9a1947a5c15b6dd84079505a3bf0f828a5563bd827eadc21519"
+        },
+        {
+          "seed": "prairie",
+          "sha256": "a760ec9b8c5793518854a29bc373e95605ae4993290574b47903feb36496d29f"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 11,
+      "slug": "trace-the-stack",
+      "commit": "d652941fb7602d1471ad60084f30489ac7505d2f",
+      "cases": [
+        {
+          "seed": "11",
+          "sha256": "db44e865dc3e1ca126d6780d9dc63bbfda3ad8d6ebb13777c43ccf4a6d38e2f9"
+        },
+        {
+          "seed": "juniper",
+          "sha256": "3ccbbc4599572eb0b7be4f8b4a91dca34cfe45a4d2adfacbcf2621d08bf08362"
+        },
+        {
+          "seed": "basalt",
+          "sha256": "49c498ee4a9f7243cc338d8a5aaa08dd4cb5229f0b59c3305bab289e740a8f8f"
+        },
+        {
+          "seed": "coral",
+          "sha256": "11ceeb343da5608ec4a511d7fe8b781c3ad4f1c537f46e329d41f2900ff44462"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 12,
+      "slug": "variables-in-slots",
+      "commit": "3c23c704f7e9caf913ffc99112c010e5c4e56d8e",
+      "cases": [
+        {
+          "seed": "12",
+          "sha256": "4446f08ed177dfae542258ca3f7d93ae363e6183e1544562644e3f5a59e465b3"
+        },
+        {
+          "seed": "thistle",
+          "sha256": "54937323d9d73052e8f2d5c9c293e3689b505a89941b1a830f8ae135dbbfd928"
+        },
+        {
+          "seed": "granite",
+          "sha256": "a5d029d99a07690bb567b9dcafde20175e461758318dc9c22af24292c4239826"
+        },
+        {
+          "seed": "breeze",
+          "sha256": "154516bcc7f9594ff86535d1c27234af04d5dad591e2b34a542345c462c41e2d"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 13,
+      "slug": "compare-two-numbers",
+      "commit": "0f098ff10b82ac1fa867042e006779ab6e719d6c",
+      "cases": [
+        {
+          "seed": "13",
+          "sha256": "a2eadf90d7b9f756e4fd1f311286928e0534a3d78d8952510481ad8b0a66e5fa"
+        },
+        {
+          "seed": "nectar",
+          "sha256": "81436ff49362ef4f9dc600d637e5afd23c088727bc1b0dbe452dd49022e6547b"
+        },
+        {
+          "seed": "pewter",
+          "sha256": "a1aad136d1a6dc81df2bec28ae4117d5897be8889cadefa41d3124e545ba243d"
+        },
+        {
+          "seed": "canyon",
+          "sha256": "28bd383caf9d42a83c09125824c7e39d50c5667114e2600bf00aff8d9ab7fe5a"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 14,
+      "slug": "jump-in-the-bytecode",
+      "commit": "468bb42b0f6aec3be25ce3dc715578dcb36aaabf",
+      "cases": [
+        {
+          "seed": "14",
+          "sha256": "4304a8b7db7fb4a7dff1a8d0fd42a5c03e5f7f489598d1839c315031e992ef6b"
+        },
+        {
+          "seed": "sorrel",
+          "sha256": "e0d4de81aedaea17e8e2f935f8ceb50c2a112ddbf7bc7f70cb64e40004ef9402"
+        },
+        {
+          "seed": "dune",
+          "sha256": "aecfadf01f73eee584de0326e72562d88d1a7e497af110982ff0fa5a80bf2cf2"
+        },
+        {
+          "seed": "lantern",
+          "sha256": "971e40d9876dc8decb1723afd6462faeef213282f7c252eff20a1a9d688be8ba"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 15,
+      "slug": "if-and-else",
+      "commit": "874930db1e83707c34e396055697b115b9d9c4c3",
+      "cases": [
+        {
+          "seed": "15",
+          "sha256": "e535ad7cbc92b75d8fd63dd12c72c4c18c53a806c8d4e6bd54797c409b96b9d0"
+        },
+        {
+          "seed": "garnet",
+          "sha256": "6205748ba8f67717bd68df8a23bbcfbba6f6e21bdec08fe33b71fb03edf79dbf"
+        },
+        {
+          "seed": "willow",
+          "sha256": "e186e496a2b1c968e92c4ed24e307058fbf42204c6e3314920a3c51d19abacaa"
+        },
+        {
+          "seed": "estuary",
+          "sha256": "807ab30c1be630f58182c5ed0858901eea03238d9788537a26aeab09284f109f"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 16,
+      "slug": "while-loops",
+      "commit": "866074acd6129063ba5c81ce95b9f4ccc834b847",
+      "cases": [
+        {
+          "seed": "16",
+          "sha256": "24f6720ea7461d5ca2b6835b60a52cc05f4848a8a8aa91fcf876aa950a0c6e96"
+        },
+        {
+          "seed": "clover",
+          "sha256": "a48f1b05b9f5e3d8f09eea74c2bcfe76e6893730e4a9e8ad207ec0e90e045d59"
+        },
+        {
+          "seed": "obsidian",
+          "sha256": "57ea46898b28573d189ebdd47b561dfe031fcc645eb1a1c1c5380287421ea353"
+        },
+        {
+          "seed": "marsh",
+          "sha256": "a5778e997a5bc43996f8201076a4794a2f566ac492e6e7f48bb8fcebaf1f2179"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 17,
+      "slug": "call-and-return",
+      "commit": "f0b7727227f2596f50738c4ddc7fa2487d86af84",
+      "cases": [
+        {
+          "seed": "17",
+          "sha256": "aefb16e488fcaf87c2570d0ef3b8fc4cc82dfa90b6ecffd7b9a7850d78e8c136"
+        },
+        {
+          "seed": "heather",
+          "sha256": "1be339b9e19f59f45a9c1ae6ced574932af5fda213f52ac809d4910cef155b60"
+        },
+        {
+          "seed": "quarry",
+          "sha256": "e2d82ab53cb40e70ebc730d806dd0a867cf7195057f6035944ec6e474a924fd1"
+        },
+        {
+          "seed": "nimbus",
+          "sha256": "7224b5154618c3eb49d2611c8f61f4bfe2883b1275c6beb46dba4abec486fdd4"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 18,
+      "slug": "compile-functions",
+      "commit": "68f39f1100ccf5bf72a628b65a745939946f198e",
+      "cases": [
+        {
+          "seed": "18",
+          "sha256": "17a0fc00ba56dcaf9fa75aa2a83ffb1f7d0b9d90f90e6533c827da3d3dde01d9"
+        },
+        {
+          "seed": "poplar",
+          "sha256": "0c0c8461a61a21fd4e39ef018a5b21c9f2d43247c9f0fdf0b224de6741f6dc6d"
+        },
+        {
+          "seed": "sienna",
+          "sha256": "13f751bd114d5577e21e1e85ab53e1365b242331cd02b20ce5ab17a513337b99"
+        },
+        {
+          "seed": "bramble",
+          "sha256": "0d7be26b84a15cb0506b1660737f3d0f7bb15305f653b6121614235597f20e7e"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 19,
+      "slug": "arguments-and-recursion",
+      "commit": "7928c003737fea2d84342cc8d7c60c30d1067a91",
+      "cases": [
+        {
+          "seed": "19",
+          "sha256": "724284e15ec41fad28919dda17d3f086511569b9b816bc49e0b0c922e6056815"
+        },
+        {
+          "seed": "yarrow",
+          "sha256": "c22e20175ae9246574c3a85e5bc37f6a3a42394f61c09a37f2c5522f4c8497d1"
+        },
+        {
+          "seed": "flint",
+          "sha256": "2a9a3e668d70bc67b5ccee1eca51bf78646421661099fb38aeb4a1ac1b0d84f2"
+        },
+        {
+          "seed": "monsoon",
+          "sha256": "43b8187c933ec787980326a8c7a5d2c695bba8895375996007d18887fe3bb1d5"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/base",
+      "number": 20,
+      "slug": "count-the-instructions",
+      "commit": "55907533e5b7b2be522e61b4f092797170730fba",
+      "cases": [
+        {
+          "seed": "20",
+          "sha256": "8579c63bcfeabc29d1f98c8536887e08570ee88df0a24a45ee6138212d35248a"
+        },
+        {
+          "seed": "tamarind",
+          "sha256": "3bfc9d1871cb7a8efd5047b939861fe03393bf6ec6bd7c2a198831508761ee2c"
+        },
+        {
+          "seed": "zephyr",
+          "sha256": "7712ea3c1ce80de50cee89a01288ea9de48dbd520b501f4fff161250b9bff6b0"
+        },
+        {
+          "seed": "kestrel",
+          "sha256": "4188c01b4bad581f684fdf7e70d91092ba8360f035ad26228268e9cd0f30ee6d"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/make-it-faster",
+      "number": 1,
+      "slug": "count-both-ways",
+      "commit": "0fbe56164e0d2ea7c1d1211cf1f383c61e724ec9",
+      "cases": [
+        {
+          "seed": "21",
+          "sha256": "5767c1a70dbf66d0c10c78861ca17ee0cadfe29d1f46b266d474bb1a8013414e"
+        },
+        {
+          "seed": "lichen",
+          "sha256": "d35a8c597b66eff06063f5ea3be4bd453638e76c699e40204e032fb41df181e1"
+        },
+        {
+          "seed": "argent",
+          "sha256": "fe1f2aa50788e2b3d4201d70918cb1730e446ce8e56faeada52a622f19ee9da5"
+        },
+        {
+          "seed": "solstice",
+          "sha256": "dfe3f10196ef32fa40a4ff2fcd3efbca86df45393da6685cfcc2712eb8ba673e"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/make-it-faster",
+      "number": 2,
+      "slug": "fold-constants",
+      "commit": "a9268861b27a1234ab5b435dfe6943ab8578ef7a",
+      "cases": [
+        {
+          "seed": "22",
+          "sha256": "3a28b41a942cfb3d8553745b2e2be6d49bf604a50914e38097db6273866b90c6"
+        },
+        {
+          "seed": "bayou",
+          "sha256": "2f7075b4723dffd4fb509c7357a59b187bef051ae268480832cac040827e164b"
+        },
+        {
+          "seed": "cinder",
+          "sha256": "d04ddf669a626f822c65abb990335dcdec44abccf6d2da4c04428bf3ad9eb559"
+        },
+        {
+          "seed": "glimmer",
+          "sha256": "1c1a4f052d65536db88e6f833c363cd8fcf54d3bf276bcca2d1e01c1935101a8"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/make-it-faster",
+      "number": 3,
+      "slug": "jumps-to-jumps",
+      "commit": "2598c85ef546ecb75652f770c01e7fe080247ff8",
+      "cases": [
+        {
+          "seed": "23",
+          "sha256": "897f8475470e7f4d029ef8db4f7da93b8671df0f560618bcda08ed8fc129b3c3"
+        },
+        {
+          "seed": "thicket",
+          "sha256": "06fe53a09603fbf16b7683d236712cd1046d6e696fa9555dfb9e807eb2d999b4"
+        },
+        {
+          "seed": "auburn",
+          "sha256": "353e02c84dea9706e5644597d4ce495ff9b40beaf51b92ef1cd66dff05da9327"
+        },
+        {
+          "seed": "plover",
+          "sha256": "cc6c1c17929a5670309944ac767bf74b43e54c6135e5424db0b183105667a378"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/make-it-faster",
+      "number": 4,
+      "slug": "a-superinstruction",
+      "commit": "32b18bd913ce81899a7e9a77ded5afe9951c9949",
+      "cases": [
+        {
+          "seed": "24",
+          "sha256": "af8c8ec3e5d03a055fab7e1a986003ef8d64f1d570ab8afdd96f0cd037a09049"
+        },
+        {
+          "seed": "mistral",
+          "sha256": "cbd4fc3c72e9768c850b4b7494571147272edaa4b7c27d99461c667805f0a83f"
+        },
+        {
+          "seed": "ochre",
+          "sha256": "37869f5e59b18e5bf452eea27e9157c8223ea858628147fee7ffa2702c490dfb"
+        },
+        {
+          "seed": "fennel",
+          "sha256": "bfc146dcbeba45628c7a8dc593a65b978d4fdc2d7f0331a97afe0df793464ac8"
+        }
+      ]
+    },
+    {
+      "branch": "bytecode-machine/typescript/make-it-faster",
+      "number": 5,
+      "slug": "tail-calls",
+      "commit": "d582f59a90f4683ef0ffa846b0d6b5b7caecbfa2",
+      "cases": [
+        {
+          "seed": "25",
+          "sha256": "8d8b00f95c57879b6f2a013c3464d525dde1d0f2021733c09e83712dd294f976"
+        },
+        {
+          "seed": "quince",
+          "sha256": "4e7fb56e59efc11fae2d4da1d48ab52afa5da5cc9a37fd911578c2ddb8b9a008"
+        },
+        {
+          "seed": "boreal",
+          "sha256": "04556c6d0610de6ff854e6979c2449d53426cbf341528daa3d522ae98563c630"
+        },
+        {
+          "seed": "starling",
+          "sha256": "7ce3cace30659d7ff516e43f9d81a649d765227f498f4548a8a4969abb04a588"
+        }
+      ]
+    }
+  ]
+}
