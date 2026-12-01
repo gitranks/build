@@ -1,0 +1,632 @@
+{
+  "format": 1,
+  "project": "spreadsheet-engine",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "e640443fc578cf575bdb96e3e138b4cbc1a49138",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "058f272169159fbc171c1a0e2902438882585e984ef0a0e7ef088b566408a32b"
+        },
+        {
+          "seed": "3",
+          "sha256": "058f272169159fbc171c1a0e2902438882585e984ef0a0e7ef088b566408a32b"
+        },
+        {
+          "seed": "maple",
+          "sha256": "058f272169159fbc171c1a0e2902438882585e984ef0a0e7ef088b566408a32b"
+        },
+        {
+          "seed": "40",
+          "sha256": "058f272169159fbc171c1a0e2902438882585e984ef0a0e7ef088b566408a32b"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "b5ca4a336ad3e07a88624e3127920e8512b4065f",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "86053d3ba2d3cee7061d0cfa797a7069693807fe22645f195e3d836aa880d03a"
+        },
+        {
+          "seed": "3",
+          "sha256": "aa2ec650178c39d058519a321f652f6402ab3bb9e45d68ee385634c20ff852e0"
+        },
+        {
+          "seed": "maple",
+          "sha256": "86053d3ba2d3cee7061d0cfa797a7069693807fe22645f195e3d836aa880d03a"
+        },
+        {
+          "seed": "40",
+          "sha256": "e462e8e53f9f8bf87f7ad35475f74be8b5ae9cbcff75f197cb4eaa8e7bc55905"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 3,
+      "slug": "set-and-get",
+      "commit": "b09458b8e2adf56025effe8637fe6b081bb953d9",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "5259c6c4a23d1ca6735d4f9ba17b8ae4e5db9f95bf4810d7bcea4a241aa44f7b"
+        },
+        {
+          "seed": "3",
+          "sha256": "8ade7f699ecfcbd2fb5730f5d7908c6949078be06eef63eb43a6a0d50efa77f1"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b1caa078fe627c6860511a332430cc79241232a56c11d845688b790e544c8e67"
+        },
+        {
+          "seed": "40",
+          "sha256": "2114a226f982989151f753bc554bd44598e9d48283b99a4269d87e67206426f6"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 4,
+      "slug": "cell-addresses",
+      "commit": "1ff779e9d307b7355800b65c1d2616ac624be2d1",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "3cf2dd43c814526334a1be5762d54ef7a2067cb28e6df23980fb1b633288ccb4"
+        },
+        {
+          "seed": "3",
+          "sha256": "24db708ccff25963826ebdcce41161b6bef67eec1cdae37f7456222e24da3957"
+        },
+        {
+          "seed": "maple",
+          "sha256": "1cb59f88637fb91e961dfaa005b88cd1e3608c48dd02735f57530a0ac1c08f7e"
+        },
+        {
+          "seed": "40",
+          "sha256": "d4f421f0f726030706bdd532d4c0dad188d08b80bc6844f7dd9b8e665b9c1193"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 5,
+      "slug": "numbers-and-text",
+      "commit": "c0dbd1e88e1b72dfeb76475e1883d5d8ba162b38",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "733748e49e589cdfa77355aaf74598757e376c63e038ddf50c30cddbe9ee8a92"
+        },
+        {
+          "seed": "3",
+          "sha256": "0e55362866c78f8077ebb019082339a5e2b8e9e4ed9d907abbbfcfab00220b4a"
+        },
+        {
+          "seed": "maple",
+          "sha256": "139f3139519d791f48e4ae481823db27a53e07476bffd62440d6cacb09aecb28"
+        },
+        {
+          "seed": "40",
+          "sha256": "34a11c303dd7cfbcc912c496c1f4c97704f56eef91d2c4c47e3a7e9da18f8d3f"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 6,
+      "slug": "show-the-grid",
+      "commit": "5e4f335be3d62fb8c4735e7d193014179b2bcb25",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "6da2b3b59a18667b6d3cbe0826ae4cd8480c819390413500ad5fd327aa50343c"
+        },
+        {
+          "seed": "3",
+          "sha256": "8ac51a67bd9b697eb3f461cd8751f0ae950be753f059c716158b282cb6fce540"
+        },
+        {
+          "seed": "maple",
+          "sha256": "ef435cd09b91c9d1f7a2806cd3a328956fb5056a42a5e4416bad55609157c325"
+        },
+        {
+          "seed": "40",
+          "sha256": "f88c0bbe11dcc43c6133762f57cf15a56af9fdf44b10ce20dae9b3e4ca60ddfb"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 7,
+      "slug": "cut-into-tokens",
+      "commit": "1876a5d3a2682c96fe3522af001f04c93ed032d0",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "2760fe2690e05f2e9596403c000c70fc6396a134af047c4f9d8772b9f08dcbef"
+        },
+        {
+          "seed": "3",
+          "sha256": "6d1013f3d73e0448811126fcd0dfd7337cb982aa94c5916e48a25add42e53439"
+        },
+        {
+          "seed": "maple",
+          "sha256": "723af8d14de041a26fd31c3f61c1f48aed55f5fe3188563659871aa52a271c59"
+        },
+        {
+          "seed": "40",
+          "sha256": "52d78f34853fae713e4bc812a4abf36f8b01b63e3288a205de72cd95c95df13f"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 8,
+      "slug": "parse-with-precedence",
+      "commit": "b45762cc2be744901642be9e2366f5740d1a5512",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "716edf2dbc918796270122c52a6ee50e0682f2d729042518e1f928ceb621559d"
+        },
+        {
+          "seed": "3",
+          "sha256": "beca1d4b63f51161e11600875ef72b76b9d3e68bf40f7e206d627f7ee7e51644"
+        },
+        {
+          "seed": "maple",
+          "sha256": "ff2bd2a59699817fd80fd01cdb9f1ce9b04fe224ef0069686df2527fbd8ac0d7"
+        },
+        {
+          "seed": "40",
+          "sha256": "42989fc84012724e3aa5f99a2abad75ceacafab8aa2ec50ca787e98ea2703dfb"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 9,
+      "slug": "parentheses-and-minus",
+      "commit": "d4e1681d9811eacb5df7bce84627ac9c4ed1c440",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "80b647864effbb9e312b804115e92bfd2b007baa92ff7e3252257d535dd618c4"
+        },
+        {
+          "seed": "3",
+          "sha256": "79253d17df8af4ea2807160ff0572754fe15d4ee9d3033dd36fcc77ab47759e7"
+        },
+        {
+          "seed": "maple",
+          "sha256": "e2c6a7cbf5e16dfeb3dfc34720a68a2e4734484db4d6e6025f0ceaad327324cd"
+        },
+        {
+          "seed": "40",
+          "sha256": "22d9fe5cdef2696c298f36b9820f772e5d70cf73f2e0ccad1a4fe5679accf82b"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 10,
+      "slug": "work-it-out",
+      "commit": "b1b390c1a2c7c787012877b133cd26283c4c961c",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "6c5fd0f72084058435363dbfccb7a0068edea51de1c6ddedefbd8c002563ed51"
+        },
+        {
+          "seed": "3",
+          "sha256": "9d319cae819d80e53a44a60589c287f283576c6a94a3d4c8e2605c2c7b80d59f"
+        },
+        {
+          "seed": "maple",
+          "sha256": "98acc405a7abbb6d3fbb874ee10f18d3f44256eb68a13a31e6685b8d3fa0dd52"
+        },
+        {
+          "seed": "40",
+          "sha256": "a377faf49cce1389470cc11a7ad3af705b073f1885f7ab71978a3f2f4b259e8f"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 11,
+      "slug": "read-other-cells",
+      "commit": "6c3be62ef7202fe663fbb28953c80115df3e835a",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "9d4e287cc3e23f6c487e073d27630b5ec4b57648684a8e6d8b8193bdf65301b9"
+        },
+        {
+          "seed": "3",
+          "sha256": "3323f6e8a2faff97729545b1126ee93714d70ca443f8f97df04d1c2a1aee3817"
+        },
+        {
+          "seed": "maple",
+          "sha256": "05f674548b0bd3552a1fbc5e056c3e416f74761227d70b6b214f185e3e8b4ea9"
+        },
+        {
+          "seed": "40",
+          "sha256": "c9f9c88a606151ded4967a501198bdb7837422b4445dd98337d4c095f0f39c71"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 12,
+      "slug": "keep-the-values",
+      "commit": "49165fac1f9d968bceed67adc645f665937abe0d",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "e7cd9aacd178d941df7c60a6295493027aafce5efa20c557d5edbcb3384cbfd8"
+        },
+        {
+          "seed": "3",
+          "sha256": "cf31b05a878a903155972755ec186bcc81a473892eaf5e83ae82a07e8e5264df"
+        },
+        {
+          "seed": "maple",
+          "sha256": "900c31bfb816e89ce41bba9dd4ed2edd21d06921143a6c0b07f06cc4b5321b27"
+        },
+        {
+          "seed": "40",
+          "sha256": "602b72f4874a75589c7252eeecd09e2b6af558f49490f515833f83eed6bcecfd"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 13,
+      "slug": "who-reads-whom",
+      "commit": "95958898b3911bcff56357bf2da133302f05f333",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "fe79a48dff763308cc65d28e0c3a4b8d16248673f4f2f3aaa45a115314423cb9"
+        },
+        {
+          "seed": "3",
+          "sha256": "deb19d5a3cd685cb72339854613a6291453580a76243595d001a63a1bc844927"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5c2ea03d60073e07999ce40d4166d08ae0aa831145f6a4f9f97777e72af71a3c"
+        },
+        {
+          "seed": "40",
+          "sha256": "901ed183603c4877cc41ab6a8aac00ba321b6bfcd58cb462ccaea9850fba41f7"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 14,
+      "slug": "recalculate-what-changed",
+      "commit": "0c405593676c5c73422feb3b6cfba791afc5dcc9",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "f8177ef1df1d3fe4f8f3fcd6f4d61bbb11c1c58a45c19ba7d37a97cc29b5714e"
+        },
+        {
+          "seed": "3",
+          "sha256": "2881f70db68eb6d2595ac05792f15566061731733128908af4a0ebe0a0c02312"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a335a6412085c71b1ec05a7f2b6071f74e6cb8a618b6db74cd35a646255ebbcc"
+        },
+        {
+          "seed": "40",
+          "sha256": "f0e9885ad6c5a40b7efdfe134cec86bc4ebc4da1a67cf07c3fd3b839263553f5"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 15,
+      "slug": "find-a-cycle",
+      "commit": "740ca8d1d701c3edff6b8be9638fd6b7276a884e",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "44a2940f83b2b55532d96fb80eda55f8930a6dd28808171e4941da8db9634c28"
+        },
+        {
+          "seed": "3",
+          "sha256": "ae33a77640e94adb496d80a99e37ed0517e923396d3846eaed9c75b4cea04acd"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a23da4131df4321919d30ae588df36be744969e99be6d6fb2c5170b98052ae60"
+        },
+        {
+          "seed": "40",
+          "sha256": "a79651ef9d2084d64c85bd3089570099b5b4d82d9436000483b5b67a09e4c80f"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 16,
+      "slug": "call-a-function",
+      "commit": "a5c68e507834b0f0d47c2c527dfa95529c14477f",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "7c4a4253def308d5c1e6bf344fafe33e0aedac590ae9c99c98b19ea5bea8194f"
+        },
+        {
+          "seed": "3",
+          "sha256": "1cc5492779920889e26f48ccd1f832c27a963313ec44566b33f04ddc6ec15073"
+        },
+        {
+          "seed": "maple",
+          "sha256": "94f6f8c86cf6c975293af73ac6f232828bbf8038d4c95392bba331b0be2013bb"
+        },
+        {
+          "seed": "40",
+          "sha256": "e7f6686eb202281008a32e47871d3ed01066cb8bfa82d3eee472ad68844f7184"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 17,
+      "slug": "sum-a-range",
+      "commit": "64655906b61a7f1fd15f50f98b7a1b185294418a",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "b22849caa980de22a17c53802df23f1ed864b07b0826b69bdeb0eafd31406817"
+        },
+        {
+          "seed": "3",
+          "sha256": "aa587321cfc4bfa33b7a69b12314fd390ec0e3fea0cb7e9141ddc00335dde6d9"
+        },
+        {
+          "seed": "maple",
+          "sha256": "7a96da5fb9ee2001171bd677224083900a6a9a09112258db805f9a00dcb7ad8b"
+        },
+        {
+          "seed": "40",
+          "sha256": "694c36c32ba7b89a93792595c4908c3a3cba585f4c1ce8f9b5a24e0b6cd53af8"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 18,
+      "slug": "more-functions-and-if",
+      "commit": "1cdf4eed403764fec1217bb1f698ca9823471225",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "201c3af88cc7aae1c456f3318f8dbbdfb720bc8800769ef3df398c8d1bb390dc"
+        },
+        {
+          "seed": "3",
+          "sha256": "051df5e9fb1c08b8fcc04e8d5a2a46fe5c85a58e7fa62bbdb0dc88b74473b7d8"
+        },
+        {
+          "seed": "maple",
+          "sha256": "cf5079595a68576cc80eac0cbe0a3ad53b5429a795d97d088cc70630fa2ccbc4"
+        },
+        {
+          "seed": "40",
+          "sha256": "a8df37a551ac3ec00f91d6f26bcada9ba9c1d342c29dece418cd53c65861a573"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 19,
+      "slug": "save-to-a-file",
+      "commit": "d695a9bb53d02ddb0df68cad7956df60fd2e6d6f",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "b5ccc385167f02cfb817e6db66422773efcac2df240c865a14cc1d762c7ad86a"
+        },
+        {
+          "seed": "3",
+          "sha256": "725923efa95b550014df43e65b79e6ac84f16afe5314bcd74daff602b2c26758"
+        },
+        {
+          "seed": "maple",
+          "sha256": "9d046d75d51b76cbe096e034ea245cf8a4dae707e5989797f333b859922c8ad3"
+        },
+        {
+          "seed": "40",
+          "sha256": "902bc5b4a3cf86cbdd28049548c29904c6ad26f3bd793c0ed3641802be53b475"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/base",
+      "number": 20,
+      "slug": "load-it-back",
+      "commit": "e6fdfe0635add76812cb3ae49a85214003aac1fd",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "95618798d6bd364fc11378d599e43ce7f4047c4e8a1175ee73cf48801981d471"
+        },
+        {
+          "seed": "3",
+          "sha256": "db8df0ff9175e51d880b08ae6b3f8fd7d3b7944b520bef13329482bd43549680"
+        },
+        {
+          "seed": "maple",
+          "sha256": "a341076f33e937ed1d534ac656119f6460579bbcfd00badb513d27dffc94a751"
+        },
+        {
+          "seed": "40",
+          "sha256": "6b8a3c1f6c1e32ce0640e9ca3eb0d2327aedac4a852247db28a6917ba24620ca"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/references-that-move",
+      "number": 1,
+      "slug": "copy-a-formula",
+      "commit": "891896f7e816d5cfcf8e0e053e11a3d7b51725ec",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "054edf3822971137a3eddaa03d6d986b95a9cd35a1263d98b055580dcfd44c75"
+        },
+        {
+          "seed": "3",
+          "sha256": "408839d0cda3a456f6765f607b59a4564d02f291c0842d1dccfea31a691ff4f4"
+        },
+        {
+          "seed": "maple",
+          "sha256": "054edf3822971137a3eddaa03d6d986b95a9cd35a1263d98b055580dcfd44c75"
+        },
+        {
+          "seed": "40",
+          "sha256": "43f0404a888d340f6191b1dcaf02a415d51ece9ff335e792362cd3575294a0ba"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/references-that-move",
+      "number": 2,
+      "slug": "move-the-cells",
+      "commit": "4de663e707824da560487608cc2b28b2cd893d7f",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "2bcf524ef4369e060733a4352ff43efd3981311dee0a34001dcb04283af1c094"
+        },
+        {
+          "seed": "3",
+          "sha256": "cd8ee542bff736501da2628760d41640120bfb477596a07cd941414cef7c65d6"
+        },
+        {
+          "seed": "maple",
+          "sha256": "d90667b341eeadd08c82ddc97aa6855429ae947f79cfa803dbc0b888979f3d8a"
+        },
+        {
+          "seed": "40",
+          "sha256": "7300964b091724a6c606c00278fc3b49a4d5d682de308e78e9aa40cdff3ec3c4"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/references-that-move",
+      "number": 3,
+      "slug": "move-the-references",
+      "commit": "d6d8b4ab65a379b618680b9d325fb74133d99cfa",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "555c0fa67b523d9c61e536dd906248c677a035d6b00f1a4b6412d1d30213a36f"
+        },
+        {
+          "seed": "3",
+          "sha256": "90eb734ba52221587f98470beb2fbcf19bc78cb57efaaa5549a57a5a8658ecbf"
+        },
+        {
+          "seed": "maple",
+          "sha256": "546a4392c8f1e402b09d82735edb4a7fd3879b20dbae9638738805bcd82bd7af"
+        },
+        {
+          "seed": "40",
+          "sha256": "cf0266bed4926dc4275d8dca245eeaa800ae8c860e89c706360414f813f74a32"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/references-that-move",
+      "number": 4,
+      "slug": "delete-a-row",
+      "commit": "f32bf14fd81a9f89876c4046531d2d35c3dbeed6",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "77f8eed5f99f8eb5b5113dd706ccf88e285123aeef7351c9d92390520a016f71"
+        },
+        {
+          "seed": "3",
+          "sha256": "daa416394e1b8d4fbfacf728774ad1434f6498230bc4c086540d2b8c9e4c940f"
+        },
+        {
+          "seed": "maple",
+          "sha256": "2234194977dafc1a483a5ecb4a6674ada7522143d890fed309bbd636bcb4c1c0"
+        },
+        {
+          "seed": "40",
+          "sha256": "4f6e905a1887468cbbec84b0d9b1a11057b55ab4ae3db4be117f94cf4e99959c"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/references-that-move",
+      "number": 5,
+      "slug": "shrink-a-range",
+      "commit": "b2ce709c71974afad21c21d94fb9ff4c1fe28b8c",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "ce08c59434eb6c1bbd14ac82e5aa6a482ac8b7cc66835a6960779ea12df0cebb"
+        },
+        {
+          "seed": "3",
+          "sha256": "3b965debb0418643258648d65160f44bce6c48bfaceda2932e304167a1544b15"
+        },
+        {
+          "seed": "maple",
+          "sha256": "e83f5be9f44112f01c865775420979d3fa2bc3a0e261ca3f8b078e7187b60f69"
+        },
+        {
+          "seed": "40",
+          "sha256": "d42e798effa679b752aafeff130ab6d8a1b4919620bd4befeeaa8661a51edc26"
+        }
+      ]
+    },
+    {
+      "branch": "spreadsheet-engine/python/references-that-move",
+      "number": 6,
+      "slug": "rows-and-columns",
+      "commit": "99697139e59c9457667feae2ff63b8df74fc9e74",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "08ba3a50b83c9df7ca3134624105bb6dc45fdc48c5906b3dd83f5ade8b117ac3"
+        },
+        {
+          "seed": "3",
+          "sha256": "164121bffeb8f7ad574f5273eb6d0f1b0c7aed948c5ecca5f8057620c9b34bce"
+        },
+        {
+          "seed": "maple",
+          "sha256": "3e334ba80be9071170452aaaa960579b584d1314e1f59e61842b7dec1a61b724"
+        },
+        {
+          "seed": "40",
+          "sha256": "ebc53dff94cbfa1f7de9ba866c58bc7c9febdd16333d5cec67b13fc9e181cc3d"
+        }
+      ]
+    }
+  ]
+}
