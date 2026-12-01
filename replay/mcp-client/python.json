@@ -8,7 +8,7 @@
       "branch": "mcp-client/python/base",
       "number": 1,
       "slug": "what-you-will-build",
-      "commit": "4e2bba58a251ef311e07fbd882a98f15a7312551",
+      "commit": "29e342c9b35b31f17563f84108253e30c2c58f1c",
       "cases": [
         {
           "seed": "acorn",
@@ -28,7 +28,7 @@
       "branch": "mcp-client/python/base",
       "number": 2,
       "slug": "read-commands",
-      "commit": "65a5302eea8e47377659810f55438bd763c2431a",
+      "commit": "08cde93baf41acedf1976f892c98c6478ddc165a",
       "cases": [
         {
           "seed": "acorn",
@@ -48,7 +48,7 @@
       "branch": "mcp-client/python/base",
       "number": 3,
       "slug": "start-a-server",
-      "commit": "af5508c7fe978b28df725e9fa98e97333fcaf04d",
+      "commit": "6d0617edda8634c19afd07f5e2cbd5d0c2fc1f01",
       "cases": [
         {
           "seed": "acorn",
@@ -68,7 +68,7 @@
       "branch": "mcp-client/python/base",
       "number": 4,
       "slug": "send-a-line",
-      "commit": "2bdd6221070b204c835b50f5e9fa672199412287",
+      "commit": "49c256f8c8a98d7584da5e957c648dee8d2e0341",
       "cases": [
         {
           "seed": "acorn",
@@ -88,7 +88,7 @@
       "branch": "mcp-client/python/base",
       "number": 5,
       "slug": "send-a-request",
-      "commit": "6eff4c773a8f6e4f0fe339ea44fce973f40f03ff",
+      "commit": "d84492d9c81e32ad23246444010d11948c2e2d38",
       "cases": [
         {
           "seed": "acorn",
@@ -108,7 +108,7 @@
       "branch": "mcp-client/python/base",
       "number": 6,
       "slug": "when-the-server-breaks",
-      "commit": "016a0347c5a8118cc50f7e80984b2fad334bc20b",
+      "commit": "8761bd8db4ec87106502543377790baea25fa07a",
       "cases": [
         {
           "seed": "acorn",
@@ -128,7 +128,7 @@
       "branch": "mcp-client/python/base",
       "number": 7,
       "slug": "say-hello",
-      "commit": "8214eb36e7ec07b77bb88b019b05e2c30a55690d",
+      "commit": "b170b1b58d548e0dd6fd304259167bfff8db9ad1",
       "cases": [
         {
           "seed": "acorn",
@@ -148,7 +148,7 @@
       "branch": "mcp-client/python/base",
       "number": 8,
       "slug": "list-the-tools",
-      "commit": "52266a59b1ad2f5570278814745dcd6f69b4b0a1",
+      "commit": "22ab392aa9430a292e39440d047d1fa3962eee86",
       "cases": [
         {
           "seed": "acorn",
@@ -168,19 +168,19 @@
       "branch": "mcp-client/python/base",
       "number": 9,
       "slug": "every-page",
-      "commit": "a74f787361367ab92d96a23598eb8d0febf0201d",
+      "commit": "27fda4b36e3cac6b63e3046691986918513b1303",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "daceba8709112b54d8e172ada618c33fad22eb62fccf2c9303efd99696c760da"
+          "sha256": "ad9d0aa9ee3fbf3ca3c4a6d5a247642d0a18e0ff1d72cd1fcbecab6c285438db"
         },
         {
           "seed": "3",
-          "sha256": "c4a001a1fcd3336de7fe1d8e597ba261d29edbef434ce77211589832efc4ca56"
+          "sha256": "dd29ac0dd5a1c4bd0b44dde457c99abd81505c82661ccf727416d333a295b587"
         },
         {
           "seed": "maple",
-          "sha256": "a66fe2c0a8766016bc72d1a6e78a5f44b9331c28ee1ed983e81d3158a8facf43"
+          "sha256": "5e0bb26ac44f25842bbed5374658a96e79e3a8138ad0dfccd859cc36044fa50d"
         }
       ]
     },
@@ -188,19 +188,19 @@
       "branch": "mcp-client/python/base",
       "number": 10,
       "slug": "call-a-tool",
-      "commit": "ed1edf2d53efc71b9d0ccb123a847d36a946662c",
+      "commit": "6ea404c66d0a2298cf8bd433fac047ef1cabf8b9",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "7534e656eb2d64b36186080bc48ab85ac78bc9c15c7fc341d7ea5a7ea52d714f"
+          "sha256": "f833eccb64b8627c82b58dc9e56badddee8875a09687fc9bfc5aee118934b6bd"
         },
         {
           "seed": "3",
-          "sha256": "a3e751d12636dc8e7d609ab61ba5c2373476be4d98760d8e428abaafd9527241"
+          "sha256": "b14ae0a7bdd89b0e2a33064c0f1d9bf925550393a7ba698a9404c5687fe133ea"
         },
         {
           "seed": "maple",
-          "sha256": "a9a2cd1208897c2b7656961bb811917a86842c210b340768be6c6fb817fe0e26"
+          "sha256": "06c9224776cc76504f7386c5cd7da70ec8fca8f1499486f8001b187b6057e7a6"
         }
       ]
     },
@@ -208,19 +208,19 @@
       "branch": "mcp-client/python/base",
       "number": 11,
       "slug": "pictures-and-links",
-      "commit": "0f34afce49d0d9fd7f340e97c2387dddcdde921e",
+      "commit": "4e3138e60523727652d7ae21fc1d7baf7424fc67",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "0d1b66459b1c2812b2e8bfc9689a3430870d8c84d85568da712ea00372efc4dc"
+          "sha256": "d4f5e6f5e396cb70eaba0e1a69b10b6c20c38bef07ef2e69a029ab2e2391f533"
         },
         {
           "seed": "3",
-          "sha256": "fabf3ac595b0e2c9ca1d894789cdcb29edd4fd4ce491f592de10c7609df0bf05"
+          "sha256": "050e84cfb568249f9b900d7ef7bda16e833e83ff883e96ae132ccda29dc08481"
         },
         {
           "seed": "maple",
-          "sha256": "08ca744ac20082a14ca832a457afa09dca47b5d022a2a1189c542fa8970d146d"
+          "sha256": "8df0445be4d5477152509503267ffa7a5fdf73c6aba7be65f40f065d6b11568a"
         }
       ]
     },
@@ -228,19 +228,19 @@
       "branch": "mcp-client/python/base",
       "number": 12,
       "slug": "when-a-tool-fails",
-      "commit": "9fa32b0e1dba4b7db711d024f7bdc98415da1bc0",
+      "commit": "55d9277e32cfc99718f5bddcfad64ef229fa77d1",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "0395ba1f627185b78f374620331fcbb746352c147ef04792a1cef599a326c43b"
+          "sha256": "2adf8a6fbbc78c34201ff9f609f7a06413d504000cf92f55922cd87a644dc718"
         },
         {
           "seed": "3",
-          "sha256": "3cff920b58aab52cc14b30c3159c8416f1939457bcc16c283d778526cd1c2c84"
+          "sha256": "0b1185261406c0434f89c270c0a19df7edc10a678869a6180c4a7f5c5ae70ad2"
         },
         {
           "seed": "maple",
-          "sha256": "4283fcecab5bf9cf23f31ba7ddbb5a2c3b3731452a6293706eccbec6188485c0"
+          "sha256": "95772f627b79e71acf861eec33f72c9d085d3f7cb0b0a6972605408e69fb2f8d"
         }
       ]
     },
@@ -248,19 +248,19 @@
       "branch": "mcp-client/python/base",
       "number": 13,
       "slug": "a-time-limit",
-      "commit": "3c0c8abf7a303b14c0b15077cc3bc4f516ac4ba1",
+      "commit": "21a762b1a6d9476e6be6bca01f9352613e405a2a",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "c0b29be6a3372fe5f12cb8a797f61226463084a7a90c3e7a3e9fb692f6ee158f"
+          "sha256": "cddcd8c5737ddbdc27aa3ceb1a435a316b4e2b6b7503b2af271bb452e807dbb0"
         },
         {
           "seed": "3",
-          "sha256": "017e4f86bf4d0f95f68ae0810e1853bb441ae92d743699cc6b52cc4cf5b34a1e"
+          "sha256": "3eef89af564a3e0ae8aae0a6d007728fdf7fac450c7dc9c67049e19e39f00d30"
         },
         {
           "seed": "maple",
-          "sha256": "cd04260c7153d5f2ec7cf5970cf21e65726ea1f11ff551c17de78e57239f02ee"
+          "sha256": "fd9ee7162d28a1210493d0867ae84ff28ff5e5592aaf8d6cfbb5bd9b90f51bf0"
         }
       ]
     },
@@ -268,19 +268,19 @@
       "branch": "mcp-client/python/base",
       "number": 14,
       "slug": "messages-from-the-server",
-      "commit": "29687a3f2635d3cc695b0a6fc649fb2a18c55fe8",
+      "commit": "999c69f9476488fad720d2956dfa17b09a6f8dc9",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "bf4464ad68d4489abbc8450989db18f2ddba99ff2d1aff10dd594dfdf7a53d31"
+          "sha256": "98b25bd365e75bc73dc0a864723cadfecad38bd7e16cf33f5c834fd4ed997688"
         },
         {
           "seed": "3",
-          "sha256": "a270651b2edbb05fd7255df7afc354b57546f0ff294a29675ae2d61cc590fc2b"
+          "sha256": "cc566f89f0961211890259af7b55bae3988c02c9200d1f27e174f5e3ad8573ee"
         },
         {
           "seed": "maple",
-          "sha256": "7199d1d053e3ac01617d1270be48abcf5cde177b43bcb1d29a7b87f77bfe5d0c"
+          "sha256": "98375de65d5d419e08b022bf48d3323e14f7e895caf362e53a83ae820b248c71"
         }
       ]
     },
@@ -288,19 +288,19 @@
       "branch": "mcp-client/python/base",
       "number": 15,
       "slug": "read-resources",
-      "commit": "12c8bb1eeee9a5dc345e6022629062dfb672abd9",
+      "commit": "5100c92095054a0c8055936077bdc28c08868ebb",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "7958e347a7af2f0f2d482d9d9c7fb1930633fbeaf19341e3feafa7dc9ada8049"
+          "sha256": "f9e6dc8c4c1cceb6db3e5cecc024b325cf1d508cbf0d722d893667a53514b3f1"
         },
         {
           "seed": "3",
-          "sha256": "68cfa15b003b6c158c16c8321c80abcd07799942f1f0103f59557aef5db4ac2f"
+          "sha256": "941880057bfc5a926c79db8afce9ea694c2328d08335aa68fe4c7a1d532ea8c7"
         },
         {
           "seed": "maple",
-          "sha256": "4a24b42986a7e982b6c30e1f8e45611555aee2f6d21cfabafa5522d379103aff"
+          "sha256": "c6ec8b8f99b018dd0f71c75f6de072932f1e349ea2f5b2beb9ad984d04013b19"
         }
       ]
     },
@@ -308,19 +308,19 @@
       "branch": "mcp-client/python/base",
       "number": 16,
       "slug": "get-prompts",
-      "commit": "dc93829b02642dfd50d9a1eed8307e5a7080e178",
+      "commit": "ea1072c79c8fd2a75703c6054efb372209b7243f",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "728a2a1f2cf49445ee21154051b3ff3df1f64fe346fa2f87e578f2e30affe63b"
+          "sha256": "d831b3a8d6f393a754274f00aef695830a3fb4ce2e0c40961b77a072ccbc943b"
         },
         {
           "seed": "3",
-          "sha256": "d2db54054bc02695e7baea163987f7dad6839d6313290e0ace5550b3f4084e47"
+          "sha256": "fda4ad485a57c8a1b7d39aa811aca1b22934ef5f6e4b9c5a2598a2c268221b12"
         },
         {
           "seed": "maple",
-          "sha256": "bdd2aa5e3ab1156e46c0037955509c853a8c00583a87270100ebd8b5d6be5c95"
+          "sha256": "1c8711ed524f166a23153154533ba5327ca88fad5b3563b4d91fb5d6a49bde50"
         }
       ]
     },
@@ -328,19 +328,19 @@
       "branch": "mcp-client/python/base",
       "number": 17,
       "slug": "stop-it-cleanly",
-      "commit": "671c54cb18b8f3b9503c6fbc63adb0cbe1ba5aaa",
+      "commit": "1374710e0a684fd5df150c8d6aea6eabb18e6890",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "f09da78346cc4cc667a30cc159a142a05f38d41bc9df5d3b95b0873ac6e0d849"
+          "sha256": "0f7a95976ec1534cf76871484b5b95c233a9d6d17a07fa0ac42d07e4dfad8eaf"
         },
         {
           "seed": "3",
-          "sha256": "ccd553b5de8166dcbe0e86294dd6a85c633bff31d1737d2abe8453d6ae262558"
+          "sha256": "398a36b5be177c7da6f855c2c6ea8fa197d889be559b559101e3e6529ace9888"
         },
         {
           "seed": "maple",
-          "sha256": "5d0254a0aaedeb0f36361501fce042a3af9e070c5c5e2156db4c575898c3fd87"
+          "sha256": "34b73584b0dc25be0a9df758080ca6dbad87acc8b4172c16a53b958aea117495"
         }
       ]
     },
@@ -348,19 +348,19 @@
       "branch": "mcp-client/python/base",
       "number": 18,
       "slug": "show-the-server-log",
-      "commit": "c9122ac16f4adc61d4a38f3e2c9b4e1d66013585",
+      "commit": "dc73ab2cb2727aa8f9d9978a431458ca89a95fbe",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "d74c4ce6e5e1902fcb384dfa333e69d1ffa74514b7b8640daccd70ed25dd80c7"
+          "sha256": "a946f3a90a196e6d3c5600b68824c21d3235467bac584f32cdd022fcb33eb53a"
         },
         {
           "seed": "3",
-          "sha256": "5bd9cfaf7d7e9511b19c318f40d06e054490b61880d0cdf5468b3bc72a8e9d34"
+          "sha256": "7869fb16f5e1a6f23182f739715a267b74bb608a66fe40e9b491cfe27af2819b"
         },
         {
           "seed": "maple",
-          "sha256": "5b8cdd157439f2a1f8d816253ff5e6463137b68c6f2aa9627674722b2bce278d"
+          "sha256": "c601129739f58e5aa6d49c80ad75f292c40293dec93a18a44b4c1aee41a178d2"
         }
       ]
     },
@@ -368,19 +368,19 @@
       "branch": "mcp-client/python/base",
       "number": 19,
       "slug": "text-you-can-not-trust",
-      "commit": "2e54d605667954cfbc4d2eac3202a3d6f967debe",
+      "commit": "cda761e7b70ec4afa80eb814737ae4cddc99b48a",
       "cases": [
         {
           "seed": "acorn",
-          "sha256": "221fb4241eebe0aac0ee0468994ac88a5300c80e987837087ad69509d4d6651c"
+          "sha256": "dafbeadefa436db6d91c8ed9e17e8982ae14bc2878a2d9720603454a2c7a74db"
         },
         {
           "seed": "3",
-          "sha256": "53d61fa24b8380a539177dfc1b72e98769a7e04808915d1d6ac7948d29ae107b"
+          "sha256": "41baed8a571d5db25e036b2fb0e1595857694bee5def8ba90c559bbf0261b67b"
         },
         {
           "seed": "maple",
-          "sha256": "0e6e05e8bbf5839330d3d69ec918b672abc6e6ffe1e53d5e6c5071d733960f78"
+          "sha256": "6e5d9489b37650de50cc8b37a85a6a80b6dea8efced300a9a20366df00974e26"
         }
       ]
     }
