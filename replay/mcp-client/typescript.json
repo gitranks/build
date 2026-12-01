@@ -1,0 +1,388 @@
+{
+  "format": 1,
+  "project": "mcp-client",
+  "language": "typescript",
+  "check": ".gitranks/check.mjs",
+  "steps": [
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "570490b18ef3efc6c6191de9843f36a059411dc5",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "99035c1904461c6592bf23492abb92e93904cbdff439e1027074e7e438e5a242"
+        },
+        {
+          "seed": "3",
+          "sha256": "99035c1904461c6592bf23492abb92e93904cbdff439e1027074e7e438e5a242"
+        },
+        {
+          "seed": "maple",
+          "sha256": "99035c1904461c6592bf23492abb92e93904cbdff439e1027074e7e438e5a242"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "8d368e7355b2d074536c33c1a6d6af8030d0323c",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "df5b4fb9c0ec2e9f7e684c586d3c6e042940095f529d7b497b7317df3a61cc69"
+        },
+        {
+          "seed": "3",
+          "sha256": "f739c2e12f6342a18b0267c7acc7744404c3928c22d962d4c36c80408829f504"
+        },
+        {
+          "seed": "maple",
+          "sha256": "df5b4fb9c0ec2e9f7e684c586d3c6e042940095f529d7b497b7317df3a61cc69"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 3,
+      "slug": "start-a-server",
+      "commit": "af84bcefe2da3047aebf540014b28fad7d9f7389",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "26b2513cf94595921ca72ec2037bd0d14fcafc7dbdfe1e85e85f39bcd2403deb"
+        },
+        {
+          "seed": "3",
+          "sha256": "768ae8e0dd0a2fd2e33d982a6a553898c720b43b8d1a62999d3204c8607b04b8"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b72a2cd4f9a66a9d5d271e38a7d1448ab6a620f946d51072fbbfdd04108dbbf0"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 4,
+      "slug": "send-a-line",
+      "commit": "f839083908f99dc77a81ebf36788272a4319332e",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "9b4a5811a2923a9dec6ca62add9bb8530a3f6f4daec23c57b66f2031df390582"
+        },
+        {
+          "seed": "3",
+          "sha256": "e4c819371f1974f766e4802d7803d76b6e1ab7bbbe361a99b81aaafd7e54f8e8"
+        },
+        {
+          "seed": "maple",
+          "sha256": "374bab942253e612a708f043f0318bbce6fef19dd71689daeef13ded89d2c819"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 5,
+      "slug": "send-a-request",
+      "commit": "9f1d7e4aa1404d01a412ff8e57faf42f34cd3530",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "9bf42e49de436633be0b35e06a2ede9d24efd7ba60e816c701437ee1e7303867"
+        },
+        {
+          "seed": "3",
+          "sha256": "babcb082837f98adc60b9c08660d8e3fdd7cc1ec5a70fb050112e2447032cdfa"
+        },
+        {
+          "seed": "maple",
+          "sha256": "d774e32a6541f3db3c6631c31258c08e3e34e8c40c451fab894347a86158d557"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 6,
+      "slug": "when-the-server-breaks",
+      "commit": "27ea3e0fa8fb0a2ddbfbbb1b788e418a18a86d35",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "aa2956e676d071f07b52f32e20156ae561799febb6e3acde08b2e9d36c7cc6bc"
+        },
+        {
+          "seed": "3",
+          "sha256": "ea6b80f812751b94f34d43c59439edc255e03cafa1d0f7c11b711f34787d8d55"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5e40ee86ba78b08c9c54b9fe0b7d79aac415bd6aa1181a9ecd41b5ee49158839"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 7,
+      "slug": "say-hello",
+      "commit": "9319ec439fa801d12ad14f2f1a9a490f53814700",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "3b64c410f62c2dbc739dca91dff8ea2ade6691713a8f67d3d89583e7a976d2a2"
+        },
+        {
+          "seed": "3",
+          "sha256": "a4dad3bb5c67f85aa4da41a103adba4ee6a77e257d0bf75ed9a7b94ed860c734"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c66c78ab1ad860fbbd29c2f61c5b935db194da4de06381e39bebef1d813a19ce"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 8,
+      "slug": "list-the-tools",
+      "commit": "c1b5cb86c5541381e180e38c9e089cbe9dd59025",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "0632299bb3876dc34950c7782af963d4128f2a3e0a120ce07fea5458b20acdc5"
+        },
+        {
+          "seed": "3",
+          "sha256": "f0118818a804f64fa75bdf48de2eaae62dd1b135573daf81c957cc30f1f48cbe"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c97f90b21549893f2d54bdc5ab916a2c21e5c340033ceb02c28d06e767ee78be"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 9,
+      "slug": "every-page",
+      "commit": "202ecf8c017bf01c6fc11d05c50535a4144692bb",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "7ee4b592165406a230cfcb982cdac121c820d8eeb7198e2130777506c3b43d66"
+        },
+        {
+          "seed": "3",
+          "sha256": "1a7710c7670725db2029195f7806c03ade411203a8f10fe01becbca0247e0cf9"
+        },
+        {
+          "seed": "maple",
+          "sha256": "33df616f3421b5d14b129e37ffe25ab9627a93c90842914b0402398a381a2729"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 10,
+      "slug": "call-a-tool",
+      "commit": "5c87a461477b62dac4bcfcd5243ae084e6cdc312",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "d40c0a84208a03899cb47335e1d644bd1ba36c25be69b4ab0b2a1eddb1f727a2"
+        },
+        {
+          "seed": "3",
+          "sha256": "a0d6c88df20d4a4cc3acd6eac7c5fcabe4b97893dd7f70aac66bc022d73e8ad3"
+        },
+        {
+          "seed": "maple",
+          "sha256": "e21fd0d88d585257175dbd6551d2f939fd6952fc6537e5d82eaa0771e49829aa"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 11,
+      "slug": "pictures-and-links",
+      "commit": "acd30b919abe34c980e58403c73f8f7f08aec8e4",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "3c79168ad6058a7ca2b07aafe2ea5706db4e825ca0385545ced4e4ff33db4f76"
+        },
+        {
+          "seed": "3",
+          "sha256": "6a41ab038c71044983050339833bda11e85ad69210d68c83dd55bed4b0165eef"
+        },
+        {
+          "seed": "maple",
+          "sha256": "87c994036f25442f77a38c14e1c2791c1be68e507d9c56c6cef11fd6d028c52c"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 12,
+      "slug": "when-a-tool-fails",
+      "commit": "92f43cd75f6be763b31fa4d8376592bd099d8ceb",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "a9c4c0e208919606f98531e7816a1fdb5d4dd8b81cb92fcc708f1409bcddffcc"
+        },
+        {
+          "seed": "3",
+          "sha256": "0e82ce499d2b42dc412a2d800e4f1979b83f03629427f2d767cc83b1d13d9da0"
+        },
+        {
+          "seed": "maple",
+          "sha256": "91826a99963f59618c66f2bc12502846235202f1194ce0ff3e7a89edf06050c9"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 13,
+      "slug": "a-time-limit",
+      "commit": "cf947266f9bf49845e44227b675f5cb20b137a0d",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "b067b60ab45135e2df13fb9bfbdf8956758bacac23dde1dc94ade0f87b0ae8a7"
+        },
+        {
+          "seed": "3",
+          "sha256": "b6f37171f94cf1d075fac05127300ce5c5d9a184718d74de5dd782ad5a36f455"
+        },
+        {
+          "seed": "maple",
+          "sha256": "3d49181824e2f48a5e3e617f902cc9d3902d0d96e6605f4d1add90f3b824ba8b"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 14,
+      "slug": "messages-from-the-server",
+      "commit": "3b956a78264d12a931c6f3b0ab99d82aefab1562",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "aa2cc3b891b7c993c9a726ee65679d7abb7c89492750201761701ca19b9f9640"
+        },
+        {
+          "seed": "3",
+          "sha256": "d67ff6fcf15010278c13d68ca1675a42de05382d0941ff0c7c35110e0afbaf2d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "7d53e6e2e2a51b8d5b3d84486a59779549e6d55fa705acf479ae45cc0576c893"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 15,
+      "slug": "read-resources",
+      "commit": "b505f0818008276123c22674f289f321ad51d48c",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "4efeaec51669f27745b3332700545e31f966daf338f40db917c2038deb8ae0b5"
+        },
+        {
+          "seed": "3",
+          "sha256": "65c2785a1404f92d3d269b9aa12ec742c382e781c3dcddf005470efd347a3457"
+        },
+        {
+          "seed": "maple",
+          "sha256": "b8e705fc3ff6f02961183004f2e187e46abb56931f2d190c5bd3e722e8343e23"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 16,
+      "slug": "get-prompts",
+      "commit": "ffb3ee39867f77c104b9f74515311a38c9ade387",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "244f205442db09a68353cee0881daab6bf2bd0d7d32e763f2d51d3b443b858b2"
+        },
+        {
+          "seed": "3",
+          "sha256": "844efada71526b15012874a9a9f934b7de0241587ba69b5b11d8038434c9b666"
+        },
+        {
+          "seed": "maple",
+          "sha256": "247faaadae8ef08b83ac62bba3d1cfe839bf2b2a14fdf9adbb12592529f5a370"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 17,
+      "slug": "stop-it-cleanly",
+      "commit": "2a7a00ac1ecb97dbde0045a0aff08b1e2a56ccce",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "5f2f0a7e86989c2d0b684db5b8e306c51a1ea1e7f4c15050868085669347e95d"
+        },
+        {
+          "seed": "3",
+          "sha256": "e4e933a0574668ed59023910da91332382e64b4ad0bb6f5b8a74d8e0786b16ff"
+        },
+        {
+          "seed": "maple",
+          "sha256": "6801d0d746143eec4feb244d2cf2da0ff60e830742d1f480cb52c381e587a03b"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 18,
+      "slug": "show-the-server-log",
+      "commit": "90d68dcbe1c3e182e198f985c213f047c63a796e",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "81f205ca9a9c360833e3c14aa021308758c9233faf435ba12638b1d8e12b0f15"
+        },
+        {
+          "seed": "3",
+          "sha256": "3d5b91280e4b78aaad13d0e9f5bf08a6ecc30965e208a55a6df59fac249e9556"
+        },
+        {
+          "seed": "maple",
+          "sha256": "06ef70014ba6d8635b246ad0d54177c3ba2f1b43b1397a15672c61c1d53d32ec"
+        }
+      ]
+    },
+    {
+      "branch": "mcp-client/typescript/base",
+      "number": 19,
+      "slug": "text-you-can-not-trust",
+      "commit": "5effcedb549b08ab8c320ae463c844d296bb4056",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "948689e7995bfbd50d35e3acc83cc2f7c3ec0afa823eb8b853dba47b4bfd08ca"
+        },
+        {
+          "seed": "3",
+          "sha256": "db0b316bff067bf40bc9ae9cd03cbc9998b2e265b4abcceb5e39a0bc16fb8af7"
+        },
+        {
+          "seed": "maple",
+          "sha256": "cf66c603d3c803c1c63c3018abcd5fdebd03985c5b533ecb76a5f6e85b853896"
+        }
+      ]
+    }
+  ]
+}
