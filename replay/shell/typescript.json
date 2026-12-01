@@ -1,0 +1,408 @@
+{
+  "format": 1,
+  "project": "shell",
+  "language": "typescript",
+  "check": ".gitranks/check.mjs",
+  "steps": [
+    {
+      "branch": "shell/typescript/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "1794ea34b023e8fb6da681738ca6879cbb2c17b9",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "bed7c0ab2b6b86af29f0a39d2c108be7e4e6f4c3bccacb7ebf4217f23e50d111"
+        },
+        {
+          "seed": "10",
+          "sha256": "bed7c0ab2b6b86af29f0a39d2c108be7e4e6f4c3bccacb7ebf4217f23e50d111"
+        },
+        {
+          "seed": "river",
+          "sha256": "bed7c0ab2b6b86af29f0a39d2c108be7e4e6f4c3bccacb7ebf4217f23e50d111"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 2,
+      "slug": "read-a-line",
+      "commit": "17fa2a80b7075da77fc8291cf58351aa38660faa",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "6094b99aa03fb21c313e711917cae8f1c8af60dc86ff39fdbf3fcc6a556b4436"
+        },
+        {
+          "seed": "17",
+          "sha256": "ad582df4405b1ce0487a8b94ae614bdeee23f7ac698e437be5a26b3e82ca64d0"
+        },
+        {
+          "seed": "stone",
+          "sha256": "01ca2855344ad180545d193fda2bf6f7d90b617cfcc3453606da2393d4d3cc16"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 3,
+      "slug": "echo-and-exit",
+      "commit": "84d55f9d3fb22749556175c14d660f8a3b323567",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "02498bcd486c9958460d4f5343645379004d531c125073dca02dd50a233fab92"
+        },
+        {
+          "seed": "24",
+          "sha256": "119d7f42171e70454a74b670ff42ace12a5c2847b7756dd0611066bd9c8d70f5"
+        },
+        {
+          "seed": "cloud",
+          "sha256": "56460f7d65bad9049fc363d7e17ee7bd1a46839666d39afec93181d121e6d28b"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 4,
+      "slug": "escape-a-character",
+      "commit": "f54455fb41424ffcac0c4e7c3d44d585c11a7b27",
+      "cases": [
+        {
+          "seed": "birch",
+          "sha256": "c6edb37a63470489c7ed016bbe2859e39dbe90ad064f981d5660ece96802ecd6"
+        },
+        {
+          "seed": "31",
+          "sha256": "f096d360eb70904f7d446ba07b43b2ac6130121fb15643c2bb660e8a4a0c675a"
+        },
+        {
+          "seed": "ember",
+          "sha256": "54d3c234d7e1981cbf85560ff78ec723a66780edb3db9e366e0c41d86fbb53f9"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 5,
+      "slug": "single-quotes",
+      "commit": "6006436db9ac4b8a3440dfbdc2a2e7f050635c87",
+      "cases": [
+        {
+          "seed": "aspen",
+          "sha256": "08922a77dfee6b858dda8179eef1192648fff2a93b09feec961ae8722006ef47"
+        },
+        {
+          "seed": "38",
+          "sha256": "f325b6d7cc76d7e805652200e50ce00f700432deb69e6071f8b5b2c3406d28a5"
+        },
+        {
+          "seed": "frost",
+          "sha256": "01e3125a7ee7f98d3dd838f501124bd7481029db81b2c9e8e8e5869813c74253"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 6,
+      "slug": "double-quotes",
+      "commit": "1cb489c592af10ae2bf376dc64f697f7d4e217a0",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "edb6de9badd1f109f7fef8f34b071b361fb9b506e1cc757d6c998da1dccadf83"
+        },
+        {
+          "seed": "45",
+          "sha256": "37f58c590389271d07cc0e1a6524374dc457c9b92c9ee42d0f278f2b3ff43e2a"
+        },
+        {
+          "seed": "amber",
+          "sha256": "8ce9fb5e6ef979b0726c3c1c7c29754e26029da729081330e1f390c795c77fb7"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 7,
+      "slug": "variables",
+      "commit": "631e6a66764eefa127539fc9f0398ed503d2337d",
+      "cases": [
+        {
+          "seed": "hazel",
+          "sha256": "0f1501fa1c888707519a3d5f0a7146b9feb7e13413e18c453d1968f98fbda7ad"
+        },
+        {
+          "seed": "52",
+          "sha256": "0e57e68e4fd835d4e54c62c8bf0dc95ae08bcb1692419b3b676c01c4eb846b8a"
+        },
+        {
+          "seed": "coral",
+          "sha256": "5812ac55de0e7547de07dc9b812934a8e60ab6fd3aa54db359c3c7b2432087fb"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 8,
+      "slug": "run-a-program",
+      "commit": "bb1397cf68a447cfea47d0b6fbd3ab4ca0f4ff87",
+      "cases": [
+        {
+          "seed": "rowan",
+          "sha256": "5aab604f7097a39a0dc6f28c95d732e3a5d613bd8a66d85abeafb1f50802d2fa"
+        },
+        {
+          "seed": "59",
+          "sha256": "7eecd7dd8ece16accdbf907cd2efa76b1029e5ec41be12f45bd8ecdbde511646"
+        },
+        {
+          "seed": "delta",
+          "sha256": "4561f42b6b810de3f2ce24b754e7138d47e72d1a0fd979bac719cb858a7d35c5"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 9,
+      "slug": "several-commands",
+      "commit": "7ef0b78648ec0f4a79d025399dda5e15300cf355",
+      "cases": [
+        {
+          "seed": "alder",
+          "sha256": "37422fbb05b30f8ecc1b47e914520ff1bdbde34463dbb64f178eb2b145405e5e"
+        },
+        {
+          "seed": "66",
+          "sha256": "5ca5f85e8ea48c5b17f91f5b18d490e5e77d3539092db49f1d98dbf0aa9f72a3"
+        },
+        {
+          "seed": "north",
+          "sha256": "2953c4dfbed1f944d08edad3faaabc8142e1564095b51eed1d536675ec5e564f"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 10,
+      "slug": "exit-codes",
+      "commit": "b00f6e1b63073f6fe9dfd12e9451ecdf5e8580ff",
+      "cases": [
+        {
+          "seed": "larch",
+          "sha256": "c28f4d2fafda1cd3230cc7a8099c7e01b5570af5c4f27459f6da81032fcd3e9b"
+        },
+        {
+          "seed": "73",
+          "sha256": "6a03aab0e0093528a24efe527aa77004f38278ce265ab05b246e52e593879766"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "2efa88508ac4780aaa9ea95b4b60a58cdb77a4e94218337c1994afadd91fcef9"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 11,
+      "slug": "cd-and-pwd",
+      "commit": "3d61b11f023afc003229c99628fa5df65c7469d8",
+      "cases": [
+        {
+          "seed": "elm",
+          "sha256": "f3a8c292bbba1cd69f65ed5d8714075ba73102994ff64456bcbb2ab80612a6eb"
+        },
+        {
+          "seed": "80",
+          "sha256": "531e92000ab88feaa4370269b0f898a04e4a9bf43971d67aac4cb889a93dc97c"
+        },
+        {
+          "seed": "lunar",
+          "sha256": "d10ee2fbb29de789e99fec3fe4207ffecd111976bab3f2c28199b3d339c8773c"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 12,
+      "slug": "and-and-or",
+      "commit": "548bf32195f6826606e385d449d07818003fb938",
+      "cases": [
+        {
+          "seed": "oak",
+          "sha256": "c7cd9ae7b986f934c005ab8004172ff372f84dea2420b1d49960ad65ac7b0e29"
+        },
+        {
+          "seed": "87",
+          "sha256": "0ef0202d396cc1152e921b6c1e58aca1be2412f55ca9b74bbc5d9b8b8aad5bce"
+        },
+        {
+          "seed": "meadow",
+          "sha256": "af14d6746c2fa37e8d7396bbc07f2e610acf090c136172ac2f730cba381c00d1"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 13,
+      "slug": "write-to-a-file",
+      "commit": "20e34cf2b5169ce268a8922a18fea1901d2299e1",
+      "cases": [
+        {
+          "seed": "pine",
+          "sha256": "037c72fb8aee99ab9251d47e1258662b2c5c34f69745f24be43b589941911120"
+        },
+        {
+          "seed": "94",
+          "sha256": "6186321bca43fab1a76914580f494be74e244bbaa15eaa5ac3ca6cd8224afada"
+        },
+        {
+          "seed": "orbit",
+          "sha256": "8e2cac6a1a8ca0e816598851efe698a2418508d5c6003b79d3a04e26dcf62a31"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 14,
+      "slug": "builtins-write-too",
+      "commit": "3f6dd0a217929011f2e5fb526cfe0bb8774b2f7d",
+      "cases": [
+        {
+          "seed": "yew",
+          "sha256": "6fd2e659f859030502cd9d8d609fea754fff31014ab2ad139b32fabbc76a8a92"
+        },
+        {
+          "seed": "101",
+          "sha256": "e41c228cb08b9c769d7308f03fb4fbd7bc5c8e84006265071353118d6611ce96"
+        },
+        {
+          "seed": "prism",
+          "sha256": "16c0ae3625b1e7c68be90b879bf956b68fbb015871cbfddaabf6902420f8bf7d"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 15,
+      "slug": "read-from-a-file",
+      "commit": "6efe3b5888c1b48d8f98f495edc54bdfb236960f",
+      "cases": [
+        {
+          "seed": "lime",
+          "sha256": "d18c5879c78a162f540afa2485fd02a707d0ef53b99f572e3fa9f6c4166c1ee1"
+        },
+        {
+          "seed": "108",
+          "sha256": "dbbb17b4b2735aae485261ad4ec2a7eec5cc5e1fc2c046fa00a31c979a06d1f4"
+        },
+        {
+          "seed": "sable",
+          "sha256": "e27cc0efff502d2511c53d80959623517c2ab78fd18746b6380ca7c9d1cf9893"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 16,
+      "slug": "pipes",
+      "commit": "8f4f32b033273ae0d0408efe73518f18f580e55b",
+      "cases": [
+        {
+          "seed": "fir",
+          "sha256": "fa1a90d3773395990c6cdb8d5d164f55c38ea7016650b79a4fa3e9675a42d6be"
+        },
+        {
+          "seed": "115",
+          "sha256": "4014f1ebcb04378648b7bdb567fc248bb6997e1280bc2df20f95bc6969b38968"
+        },
+        {
+          "seed": "tidal",
+          "sha256": "609e97d11d086e0bbc4c5ef1700673a956a5bf5f21a56f4a54ef108b36e07fe4"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 17,
+      "slug": "builtins-in-pipes",
+      "commit": "99d65d7e60ffab2ad7e710e9c5700ddfd6d0eca4",
+      "cases": [
+        {
+          "seed": "ash",
+          "sha256": "0ca984339b1e59e20ef21bc40d35f568e3c6d55a544d3d1b183a8c48eebbe1f5"
+        },
+        {
+          "seed": "122",
+          "sha256": "f12ef97447d1a008d994940f59849ae39b419c12b36967ff0caa7d0eafb52af6"
+        },
+        {
+          "seed": "umber",
+          "sha256": "d55368e04a2238f94c89b41bcfff1fd99808c6ef93af45f3b5a04341caec00b0"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 18,
+      "slug": "close-the-pipe",
+      "commit": "90fc41be268aac8ace831c5d75e2163fb463846c",
+      "cases": [
+        {
+          "seed": "beech",
+          "sha256": "014c6a940e4835897d0f2a7464dfec7ca6b2e2b4c0c48786e72ed9f0e601f5ee"
+        },
+        {
+          "seed": "129",
+          "sha256": "e1d51bcae3215bb98422d02bb2f13bbf7a4400eb124a4e94b86050bc9b02b063"
+        },
+        {
+          "seed": "violet",
+          "sha256": "a63fd28b9c16f14d72fb40d69e782e04390f355239e44122f7aa7136aae294fe"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 19,
+      "slug": "errors-apart",
+      "commit": "08d3a8165eb521bd8786f1604bf2fe77727f026f",
+      "cases": [
+        {
+          "seed": "spruce",
+          "sha256": "212946c3541759ffe7bd16200d48a504ef52a04859c5d33e3772df32111f952e"
+        },
+        {
+          "seed": "136",
+          "sha256": "6c76aaa83425ef0c748f901b0d8ed4af4fdb8e62803d7bd6a452af8af0dc7870"
+        },
+        {
+          "seed": "wren",
+          "sha256": "63f0398fce11f17f1b3212992de6f4a432db7c00eb167316b3d4f165c5e0548b"
+        }
+      ]
+    },
+    {
+      "branch": "shell/typescript/base",
+      "number": 20,
+      "slug": "wildcards",
+      "commit": "01392e2825987748464cd9d224155896213c046a",
+      "cases": [
+        {
+          "seed": "cherry",
+          "sha256": "c5a7f8793e6fbc19582780cfa8c54bb1fff6d7b510284493a2b7d94e2257e772"
+        },
+        {
+          "seed": "143",
+          "sha256": "016ecdabf7cd50787235ed3f2beb2947ec9117d6cd282e0472c3346ab486a005"
+        },
+        {
+          "seed": "zephyr",
+          "sha256": "7846386484c16763fdebfbf5da4fa1b22f70d3a68a33899b84bedaa35c2b120b"
+        }
+      ]
+    }
+  ]
+}

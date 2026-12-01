@@ -1,0 +1,408 @@
+{
+  "format": 1,
+  "project": "shell",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "shell/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "8df93c886ac700ba77f58e2da6262dc20de28b75",
+      "cases": [
+        {
+          "seed": "acorn",
+          "sha256": "bed7c0ab2b6b86af29f0a39d2c108be7e4e6f4c3bccacb7ebf4217f23e50d111"
+        },
+        {
+          "seed": "10",
+          "sha256": "bed7c0ab2b6b86af29f0a39d2c108be7e4e6f4c3bccacb7ebf4217f23e50d111"
+        },
+        {
+          "seed": "river",
+          "sha256": "bed7c0ab2b6b86af29f0a39d2c108be7e4e6f4c3bccacb7ebf4217f23e50d111"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 2,
+      "slug": "read-a-line",
+      "commit": "33ebffa87b5cc03099544bba0e1cd7674041997a",
+      "cases": [
+        {
+          "seed": "maple",
+          "sha256": "6094b99aa03fb21c313e711917cae8f1c8af60dc86ff39fdbf3fcc6a556b4436"
+        },
+        {
+          "seed": "17",
+          "sha256": "ad582df4405b1ce0487a8b94ae614bdeee23f7ac698e437be5a26b3e82ca64d0"
+        },
+        {
+          "seed": "stone",
+          "sha256": "01ca2855344ad180545d193fda2bf6f7d90b617cfcc3453606da2393d4d3cc16"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 3,
+      "slug": "echo-and-exit",
+      "commit": "f13a06cdb6d930e3129cc9d6180abba3c0bd677e",
+      "cases": [
+        {
+          "seed": "cedar",
+          "sha256": "02498bcd486c9958460d4f5343645379004d531c125073dca02dd50a233fab92"
+        },
+        {
+          "seed": "24",
+          "sha256": "119d7f42171e70454a74b670ff42ace12a5c2847b7756dd0611066bd9c8d70f5"
+        },
+        {
+          "seed": "cloud",
+          "sha256": "56460f7d65bad9049fc363d7e17ee7bd1a46839666d39afec93181d121e6d28b"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 4,
+      "slug": "escape-a-character",
+      "commit": "71ae137b4bfda67d6ba6701ebbe99370265f0c2d",
+      "cases": [
+        {
+          "seed": "birch",
+          "sha256": "c6edb37a63470489c7ed016bbe2859e39dbe90ad064f981d5660ece96802ecd6"
+        },
+        {
+          "seed": "31",
+          "sha256": "f096d360eb70904f7d446ba07b43b2ac6130121fb15643c2bb660e8a4a0c675a"
+        },
+        {
+          "seed": "ember",
+          "sha256": "54d3c234d7e1981cbf85560ff78ec723a66780edb3db9e366e0c41d86fbb53f9"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 5,
+      "slug": "single-quotes",
+      "commit": "e74fff797cac561010d008bb4098991d76200594",
+      "cases": [
+        {
+          "seed": "aspen",
+          "sha256": "08922a77dfee6b858dda8179eef1192648fff2a93b09feec961ae8722006ef47"
+        },
+        {
+          "seed": "38",
+          "sha256": "f325b6d7cc76d7e805652200e50ce00f700432deb69e6071f8b5b2c3406d28a5"
+        },
+        {
+          "seed": "frost",
+          "sha256": "01e3125a7ee7f98d3dd838f501124bd7481029db81b2c9e8e8e5869813c74253"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 6,
+      "slug": "double-quotes",
+      "commit": "8009827e54eeefea914dc49d9626f22e2b70d4a9",
+      "cases": [
+        {
+          "seed": "willow",
+          "sha256": "edb6de9badd1f109f7fef8f34b071b361fb9b506e1cc757d6c998da1dccadf83"
+        },
+        {
+          "seed": "45",
+          "sha256": "37f58c590389271d07cc0e1a6524374dc457c9b92c9ee42d0f278f2b3ff43e2a"
+        },
+        {
+          "seed": "amber",
+          "sha256": "8ce9fb5e6ef979b0726c3c1c7c29754e26029da729081330e1f390c795c77fb7"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 7,
+      "slug": "variables",
+      "commit": "dd7cc9e0726fe565e58302ab097ad5747e32944a",
+      "cases": [
+        {
+          "seed": "hazel",
+          "sha256": "0f1501fa1c888707519a3d5f0a7146b9feb7e13413e18c453d1968f98fbda7ad"
+        },
+        {
+          "seed": "52",
+          "sha256": "0e57e68e4fd835d4e54c62c8bf0dc95ae08bcb1692419b3b676c01c4eb846b8a"
+        },
+        {
+          "seed": "coral",
+          "sha256": "5812ac55de0e7547de07dc9b812934a8e60ab6fd3aa54db359c3c7b2432087fb"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 8,
+      "slug": "run-a-program",
+      "commit": "f7ad7d6347b166c1a13c03213c74e398210163b8",
+      "cases": [
+        {
+          "seed": "rowan",
+          "sha256": "ff566f2b5594eb928cb1cb3587468b4562adafbb5118a403a6fb8625baa15be4"
+        },
+        {
+          "seed": "59",
+          "sha256": "5d923b99d0ce80b7928827d6760d9cad6ed7194360c07b81ef0f7535657cbbdd"
+        },
+        {
+          "seed": "delta",
+          "sha256": "5a83a55e944fe1adf635d4f0456c9118cad62a0ece8c3ea36b23b72ab468bad4"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 9,
+      "slug": "several-commands",
+      "commit": "0ba1988acccd5df585849ead88ec96cbd3c9a178",
+      "cases": [
+        {
+          "seed": "alder",
+          "sha256": "22f7e23b04a179162f38caa2c85bcd3e2760fbe5b2ab5b10cd1172cd61da19a3"
+        },
+        {
+          "seed": "66",
+          "sha256": "1bec37064661e1fbb42a3fcc93744a3643c5c807763d94740aa637e0a5795071"
+        },
+        {
+          "seed": "north",
+          "sha256": "56514c829051d7577610119c452bb97d9ce1603ad85a6539cfd93d9cab8e72c9"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 10,
+      "slug": "exit-codes",
+      "commit": "2d4633ba324470927ade4ddd6eaf27f070a13061",
+      "cases": [
+        {
+          "seed": "larch",
+          "sha256": "fb03d9d7ffc9d1767d73a1bcf130e3af1e54aa616c425d85b31ac68f077791ef"
+        },
+        {
+          "seed": "73",
+          "sha256": "61de08da850d9e665a21926a994636a9477268de8ae59350ad3ad4afef2053e2"
+        },
+        {
+          "seed": "quartz",
+          "sha256": "cbf187e686e6c74a7488e3bfc0518990293ae0f11d7a32494c99437ce7c6f6e9"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 11,
+      "slug": "cd-and-pwd",
+      "commit": "b6226eb4a0a7dbe12749ae98d1619a1ef137aaf1",
+      "cases": [
+        {
+          "seed": "elm",
+          "sha256": "4d92e1e9542aac5b2fb88c74d0a7c82b6769adb4e8a96e0d0d62c275e39cb564"
+        },
+        {
+          "seed": "80",
+          "sha256": "8511a3aabfac0e7d7ed6df0cdbd76e11d4b0a98cff4c8c3ce30172d6d9eb55ef"
+        },
+        {
+          "seed": "lunar",
+          "sha256": "0f52eef9ca119f53e4b64a29ad11376fd66910b261e725a68b77dfb542d5635b"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 12,
+      "slug": "and-and-or",
+      "commit": "4d2da01cb025d9048e498fe8fd02d617c059964a",
+      "cases": [
+        {
+          "seed": "oak",
+          "sha256": "138664ef07a202518eb7327d25b303b3a459f23091e14460878ff1c4b5574e12"
+        },
+        {
+          "seed": "87",
+          "sha256": "9fca6e05c08a835b6f7fc3309b4554150ddb9c6c076c771905500d6d4076cc59"
+        },
+        {
+          "seed": "meadow",
+          "sha256": "dff6ffa14b1defac6e8f82613dafcb22d5f21076c3cf6355ec10442a1b69373f"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 13,
+      "slug": "write-to-a-file",
+      "commit": "2906e2bff2f208993f3d339dca30085e60333944",
+      "cases": [
+        {
+          "seed": "pine",
+          "sha256": "3b0e2543389320fc22a75c342486d287426d9534ac7394e3f808803fc57f00f5"
+        },
+        {
+          "seed": "94",
+          "sha256": "46d5374a871a6ff7129432f5d9f65d62f4b704f04e333ee410274ab9aafd4c58"
+        },
+        {
+          "seed": "orbit",
+          "sha256": "7b986b7fd3efd08c466b32b263de44351d4a356cc7a7db7532abfd18baa61083"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 14,
+      "slug": "builtins-write-too",
+      "commit": "d165c2c231bfaff434afc4461dd142987b0872f4",
+      "cases": [
+        {
+          "seed": "yew",
+          "sha256": "1298ab3b7f63d2443aa21a8ccdd2c147867e46130a648841b022eca27bfcf184"
+        },
+        {
+          "seed": "101",
+          "sha256": "9ffd3831ce27297811fe526de89a4826cacb62a0ab83f8dfedf5a0544738a18c"
+        },
+        {
+          "seed": "prism",
+          "sha256": "64bb5d2fdeaa2adc2ed05a720ea8d3d35c9a72ffdaa8c8034306e7f3a96f83fd"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 15,
+      "slug": "read-from-a-file",
+      "commit": "8d07681a4f716d13817d49692d9f51b224dd7f18",
+      "cases": [
+        {
+          "seed": "lime",
+          "sha256": "5e38eac91b9dc0e31234e14140b3811179084035e26ac5d57fe290dfb56c2ec5"
+        },
+        {
+          "seed": "108",
+          "sha256": "220b9035f680abec72f9895f816f2973ff4df2d7f7dec76270bdd7c1273c0f7a"
+        },
+        {
+          "seed": "sable",
+          "sha256": "1bb169240c280ce0e2cca0c22d8fc94ea1406f7d4f6a8986df770309f23f7cce"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 16,
+      "slug": "pipes",
+      "commit": "c9bb117c74ff076dfa51267662d949f83fafa8e1",
+      "cases": [
+        {
+          "seed": "fir",
+          "sha256": "6dee804b2e15b9a5c8d4913620d9bfbcefb634ce24bc29423ef511670621ee9b"
+        },
+        {
+          "seed": "115",
+          "sha256": "689b40be8410a7cfc6703ba35ed615a4bc6e88fde0fd36261da8a4b97acb4df5"
+        },
+        {
+          "seed": "tidal",
+          "sha256": "b865c84186791d0f54521a02c749715939ff817c3d1c6f2c1ae155c1fa377bae"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 17,
+      "slug": "builtins-in-pipes",
+      "commit": "9ca907710fdb88f4ba7b7b240ec375180a96d457",
+      "cases": [
+        {
+          "seed": "ash",
+          "sha256": "0cf7409390cc7fe851d2378c08ddb2169a22b254b4d2bfba021890b1e0532833"
+        },
+        {
+          "seed": "122",
+          "sha256": "5d73f50c1deadc6d63228ff33d1fa45fa9e9d0c7662aefa03b82bbc0a25e9d29"
+        },
+        {
+          "seed": "umber",
+          "sha256": "bca1e9411e362eb8289cee1186850d1854f82c0cce9f253f65798d5830c5397c"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 18,
+      "slug": "close-the-pipe",
+      "commit": "07a1d6e4031a88fe2a1631e80f7d7893e1dbd729",
+      "cases": [
+        {
+          "seed": "beech",
+          "sha256": "56ec79b1786a88b39a448e617df7bc8ae0ddd64bc5e766a69e9124b01465e1e4"
+        },
+        {
+          "seed": "129",
+          "sha256": "4372bca9ee6729f92c986aa6045ebd9968447af727137eba7f35b39716db7d58"
+        },
+        {
+          "seed": "violet",
+          "sha256": "a8535bb75b33e5b7db063cec5c70d1e46155e340e0d6ddc670096b59a7af501b"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 19,
+      "slug": "errors-apart",
+      "commit": "e9226137baa934369104c3864c35841101c841fc",
+      "cases": [
+        {
+          "seed": "spruce",
+          "sha256": "b49fa8df69cd3c5c46c4813c3669b6656147ff8f5fd701066ab9fee48717c129"
+        },
+        {
+          "seed": "136",
+          "sha256": "60a9d6dfe4d0819ff1c6b94869f8f28ff0a43942cec17a497afd044ce6cf8f11"
+        },
+        {
+          "seed": "wren",
+          "sha256": "f4dccf35e48e18a4919cae1d793bce05e579e46ba226f673c0febcae1bc6a422"
+        }
+      ]
+    },
+    {
+      "branch": "shell/python/base",
+      "number": 20,
+      "slug": "wildcards",
+      "commit": "20f7e6e35e3f8fee503bca0a2d75e95796bb794b",
+      "cases": [
+        {
+          "seed": "cherry",
+          "sha256": "93ee7f2b5460f0f121818aae376bc68cd214a3d0cde18023d1b3d3331541e1ca"
+        },
+        {
+          "seed": "143",
+          "sha256": "141bc9e5e61945630ef80ccdcef179e1147b32e2df7dbfc46654ee7662c33f2b"
+        },
+        {
+          "seed": "zephyr",
+          "sha256": "dfee826fe8bf11677b1fdaeaa81442b928e87e150d87a0213a991a03d22b6711"
+        }
+      ]
+    }
+  ]
+}
