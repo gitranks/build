@@ -1,0 +1,512 @@
+{
+  "format": 1,
+  "project": "model-server",
+  "language": "python",
+  "check": ".gitranks/check.py",
+  "steps": [
+    {
+      "branch": "model-server/python/base",
+      "number": 1,
+      "slug": "what-you-will-build",
+      "commit": "9a799002e8fccc86cfd1b1d0a553b4ae95a8dfb3",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "2b45834d2466971993270adf66536f4c4153b468f9aea4c60c93274cf185209d"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "2b45834d2466971993270adf66536f4c4153b468f9aea4c60c93274cf185209d"
+        },
+        {
+          "seed": "coral",
+          "sha256": "2b45834d2466971993270adf66536f4c4153b468f9aea4c60c93274cf185209d"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "2b45834d2466971993270adf66536f4c4153b468f9aea4c60c93274cf185209d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "2b45834d2466971993270adf66536f4c4153b468f9aea4c60c93274cf185209d"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 2,
+      "slug": "read-commands",
+      "commit": "075cf92e2f6313223c1a86e0397d355cbcdf493e",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "212476685c51f3efb3fde78d14acf7b990f39192310e76abc3f64aeb74907c3d"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "212476685c51f3efb3fde78d14acf7b990f39192310e76abc3f64aeb74907c3d"
+        },
+        {
+          "seed": "coral",
+          "sha256": "239e0d3b7136eca012ec5b386a604cde310977ca9d8dce666773b3e8decfe8d7"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "4d604555eb87cc10675c8cea3fe6e15e621c7504e02585f6bba0c0afff2667c3"
+        },
+        {
+          "seed": "maple",
+          "sha256": "212476685c51f3efb3fde78d14acf7b990f39192310e76abc3f64aeb74907c3d"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 3,
+      "slug": "a-queue-of-requests",
+      "commit": "dd85651db6811ffadacd147b07cc4c4324f72f08",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "d50dc010e432c8f5f620c5e25b164e633fc0fe98bfc4b2fd6b34a74d11ddbd65"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "be29de1bc19e37cad1c9b8feb30134ad08b1124e6736852dc58ff1fd87947a6f"
+        },
+        {
+          "seed": "coral",
+          "sha256": "9d5e808fe99269bd98321fe504ce0ddb6cd636c5d581c40731666ccc21af12d4"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "5b2c0fd36b1719a3f3a8ad2c43aad4748a0673e8778d848e060dae044593655c"
+        },
+        {
+          "seed": "maple",
+          "sha256": "785581d93afa9eabddc25473b29f32cf43e46b91e8bc972a7bd3ac10b9a0ce62"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 4,
+      "slug": "a-clock-of-its-own",
+      "commit": "79041578c2feaa817f0b3ff90e63c78b7cf8c8f7",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "497bef4fed9c9337bbab796a1946a005c5920bf89ec04278ed9615e42d929157"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "d43d9c2998a7f4e4c4bdc9cbd99912db14aae6711a1e56225e4d709f427fff31"
+        },
+        {
+          "seed": "coral",
+          "sha256": "c31f7e9bbcdb25a24f7444afd971feacfd985eb576bacb868eebb6bb3fe225ca"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "b111f246be9d8bb79fa59994e93a62ab308d73c6ceec57dad2950eb36a1e6f94"
+        },
+        {
+          "seed": "maple",
+          "sha256": "3a79abbe0cb07216f7af77a016e245b05ef29a6ade366dabecb092b13864bad4"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 5,
+      "slug": "a-slow-model",
+      "commit": "4b737f5838db814c1b26cd53bb1cefc2b97a84cc",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "d3fb79c56c8a0073195bdf0618d97dba9e1e7478139ea228a583710436621bac"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "a523c150f0203d5386555708bd2681005908feeffbd5af9764121652f5bd4ecc"
+        },
+        {
+          "seed": "coral",
+          "sha256": "a6b390001e4c045bbc1c00c76b034d01019e32384616ce149a1b4b6622364abc"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "69fcd1db1b37ad4c04e58817aaa55d9f19b7dc7e4a3ae41634288f4de3f25c95"
+        },
+        {
+          "seed": "maple",
+          "sha256": "5c1647f0ded0ccad70932dde3c130cfbd0dcef83fd04e194020e2bb8a445bbba"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 6,
+      "slug": "stream-the-tokens",
+      "commit": "9ccf71d3ff779f3670b7f87cb3e0b6e8c581edf9",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "17878ae07f8e1c13bd29151c69a5de56ac006ff111f9512bd0352dfc5b9a68b4"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "ad93d04134c81f7e6ac1c07b98c80f7b75afd51668316aa2738ff7e47d9ffe16"
+        },
+        {
+          "seed": "coral",
+          "sha256": "2dfd6ae730209a0e1fa17e61f25a878a8ba514bc3bccb758759065b854e83772"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "29c9961d9796be94091ec28029b68029be71e391658b7895f82fe005fb6bc02d"
+        },
+        {
+          "seed": "maple",
+          "sha256": "2b9a8e4b747c44101bf77563dcbed01def86252f1b1daf60c2d4247b0ea160a9"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 7,
+      "slug": "count-tokens-a-second",
+      "commit": "3d84ed5cca17459f21a1c850737a0f43c2998daa",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "a2ea0efebddfe7fb6bdc34b342be7a6c54c477a3a72cb3ded31dfed268178110"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "a60f3e33ca7c3ef1ab55b672da75ce8f6e9ae59c17318560bad8b5668caca2bc"
+        },
+        {
+          "seed": "coral",
+          "sha256": "99a6874d0c85700cb98ab1d21b65c5861029911b46955978983e77da91532c12"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "a155e2742f2b2ca9d5678b328f2caf202a5811029f5d9219eb835e68868b3b5b"
+        },
+        {
+          "seed": "maple",
+          "sha256": "79a05d28ba8c3d55a7b37da6656a466899a182287ce1e3d5ee57a812ddee5e56"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 8,
+      "slug": "measure-the-waits",
+      "commit": "0722e96cfe8db67682e42f365a67d96f9e6674dd",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "add09a4a1b5dae52c7ce0d0f81eca77c83323d9a36e3bbf5e4f1bec05b130e21"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "f0befe602eac3751c7fe618144664554c8feb468e50b0f2fbd4660077312c2e1"
+        },
+        {
+          "seed": "coral",
+          "sha256": "bb66a9e6201ad6ecdcf63e00bd8add8947082285069ecd81f1032032eb7e0d9c"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "f2a339e03aa9d43038bda2f5f60a0e3afa8ddbeec203529ac54d8fecf59055e1"
+        },
+        {
+          "seed": "maple",
+          "sha256": "8a4eb3e14ecfb0f4f676f89412cd9abea1136a0aa33044a1563f4537752e4445"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 9,
+      "slug": "a-batch-by-size",
+      "commit": "ec1d8b29d8ba82f7257c049eeafbdb4fed02a9ad",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "90562ac35f9a0d10876266fd8a06162bbf17612fb634ab2f30f20548efd961e8"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "08c983d57d627b42137855bf4938f727cadeee710bea95f900e89f057f01ccef"
+        },
+        {
+          "seed": "coral",
+          "sha256": "290fd6d75d42a4ee02adb16804ebf115ed202e6e8639e7eef8d5ef744b09791a"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "b39f65196a641d8d9a36050ff3481d43532cba539faca23b6e11e4d3337667cc"
+        },
+        {
+          "seed": "maple",
+          "sha256": "dead34e2d546842caceb4b3addf9a9e964d22e69db573e82630544437cb8e04c"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 10,
+      "slug": "a-deadline-to-start",
+      "commit": "d52efe179ded7d453280cdfa1c0682373b7b36e2",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "9ff4ed36e312700b0e5fb0e54854e329c80e5da74747a466957d95bfed26e7ef"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "c0f6e8f6a5840164149e9d15a1349cf5f33815ca213fc841d8e62d8ae69161b9"
+        },
+        {
+          "seed": "coral",
+          "sha256": "5dca124f5837667139399ae40c0ba9ecee7a0f0cc5d8c4f77817ddda14709ea2"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "e7c047ac7e25d5b58f31704f66426bea3c4e1720e86f75fe7b488673f0af48f9"
+        },
+        {
+          "seed": "maple",
+          "sha256": "061907d7c9506a1bdcd84dccfccb94038cfab3513938ab18c06c8fa982220c17"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 11,
+      "slug": "replies-of-different-lengths",
+      "commit": "a6a7593c3acd6f37b493eb953167f3aeb7bf2ec8",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "e5e8ba5f90c902ec6b1bd75318a654ef6b5e6ebc7803fc0c0647c7934bf41c3b"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "785d5378bf2d187d0e544430c61bc0af02523aba1502fd5a92c06b4d0ae33701"
+        },
+        {
+          "seed": "coral",
+          "sha256": "2579920360ee999e296814e5d1b768d6b53eceb3ad8e920c422e771e0dc1d247"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "30531562ff8b6c9854fd1321c514538671aaf90922d166e343a096e3ecb89fee"
+        },
+        {
+          "seed": "maple",
+          "sha256": "09ee381a1481eb52272e92bb8ca010558cec46eebabf1eeaa751716c9fc74d1f"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 12,
+      "slug": "join-and-leave-at-each-step",
+      "commit": "dc1b30241b887902fb44598b4846e783150d717c",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "fd7a51a93d471bb9d95c9844614625fe9177673c57fe8e25dfc5abcbb8fa8712"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "6e51ff190eff443ca313595cc87a5896955a8bb94eed03791680a37198b8150d"
+        },
+        {
+          "seed": "coral",
+          "sha256": "0b9c7a14b626d1b4fdb6e7c950ae01844de72b48e4ba849120ce9fa415c9d930"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "43b7cc4073efed0d5980c2ee04d0463b149081db754f41f39c3001358a7b036a"
+        },
+        {
+          "seed": "maple",
+          "sha256": "2fb135930e64663a31335f9263284ed2033e226298657b21b858fdf5fd94712c"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 13,
+      "slug": "refuse-when-the-queue-is-full",
+      "commit": "8a2620246a2d95863988c91dd834d07fd8c9ae78",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "6e86a0d079b417156e60cf137b3dc77473da6a07ab474b29df43af3db4b0bbd9"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "2aa2ce32e59865ef7632b1a553c6ca1ab15e4c909ec9855eca8e8c5b25a34d26"
+        },
+        {
+          "seed": "coral",
+          "sha256": "4c4f39df40ff4ce600942b6cccadf754f3952f882548f60cdfc6cd7d72a5d0b2"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "6579acdac4538b75f9f99e490000fb1c2d155ca8fea3bf303a082976059cabf3"
+        },
+        {
+          "seed": "maple",
+          "sha256": "839f5cc0e799e5b63c514f09052848721653a14847198685e82c326a2d44b3b0"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 14,
+      "slug": "a-caller-who-leaves",
+      "commit": "58a70d2d46b33100522b0348f98a42d77f354b12",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "9e5fbdce9d2ecd2d0fcb2d6e559fcf5337418e7151e98b97f40a977f35edb09c"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "7f97e9ceee248fa6dafda0ffa0cd8e5890a8f3a569b8cfec869ae5c77aaa1b50"
+        },
+        {
+          "seed": "coral",
+          "sha256": "7911dcee7fe36adb32dc6348123135821c7b8b5e808af6217948f58759ed549e"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "4127ba8fe0321bf90d1c3fa3d2f1aed568052c86e30caef952d63739895be458"
+        },
+        {
+          "seed": "maple",
+          "sha256": "18bc4175738d5b54a50a08794245f096eaf333e1e3ddfa99480b5731e19bf9aa"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 15,
+      "slug": "callers-who-give-up",
+      "commit": "4fbb78f47a3bdcdaad226c02d00d978e90cfbb4e",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "057d64ae1633e181fcc67270dd33d451a35b77cbecc0154c70f6754c77777db7"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "a10b83ae51d3f107784992d699c09a667b87556f601bdaac261d5d31c3814a66"
+        },
+        {
+          "seed": "coral",
+          "sha256": "af91a9910dc376aff727c54ae58d4867fa975e1bd660a3f3c435830d3051ce58"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "5c8c1d0d1520247ae56f3d415de566fcea7626eaefd5c84d8e3b62ed1b48338f"
+        },
+        {
+          "seed": "maple",
+          "sha256": "1483f7d2cbc26e6fe9a72bcdc064171580c5d16fa1e6b976915f31a22fcc6f43"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 16,
+      "slug": "a-model-step-fails",
+      "commit": "d37887d59c28f2ddfaedb66db447f01a55fcfe23",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "6287c351ccc34d8997c8cd1ee9959b955e34af82ac77dbf2b4c05aa89d7dabef"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "3f377fea016478ca61d5aabb91bd565064a8cc03c6e5920a269d13dd561e3bca"
+        },
+        {
+          "seed": "coral",
+          "sha256": "165d2f94318f21a47412d91bb66b61a6d91f189c3c3fa77ea52aa4356f4efc1c"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "02d0e612bd02ecff319d65b941b7f17b71bcef26e536eafb33aed450c175c5d0"
+        },
+        {
+          "seed": "maple",
+          "sha256": "c2c9e96e4abd246c1e3fe16bf28eef7b897f9c0437bd082b30224d91130d2722"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 17,
+      "slug": "a-fair-share-for-each-caller",
+      "commit": "ca26b29bf5a0d82376e7749f8ff93cd4b281f6a1",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "2001fd0213f7c7ccc48763bd8cce55a08d143eb39a3794691edb8fae9cf7a9eb"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "7c445557430943498da2397d62b19692f544ca9595d4d9553ab73cb3020b0724"
+        },
+        {
+          "seed": "coral",
+          "sha256": "9f83eeb6f91cc74339726df760a5582e38c546ae153bbbe2cf38c9a77a7ef23d"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "d308a009f47efadfd09c4e212a2652269d08e65986d66d45730990c42ab4d71b"
+        },
+        {
+          "seed": "maple",
+          "sha256": "75343c356985420b63b125a41b77b64cee5395beb9f4584a9e9d3cfd2ce50561"
+        }
+      ]
+    },
+    {
+      "branch": "model-server/python/base",
+      "number": 18,
+      "slug": "choose-a-batch-size",
+      "commit": "c7b549309e80f32b2869dca89b780ef13604e0b3",
+      "cases": [
+        {
+          "seed": "sable",
+          "sha256": "885faeb3a4e590b7317108e6e72d1d9a03256f734b9a18efb6c4c889213d9660"
+        },
+        {
+          "seed": "onyx",
+          "sha256": "590d28fa0d83829d78f75176674250d1aa11834b846a85f2b109f83923ddfe1d"
+        },
+        {
+          "seed": "coral",
+          "sha256": "969537a06ac959038564f8675061cd2c787c47ea59d2fa1142f3dbf64fbe2dfb"
+        },
+        {
+          "seed": "lumen",
+          "sha256": "9989e35d51beb2a67ec772aadf461bf1d2f0b293382c58a949862554f735f7a7"
+        },
+        {
+          "seed": "maple",
+          "sha256": "01b1ec6d28fbac8ed456531b7a4c92997eddadef234b0a1a824c9bd46ec7f69e"
+        }
+      ]
+    }
+  ]
+}
